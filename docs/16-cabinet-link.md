@@ -11,6 +11,14 @@ rigs" can be a real two-player race.
 once; any button cancels the countdown. RetroFE itself only ever talks to 127.0.0.1, so nothing on the network can
 drive a cabinet directly: the helper decides.
 
+**The joining cabinet can always say no** (James, 2026-11-28, after the pedestal joined the stand-up's Pokken: the
+other system must be able to cancel the sync):
+- The countdown is 10 s (was 5 s). Besides any panel button, a touch on the card or on the big **STAY HERE** button
+  on the touch screen (every screen but the main one) cancels it.
+- A game the cabinet joined shows **LEAVE THIS GAME** on the touch screen for its first 2 minutes (`-LeaveSec`). A tap
+  ends the game here through AmPanel's exit guard (`{"cmd":"endgame"}` on the `ArcadeMaster.Panel` pipe) and the menu
+  comes back. The cabinet that started the game plays on.
+
 ## Parts
 | Part | Where | State |
 |---|---|---|
@@ -56,7 +64,7 @@ Racing opened on its third game. Patch 0017 makes opposite directions cancel. Ra
 
 ## Part 2-3: the helper (`tools\AmLink.ps1`)
 **Where it is on:** `catalog\cabinet-link.json` lists the cabinets (`DESKTOP-RACE1`, `DESKTOP-RACE2`), the idle time
-(30 s) and the countdown (5 s). At the next start of the frontend Start-ArcadeMaster adds `linkEvents = yes` to that
+(30 s) and the countdown (10 s). At the next start of the frontend Start-ArcadeMaster adds `linkEvents = yes` to that
 cabinet's settings.conf once and starts the helper (hidden; it ends with the launcher). **Cabinet Settings > CABINET
 LINK** switches it off or on for one cabinet; a cabinet that has its own `linkEvents` line keeps its choice.
 
@@ -208,5 +216,15 @@ address, left over from the DRIVE copy.
 - **Sega Touring Car does not link** (2026-11-28): both rigs' EMULATOR listen on UDP 1978, the firewalls are off, the
   game shows "CHECKING NETWORK - THIS IS MASTER SITE" / "SLAVE SITE" and never leaves it. Emulator 1.1a's notes name
   network fixes for Daytona, Sega GT 24h and Over Rev only; Touring Car's link is most likely not emulated.
-- Not linked yet: TeknoParrot games. Each emulator has its own network settings; Model 3 is the
+- **Mario Kart Arcade GP DX (TeknoParrot MKDX) linked works (James, 2026-11-28: "Worked great").** What it takes:
+  1. TeknoParrot's Network / Gateway = the router (192.168.1.1 on both rigs); the firewalls are off.
+  2. In the game's test menu (**+**), Game Settings: a different Cabinet ID per rig - RACE1 1, RACE2 2 - and leave
+     through the menu's own save line. The game keeps it in `<game>\FTestMode	estmode_*.bin` (and GTestMode): byte
+     114 is the cabinet number counted from 0. The first try was not saved on either rig and both stayed on the same
+     number, so they did not see each other.
+  3. The "Use your BANAPASSPORT card" notice before every race: `SkipNoticeScreen = 1` and the Mario Button on Cross
+     (catalog/emulator-fixes.json, applied at every start).
+- **Sega World Drivers Championship (SWDC)** does not run on either rig (fatal error after waiting on its online
+  login); it is on the link's no-join list. Offline Mode = 1 is set on both, not yet tried.
+- Not linked yet: the other TeknoParrot games. Each emulator has its own network settings; Model 3 is the
   first because Supermodel has them in one file.
