@@ -25,8 +25,10 @@ $ErrorActionPreference = 'Stop'
 $cols = Join-Path $RetroFE 'collections'
 $marker = 'ARCADEMASTER-GENERATED.txt'
 $names = @{ racing = 'Racing'; flight = 'Flight'; lightgun = 'Lightgun'; standup = 'Arcade' }
-# platforms / source lists that are home consoles or computers, never the Arcade list (zzzShutdown = CoinOPS scripts)
-$homeSystems = '(?i)^(Amiga|Amiga CD32|Commodore|C64|Atari (ST|800|5200|7800|2600|Jaguar|Lynx)|Super Nintendo|SNES|Nintendo|NES|Famicom|Game ?Boy|GameCube|Wii|Genesis|Mega ?Drive|Master System|Saturn|Dreamcast|Sega CD|32X|Game Gear|Playstation|PSP|PS[1-5]|Xbox|PC Gamer|PC Engine|TurboGrafx|Neo Geo (CD|Pocket)|3DO|MSX|ZX|Amstrad|DOS|zzzShutdown)\b'
+# platforms / source lists that are home consoles or computers, never the Arcade list (zzzShutdown = CoinOPS scripts).
+# A maker may come first (the 2P stand-up's CoinOPS lists: Sega Genesis, Sony PlayStation ...), and its PC lists
+# (PC Games, Doom Slayers Collection, PopCap) are home computer games too.
+$homeSystems = '(?i)^((Sega|Sony|Nintendo|NEC|Atari|Microsoft|Commodore|SNK)\s+)?(Doom Slayers|PC Games?\b|PopCap|Amiga|Amiga CD32|Commodore|C64|Atari (ST|800|5200|7800|2600|Jaguar|Lynx)|Super Nintendo|SNES|Nintendo|NES|Famicom|Game ?Boy|GameCube|Wii|Genesis|Mega ?Drive|Master System|Saturn|Dreamcast|Sega CD|32X|Game Gear|Playstation|PSP|PS[1-5]|Xbox|PC Gamer|PC Engine|TurboGrafx|Neo Geo (CD|Pocket)|3DO|MSX|ZX|Amstrad|DOS|zzzShutdown)\b'
 # whole arcade-board lists that are not in games.json (made by Import-RetroBatSystems.py ...) go into Arcade as a full
 # merge (an empty .sub = every game of that list): the standalone arcade emulators - Model 2, Model 3, Naomi, Atomiswave,
 # FinalBurn, Neo Geo (James 2026-11-28: "It should have teknoparrot and standalone arcade games system and system3
