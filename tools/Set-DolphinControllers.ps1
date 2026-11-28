@@ -219,7 +219,10 @@ $liveSlots = @()
 $lf = Join-Path $ManifestDir 'wii-remotes.json'
 if (Test-Path $lf) { try { $liveSlots = @((Get-Content $lf -Raw | ConvertFrom-Json).slots | ForEach-Object { [int]$_ }) } catch { } }
 $amProfile = 'ArcadeMaster Wii Remote'
-$wiimoteMap = @( @(1, 11), @(2, 10), @(3, 9), @(4, 8), @(5, 17), @(6, 16), @(7, 4), @(8, 12), @(9, 3), @(10, 2), @(11, 0), @(12, 1), @(13, 39), @(14, 45), @(15, 44), @(16, 38), @(17, 15) )
+$wiimoteMap = @( @(1, 11), @(2, 10), @(3, 9), @(4, 8), @(5, 17), @(6, 16), @(7, 4), @(8, 12), @(9, 3), @(10, 2), @(11, 0), @(12, 1), @(17, 15) )
+# the nunchuk stick comes from the keyboard: AmPanel reads it and presses F17 up / F18 down / F19 left / F20 right while
+# Cemu is in front (James's nunchuk reports max 0 / min 0 in its calibration, so Cemu turned every push into "left")
+$stickKeys = @( @(13, 128), @(14, 129), @(15, 130), @(16, 131) )
 foreach ($c in $cemus) {
   $pd = Join-Path $c 'controllerProfiles'; New-Item -ItemType Directory -Force $pd | Out-Null
   $bak = Join-Path $pd 'ArcadeMaster-before'; New-Item -ItemType Directory -Force $bak | Out-Null
@@ -230,6 +233,7 @@ foreach ($c in $cemus) {
     if ($i -lt $liveSlots.Count) {
       $slot = $liveSlots[$i]
       $entries = ($wiimoteMap | ForEach-Object { "`t`t`t<entry>`n`t`t`t`t<mapping>$($_[0])</mapping>`n`t`t`t`t<button>$($_[1])</button>`n`t`t`t</entry>" }) -join "`n"
+      $stickEntries = ($stickKeys | ForEach-Object { "`t`t`t<entry>`n`t`t`t`t<mapping>$($_[0])</mapping>`n`t`t`t`t<button>$($_[1])</button>`n`t`t`t</entry>" }) -join "`n"
       $xml = @"
 <?xml version="1.0" encoding="UTF-8"?>
 <emulated_controller>
@@ -255,6 +259,26 @@ foreach ($c in $cemus) {
 		</trigger>
 		<mappings>
 $entries
+		</mappings>
+	</controller>
+	<controller>
+		<api>Keyboard</api>
+		<uuid>keyboard</uuid>
+		<display_name>Keyboard</display_name>
+		<axis>
+			<deadzone>0.25</deadzone>
+			<range>1</range>
+		</axis>
+		<rotation>
+			<deadzone>0.25</deadzone>
+			<range>1</range>
+		</rotation>
+		<trigger>
+			<deadzone>0.25</deadzone>
+			<range>1</range>
+		</trigger>
+		<mappings>
+$stickEntries
 		</mappings>
 	</controller>
 	<device_type>1</device_type>
