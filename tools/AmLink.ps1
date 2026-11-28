@@ -125,7 +125,11 @@ function Send-Cmd([string]$c, [double]$minGapSec = 0.6) {
 # <manifest>\search-index.json, read once). Names are compared without version / update tags: the pedestal's "Donkey
 # Kong Country - Tropical Freeze (USA) (v16)" is "Donkey Kong Country - Tropical Freeze (USA)" on the 2P stand-up.
 # Returns the name to look for here, or '' when the game is not on this cabinet. No index: the name as it came.
-$haveNames = $null; $haveLists = @{}
+$haveNames = $null; $haveLists = @{}; $listHere = @{}
+function Test-HereList([string]$l) {
+  if (-not $script:listHere.ContainsKey($l)) { $script:listHere[$l] = Test-Path -LiteralPath (Join-Path $RetroFE "collections\$l") }
+  return $script:listHere[$l]
+}
 # Punctuation is ignored too: the pedestal's "Mario & Sonic at the Rio 2016 - Olympic Games (USA) (v16)" is "Mario &
 # Sonic at the Rio 2016 Olympic Games (USA)" on the 2P stand-up (2026-11-28: the stand-up never went to it).
 function Get-LooseName([string]$n) { (($n.ToLower() -replace '\((v\s?[\d.]+|rev\s?[\w.]+|dlc|update|unl)\)', '') -replace '&', ' and ' -replace '[^\p{L}\p{N}]+', ' ').Trim() }
@@ -139,7 +143,13 @@ function Find-HereGame([string]$item, [string]$col) {
       $t0 = [IO.File]::ReadAllText($ix)
       foreach ($m in [regex]::Matches($t0, '"n":"((?:[^"\\]|\\.)*)"')) {
         $n = [regex]::Unescape($m.Groups[1].Value); $k = Get-LooseName $n
-        if (-not $script:haveNames.ContainsKey($k)) { $script:haveNames[$k] = $n; $cm = [regex]::Match($t0.Substring($m.Index, [Math]::Min(600, $t0.Length - $m.Index)), '"c":"((?:[^"\\]|\\.)*)"'); if ($cm.Success) { $script:haveLists[$k] = [regex]::Unescape($cm.Groups[1].Value) } }
+        # every list the name is in, but only lists this cabinet really has (the index also names lists that are not
+        # installed: "Atari Classics" sent the 2P stand-up to a list it does not have and it hung opening 1944, 2026-11-28)
+        $cm = [regex]::Match($t0.Substring($m.Index, [Math]::Min(600, $t0.Length - $m.Index)), '"c":"((?:[^"\\]|\\.)*)"')
+        $cl = if ($cm.Success) { [regex]::Unescape($cm.Groups[1].Value) } else { '' }
+        $real = $cl -and (Test-HereList $cl)
+        if (-not $script:haveNames.ContainsKey($k) -or ($real -and -not $script:haveLists.ContainsKey($k))) { $script:haveNames[$k] = $n }
+        if ($real -and -not $script:haveLists.ContainsKey($k)) { $script:haveLists[$k] = $cl }
       }
     } else { $script:haveNames['*'] = '*' }
   }
@@ -147,6 +157,27 @@ function Find-HereGame([string]$item, [string]$col) {
   $k = Get-LooseName $item
   if ($script:haveNames.ContainsKey($k)) { return $script:haveNames[$k] }
   return ''
+}
+# The other cabinet's menu may not be on this one (the pedestal's main menu has TeknoParrot; on the 2P stand-up the same
+# games are in Arcade - James 2026-11-27: the stand-up said JOINING for Pokken and never got there). Then the main-menu
+# entry here whose lists hold the game (its .sub files, by the loose name) is used, with the list it is in.
+function Find-HereMenu([string]$item) {
+  $mt = Join-Path $RetroFE 'collections\Main\menu.txt'
+  if (-not (Test-Path -LiteralPath $mt)) { return $null }
+  $k = Get-LooseName $item
+  foreach ($m in Get-Content -LiteralPath $mt) {
+    $m = $m.Trim(); if (-not $m -or $noFollow -contains $m) { continue }
+    $d = Join-Path $RetroFE "collections\$m"
+    foreach ($sub in @(Get-ChildItem -LiteralPath $d -Filter '*.sub' -File -ErrorAction SilentlyContinue)) {
+      foreach ($l in [IO.File]::ReadAllLines($sub.FullName)) { if ((Get-LooseName $l) -eq $k) { return @{ menu = $m; col = $sub.BaseName; item = $l.Trim() } } }
+    }
+  }
+  return $null
+}
+function Test-MainMenuHas([string]$menu) {
+  $mt = Join-Path $RetroFE 'collections\Main\menu.txt'
+  if (-not (Test-Path -LiteralPath $mt)) { return $true }
+  return @(Get-Content -LiteralPath $mt | Where-Object { $_.Trim() -eq $menu }).Count -gt 0
 }
 # The same game in a differently named list: the 2P stand-up starts Pokken from "Arcade PC", the pedestal has it in
 # "TeknoParrot"; Phantasy Star IV sits in "Megadrive - Genesis" here (James's link test, 2026-11-27 14:11: "first pick
@@ -157,7 +188,8 @@ function Find-HereList([string]$item) {
   $k = Get-LooseName $item
   if ($script:haveLists.ContainsKey($k)) { return @{ item = $script:haveNames[$k]; list = $script:haveLists[$k] } }
   return $null
-}# Go to the same game here. The other cabinet names the game AND the list it took it from (TeknoParrot,
+}
+# Go to the same game here. The other cabinet names the game AND the list it took it from (TeknoParrot,
 # AM_TP_Emulators_TeknoParrot ...); the same game can sit in a differently named list on this cabinet (RACE2 stopped
 # following RACE1 after one game, 2026-11-27). So: twice with the list name, then by the game's name alone; after six
 # tries the game is not here and this cabinet stays where it is until the other one moves on.
@@ -174,6 +206,9 @@ $me = [ordered]@{ host = $HostName; type = $type; beat = 0; alive = $false; idle
 $lastHello = [datetime]::MinValue; $lastUser = [datetime]::MinValue; $missItem = ''; $dirty = $true; $lastWrite = [datetime]::MinValue
 $myFile = Join-Path $Share "$HostName.json"
 $peers = @{}; $lastPeerRead = [datetime]::MinValue
+# games that are never joined (catalog\cabinet-link.json "noJoin"): one that does not work yet may be tried alone, but must
+# not pull the other cabinet into it (James 2026-11-28: SWDC crashed on RACE1 and RACE2 joined it and got stuck twice)
+$noJoin = @(); try { $noJoin = @((Get-Content -LiteralPath (Join-Path (Split-Path $PSScriptRoot) 'catalog\cabinet-link.json') -Raw | ConvertFrom-Json).noJoin | Where-Object { $_ }) } catch { }
 $noFollow = 'Tools', 'SETTINGS', 'Controller'      # menus that are not game lists: never followed into, nothing in them is joined
 $linkShown = $false   # the "cabinets are linked" card is up (attract)
 $missSaid = ''; $noteUntil = $null   # the "not on this cabinet" note: said once per game, taken down after a few seconds: @{ from; menu; item; col; until; phase = 'count' | 'go' | 'note'; started }
@@ -214,14 +249,19 @@ try {
     $userHere = ($now - $lastUser).TotalSeconds -lt $rejoinSec
 
     # 2. tell the others (on every change, and once a second so they see this cabinet is there)
-    if ($dirty -or ($now - $lastWrite).TotalSeconds -ge 1) {
+    # While a game runs here (the menu has said nothing for 8 s) the NAS is left almost alone: one look and one sign of
+    # life every 5 s, not four looks and a write every second. A linked Model 2 race stalls for good when one rig
+    # hiccups (RACE1 + RACE2, Daytona USA, 2026-11-28), and nothing here is needed until the game ends: the first word
+    # from the menu puts the normal pace back at once.
+    $quiet = ($now - $lastHello).TotalSeconds -gt 8
+    if ($dirty -or ($now - $lastWrite).TotalSeconds -ge $(if ($quiet) { 5 } else { 1 })) {
       $me.beat++; $me.idleMs = [Math]::Min(9e11, ($now - $lastUser).TotalMilliseconds)
       try { [IO.File]::WriteAllText($myFile, ($me | ConvertTo-Json -Compress)) } catch { }
       $dirty = $false; $lastWrite = $now
     }
 
     # 3. what the others say (4 times a second)
-    if (($now - $lastPeerRead).TotalMilliseconds -ge 250) {
+    if (($now - $lastPeerRead).TotalMilliseconds -ge $(if ($quiet) { 5000 } else { 250 })) {
       $lastPeerRead = $now
       foreach ($f in [IO.Directory]::GetFiles($Share, '*.json')) {
         if ([IO.Path]::GetFileNameWithoutExtension($f) -eq $HostName) { continue }
@@ -238,7 +278,8 @@ try {
         # RACE1's EXIT presses started "joining EXIT" on RACE2. A newer start replaces one that is still counting or
         # joining (RACE1's Batman was ignored while RACE2 was still busy with an earlier one).
         $joinable = $j.launchMenu -and ($noFollow -notcontains [string]$j.launchMenu) -and ([string]$j.launchMenu -ne $top)
-        if ($launched -and $joinable -and $j.launchBy -eq 'user' -and $j.type -eq $type -and $alive -and -not $userHere -and (-not $count -or $count.phase -eq 'note' -or $count.item -ne [string]$j.launchItem)) {
+        if ($launched -and $joinable -and $j.launchBy -eq 'user' -and $j.type -eq $type -and ($noJoin -contains [string]$j.launchItem)) { Say "$($j.host) started $($j.launchItem): on the no-join list - staying here"; if ($alive -and -not $userHere) { Show-Card "$(Get-Cab ([string]$j.host)) is playing" (Get-Title ([string]$j.launchCol) ([string]$j.launchItem)) 'not joined: this game is being set up' -AtTop; $noteUntil = $now.AddSeconds(4) } }
+        if ($launched -and $joinable -and $j.launchBy -eq 'user' -and $j.type -eq $type -and ($noJoin -notcontains [string]$j.launchItem) -and $alive -and -not $userHere -and (-not $count -or $count.phase -eq 'note' -or $count.item -ne [string]$j.launchItem)) {
           $count = @{ from = $j.host; menu = [string]$j.launchMenu; item = [string]$j.launchItem; col = [string]$j.launchCol; title = (Get-Title ([string]$j.launchCol) ([string]$j.launchItem)); until = $now.AddSeconds($CountdownSec); phase = 'count'; started = $now }
           $missItem = ''
           # a system this cabinet does not have at all is not followed: no countdown, no search through the menus
@@ -246,6 +287,10 @@ try {
           # Xbox and moved through its menus for 15 s)
           $here = Find-HereGame $count.item $count.col
           if ($here -and $here -ne $count.item) { Say "$($count.item) is $here on this cabinet"; $count.item = $here }
+          if ($here -and -not (Test-MainMenuHas $count.menu)) {
+            $hm = Find-HereMenu $count.item
+            if ($hm) { Say "$($count.menu) is not a menu here: joining through $($hm.menu) ($($hm.col))"; $count.menu = $hm.menu; $count.col = $hm.col; $count.item = $hm.item }
+          }
           if (-not $here) {
             Say "$($j.host) started $($j.launchItem) ($($count.col)): not on this cabinet - staying here"
             Show-Card "$(Get-Cab $count.from) is playing $($count.title)" 'NOT ON THIS CABINET' ''; $count.phase = 'note'; $count.until = $now.AddSeconds(4)
