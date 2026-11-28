@@ -4,5 +4,5 @@
   "model3Pairs": [["DESKTOP-RACE1", "DESKTOP-RACE2"]],
   "noJoin": ["SWDC"],
   "idleSec": 30,
-  "countdownSec": 5
+  "countdownSec": 10
 }
