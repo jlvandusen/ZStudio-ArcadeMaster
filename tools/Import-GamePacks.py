@@ -43,7 +43,9 @@ from xml.sax.saxutils import escape
 
 SEVEN = [r"C:\Program Files\7-Zip\7z.exe", r"C:\Program Files (x86)\7-Zip\7z.exe"]
 LIST = "More Arcade Boards"
-ROUTE = {"naomi.cpp": "naomi", "dc_atomiswave.cpp": "atomiswave", "neogeo.cpp": "neogeo"}
+# Model 2 / Model 3 sets go to their own lists (m2emulator / Supermodel play them better than MAME), as the pedestal's
+# Import-ArcadePacks.py did before it was folded into this tool (PR 456)
+ROUTE = {"naomi.cpp": "naomi", "dc_atomiswave.cpp": "atomiswave", "neogeo.cpp": "neogeo", "model2.cpp": "model2", "model3.cpp": "model3"}
 STATUS = {"good": "Works fully", "imperfect": "Plays with minor faults", "preliminary": "Early emulation - may not play"}
 
 
