@@ -46,6 +46,9 @@ CORES = {
 # extension, {dir} = the game's folder, {w} {h} = the main screen's size. Each emulator's own command-line options for a full-screen batch start.
 STANDALONE = {
     # MAME: the set name, with the game's own folder as its ROM path (a found MAME folder is not always MAME's own roms)
+    # More Arcade Boards: arcade sets made for the NEWEST MAME (Import-ArcadePacks.py, 2026-11-29: System 22, Model 1,
+    # ZN-1, Konami boards ...) - beside the frontend's old MAME 0.196 list, so neither breaks the other's sets
+    "morearcade": [("mame", "mame.exe", '-skip_gameinfo -rompath "{dir}" {name}'), ("mame", "mame64.exe", '-skip_gameinfo -rompath "{dir}" {name}')],
     "mame": [("mame", "mame.exe", '-skip_gameinfo -rompath "{dir}" {name}'), ("mame", "mame64.exe", '-skip_gameinfo -rompath "{dir}" {name}')],
     # CPS-3 sets come with their CD image (<set>\<disc>.chd beside <set>.zip): MAME's, not FinalBurn Neo's
     "cps3": [("mame", "mame64.exe", '-skip_gameinfo -rompath "{dir}" {name}'), ("mame", "mame.exe", '-skip_gameinfo -rompath "{dir}" {name}')],
@@ -85,7 +88,8 @@ from system_buttons import PAD
 
 # bezels (James 2026-11-27: "Snes needs bezels"): RetroBat's decoration sets, a png per system and a .info that says
 # where the game's picture goes. Not for arcade lists (vertical games would sit in a sideways frame).
-NO_BEZEL = {"fbneo", "naomi", "naomi2", "atomiswave", "mame", "neogeo", "nds", "3ds", "cps1", "cps2", "cps3", "cave",
+NEWEST = {"morearcade"}
+NO_BEZEL = {"morearcade", "fbneo", "naomi", "naomi2", "atomiswave", "mame", "neogeo", "nds", "3ds", "cps1", "cps2", "cps3", "cave",
             "toaplan", "kaneko", "seibu", "videosystem", "technos", "irem", "segasys16", "segaxboard", "segayboard"}   # + two-screen handhelds: own layouts
 # panel.json key names -> RetroArch key names
 KEYNAME = {"LCONTROL": "ctrl", "RCONTROL": "rctrl", "LALT": "alt", "RALT": "ralt", "LSHIFT": "shift", "RSHIFT": "rshift",
@@ -466,6 +470,8 @@ def main():
             for emu, exe_name, args in STANDALONE.get(sysname, []):
                 cands = [e for e in disc.get("emulators", []) if e["emulator"] == emu and os.path.basename(e["exe"]).lower() == exe_name.lower()]
                 cands.sort(key=lambda e: pref(e["exe"]))
+                if sysname in NEWEST:                 # the newest version wins (MAME 0.289 over 0.196)
+                    cands.sort(key=lambda e: tuple(int(x) for x in re.findall(r"\d+", str(e.get("version") or "0"))[:4]), reverse=True)
                 if cands:
                     pick = (cands[0]["exe"], args)
                     break

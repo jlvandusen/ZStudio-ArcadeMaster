@@ -22,7 +22,7 @@ NAMES = {
     "gamecube": "GameCube", "wii": "Wii", "wiiu": "Wii U", "switch": "Switch", "megadrive": "Megadrive - Genesis",
     "mastersystem": "Master System", "gamegear": "Game Gear", "saturn": "Saturn", "dreamcast": "Dreamcast",
     "psx": "PlayStation", "ps2": "PlayStation 2", "psp": "PlayStation Portable", "ps3": "PlayStation 3", "xbox": "Xbox",
-    "xbox360": "Xbox 360", "pcengine": "PC Engine", "neogeo": "Neo Geo", "mame": "MAME", "model3": "Model 3",
+    "xbox360": "Xbox 360", "pcengine": "PC Engine", "neogeo": "Neo Geo", "mame": "MAME", "morearcade": "More Arcade Boards", "model3": "Model 3",
     "model2": "Model 2", "naomi": "Naomi", "atomiswave": "Atomiswave", "atari2600": "Atari 2600", "c64": "Commodore 64",
     "amiga": "Amiga",
     # LaunchBox's platforms (tools/Import-Folder.py), named as LaunchBox names them
