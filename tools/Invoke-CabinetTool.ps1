@@ -7,7 +7,7 @@
   Afterwards it refreshes the Tools list art (state shown on each item) - RetroFE restarts (reboot = yes).
 #>
 param(
-  [Parameter(Mandatory)][ValidateSet('WheelSetup', 'FlightSetup', 'GpuDriver', 'RestartPC', 'ShutdownPC', 'EmulatorUpdates', 'MenuButtons', 'PanelTest', 'DetectControllers', 'RepairIds', 'RebuildMenus', 'ToggleFfb', 'ToggleTactile', 'ToggleSecondScreen', 'ShuffleBackgrounds', 'TogglePerfLog', 'MenuMusic', 'CabinetType', 'SystemSettings', 'SystemHealth', 'Themes', 'ResetTheme', 'SystemHelpers')]
+  [Parameter(Mandatory)][ValidateSet('WheelSetup', 'FlightSetup', 'GpuDriver', 'RestartPC', 'ShutdownPC', 'EmulatorUpdates', 'MenuButtons', 'PanelTest', 'DetectControllers', 'RepairIds', 'RebuildMenus', 'ImportGames', 'ToggleFfb', 'ToggleTactile', 'ToggleSecondScreen', 'ShuffleBackgrounds', 'TogglePerfLog', 'MenuMusic', 'CabinetType', 'SystemSettings', 'SystemHealth', 'Themes', 'ResetTheme', 'SystemHelpers')]
   [string]$Tool,
   [Parameter(Mandatory)][string]$RetroFE,
   [string]$ManifestDir = 'D:\ArcadeMaster\manifest',
@@ -205,6 +205,25 @@ switch ($Tool) {
     Banner 'PANEL TEST - press every button, move every stick, spin the dial (30 s)'
     $env:AM_VISUAL = $(if ($visual) { '1' } else { '' })
     Run 'Watch-Inputs.ps1' @('-Seconds', '30', '-Panel', (Join-Path $ManifestDir 'panel.json'), '-Out', (Join-Path $ManifestDir 'input-capture.txt')) | Out-Null
+  }
+  'ImportGames' {
+    # the folder is picked on the cabinet screen by AmPanel (ImportScreen.cs, James 2026-11-29: "browse and pick visually
+    # in the system"); it runs tools\Import-Games.ps1 itself. This page waits while the screen is up
+    # (<manifest>\import-screen.open), so the frontend does not come back over it halfway through an import.
+    $flag = Join-Path $ManifestDir 'import-screen.open'
+    $opened = $false
+    try {
+      $pc = New-Object IO.Pipes.NamedPipeClientStream('.', 'ArcadeMaster.Panel', 'InOut'); $pc.Connect(1500)
+      $pw = New-Object IO.StreamWriter($pc); $pw.AutoFlush = $true; $pw.WriteLine('{"cmd":"import"}')
+      $rep = (New-Object IO.StreamReader($pc)).ReadLine(); $pc.Dispose()
+      $opened = $rep -match '"ok":true'
+    } catch { }
+    if (-not $opened) { Banner 'IMPORT GAMES needs AmPanel running (it draws the folder picker) - start ArcadeMaster again, then try once more'; return }
+    Banner 'IMPORT GAMES - pick a folder on the cabinet screen'
+    $t0 = Get-Date
+    while (-not (Test-Path -LiteralPath $flag) -and ((Get-Date) - $t0).TotalSeconds -lt 10) { Start-Sleep -Milliseconds 300 }
+    while ((Test-Path -LiteralPath $flag) -and ((Get-Date) - $t0).TotalHours -lt 6) { Start-Sleep -Seconds 1 }
+    Banner 'IMPORT GAMES - closed (restart the frontend to see new games)'
   }
   'DetectControllers' {
     Banner 'CONTROLLERS DETECTED'

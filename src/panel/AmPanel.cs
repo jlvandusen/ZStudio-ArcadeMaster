@@ -862,6 +862,18 @@ static class AmPanel
                     rep["ok"] = true; rep["buttons"] = nb;
                 }
             }
+            else if (cmd == "import")   // {"cmd":"import"} - Tools > Import Games: pick a folder on the cabinet screen (ImportScreen.cs)
+            {
+                if (ui == null) { rep["ok"] = false; rep["error"] = "AmPanel has no window thread"; }
+                else
+                {
+                    ui.BeginInvoke((MethodInvoker)delegate {
+                        try { var f = new ImportScreen(toolsDir, retroFERoot, manifestDir, Log); f.Show(); f.Activate(); }
+                        catch (Exception e) { Log("import screen: " + e.Message); }
+                    });
+                    rep["ok"] = true;
+                }
+            }
             else if (cmd == "buttons")   // {"cmd":"buttons"} - open the Buttons window on the cabinet (Tools)
             {
                 if (leds == null || ui == null) { rep["ok"] = false; rep["error"] = "lights are not AmPanel's (AmPanel.json Lights = own)"; }
