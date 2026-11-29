@@ -90,7 +90,62 @@ class PixelDirect
     void Drain() { var b = new byte[256]; try { while (sp != null && sp.IsOpen) sp.BaseStream.Read(b, 0, b.Length); } catch { } }   // the board reports things; never let them pile up
 
     // ---------------------------------------------------------------- what to show
-    public void Game(string system, string game, string altText, bool hold) { Play(new List<Item> { GameItem(system, game, altText, hold ? -1 : -1) }); }
+    // a game selected: a short neon sweep with its name, then its marquee / logo, or its name held still (James 2026-11-29:
+    // "the marquee should rarely use the scrolling - should have intro animation and then show the games title either
+    // graphic or text")
+    public void Game(string system, string game, string title, bool hold)
+    {
+        var art = GameItem(system, game, title, -1);
+        Item intro = null;
+        try
+        {
+            string name = ShortTitle(string.IsNullOrWhiteSpace(title) ? game : title);
+            using (var first = FirstFrame(system, game))
+                intro = QuickIntro(name, first);
+        }
+        catch (Exception e) { log("marquee: quick intro failed - " + e.Message); }
+        var seq = new List<Item>(); if (intro != null) seq.Add(intro); seq.Add(art);
+        Play(seq);
+    }
+
+    // the game's own picture as one 128 x 32 frame (null when it has none)
+    Bitmap FirstFrame(string system, string game)
+    {
+        string file = FindArt(Folder(system), game) ?? FindArt("mame", game) ?? FrontendArt(system, game, "marquee") ?? FrontendArt(system, game, "logo");
+        if (file == null) return null;
+        try { using (var img = Image.FromFile(file)) { var b = new Bitmap(W, H); using (var g = Graphics.FromImage(b)) { g.Clear(Color.Black); g.DrawImage(img, 0, 0, W, H); } return b; } }
+        catch { return null; }
+    }
+
+    // 0.6 s: the sweep's power-on line and reveal, sped up, then a flash into the picture (or onto the name)
+    static Item QuickIntro(string title, Bitmap art)
+    {
+        var it = new Item { Loops = 1, What = "quick intro: " + title };
+        using (var tb = TitleBitmap(title, NeonA, NeonB))
+        {
+            const int main = 16;
+            for (int f = 0; f < main; f++) it.Frames.Add(Render(g => Sweep(g, f / (float)(main - 1), tb)));
+            if (art != null) for (int f = 0; f < 8; f++) { float t = f / 7f; it.Frames.Add(Render(g => FlashTo(g, t, tb, art))); }
+            foreach (var x in it.Frames) it.Delays.Add(25);
+        }
+        return it;
+    }
+
+    // the name held still in the neon title style: what a game without a marquee or logo shows (was scrolling text)
+    static Item StillTitle(string title, int loops)
+    {
+        if (string.IsNullOrWhiteSpace(title)) return null;
+        try
+        {
+            using (var tb = TitleBitmap(ShortTitle(title), NeonA, NeonB))
+            {
+                var it = new Item { Loops = loops, What = "title: " + title };
+                it.Frames.Add(Convert(tb)); it.Delays.Add(1000);
+                return it;
+            }
+        }
+        catch { return null; }
+    }
     // ---------------------------------------------------------------- game start: an intro, then the game's marquee held
     // James: "show a neat animation for loading and the game name somehow", then "make other types of intros like that..
     // easier bigger fonts .. the logo after and then animations is awesome". Every intro ends the same way: a flash that
@@ -102,7 +157,7 @@ class PixelDirect
 
     public void GameStart(string system, string game, string title, Color c)
     {
-        var art = GameItem(system, game, game, -1);
+        var art = GameItem(system, game, title, -1);
         string file = FindArt(Folder(system), game) ?? FindArt("mame", game) ?? FrontendArt(system, game, "marquee") ?? FrontendArt(system, game, "logo");
         Bitmap first = null;
         try { if (file != null) using (var img = Image.FromFile(file)) { first = new Bitmap(W, H); using (var g = Graphics.FromImage(first)) { g.Clear(Color.Black); g.DrawImage(img, 0, 0, W, H); } } } catch { first = null; }
@@ -566,6 +621,9 @@ class PixelDirect
         if (f != null) { var it = FileItem(f, loops); if (it != null) return it; }
         f = FrontendArt(system, game, "logo");
         if (f != null) { var it = FileItem(f, loops, true); if (it != null) return it; }
+        // no picture: the game's name, still (scrolling text only when even that cannot be drawn)
+        var still = StillTitle(altText ?? game, loops);
+        if (still != null) return still;
         return ConsoleItem(system, altText ?? game);
     }
 
