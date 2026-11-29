@@ -1,7 +1,19 @@
 {
-  "_comment": "DESKTOP-ARCADE (2P stand-up): keys AmPanel turns into other keys while a given program is in front (src/panel/KeyRemap.cs). The foot pedals send F13 / F14 / F15 (tools/Set-FootSwitch.ps1) so they never clash with the panel; the PS3 Time Crisis games (RPCS3, started through the old frontend's AutoHotkey programs) still wait for A (cover, held) and C (duck), so only there the pedals become A and C. 'process' is a pattern on the program's name.",
+  "_comment": "DESKTOP-ARCADE (2P stand-up): keys AmPanel turns into other keys while a given program is in front (src/panel/KeyRemap.cs). The foot pedals send F13 / F14 / F15 (tools/Set-FootSwitch.ps1) so they never clash with the panel; the PS3 Time Crisis games (RPCS3, started through the old frontend's AutoHotkey programs) still wait for A (cover, held) and C (duck), so only there the pedals become A and C. Keisho (Sega Model 1/2/3) has a fixed keyboard: player 1 buttons Z X C V, player 2 stick W A S D and buttons G H J K - the panel keys (Ctrl Alt Space Shift; R F D G; A S Q W) become those while it is in front (2026-11-29). 'process' is a pattern on the program's name.",
   "rules": [
     { "process": "^(rpcs3|Time Crisis.*|AutoHotkey.*)$", "from": "F13", "to": "A" },
-    { "process": "^(rpcs3|Time Crisis.*|AutoHotkey.*)$", "from": "F15", "to": "C" }
+    { "process": "^(rpcs3|Time Crisis.*|AutoHotkey.*)$", "from": "F15", "to": "C" },
+    { "process": "^keisho$", "from": "LCONTROL", "to": "Z" },
+    { "process": "^keisho$", "from": "LALT", "to": "X" },
+    { "process": "^keisho$", "from": "SPACE", "to": "C" },
+    { "process": "^keisho$", "from": "LSHIFT", "to": "V" },
+    { "process": "^keisho$", "from": "R", "to": "W" },
+    { "process": "^keisho$", "from": "F", "to": "S" },
+    { "process": "^keisho$", "from": "D", "to": "A" },
+    { "process": "^keisho$", "from": "G", "to": "D" },
+    { "process": "^keisho$", "from": "A", "to": "G" },
+    { "process": "^keisho$", "from": "S", "to": "H" },
+    { "process": "^keisho$", "from": "Q", "to": "J" },
+    { "process": "^keisho$", "from": "W", "to": "K" }
   ]
 }
