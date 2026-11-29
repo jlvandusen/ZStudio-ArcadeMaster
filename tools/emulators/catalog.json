@@ -1,7 +1,7 @@
 {
   "_comment": "ArcadeMaster's own emulator catalog (James 2026-11-27: no RetroBat requirement - run the emulators directly). exe = file names to look for on the local drives; systems = what each runs (RetroBat-style short names). launch / config come per emulator as each is moved to a direct launcher (docs/BACKLOG 1a).",
   "emulators": {
-    "retroarch":   { "exe": ["retroarch.exe"], "systems": ["nes", "snes", "gb", "gbc", "gba", "megadrive", "mastersystem", "gamegear", "sega32x", "segacd", "pcengine", "pcenginecd", "atari2600", "atari7800", "atarilynx", "neogeo", "neogeopocketcolor", "psx", "n64", "nds", "wonderswancolor", "c64", "amiga", "msx", "zxspectrum", "amstradcpc", "colecovision", "intellivision", "vectrex", "saturn", "dreamcast", "naomi", "atomiswave", "3do", "jaguar", "fbneo", "sg-1000", "virtualboy", "atari5200", "wswan", "wswanc", "naomi2", "cps1", "cps2", "cps3", "cave", "toaplan", "kaneko", "seibu", "videosystem", "technos", "irem", "segasys16", "segaxboard", "segayboard"], "cores": "cores\\*_libretro.dll" },
+    "retroarch":   { "exe": ["retroarch.exe"], "systems": ["nes", "snes", "gb", "gbc", "gba", "megadrive", "mastersystem", "gamegear", "sega32x", "segacd", "pcengine", "pcenginecd", "atari2600", "atari7800", "atarilynx", "neogeo", "neogeopocketcolor", "psx", "n64", "nds", "wonderswancolor", "c64", "amiga", "msx", "zxspectrum", "amstradcpc", "colecovision", "intellivision", "vectrex", "saturn", "dreamcast", "naomi", "atomiswave", "3do", "jaguar", "fbneo", "sg-1000", "virtualboy", "atarist", "atari5200", "wswan", "wswanc", "naomi2", "cps1", "cps2", "cps3", "cave", "toaplan", "kaneko", "seibu", "videosystem", "technos", "irem", "segasys16", "segaxboard", "segayboard"], "cores": "cores\\*_libretro.dll" },
     "mame":        { "exe": ["mame.exe", "mame64.exe"], "systems": ["mame", "arcade"] },
     "supermodel":  { "exe": ["supermodel.exe"], "systems": ["model3"] },
     "teknoparrot": { "exe": ["TeknoParrotUi.exe"], "systems": ["teknoparrot"] },
@@ -38,7 +38,7 @@
     "neogeo": ["neogeo", "SNK Neo Geo", "Neo Geo"], "mame": ["mame", "arcade", "roms"], "model3": ["model3", "Sega Model 3"],
     "model2": ["model2", "Sega Model 2"], "naomi": ["naomi", "Sega Naomi"], "atomiswave": ["atomiswave", "Sammy Atomiswave"],
     "atari2600": ["atari2600", "Atari 2600"], "c64": ["c64", "Commodore 64"], "amiga": ["amiga", "Commodore Amiga"],
-    "atari5200": ["atari5200", "Atari 5200"], "atari7800": ["atari7800", "Atari 7800"], "atarilynx": ["atarilynx", "lynx", "Atari Lynx"],
+    "atari5200": ["atari5200", "Atari 5200"], "atarist": ["atarist", "Atari ST"], "atari800": ["atari800", "Atari 800", "Atari XEGS"], "atari7800": ["atari7800", "Atari 7800"], "atarilynx": ["atarilynx", "lynx", "Atari Lynx"],
     "jaguar": ["jaguar", "Atari Jaguar"], "colecovision": ["colecovision", "ColecoVision"], "intellivision": ["intellivision", "Mattel Intellivision"],
     "wswan": ["wswan", "wonderswan", "Bandai WonderSwan", "WonderSwan"], "wswanc": ["wswanc", "wonderswancolor", "Bandai WonderSwan Color", "WonderSwan Color"], "virtualboy": ["virtualboy", "Nintendo Virtual Boy"],
     "sega32x": ["sega32x", "32x", "Sega 32X"], "segacd": ["segacd", "Sega CD"], "naomi2": ["naomi2", "Sega Naomi 2"],
