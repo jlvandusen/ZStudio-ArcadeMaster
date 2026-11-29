@@ -298,6 +298,11 @@ switch ($Tool) {
       Step 'stories' 'Game stories' 'run'
       & $py (Join-Path $t 'New-GameStories.py') --retrofe $RetroFE --manifest $ManifestDir 2>&1 | ForEach-Object { [Console]::Out.WriteLine("$_") }
       Step 'stories' 'Game stories' $(if ($LASTEXITCODE -eq 0) { 'ok' } else { 'fail' })
+      # the search index, from the menus just made (it used to wait for the once-a-day content refresh at boot, so games
+      # imported during the day were not searchable - James 2026-11-29). AmPanel reads the new one when SEARCH next opens.
+      Step 'search' 'Search index' 'run'
+      & $py (Join-Path $t 'New-SearchIndex.py') --retrofe $RetroFE --manifest $ManifestDir 2>&1 | ForEach-Object { [Console]::Out.WriteLine("$_") }
+      Step 'search' 'Search index' $(if ($LASTEXITCODE -eq 0) { 'ok' } else { 'fail' })
       # light preview videos + video backdrops for games added since the last run (skips everything up to date)
       # first run on a cabinet with hundreds of videos takes hours: 10 minutes per run, the next run continues
       # (every game still plays its original video meanwhile)

@@ -335,14 +335,35 @@ static class AmPanel
     static SearchButton searchButton;
     static SearchScreen searchScreen;
     static Action pendingPanelSearch;   // Game Options may start after the search
+    // the index is read again when SEARCH opens and search-index.json is newer than the copy in memory: Rebuild Game Menus
+    // (or an import) writes a new one, and the new games are searchable without restarting AmPanel (James 2026-11-29:
+    // "need to add reindex somewhere in tools")
+    static DateTime searchIndexStamp;
+    static void RefreshSearchIndex()
+    {
+        try
+        {
+            string p = Path.Combine(manifestDir, "search-index.json");
+            if (!File.Exists(p)) return;
+            DateTime t = File.GetLastWriteTimeUtc(p);
+            if (searchIndex != null && t <= searchIndexStamp) return;
+            var fresh = new SearchIndex(p);
+            if (fresh.Games.Count == 0) return;
+            fresh.LoadOpenable(retroFERoot);
+            int before = searchIndex == null ? 0 : searchIndex.Games.Count;
+            searchIndex = fresh; searchIndexStamp = t;
+            if (before > 0) Log("search: index reloaded - " + fresh.Games.Count + " games (was " + before + ")");
+        }
+        catch (Exception e) { Log("search: index reload failed - " + e.Message); }
+    }
+
     static void StartSearch()
     {
         try
         {
             bool touchScreen = Screen.AllScreens.Length >= 2;
-            searchIndex = new SearchIndex(Path.Combine(manifestDir, "search-index.json"));
-            if (searchIndex.Games.Count == 0) { Log("search: no search-index.json (tools/New-SearchIndex.py)"); return; }
-            searchIndex.LoadOpenable(retroFERoot);   // search across all systems: only lists the frontend can open
+            RefreshSearchIndex();   // search across all systems: only lists the frontend can open
+            if (searchIndex == null || searchIndex.Games.Count == 0) { Log("search: no search-index.json (tools/New-SearchIndex.py)"); return; }
             gameLink = new GameLink(Log); gameLink.Start();
             var th = ChooserTheme.Load(retroFERoot, null, null);
             // F3 on a keyboard opens the search in keyboard mode, on any cabinet (James 2026-11-26: the 2-player cabinet has
@@ -354,7 +375,7 @@ static class AmPanel
                     if (inGame || Process.GetProcessesByName("retrofe").Length == 0) return;
                     ui.BeginInvoke((MethodInvoker)delegate {
                         if (searchScreen != null && !searchScreen.IsDisposed) { searchScreen.Close(); return; }
-                        searchScreen = new SearchScreen(searchIndex, gameLink, th, retroFERoot, true);
+                        RefreshSearchIndex(); searchScreen = new SearchScreen(searchIndex, gameLink, th, retroFERoot, true);
                         searchScreen.FormClosed += delegate { searchScreen = null; };
                         searchScreen.Show();
                     });
@@ -364,7 +385,7 @@ static class AmPanel
                 // one screen: Game Options (TAB) gets a SEARCH entry, worked with the stick and buttons 1 / 2
                 Action panelSearch = delegate {
                     if (searchScreen != null && !searchScreen.IsDisposed) return;
-                    searchScreen = new SearchScreen(searchIndex, gameLink, th, retroFERoot, true, true);
+                    RefreshSearchIndex(); searchScreen = new SearchScreen(searchIndex, gameLink, th, retroFERoot, true, true);
                     searchScreen.FormClosed += delegate { searchScreen = null; };
                     searchScreen.Show();
                 };
@@ -374,7 +395,7 @@ static class AmPanel
             searchButton = new SearchButton(th);
             Action openSearch = delegate {
                 if (searchScreen != null && !searchScreen.IsDisposed) return;
-                searchScreen = new SearchScreen(searchIndex, gameLink, th, retroFERoot);
+                RefreshSearchIndex(); searchScreen = new SearchScreen(searchIndex, gameLink, th, retroFERoot);
                 searchScreen.FormClosed += delegate { searchScreen = null; };
                 searchScreen.Show();
             };
