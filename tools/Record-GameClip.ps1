@@ -1,0 +1,90 @@
+<#
+.SYNOPSIS
+  A menu video for a game that has none, recorded from the game itself (James 2026-11-28: "we should have that
+  whenever any game is missing it ... add as on by default in tools settings").
+
+  Started by tools\Record-GamePlay.ps1 at a game's start when Tools > Cabinet Settings > RECORD GAME VIDEOS is on
+  (manifest\ui.json recordClips, on by default) and the game has no video yet. It waits for the game to load, records
+  the main screen (Windows desktop duplication, so full-screen games are caught too; NVIDIA's encoder when there is
+  one), and saves the clip as the game's video:
+    collections\<list>\medium_artwork\am_video\<item>.mp4   (what the game list plays)
+    collections\<list>\medium_artwork\video\<item>.mp4
+  If the game ends before the clip is long enough, nothing is kept (the end hook stops the recording). No sound is
+  recorded. Every clip made is listed in <manifest>\clips-recorded.txt.
+.EXAMPLE
+  tools\Record-GameClip.ps1 -Item "Mad Dog McCree" -Collection "American Laser Games" -RetroFE D:\ArcadeMaster\frontend\CORE-am -ManifestDir D:\ArcadeMaster\manifest
+  tools\Record-GameClip.ps1 -Stop -ManifestDir D:\ArcadeMaster\manifest     # the end hook: stop a recording that is running
+#>
+param(
+  [string]$Item,
+  [string]$Collection,
+  [string]$RetroFE,
+  [string]$ManifestDir = 'D:\ArcadeMaster\manifest',
+  [int]$Wait = 25,                   # seconds for the game to load before recording
+  [int]$Seconds = 45,
+  [int]$MinSeconds = 15,             # a shorter clip (the game ended early) is not kept
+  [string]$FFmpeg,
+  [switch]$Stop
+)
+$ErrorActionPreference = 'Stop'
+$playDir = Join-Path $ManifestDir 'play'; New-Item -ItemType Directory -Force $playDir | Out-Null
+$state = Join-Path $playDir 'clip.json'
+$logFile = Join-Path $playDir 'play.log'
+function Write-ClipLog([string]$s) { try { Add-Content $logFile ("[{0}] clip: {1}" -f (Get-Date).ToString('yyyy-MM-dd HH:mm:ss'), $s) -Encoding UTF8 } catch { } }
+
+if ($Stop) {
+  # the game ended: a recording still running is stopped; the recorder sees ffmpeg gone and decides what to keep
+  if (Test-Path $state) {
+    try { $s = Get-Content $state -Raw | ConvertFrom-Json; if ($s.ffmpeg) { Stop-Process -Id ([int]$s.ffmpeg) -Force -ErrorAction SilentlyContinue } } catch { }
+  }
+  return
+}
+
+$art = Join-Path $RetroFE "collections\$Collection\medium_artwork"
+foreach ($k in 'am_video', 'video') {
+  if (Get-ChildItem -LiteralPath (Join-Path $art $k) -Filter "$Item.*" -File -ErrorAction SilentlyContinue | Select-Object -First 1) { return }   # it has one
+}
+if (-not $FFmpeg) {
+  $FFmpeg = @('D:\ArcadeMaster\_tools\ffmpeg\ffmpeg.exe', (Get-Command ffmpeg -ErrorAction SilentlyContinue).Source) +
+    @(Get-ChildItem "$env:LOCALAPPDATA\Microsoft\WinGet\Packages\*FFmpeg*\*\bin\ffmpeg.exe" -ErrorAction SilentlyContinue | ForEach-Object FullName) |
+    Where-Object { $_ -and (Test-Path $_) } | Select-Object -First 1
+}
+if (-not $FFmpeg) { Write-ClipLog "no ffmpeg - $Collection / $Item not recorded"; return }
+
+$key = "_$($Collection):$Item"
+$cur = Join-Path $playDir 'current.json'
+function Test-StillPlaying { try { (Get-Content $cur -Raw | ConvertFrom-Json).key -eq $key } catch { $false } }
+
+Start-Sleep -Seconds $Wait
+if (-not (Test-StillPlaying)) { return }
+
+$tmp = Join-Path $env:TEMP ("am-clip-{0}.mp4" -f [guid]::NewGuid().ToString('N'))
+$enc = if ((& $FFmpeg -hide_banner -encoders 2>$null | Out-String) -match 'h264_nvenc') { @('-c:v', 'h264_nvenc', '-preset', 'p4', '-b:v', '3M') } else { @('-c:v', 'libx264', '-preset', 'veryfast', '-crf', '23') }
+$ffArgs = @('-hide_banner', '-loglevel', 'error', '-y', '-f', 'lavfi', '-i', 'ddagrab=output_idx=0:framerate=30', '-t', "$Seconds",
+  '-vf', 'hwdownload,format=bgra,scale=1280:720,format=yuv420p') + $enc + @('-movflags', '+faststart', $tmp)
+$started = Get-Date
+$p = Start-Process -FilePath $FFmpeg -ArgumentList ($ffArgs | ForEach-Object { if ($_ -match '\s') { '"' + $_ + '"' } else { $_ } }) -WindowStyle Hidden -PassThru
+[IO.File]::WriteAllText($state, (@{ ffmpeg = $p.Id; item = $Item; collection = $Collection; out = $tmp } | ConvertTo-Json))
+try { $p.PriorityClass = 'BelowNormal' } catch { }
+$p.WaitForExit()
+$took = ((Get-Date) - $started).TotalSeconds
+Remove-Item $state -ErrorAction SilentlyContinue
+if ($p.ExitCode -ne 0 -or $took -lt $MinSeconds -or -not (Test-Path $tmp) -or (Get-Item $tmp).Length -lt 100KB) {
+  Remove-Item $tmp -ErrorAction SilentlyContinue
+  Write-ClipLog ("$Collection / $Item not kept ({0:N0} s, ffmpeg exit {1})" -f $took, $p.ExitCode)
+  return
+}
+$first = $null
+foreach ($k in 'am_video', 'video') {
+  $d = Join-Path $art $k; New-Item -ItemType Directory -Force $d | Out-Null
+  $dst = Join-Path $d "$Item.mp4"
+  # the second copy is the same file under a second name when both folders are on one drive (no extra space)
+  if ($first -and ([IO.Path]::GetPathRoot((Resolve-Path $d).ProviderPath) -eq [IO.Path]::GetPathRoot($first))) {
+    try { New-Item -ItemType HardLink -Path $dst -Target $first -Force -ErrorAction Stop | Out-Null; continue } catch { }
+  }
+  Copy-Item $tmp $dst -Force
+  if (-not $first) { $first = (Resolve-Path $dst).ProviderPath }
+}
+Remove-Item $tmp -ErrorAction SilentlyContinue
+Add-Content (Join-Path $ManifestDir 'clips-recorded.txt') ("{0}`t{1}`t{2}" -f (Get-Date).ToString('s'), $Collection, $Item) -Encoding UTF8
+Write-ClipLog "$Collection / $Item recorded ($Seconds s)"

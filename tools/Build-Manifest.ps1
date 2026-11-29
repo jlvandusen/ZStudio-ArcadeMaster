@@ -60,11 +60,16 @@ if (-not $PSBoundParameters.ContainsKey('DefaultCategory')) {
   if (Test-Path $cabFile) { $cap = (Get-Content $cabFile -Raw | ConvertFrom-Json).capabilities; $DefaultCategory = if ($cap.wheel) { 'racing' } elseif ($cap.flightStick) { 'flight' } else { 'standup' }; Write-Host "default category (from the cabinet's controls): $DefaultCategory" }
 }
 
-function Get-Category([string]$genre, [string]$platform) {
+function Get-Category([string]$genre, [string]$platform, [bool]$teknoParrot = $false) {
   $g = "$genre $platform".ToLower()
   if ($g -match 'flight|flying|aircraft|plane|air combat') { return 'flight' }
   if ($g -match 'racing|racer|driving|race\b') { return 'racing' }
-  if ($g -match 'shooter|shooting|light ?gun|gun\b') { return 'lightgun' }
+  # a gun game says so (light gun, shooting gallery, gun game). "Shooter" alone is a stick game (Contra, Gyruss, Pang -
+  # James 2026-11-28: "many games under light gun that are not light gun games"), except on TeknoParrot, which files
+  # its gun games under Shooter
+  # (the list's name counts: "Sega CD Light Gun" files Mad Dog McCree under Shooter)
+  if ($g -match 'light ?gun|gallery|\bgun\b|rail ?shoot') { return 'lightgun' }
+  if ($teknoParrot -and $g -match 'shooter|shooting|gun\b') { return 'lightgun' }
   if ($g.Trim()) { return 'standup' }
   return $null
 }
@@ -161,7 +166,9 @@ foreach ($col in Get-ChildItem (Join-Path $RetroFE 'collections') -Directory) {
   if (Get-ChildItem $col.FullName -Filter 'ARCADEMASTER-*.txt' -File -ErrorAction SilentlyContinue) { continue }   # our own generated collections (views, Tools) are outputs, not sources
   $settings = Join-Path $col.FullName 'settings.conf'; if (-not (Test-Path $settings)) { continue }
   $conf = @{}; foreach ($line in Get-Content $settings) { if ($line -match '^\s*([^#=]+?)\s*=\s*(.*)$') { $conf[$Matches[1]] = $Matches[2].Trim() } }
-  $listDir = if ($conf['list.path']) { Join-Path $RetroFE $conf['list.path'] } else { Join-Path $col.FullName 'roms' }
+  # list.path: relative to the frontend, or a full path (the game library on another drive, tools/Import-Folder.py)
+  $lp = $conf['list.path']
+  $listDir = if (-not $lp) { Join-Path $col.FullName 'roms' } elseif ([IO.Path]::IsPathRooted($lp)) { $lp } else { Join-Path $RetroFE $lp }
   $exts = @(($conf['list.extensions'] -split ',') | ForEach-Object { '.' + $_.Trim().TrimStart('.') } | Where-Object { $_ -ne '.' })
   $hyper = @{}
   $hl = Join-Path $RetroFE "meta\hyperlist\$($col.Name).xml"
@@ -236,7 +243,8 @@ $doctor = Invoke-AmGameDoctor $games.Values -CacheFile (Join-Path (Split-Path $O
 foreach ($g in $games.Values) {
   if (-not $g.category) {
     $known = $g.genre -and $g.genre -notmatch '^(NA|N/A|unknown)$'
-    $g.category = if ($known) { Get-Category $g.genre '' } else { $null }
+    $tp = [bool]@($g.variants.Values | Where-Object { $_.emulator -eq 'teknoparrot' }).Count
+    $g.category = if ($known) { Get-Category $g.genre $(if ($g.platform -match '(?i)light ?gun') { $g.platform } else { '' }) $tp } else { $null }
     if (-not $g.category) { $g.category = $DefaultCategory }
   }
 }

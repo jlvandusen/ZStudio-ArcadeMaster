@@ -59,8 +59,20 @@ if ($Phase -eq 'start') {
       }
     }
   } catch { Write-PlayLog "wheel rotation not set: $($_.Exception.Message)" }  Write-PlayLog "start $key"
+  # a game with no menu video records one while it is played (Tools > Cabinet Settings > RECORD GAME VIDEOS, on by
+  # default; tools\Record-GameClip.ps1 waits for the game to load, then records the main screen)
+  try {
+    $rec = $true; $uiFile = Join-Path $ManifestDir 'ui.json'
+    if (Test-Path -LiteralPath $uiFile) { $u = Get-Content -LiteralPath $uiFile -Raw | ConvertFrom-Json; if ($null -ne $u.recordClips) { $rec = [bool]$u.recordClips } }
+    if ($rec -and $Collection) {
+      $clipArgs = '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "{0}" -Item "{1}" -Collection "{2}" -RetroFE "{3}" -ManifestDir "{4}"' -f (Join-Path $PSScriptRoot 'Record-GameClip.ps1'), $Item, $Collection, $RetroFE, $ManifestDir
+      Start-Process powershell.exe -ArgumentList $clipArgs -WindowStyle Hidden
+    }
+  } catch { Write-PlayLog "clip not started: $($_.Exception.Message)" }
   return
 }
+# ------------------------------------------------------------------ end: a clip recording that is still running stops
+try { & (Join-Path $PSScriptRoot 'Record-GameClip.ps1') -Stop -ManifestDir $ManifestDir } catch { }
 
 # ------------------------------------------------------------------ end: the wheel's rotation back to the menu's
 try {

@@ -15,6 +15,7 @@ ENTRIES = {
     "Arcades": ("ARCADES", "ff2fa0"), "Recently Played": ("RECENT", "ffe259"), "Classic Systems": ("CLASSICS", "9be7ff"),
     "Nintendo": ("NINTENDO", "ff3b3b"), "Sega": ("SEGA", "2e8bff"), "Sony": ("SONY", "9be7ff"), "Microsoft": ("MICROSOFT", "3ddc84"),
     "Atari": ("ATARI", "ff6a00"), "NEC": ("NEC", "ffb000"), "SNK": ("SNK", "2ec8ff"), "Computers": ("COMPUTERS", "7cf0c8"),
+    "Home Computers": ("COMPUTERS", "7cf0c8"),
     "Arcade Boards": ("ARCADE BOARDS", "ff2fa0"), "Other Systems": ("MORE SYSTEMS", "9aa3b2"),
 }
 
