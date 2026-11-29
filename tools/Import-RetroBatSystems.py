@@ -183,6 +183,9 @@ def rebuild_db(retrofe):
 # James 2026-11-26 (option B): the main menu shows the makers; each opens its systems, then the games. Matched against
 # the Classic Systems names (first rule that fits wins); anything unmatched goes to "Other Systems".
 MAKERS = [
+    # first: an arcade board is not its maker's home system ("Sega System 16" is not a Sega console)
+    ("Arcade Boards", r"final burn|naomi|atomiswave|model [123]|teknoparrot|cps|capcom play system|daphne|laser|"
+                      r"\bcave\b|toaplan|kaneko|seibu|video system|technos|\birem\b|system 1[68]|system 24|[xy] board|st-v"),
     ("Nintendo", r"nintendo|super nintendo|\bnes\b|famicom|game ?boy|\bwii\b|wii u|switch|gamecube|\bds\b|3ds"),
     ("Sega", r"sega|master system|mark iii|megadrive|genesis|\b32x\b|game gear|saturn|dreamcast|sg-1000"),
     ("Sony", r"playstation|\bpsp\b"),
@@ -191,7 +194,6 @@ MAKERS = [
     ("NEC", r"pc engine|supergrafx|turbografx"),
     ("SNK", r"neo ?geo"),
     ("Computers", r"amiga|commodore|\bc64\b|spectrum|\bmsx\b|amstrad|\bdos\b"),
-    ("Arcade Boards", r"final burn|naomi|atomiswave|model [23]|teknoparrot|cps|daphne|laser"),
 ]
 
 
@@ -220,10 +222,17 @@ def maker_menus(cols, systems=None):
     Main\\menu.txt). Returns a one-line summary."""
     replaced = {"Classic Systems"}
     if systems is None:
+        # Classic Systems (lists found or imported) AND the build's own systems: a build with its own CONSOLES /
+        # HANDHELDS menus lost them from the maker menus once Classic Systems existed (2P stand-up 2026-11-28: the
+        # Nintendo menu showed only the newly imported lists)
         mt = os.path.join(cols, "Classic Systems", "menu.txt")
-        if not os.path.exists(mt):
+        classic = [l.strip() for l in open(mt) if l.strip() and os.path.isdir(os.path.join(cols, l.strip()))] if os.path.exists(mt) else []
+        own = own_systems(cols)
+        if not classic and not own:
             return "maker menus: no Classic Systems menu yet"
-        systems = [l.strip() for l in open(mt) if l.strip() and os.path.isdir(os.path.join(cols, l.strip()))]
+        systems = own + [s for s in classic if s not in own]
+        if own:
+            replaced |= set(BUILD_MENUS)
     else:
         replaced |= set(BUILD_MENUS)
     if not systems:
@@ -235,6 +244,12 @@ def maker_menus(cols, systems=None):
     order = [m for m, _ in MAKERS if m in groups] + (["Other Systems"] if "Other Systems" in groups else [])
     for m in list(order):
         d = os.path.join(cols, m)
+        if os.path.isdir(d) and not os.path.exists(os.path.join(d, MADE_HERE)) and m == "Computers":
+            # a CoinOPS build has its own COMPUTERS folder (Windows names are not case-sensitive): the maker menu is
+            # "Home Computers" there (2P stand-up, 2026-11-28: the Amiga had no menu)
+            groups["Home Computers"] = groups.pop(m)
+            order[order.index(m)] = m = "Home Computers"
+            d = os.path.join(cols, m)
         if os.path.isdir(d) and not os.path.exists(os.path.join(d, MADE_HERE)):
             print("  %s exists and was not made here - left alone" % m); order.remove(m); continue
         os.makedirs(d, exist_ok=True)

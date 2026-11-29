@@ -123,7 +123,7 @@ FACTS = {
             "THE PC ENGINE CD WAS THE FIRST CD-ROM GAME SYSTEM"],
     "SNK": ["THE NEO GEO HOME CONSOLE RAN THE SAME GAMES AS THE ARCADE",
             "KING OF FIGHTERS AND METAL SLUG ARE SNK CLASSICS"],
-    "Computers": ["THE COMMODORE 64 IS THE BEST-SELLING HOME COMPUTER MODEL",
+    "Computers": ["THE C64 IS THE BEST-SELLING HOME COMPUTER EVER",
                   "THE AMIGA WAS FAMOUS FOR ITS GRAPHICS AND SOUND"],
     "Arcade": ["SPACE INVADERS (1978) STARTED THE GOLDEN AGE OF ARCADES",
                "STREET FIGHTER II (1991) STARTED THE FIGHTING GAME BOOM",
@@ -141,6 +141,11 @@ COLORS = {"Nintendo": "ff3b3b", "Sega": "2e8bff", "Sony": "9be7ff", "Microsoft":
           "NEC": "ffb000", "SNK": "2ec8ff", "Computers": "7cf0c8", "Arcade": "ff2fa0", "Arcades": "ff2fa0",
           "Arcade Boards": "ff2fa0", "Other Systems": "9aa3b2", "Recently Played": "ffe259"}
 
+
+# "Home Computers": the maker menu's name where a build has its own COMPUTERS folder (Import-RetroBatSystems.py)
+for _d in (HEROES, CAST, TIMELINE, FACTS, COLORS):
+    if "Computers" in _d:
+        _d["Home Computers"] = _d["Computers"]
 
 def font(px):
     from PIL import ImageFont
@@ -373,7 +378,10 @@ def main():
             ranked = [c for _, c in sorted(((counts.get(c, 0), c) for c in colls), reverse=True)]
             bg = next((sysart(c, "fanart.jpg") for c in ranked if os.path.exists(sysart(c, "fanart.jpg"))), None)
             ch = None
-            own_cons = [(c, sysart(c, "device.png")) for c in colls if os.path.exists(sysart(c, "device.png"))][:6]
+            # the system's picture: its device photo, else its logo (a LaunchBox platform often has only a clear logo -
+            # New-SystemTiles.py copies it in)
+            pick = lambda c: next((sysart(c, f) for f in ("device.png", "device.jpg", "logo.png") if os.path.exists(sysart(c, f))), None)
+            own_cons = [(c, pick(c)) for c in colls if pick(c)][:6]
             cons = [pth for _, pth in own_cons]
         else:
             bg = find(bgdir, key, (".jpg", ".png"))
