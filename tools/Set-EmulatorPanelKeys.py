@@ -247,8 +247,16 @@ def main():
             t += "\n[input.keyboard_controller_scancode_map]\n" + body
         write(p, t)
     # ---- Xbox 360: Xenia (virtual-key codes)
-    for name in ("xenia-canary", "xenia"):
-        p = os.path.join(E, name, name + ".config.toml")
+    # Xenia-Edge (emulators\xenia, xenia-edge.config.toml - the Batocera 44 pick, installed by Update-Emulators -Update
+    # xenia, 2026-11-29) is a Canary fork with the same keybind_* names: before its first start it has no config, so it
+    # starts from Canary's (already set up: disclaimer, paths, keys) and gets the panel's keys like the others
+    edge = os.path.join(E, "xenia", "xenia-edge.config.toml")
+    canary = os.path.join(E, "xenia-canary", "xenia-canary.config.toml")
+    if os.path.exists(os.path.join(E, "xenia", "xenia_edge.exe")) and not os.path.exists(edge) and os.path.exists(canary) and not a.dry_run:
+        shutil.copyfile(canary, edge)
+        print("  Xenia-Edge: config started from Xenia Canary's")
+    for name, cfg in (("xenia-canary", "xenia-canary"), ("xenia", "xenia-edge"), ("xenia", "xenia")):
+        p = os.path.join(E, name, cfg + ".config.toml")
         if not os.path.exists(p):
             continue
         m = {"a": "b", "b": "a", "x": "y", "y": "x", "left_shoulder": "l", "right_shoulder": "r", "left_trigger": "l2", "right_trigger": "r2", "start": "start", "back": "select"}
