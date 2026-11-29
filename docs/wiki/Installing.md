@@ -4,7 +4,7 @@ How to install ArcadeMaster from the release zip on a new PC or cabinet.
 
 ## 1. Download
 
-From the project's GitHub **Releases** page (https://github.com/jlvandusen/ZStudio-ArcadeMaster/releases), download:
+From the latest release (https://github.com/jlvandusen/ZStudio-ArcadeMaster/releases/latest), download:
 
 - `ArcadeMaster-<version>-win64.zip`
 - `ArcadeMaster-<version>-win64.zip.sha256` (its checksum)
