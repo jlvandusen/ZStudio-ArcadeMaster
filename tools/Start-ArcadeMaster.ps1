@@ -443,3 +443,7 @@ while ($true) {
   }
   Start-Sleep -Seconds 2
 }
+# the frontend is closed for good (menu Exit, quit key, or too many crashes): the mouse pointer comes back. A game start
+# hides it (Set-GameCursor -Hide) and only its end hook or the next boot showed it again, so after Exit it could stay
+# hidden in Windows (2P stand-up, 2026-11-29: "I quit out of the front end with exit and never got mouse back")
+try { & (Join-Path $PSScriptRoot 'Set-GameCursor.ps1') -Show | Out-Null; Write-Log 'mouse pointer shown (frontend closed)' } catch { }
