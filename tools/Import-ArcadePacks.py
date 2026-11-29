@@ -6,8 +6,8 @@ folder mixes boards and kinds, so each zip is looked inside and sent where its g
             + mie.zip ...): every inner file goes to <library>\<system>, a file already there is never replaced (one
             naomi.zip for every NAOMI game). The system comes from the [Board] tag:
               NAOMI 2 -> naomi2, NAOMI / Hikaru -> naomi, Atomiswave -> atomiswave (Flycast); Model 2 -> model2;
-              Model 3 -> model3; Neo Geo MVS -> neogeo; anything else -> mame (the newest MAME on the cabinet).
-  SET       the zip IS a ROM set (005-c1.c1 ... inside, no program): copied to <library>\mame (or the [Board]'s system).
+              Model 3 -> model3; Neo Geo MVS -> neogeo; anything else -> morearcade (More Arcade Boards, the newest MAME).
+  SET       the zip IS a ROM set (005-c1.c1 ... inside, no program): copied to <library>\morearcade (or the [Board]'s system).
   PC GAME   the zip holds a program (.exe): unpacked into <library>\teknoparrot\<Title>\ (one top folder is dropped),
             then matched to TeknoParrot's GameProfiles by name and given a UserProfile pointing at its exe
             (--tp <TeknoParrot install>), so Import-TeknoParrot.py lists it.
@@ -57,7 +57,7 @@ def system_for(board):
     for rx, sysname in BOARD_SYSTEM:
         if re.search(rx, b):
             return sysname
-    return "mame"
+    return "morearcade"
 
 
 def kind_of(names, board=""):
