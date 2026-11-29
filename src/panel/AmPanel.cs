@@ -384,7 +384,9 @@ static class AmPanel
             gameLink.Request += delegate (string what) {
                 if (!string.Equals(what, "search", StringComparison.OrdinalIgnoreCase)) return;
                 bool playing; lock (Gate) playing = State.ContainsKey("playing") && State["playing"] is bool && (bool)State["playing"];
-                if (playing) return;
+                // the frontend asked, so its menus are up: a "playing" left over from a start that never got its stop (a
+                // Tools page - Rebuild Game Menus, 2026-11-29 - logs a game start and no stop) must not block SEARCH
+                if (playing && !gameLink.Alive) { Log("search: SEARCH tapped while a game runs - not opened"); return; }
                 Log("search: opened by the theme's SEARCH button");
                 ui.BeginInvoke((MethodInvoker)delegate { openSearch(); });
             };
@@ -393,6 +395,7 @@ static class AmPanel
             t.Tick += delegate {
                 bool playing, frontend;
                 lock (Gate) { playing = State.ContainsKey("playing") && State["playing"] is bool && (bool)State["playing"]; frontend = Process.GetProcessesByName("retrofe").Length > 0; }
+                if (playing && gameLink.Alive) playing = false;   // the menus are on screen (hello): no game is running
                 bool want = frontend && !playing && searchScreen == null;
                 if (want && !searchButton.Visible) searchButton.Show(); else if (!want && searchButton.Visible) searchButton.Hide();
                 if (playing && searchScreen != null) searchScreen.Close();
