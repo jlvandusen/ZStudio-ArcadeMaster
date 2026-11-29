@@ -9,7 +9,7 @@ the channel.
 
 | | mm |
 |---|---|
-| Insert | 120 long, 49.4 wide (50.6 over the crush ribs, for the 50 mm channel), 22 high (3 mm under the channel depth: the first print stood 3 mm proud) |
+| Insert | 120 long, 46.4 wide (47.6 over the crush ribs, for the 47 mm channel), 22 high (3 mm under the channel depth: the first print stood 3 mm proud) |
 | Leap pocket | 81 x 32, 12 deep (a bare Leap is ~11.3), floor 1.5 below the insert top + 12 |
 | Leap top | 1.5 below the insert top |
 | Plug tunnel | 18 wide, open to the top and underneath, so the plug and cable sit flush with the top and the Leap lies flat |

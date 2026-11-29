@@ -19,7 +19,8 @@ import manifold3d as m3
 import trimesh
 
 # ---- sizes (mm); every size the part needs lives here -------------------------------------------------------------
-CH_W, CH_D = 50.0, 25.0        # channel: width (back plate -> panel), depth
+CH_W, CH_D = 47.0, 25.0        # channel: width (back plate -> panel), depth (James 2026-11-29 after the first
+                               # print: the channel is 47 wide, not 50)
 FIT = 0.6                      # body this much narrower than the channel; the crush ribs take up the slack
 L = 120.0                      # insert length (Leap + its plug)
 H = CH_D - 3.0                 # insert height: 3 mm under the channel depth - the first print stood 3 mm proud
