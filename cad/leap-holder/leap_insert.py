@@ -22,14 +22,15 @@ import trimesh
 CH_W, CH_D = 47.0, 25.0        # channel: width (back plate -> panel), depth (James 2026-11-29 after the first
                                # print: the channel is 47 wide, not 50)
 FIT = 0.6                      # body this much narrower than the channel; the crush ribs take up the slack
-L = 120.0                      # insert length (Leap + its plug)
+SIDE = 36.0                    # holder length on EACH side of the Leap pocket, so the Leap sits in the middle (James
+                               # 2026-11-29: "a box with the leap in the center"; 36 = the plug side of the print he
+                               # liked, 33.6 inside its end wall). The length L follows from it.
 H = CH_D - 3.0                 # insert height: 3 mm under the channel depth - the first print stood 3 mm proud
                                # (James 2026-11-29, photo of the fit on the 2P stand-up)
 LEAP = (80.0, 31.0, 12.0)      # Leap length, depth (front-back), pocket height (James 2026-11-29: 12, a bare Leap is ~11.3)
 RECESS = 2.0                   # Leap top this far below the insert top: level with the underside of the roof
 PLAY = 0.5                     # clearance each side of the Leap
 LEAP_R = 4.0                   # Leap corner radius
-END = 3.0                      # end wall at the Leap's far end
 PLUG_W, PLUG_H = 18.0, 9.0     # plug boot cross-section (photo scaled from the 80 mm Leap: ~16 wide; measure)
 PLUG_Z = None                  # plug centre height; None = mid-height of the Leap
 ROOF = 2.0                     # top over the plug and cable (James 2026-11-29: "I still want a 1-3mm top", the open
@@ -38,8 +39,10 @@ ROOF = 2.0                     # top over the plug and cable (James 2026-11-29: 
                                # 0 = open to the top.
 WALL = 2.4                     # side walls of the hollow underside
 FLOOR = 2.4                    # pocket floor
-CABLE_W, CABLE_H = 7.0, 6.0    # cable exit through the plug-end wall, at the bottom
-NOTCH_W, NOTCH_D = 18.0, 7.0   # finger notch to lift the Leap out
+CABLE_W, CABLE_H = 7.0, 6.0    # (ROOF 0 only) cable slot through the plug-end wall
+EXIT_W = 12.0                  # exit through the plug-end wall, centred, from the bottom up to the roof: the Micro-B
+                               # SuperSpeed plug's ~10 mm sheath runs straight out instead of butting on the wall
+NOTCH_W, NOTCH_D, NOTCH_L = 18.0, 7.0, 8.0   # finger notch at the Leap's far end, to lift it out
 RIB_W, RIB_PROUD, RIBS = 3.0, 0.6, 4   # crush ribs per long side
 CHAMFER = 1.2                  # top edges
 
@@ -53,6 +56,9 @@ def box(x0, y0, z0, x1, y1, z1):
 def rounded(x0, y0, z0, w, d, h, r):
     cs = m3.CrossSection.square([w - 2 * r, d - 2 * r]).translate([r, r]).offset(r, m3.JoinType.Round, 2.0, 48)
     return m3.Manifold.extrude(cs, h).translate([x0, y0, z0])
+
+
+L = 2 * SIDE + LEAP[0] + 2 * PLAY   # insert length: Leap pocket centred, SIDE on each side
 
 
 def build():
@@ -69,12 +75,12 @@ def build():
 
     lx, ld, lh = LEAP
     pw, pd = lx + 2 * PLAY, ld + 2 * PLAY
-    px0, py0 = END, y_mid - pd / 2
+    px0, py0 = SIDE, y_mid - pd / 2
     pz0 = H - RECESS - lh                          # pocket floor: Leap top RECESS below the insert top
     cut = rounded(px0, py0, pz0, pw, pd, lh + RECESS + 1, LEAP_R + PLAY)
 
-    # finger notch through the far end wall, from the top
-    cut += box(-1, y_mid - NOTCH_W / 2, H - NOTCH_D, px0 + 2, y_mid + NOTCH_W / 2, H + 1)
+    # finger notch at the Leap's far end, from the top
+    cut += box(px0 - NOTCH_L, y_mid - NOTCH_W / 2, H - NOTCH_D, px0 + 2, y_mid + NOTCH_W / 2, H + 1)
 
     # plug + cable tunnel: from the pocket's plug end to the far wall, under a roof, open at the bottom
     pz = (pz0 + lh / 2) if PLUG_Z is None else PLUG_Z
@@ -85,11 +91,13 @@ def build():
     # ROOF 0: a slot down from the top, as deep as the plug tunnel, so the cable leaves level with the top
     if ROOF <= 0:
         cut += box(L - WALL - 1, y_mid - CABLE_W / 2, pz - PLUG_H / 2, L + 1, y_mid + CABLE_W / 2, H + 1)
-    else:
-        cut += box(L - WALL - 1, y_mid - CABLE_W / 2, -1, L + 1, y_mid + CABLE_W / 2, CABLE_H)
+    else:   # the plug's sheath runs straight out of the end wall, under the roof; the cable can still drop down
+        cut += box(L - WALL - 1, y_mid - EXIT_W / 2, -1, L + 1, y_mid + EXIT_W / 2, tun_top)
 
     # hollow underside under the pocket (saves filament; printed upside down it's open to the top)
     cut += box(WALL, WALL, -1, px1, W - WALL, pz0 - FLOOR)
+    # the far side, hollow like the plug side (stops 2 mm under the finger notch)
+    cut += box(WALL, WALL, -1, px0 - 1, W - WALL, H - NOTCH_D - 2)
     # and under the tunnel's sides
     cut += box(px1, WALL, -1, L - WALL, W - WALL, (pz - PLUG_H / 2 - 2) if ROOF <= 0 else tun_top - 4)
 
