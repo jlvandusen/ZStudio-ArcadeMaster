@@ -36,6 +36,10 @@ CORES = {
     "lynx": ["handy"], "sg1000": ["genesis_plus_gx"], "neogeo": ["fbneo"], "amiga": ["puae"], "msx": ["bluemsx"],
     "fbneo": ["fbneo"], "dreamcast": ["flycast"], "naomi": ["flycast"], "atomiswave": ["flycast"],
     "atari5200": ["a5200", "atari800"], "atari800": ["atari800"], "neogeocd": ["neocd"],
+    # arcade boards LaunchBox keeps apart (tools/Import-Folder.py), all FinalBurn Neo sets; Naomi 2 on Flycast
+    "cps1": ["fbneo"], "cps2": ["fbneo"], "cps3": ["fbneo"], "cave": ["fbneo"], "toaplan": ["fbneo"], "kaneko": ["fbneo"],
+    "seibu": ["fbneo"], "videosystem": ["fbneo"], "technos": ["fbneo"], "irem": ["fbneo"], "segasys16": ["fbneo"],
+    "segaxboard": ["fbneo"], "segayboard": ["fbneo"], "naomi2": ["flycast"],
 }
 # steps 2-3: standalone emulators. system -> [(emulator in discovery.json, exe file name, arguments)], first one found
 # wins (the one inside the RetroBat this frontend uses first). {rom} = the game file, {name} = its name without the
@@ -76,7 +80,8 @@ from system_buttons import PAD
 
 # bezels (James 2026-11-27: "Snes needs bezels"): RetroBat's decoration sets, a png per system and a .info that says
 # where the game's picture goes. Not for arcade lists (vertical games would sit in a sideways frame).
-NO_BEZEL = {"fbneo", "naomi", "atomiswave", "mame", "neogeo", "nds", "3ds"}   # + two-screen handhelds: own layouts
+NO_BEZEL = {"fbneo", "naomi", "naomi2", "atomiswave", "mame", "neogeo", "nds", "3ds", "cps1", "cps2", "cps3", "cave",
+            "toaplan", "kaneko", "seibu", "videosystem", "technos", "irem", "segasys16", "segaxboard", "segayboard"}   # + two-screen handhelds: own layouts
 # panel.json key names -> RetroArch key names
 KEYNAME = {"LCONTROL": "ctrl", "RCONTROL": "rctrl", "LALT": "alt", "RALT": "ralt", "LSHIFT": "shift", "RSHIFT": "rshift",
            "SPACE": "space", "BACKSLASH": "backslash", "SLASH": "slash", "ENTER": "enter", "TAB": "tab"}

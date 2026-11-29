@@ -28,7 +28,8 @@ param(
   [switch]$Move,                     # step 4: move the other frontend's folders in instead of linking them
   [switch]$SkipDiscovery,            # reuse discovery.json (a full scan takes minutes)
   [string]$ImportFolder,             # take in this folder first (tools/Import-Folder.py: an emulator, a system's games, or many)
-  [string]$ImportSystem              # the system the folder's games are for, when its name does not say
+  [string]$ImportSystem,             # the system the folder's games are for, when its name does not say
+  [string]$Library                   # the game library's folder (kept in <manifest>\library.json; default <root>\library\roms)
 )
 $ErrorActionPreference = 'Stop'
 $tools = $PSScriptRoot
@@ -54,9 +55,26 @@ Say ("=== first run on {0}: {1}" -f $env:COMPUTERNAME, $(if ($Apply) { 'APPLY' }
 if ($ImportFolder) {
   $imp0 = @((Join-Path $tools 'Import-Folder.py'), '--folder', $ImportFolder, '--retrofe', $RetroFE, '--manifest', $ManifestDir)
   if ($ImportSystem) { $imp0 += @('--system', $ImportSystem) }
+  if ($Library) { $imp0 += @('--library', $Library) }
   if ($Move) { $imp0 += '--move' }
   if ($Apply) { $imp0 += '--apply' }
   Step 'import' $py $imp0
+  # an import on a cabinet that is set up already: only what came in gets its lists, launchers, art and lights - not
+  # the whole first run (James 2026-11-28: one import tool for games and systems)
+  if (Test-Path (Join-Path $ManifestDir 'discovery.json')) {
+    $dry = if ($Apply) { @() } else { @('--dry-run') }
+    $last = Get-Content (Join-Path $ManifestDir 'last-import.json') -Raw -ErrorAction SilentlyContinue | ConvertFrom-Json
+    $sys = if ($last -and $Apply) { @($last.systems) -join ',' } else { '' }
+    Step 'lists (found)' $py (@((Join-Path $tools 'New-ListsFromDiscovery.py'), '--retrofe', $RetroFE, '--manifest', $ManifestDir) + $dry)
+    if ($sys) { Step 'launchers' $py (@((Join-Path $tools 'New-DirectLaunchers.py'), '--retrofe', $RetroFE, '--manifest', $ManifestDir, '--systems', $sys) + $dry) }
+    Step 'art (LaunchBox)' $py (@((Join-Path $tools 'Link-LibraryArt.py'), '--retrofe', $RetroFE, '--manifest', $ManifestDir) + $dry)
+    if ($Apply) {
+      Step 'content' 'powershell' @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $tools 'Update-CabinetContent.ps1'), '-RetroFE', $RetroFE, '-ManifestDir', $ManifestDir, '-Force')
+      Step 'lights' $py @((Join-Path $tools 'New-LedColorsAuto.py'), '--manifest', $ManifestDir, '--retrofe', $RetroFE)
+    }
+    Say "=== import done. Log: $log"
+    return
+  }
   $SkipDiscovery = $true
 }
 # 1. discovery (read-only, so it runs in a dry run too)

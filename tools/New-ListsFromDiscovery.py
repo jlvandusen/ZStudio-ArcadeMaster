@@ -25,6 +25,14 @@ NAMES = {
     "xbox360": "Xbox 360", "pcengine": "PC Engine", "neogeo": "Neo Geo", "mame": "MAME", "model3": "Model 3",
     "model2": "Model 2", "naomi": "Naomi", "atomiswave": "Atomiswave", "atari2600": "Atari 2600", "c64": "Commodore 64",
     "amiga": "Amiga",
+    # LaunchBox's platforms (tools/Import-Folder.py), named as LaunchBox names them
+    "atari5200": "Atari 5200", "atari7800": "Atari 7800", "atarilynx": "Atari Lynx", "jaguar": "Atari Jaguar",
+    "colecovision": "ColecoVision", "intellivision": "Mattel Intellivision", "wswan": "Bandai WonderSwan",
+    "wswanc": "Bandai WonderSwan Color", "virtualboy": "Nintendo Virtual Boy", "sega32x": "Sega 32X", "segacd": "Sega CD",
+    "naomi2": "Naomi 2", "cps1": "Capcom Play System", "cps2": "Capcom Play System II", "cps3": "Capcom Play System III",
+    "cave": "Cave", "toaplan": "Toaplan", "kaneko": "Kaneko", "seibu": "Seibu Kaihatsu", "videosystem": "Video System",
+    "technos": "Technos", "irem": "Irem", "segasys16": "Sega System 16", "segaxboard": "Sega X Board",
+    "segayboard": "Sega Y Board",
 }
 SKIP_EXT = {".txt", ".xml", ".jpg", ".png", ".ini", ".cfg", ".dat", ".nfo", ".srm", ".sav", ".state", ".db", ".json"}
 
@@ -46,8 +54,9 @@ def has_list(cols, system, folder=None):
         if system == "mame" and re.search(r"^\s*metadata\.type\s*=\s*MAME\s*$", t, re.M | re.I):
             return c
         lp = re.search(r"^\s*list\.path\s*=\s*(.+?)\s*$", t, re.M)
-        if real and lp:
-            p = lp.group(1).replace("%BASE_ITEM_PATH%", os.path.join(root, "collections")).replace("%ITEM_COLLECTION_NAME%", c)
+        if real:
+            # no list.path: the list reads collections\<list>\roms (often a folder link, e.g. into the game library)
+            p = (lp.group(1) if lp else os.path.join(cols, c, "roms")).replace("%BASE_ITEM_PATH%", os.path.join(root, "collections")).replace("%ITEM_COLLECTION_NAME%", c)
             p = p if os.path.isabs(p) else os.path.join(root, p)
             try:
                 if os.path.normcase(os.path.realpath(p)) == real:
@@ -58,6 +67,19 @@ def has_list(cols, system, folder=None):
         if os.path.exists(mk) and open(mk, encoding="utf-8").read().strip() == "system=" + system:
             return c
     return None
+
+
+def list_folder(retrofe, cols, c):
+    """the folder a list reads: its list.path (relative to the frontend, or full), else its own roms folder"""
+    try:
+        t = open(os.path.join(cols, c, "settings.conf"), encoding="latin-1").read()
+    except OSError:
+        return None
+    lp = re.search(r"^\s*list\.path\s*=\s*(.+?)\s*$", t, re.M)
+    if not lp:
+        return os.path.join(cols, c, "roms")
+    p = lp.group(1).replace("%BASE_ITEM_PATH%", cols).replace("%ITEM_COLLECTION_NAME%", c)
+    return p if os.path.isabs(p) else os.path.join(retrofe, p)
 
 
 def main():
@@ -72,6 +94,8 @@ def main():
     except (OSError, ValueError):
         print("lists from discovery: no discovery.json - run tools/Find-Emulators.py first")
         return
+    cat = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "emulators", "catalog.json"), encoding="utf-8"))
+    cat_names = {s: {n.lower() for n in v} for s, v in cat["romFolders"].items() if not s.startswith("_")}
     made = []
     for system, v in sorted(disc.get("systems", {}).items()):
         if not v.get("emulators") or not v.get("games") or system not in NAMES:
@@ -79,11 +103,26 @@ def main():
         folder = v["games"][0]["path"]                      # the biggest game folder (discovery sorts by count)
         if has_list(cols, system, folder):
             continue
+        if system == "mame" and os.path.isdir(os.path.join(cols, "MAME")):
+            continue                                        # the frontend's MAME list keeps its own set
+        # the frontend's own list for the system under the catalog's name ("Sega Saturn"): no second list, unless the
+        # library has games it lacks (its own games could not be brought into the library - tools/Import-Folder.py);
+        # those get "<list> (More Games)"
+        own = next((c for c in sorted(os.listdir(cols)) if c.lower() in cat_names.get(system, set())
+                    and os.path.exists(os.path.join(cols, c, "settings.conf"))), None)
+        more = False
+        if own:
+            lf = list_folder(a.retrofe, cols, own)
+            mine = {os.path.splitext(f)[0].lower() for f in os.listdir(lf)} if lf and os.path.isdir(lf) else set()
+            extra = [f for f in os.listdir(folder) if os.path.splitext(f)[0].lower() not in mine]
+            if not extra:
+                continue
+            more = True
         exts = sorted({os.path.splitext(f)[1].lower().lstrip(".") for f in os.listdir(folder)
                        if os.path.isfile(os.path.join(folder, f)) and os.path.splitext(f)[1] and os.path.splitext(f)[1].lower() not in SKIP_EXT})
         if not exts:
             continue
-        name = NAMES[system]
+        name = own + " (More Games)" if more else NAMES[system]
         if os.path.isdir(os.path.join(cols, name)) and not os.path.exists(os.path.join(cols, name, MARK)):
             name += " (found)"                              # a list of that name that is not ours stays as it is
         print("  %-12s %5d games -> %-38s %s" % (system, v["games"][0]["games"], name, folder))

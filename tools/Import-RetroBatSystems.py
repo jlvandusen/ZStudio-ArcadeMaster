@@ -220,10 +220,17 @@ def maker_menus(cols, systems=None):
     Main\\menu.txt). Returns a one-line summary."""
     replaced = {"Classic Systems"}
     if systems is None:
+        # Classic Systems (lists found or imported) AND the build's own systems: a build with its own CONSOLES /
+        # HANDHELDS menus lost them from the maker menus once Classic Systems existed (2P stand-up 2026-11-28: the
+        # Nintendo menu showed only the newly imported lists)
         mt = os.path.join(cols, "Classic Systems", "menu.txt")
-        if not os.path.exists(mt):
+        classic = [l.strip() for l in open(mt) if l.strip() and os.path.isdir(os.path.join(cols, l.strip()))] if os.path.exists(mt) else []
+        own = own_systems(cols)
+        if not classic and not own:
             return "maker menus: no Classic Systems menu yet"
-        systems = [l.strip() for l in open(mt) if l.strip() and os.path.isdir(os.path.join(cols, l.strip()))]
+        systems = own + [s for s in classic if s not in own]
+        if own:
+            replaced |= set(BUILD_MENUS)
     else:
         replaced |= set(BUILD_MENUS)
     if not systems:
