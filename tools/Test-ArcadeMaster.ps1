@@ -102,6 +102,60 @@ foreach ($vf in Get-ChildItem -LiteralPath $lay -Filter 'gamelist.layout.xml' -R
 }
 Report 'views' $bad "$nViews game list views use only pictures and fonts that are in the repo"
 
+# ---- Help pages (Tools > Help, tools\lib\AmHelp.ps1) ----
+# The parser reads the sample pages in tools\tests\help-fixtures, picks topics by hardware and shrugs off a broken
+# file. The real pages in docs\wiki must keep the format: "# Title", "<!-- needs: x -->", 2-6 "## " sections of
+# at most 5 "- " bullets.
+$bad = @()
+try {
+  . (Join-Path $PSScriptRoot 'lib\AmHelp.ps1')
+  $fx = Join-Path $PSScriptRoot 'tests\help-fixtures'
+  $all = @(Get-AmHelpPages $fx)
+  $nFx = @(Get-ChildItem $fx -Filter 'Help-*.md' -File).Count
+  if ($all.Count -ne $nFx) { $bad += "fixtures: $($all.Count) of $nFx pages read" }
+  $ids = @($all | ForEach-Object { $_.id })
+  if ($ids[0] -ne 'Getting-Around') { $bad += "fixtures: the first topic is $($ids[0]), not Getting-Around" }
+  $race = @(Get-AmHelpTopics -Dir $fx -Have wheel | ForEach-Object { $_.id })
+  if ($race -notcontains 'Racing' -or $race -contains 'Light-Guns' -or $race -notcontains 'Getting-Unstuck') { $bad += "a wheel-only cabinet got: $($race -join ', ')" }
+  $gun = @(Get-AmHelpTopics -Dir $fx -Have lightgun | ForEach-Object { $_.id })
+  if ($gun -contains 'Racing' -or $gun -notcontains 'Light-Guns') { $bad += "a light-gun cabinet got: $($gun -join ', ')" }
+  if (@(Get-AmHelpTopics -Dir $fx -ShowAll).Count -ne $all.Count) { $bad += '-ShowAll does not list every page' }
+  $ga = $all | Where-Object { $_.id -eq 'Getting-Around' }
+  if ($ga.title -ne 'Getting Around' -or $ga.needs -ne 'any' -or @($ga.sections).Count -ne 3 -or $ga.sections[0].bullets[1] -notlike 'Button 1, START*') { $bad += 'Getting-Around was not read as written (title, needs, sections, **bold** removed)' }
+  # a page that breaks every rule: still read, capped at 6 sections of 5 bullets, the junk skipped
+  $tmp = Join-Path $env:TEMP ("am-helptest-{0}" -f [guid]::NewGuid().ToString('N').Substring(0, 8)); New-Item -ItemType Directory -Force $tmp | Out-Null
+  try {
+    $junk = @('', 'some text before the title', '# Broken *Page*', '<!-- needs: WHEEL -->', '<!-- a comment', 'over two lines -->', '```', '## not a section', '```', '- a bullet before any section', '| a | table |')
+    foreach ($n in 1..8) { $junk += "## Section $n"; foreach ($b in 1..7) { $junk += "- bullet $b of [section $n](http://x)" }; $junk += '  - nested'; $junk += '### deeper'; $junk += '- after deeper' }
+    [IO.File]::WriteAllLines((Join-Path $tmp 'Help-Broken.md'), [string[]]$junk)
+    [IO.File]::WriteAllBytes((Join-Path $tmp 'Help-Empty.md'), [byte[]]@())
+    [IO.File]::WriteAllBytes((Join-Path $tmp 'Help-Binary.md'), [byte[]](0..255))
+    $p = Read-AmHelpPage (Join-Path $tmp 'Help-Broken.md')
+    if (-not $p) { $bad += 'a broken page could not be read at all' }
+    else {
+      if ($p.title -ne 'Broken Page' -or $p.needs -ne 'wheel') { $bad += "broken page: title '$($p.title)', needs '$($p.needs)'" }
+      if (@($p.sections).Count -ne 6) { $bad += "broken page: $(@($p.sections).Count) sections, want 6" }
+      if (@($p.sections | Where-Object { @($_.bullets).Count -ne 5 }).Count) { $bad += 'broken page: a section does not have exactly 5 bullets' }
+      if ($p.sections[0].bullets[0] -ne 'bullet 1 of section 1') { $bad += "broken page: bullet read as '$($p.sections[0].bullets[0])'" }
+    }
+    $left = @(Get-AmHelpPages $tmp | ForEach-Object { $_.id })
+    if (($left -join ',') -ne 'Broken') { $bad += "pages from the broken folder: '$($left -join ',')' (an empty file must be left out, not stop the list)" }
+  } finally { Remove-Item $tmp -Recurse -Force -ErrorAction SilentlyContinue }
+  # the real pages (docs\wiki, written in their own pull requests)
+  $wiki = @(Get-ChildItem (Join-Path $repo 'docs\wiki') -Filter 'Help-*.md' -File -ErrorAction SilentlyContinue)
+  foreach ($f in $wiki) {
+    $ln = @([IO.File]::ReadAllLines($f.FullName) | ForEach-Object { $_.TrimStart([char]0xFEFF) })
+    $why = @()
+    if ($ln.Count -lt 2 -or $ln[0] -notmatch '^# \S') { $why += 'line 1 is not "# <Title>"' }
+    if ($ln.Count -lt 2 -or $ln[1] -notmatch "^<!-- needs: ($($script:AmHelpNeeds -join '|')) -->$") { $why += 'line 2 is not "<!-- needs: <capability> -->"' }
+    $secs = @($ln | Where-Object { $_ -match '^## ' }).Count
+    if ($secs -lt 2 -or $secs -gt 6) { $why += "$secs sections (2-6)" }
+    $run = 0; foreach ($l in $ln) { if ($l -match '^## ') { $run = 0 } elseif ($l -match '^- ') { $run++; if ($run -eq 6) { $why += 'a section has more than 5 bullets' } } }
+    if ($why) { $bad += "docs\wiki\$($f.Name): $($why -join '; ')" }
+  }
+} catch { $bad += "help check stopped: $($_.Exception.Message)" }
+Report 'help' $bad "Help parser reads $nFx sample pages, picks topics by hardware, survives a broken page$(if ($wiki.Count) { "; $($wiki.Count) docs\wiki pages keep the format" })"
+
 if ($Watchdog) {
   $t = Join-Path $env:TEMP ("am-selftest-{0}" -f [guid]::NewGuid().ToString('N').Substring(0, 8))
   $problems = @()

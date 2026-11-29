@@ -148,6 +148,7 @@ ArcadeMaster icon by the clock).
 | Entry | What it does |
 |---|---|
 | Cabinet Settings | Cabinet name and tagline, intro, which modes show, lists and views |
+| Help | How to play on this cabinet (see below) |
 | System Health | Checks the frontend, panel, art and emulators, and repairs what it can |
 | Menu Buttons | Which keys / buttons move through the menus |
 | Panel Test | Press each button: it shows which key it sends and lights it |
@@ -163,6 +164,16 @@ ArcadeMaster icon by the clock).
 | Graphics Driver | Checks and updates the graphics driver |
 | Emulator Updates | Looks for newer emulator versions |
 | Restart PC / Shut Down PC | |
+
+**Help** is for guests as much as for you. It shows a card for each topic, such as getting around, playing and leaving a
+game, and what to do when something is stuck. A cabinet only shows the topics for the controllers it has: no light-gun
+help on a racing cabinet, and no wheel help on a stand-up.
+- **Move:** stick, wheel, d-pad or arrow keys.
+- **Open a topic:** any button, Enter or tap. On a topic, left / right show the previous / next one.
+- **Back:** button 2, Esc, or a button press on a topic. **BACK** on the list, the **CLOSE HELP** card or the **CLOSE**
+  button closes Help, and so does F8 or 5 minutes without input.
+
+The topics are Markdown files in `docs\wiki` (`Help-<Topic>.md`), so they can be changed without touching code.
 
 ### 5.2 Your control panel (which key each button sends)
 
