@@ -15,6 +15,9 @@ What each emulator gets (only what is ArcadeMaster's own - a folder linked to an
                 mouse), the core's own gun device on the port the core offers it (read from the core: Zapper, Super
                 Scope, Menacer, Justifier, Virtua Gun ...), trigger / side button / start / coin, shader hotkeys off
   Daphne Singe  the American Laser Games list: -manymouse when there are two guns
+  RPCS3         ArcadeMaster's own (<root>\emulators\rpcs3): config\raw_mouse.yml, player n = gun n (the PS3 gun games
+                run with Move: Raw Mouse - Razing Storm, Time Crisis 4, DeadStorm Pirates)
+  Sinden        its software (Lightgun.exe: the border, the camera as a mouse) started when a Sinden is plugged in
   TeknoParrot   tools\Set-TeknoParrotControls.ps1 (its _autoGuns) - run after this
   python tools/Set-GunControls.py --retrofe D:/ArcadeMaster/frontend/CORE-am --manifest D:/ArcadeMaster/manifest [--dry-run]
 """
@@ -359,6 +362,82 @@ def set_retroarch(retrofe, manifest, guns, dry, notes):
     notes.append("RetroArch: %d gun game(s) on gun launchers%s" % (done, ("; not RetroArch or no gun in its core: " + ", ".join("%s %d" % kv for kv in sorted(skipped.items()))) if skipped else ""))
 
 
+# ---------------------------------------------------------------- RPCS3 (PS3 gun games: Razing Storm, Time Crisis 4, DeadStorm Pirates)
+def set_rpcs3(manifest, guns, dry, notes):
+    """config\\raw_mouse.yml of ArcadeMaster's own RPCS3: player n = gun n's device (its games use Move: Raw Mouse)"""
+    rp = os.path.join(os.path.dirname(os.path.normpath(manifest)), "emulators", "rpcs3")
+    if not os.path.exists(os.path.join(rp, "rpcs3.exe")):
+        return
+    lines = []
+    for n in range(1, 5):
+        g = next((x for x in guns if x["player"] == n), None)
+        lines += ["Player %d:" % n, "  Device: '%s'" % (g["raw_name"] if g else ""), "  Mouse Acceleration: 100",
+                  '  Button 1: "Button 1"', '  Button 2: "Button 2"', '  Button 3: "Button 3"',
+                  '  Button 4: "Button 4"', '  Button 5: "Button 5"']
+    p = os.path.join(rp, "config", "raw_mouse.yml")
+    if not dry:
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        open(p, "w", encoding="utf-8").write("\n".join(lines) + "\n")
+    notes.append("RPCS3: %d gun(s) as raw mice (PS Move)" % min(len(guns), 4))
+
+
+# ---------------------------------------------------------------- Supermodel (Model 3 gun games: The Lost World)
+def set_supermodel(manifest, guns, dry, notes):
+    """ArcadeMaster's gun copy of Supermodel (<root>\\emulators\\supermodel-guns, only the gun games use it - its
+    input settings are global): raw input, gun n = raw mouse n, trigger / off-screen shot, no crosshairs"""
+    ini = os.path.join(os.path.dirname(os.path.normpath(manifest)), "emulators", "supermodel-guns", "Config", "Supermodel.ini")
+    if not os.path.exists(ini):
+        return
+    t = open(ini, encoding="latin-1").read()
+    want = {"InputSystem": "rawinput", "Crosshairs": "0"}
+    for n, suffix in ((1, ""), (2, "2")):
+        g = next((x for x in guns if x["player"] == n), None)
+        m = "MOUSE%d" % (g["raw_index"] + 1) if g else None
+        for key, part in (("InputGunX", "XAXIS"), ("InputGunY", "YAXIS"), ("InputTrigger", "LEFT_BUTTON"),
+                          ("InputOffscreen", "RIGHT_BUTTON")):
+            want[key + suffix] = '"%s_%s"' % (m, part) if m else '"NONE"'
+    new = t
+    for k, v in want.items():
+        rx = re.compile(r"(?m)^%s\s*=.*$" % re.escape(k))
+        new = rx.sub("%s = %s" % (k, v), new) if rx.search(new) else re.sub(r"(?m)^(\[ Global \].*)$", lambda mm: mm.group(1) + "\n%s = %s" % (k, v), new, count=1)
+    if new != t and not dry:
+        backup_once(ini)
+        open(ini, "w", encoding="latin-1", newline="").write(new)
+    notes.append("Supermodel (gun games): raw input, %d gun(s)" % len(guns))
+
+
+# ---------------------------------------------------------------- Sinden: its own software draws the border and turns the camera into a mouse
+def start_sinden(manifest, guns, dry, notes):
+    if not any("sinden" in g["kind"].lower() for g in guns):
+        return
+    try:
+        running = "lightgun.exe" in subprocess.run(["tasklist", "/fi", "imagename eq Lightgun.exe"], capture_output=True,
+                                                   text=True).stdout.lower()
+    except OSError:
+        running = False
+    if running:
+        notes.append("Sinden: its software is running")
+        return
+    root = os.path.dirname(os.path.normpath(manifest))
+    cands = [os.path.join(root, "emulators", "Sinden", "Lightgun.exe")]
+    for drive in "CDEFGH":
+        for base in ("%s:\\" % drive, "%s:\\Program Files" % drive, "%s:\\Program Files (x86)" % drive, "%s:\\Emulators" % drive):
+            try:
+                for d in os.listdir(base):
+                    if "sinden" in d.lower():
+                        for sub in ("", "SindenLightgun", "Lightgun"):
+                            cands.append(os.path.join(base, d, sub, "Lightgun.exe"))
+            except OSError:
+                pass
+    exe = next((c for c in cands if os.path.exists(c)), None)
+    if not exe:
+        notes.append("Sinden: plugged in, but its software (Lightgun.exe) is not on this PC - put it in %s" % os.path.join(root, "emulators", "Sinden"))
+        return
+    if not dry:
+        subprocess.Popen([exe], cwd=os.path.dirname(exe), creationflags=0x00000008)   # DETACHED_PROCESS
+    notes.append("Sinden: started %s" % exe)
+
+
 # ---------------------------------------------------------------- Daphne Singe (American Laser Games)
 def set_singe(retrofe, guns, dry, notes):
     try:
@@ -403,6 +482,9 @@ def main():
     set_model2(a.retrofe, guns, a.dry_run, notes)
     set_retroarch(a.retrofe, a.manifest, guns, a.dry_run, notes)
     set_singe(a.retrofe, guns, a.dry_run, notes)
+    set_rpcs3(a.manifest, guns, a.dry_run, notes)
+    set_supermodel(a.manifest, guns, a.dry_run, notes)
+    start_sinden(a.manifest, guns, a.dry_run, notes)
     for n in notes:
         print("  " + n)
     print("guns: %d%s" % (len(guns), " (dry run)" if a.dry_run else ""))
