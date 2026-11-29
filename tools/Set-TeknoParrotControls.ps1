@@ -46,6 +46,14 @@ foreach ($p in $cfg._devices.PSObject.Properties) {
   if ($hit) { $t, $path = $hit -split '\|', 2; $dev[$p.Name] = @{ path = $path; type = $(if ($t -eq '0') { 'Mouse' } else { 'Keyboard' }) } }
   else { Write-Warning "$($p.Name) ($($p.Value)) is not connected - its buttons are left as they are" }
 }
+# the guns plugged in now (tools\Set-GunControls.py -> <manifest>\guns.json): gun1, gun2 ... are whatever guns these are
+# (AimTrak, GUN4IR, Sinden ...), by player, at their device path of this moment
+$gunsFile = Join-Path (Join-Path (Split-Path (Split-Path $RetroFE)) 'manifest') 'guns.json'
+if (Test-Path $gunsFile) {
+  foreach ($g in @((Get-Content $gunsFile -Raw | ConvertFrom-Json).guns)) {
+    if ($g.raw_name) { $dev["gun$($g.player)"] = @{ path = [string]$g.raw_name; type = 'Mouse' } }
+  }
+}
 
 function Set-Binding($x, $jb, $d, [string]$dn, [string]$what) {
   $ri = $jb.SelectSingleNode('RawInputButton')

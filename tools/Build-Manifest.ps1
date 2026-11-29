@@ -177,6 +177,9 @@ foreach ($col in Get-ChildItem (Join-Path $RetroFE 'collections') -Directory) {
     $item = $f.BaseName; $id = "$($col.Name):$item"
     $g = New-Game $id; $hg = $hyper[$item]
     if ($hg) { $g.title = $hg.description; $g.year = $hg.year; $g.genre = $hg.genre; $g.platform = $col.Name } else { $g.title = $item; $g.platform = $col.Name }
+    # the list's own controls field says Lightgun (MAME: Area 51, Beast Busters, CarnEvil ... whose genre is only
+    # "Shooter"): a gun game whatever its genre (James 2026-11-29: "map all games that are lightgun games")
+    if ($hg -and "$($hg.ctrltype)" -match '(?i)light ?gun') { $g.category = 'lightgun' }
     $si = $setInfo[$item]
     if ($si -and $si.title -and (-not $hg -or "$($hg.description)".Trim() -in '', 'NA', $item)) {
       # a clone carries its version in the name, so the menu tells "Scud Race (Australia, Twin/DX)" from "Scud Race"

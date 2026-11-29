@@ -100,6 +100,16 @@ if (-not $NoDeviceCheck) {
     # MAME, Supermodel (Model 3), Model 2 and Cemu store a device id or number too: follow it after a reboot / port change
     $emu = Invoke-Tool 'Repair-EmulatorDevices.ps1' @('-RetroFE', $Root, '-ManifestDir', $ManifestDir, '-ScanFile', (Join-Path $ManifestDir 'directinput-scan.txt'), '-Apply')
     if ($emu -match '(\d+) file\(s\) fixed') { Write-Log ("controllers renumbered - re-pointed $($Matches[1]) emulator file(s): " + (($emu -split "`r?`n" | Where-Object { $_ -match ' -> ' } | ForEach-Object { $_.Trim() }) -join '; ')) }
+    # light guns: MAME, Model 2, RetroArch's gun games, Daphne Singe and TeknoParrot follow the guns plugged in now (a gun
+    # on another USB port has a new device path and mouse number - tools\Set-GunControls.py)
+    if ($now.lightguns -gt 0) {
+      . (Join-Path $PSScriptRoot 'lib\AmPython.ps1'); $gunPy = Find-AmPython
+      if ($gunPy) {
+        $gc = & $gunPy (Join-Path $PSScriptRoot 'Set-GunControls.py') --retrofe $Root --manifest $ManifestDir 2>&1 | Out-String
+        Write-Log ('guns: ' + (($gc -split "`r?`n" | Where-Object { $_ -match '^\s+gun P' } | ForEach-Object { $_.Trim() }) -join '; '))
+        [void](Invoke-Tool 'Set-TeknoParrotControls.ps1' @('-RetroFE', $Root, '-Apply'))
+      }
+    }
     # hands-off emulator setup (James 2026-11-28): the same coin / start / test / service buttons in every emulator, and
     # the point fixes from catalog\emulator-fixes.json + the Supermodel template's extras, put back if an update or a fresh
     # copy lost them. Both change only what is wrong, skip a running emulator's files and write nothing when all is right.

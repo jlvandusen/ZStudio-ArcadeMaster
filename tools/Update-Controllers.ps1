@@ -28,6 +28,17 @@ $emu = Run 'Repair-EmulatorDevices.ps1' @('-RetroFE', $RetroFE, '-ManifestDir', 
 $notes = @()
 # which games now give a choice of controller (asked at game start)
 . (Join-Path $t 'lib\AmPython.ps1'); $py = Find-AmPython
+# light guns: every emulator follows the guns plugged in now - their kind, player and device path (a gun moved to
+# another USB port gets a new path and mouse number; tools\Set-GunControls.py, then TeknoParrot's gun games)
+if ($py) {
+  $gunsBefore = if (Test-Path (Join-Path $ManifestDir 'guns.json')) { (Get-Content (Join-Path $ManifestDir 'guns.json') -Raw) } else { '' }
+  $gc = & $py (Join-Path $t 'Set-GunControls.py') --retrofe $RetroFE --manifest $ManifestDir 2>&1 | Out-String
+  $gunsNow = if (Test-Path (Join-Path $ManifestDir 'guns.json')) { (Get-Content (Join-Path $ManifestDir 'guns.json') -Raw) } else { '' }
+  if ($gunsNow -ne $gunsBefore) {
+    [void](Run 'Set-TeknoParrotControls.ps1' @('-RetroFE', $RetroFE, '-Apply'))
+    $notes += "light guns set up again in every emulator ($(([regex]::Matches($gc, '(?m)^\s+gun P')).Count) gun(s))"
+  }
+}
 if ($py) { $ch = & $py (Join-Path $t 'New-ControllerChoices.py') --manifest $ManifestDir 2>&1 | Out-String; if ($ch -match 'on this cabinet: (\d+)') { $choiceGames = [int]$Matches[1] } }
 if ($ids -match 'APPLIED: (\d+)' -and [int]$Matches[1] -gt 0) { $notes += "re-pointed $($Matches[1]) game profile(s)" }
 if ($dol -match '->') { $notes += 'Dolphin updated' }

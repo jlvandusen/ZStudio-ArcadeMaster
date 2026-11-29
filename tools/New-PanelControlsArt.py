@@ -51,7 +51,7 @@ VIOLET, GREEN, RED, ORANGE = (123, 92, 255), (61, 220, 132), (255, 90, 90), (255
 TEXT, DIM, FAINT = (230, 233, 240), (154, 163, 178), (60, 66, 84)
 PLAYER = [(0xff, 0x3b, 0x3b), (0x2e, 0x8b, 0xff), (0x3d, 0xdc, 0x84), (0xff, 0xcc, 0x00)]
 BTN_COLORS = [MAGENTA, CYAN, AMBER, GREEN, VIOLET, ORANGE, (155, 231, 255), RED]
-CARD_VERSION = 16   # bump to force a re-render of every signature card (links follow: files are rewritten in place)
+CARD_VERSION = 18  # bump to force a re-render of every signature card (links follow: files are rewritten in place)
 
 LINK_MAX = 1000           # NTFS caps a file at 1023 names; leave headroom
 W, H, S = 1100, 300, 2   # card size, supersampling factor
@@ -725,6 +725,84 @@ def device_of(s: Sig):
     return None
 
 
+GUN_BUTTON = re.compile(r'(?i)^(player ?\d+ )?(gun )?')
+
+
+def gun_labels(root, col, item):
+    """what the gun's trigger and side button do in this game, from the live configuration: a TeknoParrot profile's
+    buttons bound to the gun's left / right mouse button ("Player 1 Gun Trigger" -> TRIGGER, "Reload" -> RELOAD).
+    Other emulators: shoot, and shoot off-screen to reload (tools/Set-GunControls.py binds it to the side button)."""
+    for tp in sorted(Path(root, 'emulators').glob('Teknoparrot*')):
+        f = tp / 'UserProfiles' / f'{item}.xml'
+        if not f.exists():
+            continue
+        try:
+            t = f.read_text(encoding='utf-8-sig', errors='replace')
+        except OSError:
+            continue
+        got = {}
+        for m in re.finditer(r'<JoystickButtons>(.*?)</JoystickButtons>', t, re.S):
+            b = m.group(1)
+            name = re.search(r'<ButtonName>(.*?)</ButtonName>', b)
+            mb = re.search(r'<MouseButton>(LeftButton|RightButton|MiddleButton)</MouseButton>', b)
+            pl1 = re.search(r'(?i)player ?1|^(?!.*player ?\d)', name.group(1) if name else '')
+            if name and mb and pl1 and mb.group(1) not in got:
+                lab = GUN_BUTTON.sub('', name.group(1)).strip() or name.group(1)
+                got[mb.group(1)] = 'SHOOT' if re.fullmatch(r'(?i)trigger|fire|shoot', lab) else lab
+        if got:
+            return tuple(x for x in (got.get('LeftButton', 'SHOOT'), got.get('RightButton'), got.get('MiddleButton')) if x)
+    return ('SHOOT', 'RELOAD (OFF-SCREEN)')
+
+
+def gun_sig(s, labels):
+    g = Sig.__new__(Sig)
+    for a_ in Sig.__slots__:
+        setattr(g, a_, getattr(s, a_) if s is not None else None)
+    g.players = max(1, (s.players if s is not None else 0) or 1)
+    g.alt, g.stick = False, None
+    g.extras = ('lightgun',)
+    g.labels = tuple(labels)
+    g.buttons = len(g.labels)
+    g.emu = g.emu or ''
+    g.leds = ()
+    g.roles = ()
+    g.pedals = tuple(s.pedals) if s is not None and s.pedals else ()
+    return g
+
+
+def draw_gun(c: Card, x0, y0, k=1.0, lit=(True, True)):
+    """a light gun seen from its left side, muzzle to the right (James 2026-11-29: "the controller images need to be
+    created and buttons like we did for the g29"): the trigger is control 1 (red), the side button above the grip
+    control 2 (blue), each numbered like the panel's buttons. Returns the two controls' centres."""
+    P = lambda pts: c.r(*[v for xy in pts for v in (x0 + xy[0] * k, y0 + xy[1] * k)])
+    body, edge, dark = (58, 64, 82), (110, 230, 160), (24, 26, 34)
+    # the barrel / slide: long, a step down to the muzzle, the rear sight
+    slide = [(10, 22), (150, 22), (158, 28), (196, 28), (200, 34), (200, 50), (158, 50), (150, 56), (10, 56), (4, 48), (4, 30)]
+    c.d.polygon(P(slide), fill=body + (255,), outline=edge + (220,), width=2 * S)
+    c.d.rectangle(P([(14, 14), (28, 22)]), fill=body + (255,), outline=edge + (220,), width=S)   # rear sight
+    c.d.rectangle(P([(186, 18), (194, 28)]), fill=body + (255,), outline=edge + (220,), width=S)  # front sight
+    c.d.rectangle(P([(198, 36), (206, 46)]), fill=dark + (255,))                                  # the muzzle's lens
+    for xx in range(40, 140, 12):                                                                  # slide grooves
+        c.d.line(P([(xx, 28), (xx + 6, 28)]), fill=(90, 98, 120, 255), width=2 * S)
+    # the grip, raked back like a pistol's, with its texture
+    grip = [(18, 56), (70, 56), (74, 66), (62, 160), (54, 168), (18, 168), (10, 160), (14, 70)]
+    c.d.polygon(P(grip), fill=body + (255,), outline=edge + (220,), width=2 * S)
+    for yy in range(84, 156, 10):
+        c.d.line(P([(22, yy), (58, yy - 4)]), fill=(76, 84, 104, 255), width=S)
+    # the trigger guard: a loop in front of the grip, the trigger inside it
+    c.d.line(P([(74, 66), (78, 94), (90, 104), (122, 104), (128, 94), (126, 56)]), fill=edge + (220,), width=3 * S, joint='curve')
+    c.d.line(P([(96, 58), (92, 74), (98, 88)]), fill=(200, 205, 215, 255), width=4 * S, joint='curve')
+    c.d.line(P([(14, 178), (60, 178)]), fill=(60, 64, 80, 255), width=2 * S)   # the cable out of the grip
+    trig, side = (100, 84), (40, 40)
+    for (cx, cy), col, n, on in ((trig, PLAYER[0], '1', lit[0]), (side, PLAYER[1], '2', lit[1])):
+        rr = 11
+        c.d.ellipse(P([(cx - rr, cy - rr), (cx + rr, cy + rr)]), fill=(col if on else FAINT) + (255,), outline=TEXT + (200,), width=2 * S)
+        if on:
+            c.g.ellipse(P([(cx - rr - 4, cy - rr - 4), (cx + rr + 4, cy + rr + 4)]), fill=col + (150,))
+        c.text((x0 + cx * k, y0 + cy * k), n, font('black', int(15 * k)), TEXT + (255,), 'mm')
+    return (x0 + trig[0] * k, y0 + trig[1] * k), (x0 + side[0] * k, y0 + side[1] * k)
+
+
 def render_card(sig: Sig, rows: int, cols: int) -> Image.Image:
     c = Card()
     # ---- left: one player's panel
@@ -763,20 +841,19 @@ def render_card(sig: Sig, rows: int, cols: int) -> Image.Image:
     elif 'lightgun' in sig.extras and not sig.stick:
         # a light-gun game (James 2026-11-27: "for light gun games would be cool to show them as the controller"): the
         # gun and what its buttons do, then the cabinet's pedals, the ones this game uses lit with what they do
-        c.d.ellipse(c.r(40, 56, 196, 212), fill=CARD + (255,), outline=GREEN + (160,), width=3 * S)
-        draw_icon(c, 'lightgun', 118, 134, GREEN, 50)
-        c.text((118, 236), PANEL.get('lightgun', {}).get('name', 'LIGHT GUN').upper(), font('black', 22), GREEN + (255,), 'mm',
-               glow=GREEN + (80,))
         names = list(sig.labels) or (['SHOOT'] if not sig.buttons else [])
+        draw_gun(c, 26, 58, 0.95, lit=(len(names) >= 1, len(names) >= 2))
+        c.text((128, 252), fit_label(c, PANEL.get('lightgun', {}).get('name', 'LIGHT GUN').upper(), 220, 18), font('black', 18),
+               GREEN + (255,), 'mm', glow=GREEN + (80,))
         for i, lab in enumerate(names[:3]):
-            what = ('TRIGGER', 'SIDE BUTTON', 'BUTTON 3')[i]
+            what = ('1  TRIGGER', '2  SIDE BUTTON', '3  BUTTON 3')[i]
             y = 74 + i * 44
-            c.text((222, y), what, font('semi', 18), DIM + (255,), 'lm')
-            c.text((222, y + 20), fit_label(c, lab.upper(), 300, 24), font('black', 24), TEXT + (255,), 'lm')
+            c.text((262, y), what, font('semi', 18), (PLAYER[i] if i < 2 else DIM) + (255,), 'lm')
+            c.text((262, y + 20), fit_label(c, lab.upper(), 270, 24), font('black', 24), TEXT + (255,), 'lm')
         if sig.pedals:
             for i in range(3):
                 lab = sig.pedals[i] if i < len(sig.pedals) else ''
-                cx = 262 + i * 98
+                cx = 300 + i * 88
                 col = AMBER if lab else FAINT
                 draw_icon(c, 'pedal', cx, 214, col, 22)
                 c.text((cx, 254), fit_label(c, (lab or '-').upper(), 92, 17), font('semi', 17), (TEXT if lab else DIM) + (255,), 'mm')
@@ -1204,6 +1281,16 @@ def main(argv=None):
         return 0
     global PANEL_HASH
     PANEL_HASH = load_panel(man, log)
+    # the gun card names the guns plugged in (tools/Set-GunControls.py -> guns.json): "ULTIMARC AIMTRAK x2"
+    try:
+        gl = json.loads((man / 'guns.json').read_text(encoding='utf-8')).get('guns', [])
+        if gl and not PANEL.get('lightgun', {}).get('name'):
+            kinds = sorted({g['kind'] for g in gl})
+            nm = ' + '.join(kinds) + (f' x{len(gl)}' if len(kinds) == 1 and len(gl) > 1 else '')
+            PANEL['lightgun'] = dict(PANEL.get('lightgun') or {}, name=nm)
+            PANEL_HASH += '-guns' + hashlib.sha1(nm.encode()).hexdigest()[:6]
+    except (OSError, ValueError):
+        pass
     p1 = PANEL['players'][0] if PANEL['players'] else {}
     if p1.get('rows') and p1.get('cols') and a.rows == 2 and a.cols == 3:    # no --rows/--cols given: the cabinet's P1 panel
         a.rows, a.cols = int(p1['rows']), int(p1['cols'])
@@ -1241,6 +1328,20 @@ def main(argv=None):
             for k in keys:
                 if k:
                     by_norm.setdefault(norm(k), sig)
+    # ---- light-gun games (games.json tag lightgun - tools/Build-Manifest.ps1): they all get the gun card
+    gun_items = set()
+    if gj.exists():
+        for g in json.loads(gj.read_text(encoding='utf-8-sig')).get('games', []):
+            if 'lightgun' not in (g.get('tags') or []):
+                continue
+            for s in g.get('sources') or []:
+                if s.get('collection') and s.get('item'):
+                    gun_items.add((s['collection'].lower(), s['item'].lower()))
+            for v in (g.get('variants') or {}).values():
+                rc = v.get('retrofeCollection')
+                for kk in (v.get('profile'), v.get('rom'), os.path.splitext(os.path.basename(v.get('file') or ''))[0]):
+                    if isinstance(rc, str) and kk:
+                        gun_items.add((rc.lower(), str(kk).lower()))
     # ---- data: hand-written controls for games no database knows (PC ports ...): "<collection>/<item>" -> controls
     overrides = {}
     for of in (Path(__file__).with_name('panel-controls-overrides.json'), man / 'panel-controls-overrides.json'):
@@ -1335,6 +1436,8 @@ def main(argv=None):
                     s = None
             if (s is None or not s.known()) and mt == 'mame' and k in mame:
                 s, src = sig_from_mame(mame[k]), 'mame'
+            if (scol.lower(), k) in gun_items:
+                s = gun_sig(s, gun_labels(root, scol, it))      # a light-gun game shows the gun, whatever else is known
             if s is None or not s.known():
                 unknown[col] = unknown.get(col, 0) + 1
                 ex = unknown_examples.setdefault(col, [])
