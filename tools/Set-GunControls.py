@@ -458,7 +458,17 @@ def set_singe(retrofe, guns, dry, notes):
         p = os.path.join(m.group(1), f)
         b = open(p, encoding="latin-1").read()
         b2 = b.replace(" -manymouse", "")
-        if len(guns) >= 2:
+        # only a Daphne that knows -manymouse (Hypseus Singe): Daphne 1.0.10 refuses to start with it ("Unknown command
+        # line parameter ... -manymouse"), which stopped every American Laser Games game (2P stand-up, 2026-11-29)
+        cd = re.search(r'(?im)^\s*cd\s+/d\s+"?([^"\r\n]+?)"?\s*$', b)
+        exe = os.path.join(cd.group(1), "daphne.exe") if cd else None
+        knows = False
+        if exe and os.path.exists(exe):
+            try:
+                knows = b"manymouse" in open(exe, "rb").read()
+            except OSError:
+                knows = False
+        if len(guns) >= 2 and knows:
             b2 = re.sub(r"(daphne\.exe singe vldp)", r"\1 -manymouse", b2)
         if b2 != b:
             n += 1
