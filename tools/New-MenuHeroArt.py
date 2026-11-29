@@ -378,7 +378,10 @@ def main():
             ranked = [c for _, c in sorted(((counts.get(c, 0), c) for c in colls), reverse=True)]
             bg = next((sysart(c, "fanart.jpg") for c in ranked if os.path.exists(sysart(c, "fanart.jpg"))), None)
             ch = None
-            own_cons = [(c, sysart(c, "device.png")) for c in colls if os.path.exists(sysart(c, "device.png"))][:6]
+            # the system's picture: its device photo, else its logo (a LaunchBox platform often has only a clear logo -
+            # New-SystemTiles.py copies it in)
+            pick = lambda c: next((sysart(c, f) for f in ("device.png", "device.jpg", "logo.png") if os.path.exists(sysart(c, f))), None)
+            own_cons = [(c, pick(c)) for c in colls if pick(c)][:6]
             cons = [pth for _, pth in own_cons]
         else:
             bg = find(bgdir, key, (".jpg", ".png"))

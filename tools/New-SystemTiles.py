@@ -83,6 +83,37 @@ def picture(themes, key):
     return None
 
 
+def launchbox_picture(manifest, cols, system):
+    """the platform's picture from a LaunchBox the game library imported (<manifest>\\library.json): its device photo,
+    else its clear logo - copied into the list's system_artwork (device.png / logo.png) so the menus' other art finds it"""
+    import shutil
+    try:
+        lbs = json.load(open(os.path.join(manifest, "library.json"), encoding="utf-8-sig")).get("launchbox", [])
+    except (OSError, ValueError):
+        return None
+    names = [re.sub(r"\s*\(More Games\)\s*$", "", system)]
+    mk = os.path.join(cols, system, "am-discovery.txt")
+    if os.path.exists(mk):
+        sysid = open(mk, encoding="utf-8").read().strip().replace("system=", "")
+        try:
+            cat = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "emulators", "catalog.json"), encoding="utf-8"))
+            names += cat["romFolders"].get(sysid, [])
+        except (OSError, ValueError, KeyError):
+            pass
+    for kind, own in (("Device", "device"), ("Clear Logo", "logo")):
+        for lb in lbs:
+            for n in names:
+                d = os.path.join(lb, "Images", "Platforms", n, kind)
+                fs = sorted(f for f in os.listdir(d) if f.lower().endswith((".png", ".jpg"))) if os.path.isdir(d) else []
+                if fs:
+                    dst = os.path.join(cols, system, "system_artwork", own + os.path.splitext(fs[0])[1].lower())
+                    if not os.path.exists(dst):
+                        os.makedirs(os.path.dirname(dst), exist_ok=True)
+                        shutil.copyfile(os.path.join(d, fs[0]), dst)
+                    return dst
+    return None
+
+
 def tile(name, games, pic, out):
     im = Image.new("RGBA", (W * S, H * S), (0, 0, 0, 0))
     glow = Image.new("RGBA", im.size, (0, 0, 0, 0))
@@ -140,6 +171,8 @@ def main():
                     if os.path.exists(p):
                         pic = p
                         break
+            if not pic:
+                pic = launchbox_picture(a.manifest, cols, system)
             if not pic:
                 missing += 1
             tile(re.sub(r"\s*\(RetroBat\)\s*$", "", system), counts.get(system.lower(), 0), pic, os.path.join(out, system + ".png"))

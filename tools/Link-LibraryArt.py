@@ -85,6 +85,12 @@ def main():
     log = None if a.dry_run else open(os.path.join(a.manifest, 'library-art.txt'), 'a', encoding='utf-8')
     for lst in sorted(os.listdir(cols)):
         roms = os.path.join(cols, lst, 'roms')
+        try:
+            lp = re.search(r'^\s*list\.path\s*=\s*(.+?)\s*$', open(os.path.join(cols, lst, 'settings.conf'), encoding='latin-1').read(), re.M)
+        except OSError:
+            continue                                   # not a list
+        if lp and os.path.isabs(lp.group(1)):
+            roms = lp.group(1)                         # a list made by an import reads the library by its list.path
         if not os.path.isdir(roms) or (want and lst.lower() not in want):
             continue
         real = os.path.realpath(roms)
