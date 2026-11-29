@@ -44,9 +44,10 @@ class ImportScreen : Form
         openFlag = manifestDir == null ? null : Path.Combine(manifestDir, "import-screen.open");
         Text = "ArcadeMaster - Import Games";
         FormBorderStyle = FormBorderStyle.None; StartPosition = FormStartPosition.Manual;
-        Bounds = Screen.PrimaryScreen.Bounds; TopMost = true; ShowInTaskbar = false; KeyPreview = true;
+        Bounds = PickScreen(manifestDir).Bounds; TopMost = true; ShowInTaskbar = false; KeyPreview = true;
         BackColor = Bg; DoubleBuffered = true;
         KeyDown += OnKey;
+        MouseUp += OnTap; MouseWheel += delegate (object s, MouseEventArgs e) { if (proc == null && !done) { MoveSel(e.Delta > 0 ? -3 : 3); Invalidate(); } };
         Shown += delegate { try { if (openFlag != null) File.WriteAllText(openFlag, DateTime.Now.ToString("s")); } catch { } Activate(); Focus(); };
         FormClosed += delegate {
             try { if (openFlag != null) File.Delete(openFlag); } catch { }
@@ -113,6 +114,51 @@ class ImportScreen : Form
             return parts.Count == 0 ? "empty" : string.Join("\n", parts);
         }
         catch (Exception e) { return "cannot read: " + e.Message; }
+    }
+
+    // ---------------------------------------------------------------- touch (pedestal, 2026-11-29: the 2P built the screen
+    // for the joystick; on a cabinet with a touch screen it opens THERE and every row and button can be tapped)
+    static Screen PickScreen(string manifestDir)
+    {
+        try
+        {
+            string cab = manifestDir == null ? null : Path.Combine(manifestDir, "cabinet.json");
+            if (cab != null && File.Exists(cab) && System.Text.RegularExpressions.Regex.IsMatch(File.ReadAllText(cab), "\"touchScreens\"\\s*:\\s*[1-9]"))
+                foreach (var s in Screen.AllScreens) if (!s.Primary) return s;   // the touch screen is the cabinet's second screen
+        }
+        catch { }
+        return Screen.PrimaryScreen;
+    }
+    Rectangle btnBack, btnPgUp, btnPgDn;
+    void OnTap(object s, MouseEventArgs e)
+    {
+        if (proc != null && !done) return;                    // an import cannot be stopped halfway
+        if (done) { Close(); return; }
+        var p = e.Location;
+        if (btnBack.Contains(p))
+        {
+            if (armed) armed = false; else if (here == null) { Close(); return; } else ShowFolder(Parent(here));
+        }
+        else if (btnPgUp.Contains(p)) MoveSel(-Math.Max(1, VisibleRows() - 1));
+        else if (btnPgDn.Contains(p)) MoveSel(Math.Max(1, VisibleRows() - 1));
+        else if (p.Y >= ListTop && p.X < (int)(ClientSize.Width * 0.56) + 70)
+        {
+            int i = top + (p.Y - ListTop) / RowH;
+            if (i >= 0 && i < rows.Count)
+            {
+                bool same = i == sel;
+                if (!same) { sel = i; armed = false; previewFor = -1; }
+                // a folder / drive / up opens at once; IMPORT arms on the first tap and starts on the second
+                Act();
+            }
+        }
+        Invalidate();
+    }
+    void DrawButton(Graphics g, Rectangle r, string text, Color c)
+    {
+        using (var b = new SolidBrush(Panel)) g.FillRectangle(b, r);
+        using (var pen = new Pen(c, 3)) g.DrawRectangle(pen, r);
+        using (var b = new SolidBrush(c)) g.DrawString(text, fRow, b, r, new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center });
     }
 
     // ---------------------------------------------------------------- keys
@@ -219,7 +265,7 @@ class ImportScreen : Form
         if (rows.Count == 0) using (var b = new SolidBrush(Dim)) g.DrawString("(nothing here)", fRow, b, pad, ListTop);
 
         // the right side: what the highlighted folder (or this folder, on IMPORT) holds
-        int px = pad + listW + 50, pw = W - px - pad;
+        int px = pad + listW + 140, pw = W - px - pad;      // clear of the page buttons
         if (rows.Count > 0)
         {
             var r = rows[sel];
@@ -231,7 +277,14 @@ class ImportScreen : Form
                 using (var b = new SolidBrush(Dim)) g.DrawString("Game packs go to their arcade lists or TeknoParrot; other folders by their system (the folder's name, e.g. snes, psx, Wii U). Then the menus, controls and names are rebuilt.",
                                                                   fHint, b, new RectangleF(px, H - 230, pw, 140));
         }
-        using (var b = new SolidBrush(Dim)) g.DrawString("JOYSTICK  move      BUTTON 1 / RIGHT  open      BACK / LEFT  up      ON A FOLDER: IMPORT THIS FOLDER, press twice", fHint, b, pad, H - 60);
+        // touch buttons: BACK top right, page up / down beside the list
+        btnBack = new Rectangle(W - pad - 260, 40, 260, 100);
+        btnPgUp = new Rectangle(pad + listW + 10, ListTop, 110, 110);
+        btnPgDn = new Rectangle(pad + listW + 10, ListTop + vis * RowH - 118, 110, 110);
+        DrawButton(g, btnBack, here == null ? "CLOSE" : "BACK", Hot);
+        if (top > 0) DrawButton(g, btnPgUp, "▲", Accent);
+        if (top + vis < rows.Count) DrawButton(g, btnPgDn, "▼", Accent);
+        using (var b = new SolidBrush(Dim)) g.DrawString("JOYSTICK or TOUCH  move / tap      BUTTON 1 / RIGHT  open      BACK / LEFT  up      IMPORT THIS FOLDER: press or tap twice", fHint, b, pad, H - 60);
     }
 
     void PaintRun(Graphics g, int W, int H, int pad)
@@ -246,6 +299,6 @@ class ImportScreen : Form
             using (var b = new SolidBrush(c)) g.DrawString(l, fMono, b, new RectangleF(pad, y, W - 2 * pad, lh), new StringFormat { Trimming = StringTrimming.EllipsisCharacter, FormatFlags = StringFormatFlags.NoWrap });
             y += lh;
         }
-        using (var b = new SolidBrush(Dim)) g.DrawString(done ? "Press any button to close - then restart the frontend to see the new games" : "Importing - this can take a while for big folders. It cannot be stopped halfway.", fHint, b, pad, H - 60);
+        using (var b = new SolidBrush(Dim)) g.DrawString(done ? "Press any button or tap to close - then restart the frontend to see the new games" : "Importing - this can take a while for big folders. It cannot be stopped halfway.", fHint, b, pad, H - 60);
     }
 }
