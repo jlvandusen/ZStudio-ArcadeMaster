@@ -2,7 +2,7 @@
 <!-- needs: any -->
 
 ## A game won't close
-- Hold the exit button for a few seconds.
+- Hold the exit (Esc) button for a few seconds.
 - Computer games need an extra long hold.
 - On a racing wheel, hold PS for 5 seconds.
 

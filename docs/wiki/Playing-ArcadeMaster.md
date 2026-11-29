@@ -29,8 +29,9 @@ filter bar.
 | Random game | COIN | 5 | Back |
 | Mark or unmark a favourite | button 7 | C | right stick click |
 | Favourites list | button 8 | V | left stick click |
-| Game options | | TAB | |
-| Search | the touch screen's SEARCH button | F3, or TAB > SEARCH ALL GAMES | |
+| Game options | the TAB button (most panels) | TAB | |
+| Search | TAB > SEARCH ALL GAMES, or the touch screen's SEARCH button | F3, or TAB > SEARCH ALL GAMES | |
+| Leave a game | hold the exit button (it sends Esc on every cabinet) | hold Esc | Back + Start |
 
 **Tools > Menu Buttons** shows this table for the cabinet you stand at, with its own button names. Racing wheels have
 their own layout: see [Racing and Linked Cabinets](Racing-and-Linked-Cabinets).
@@ -47,7 +48,7 @@ their own layout: see [Racing and Linked Cabinets](Racing-and-Linked-Cabinets).
 
 ## Leaving a game
 
-**Hold Esc, or your panel's exit button.** Computers such as the C64 and Amiga use Esc in their games, so for them you
+**Hold the exit button.** On every cabinet it sends Esc, so on a keyboard hold Esc. Computers such as the C64 and Amiga use Esc in their games, so for them you
 hold it a little longer. You return to the same game in the list.
 
 On a racing wheel, hold **PS** for 5 seconds (a card says "KEEP HOLDING TO EXIT" after 1 second), or press **L2 + R2**

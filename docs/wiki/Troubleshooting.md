@@ -7,7 +7,7 @@ Common problems on a cabinet and what to do about them. Players: see [Getting Un
 | Black screen after a game, Alt+Tab does nothing | The graphics driver is stuck. Press **Win+Ctrl+Shift+B** on the keyboard, or restart the PC. With the GPU Reset helper installed, the watchdog does this for you. |
 | A button does nothing in one system | **Tools > Panel Test** (does it send the key you expect?), then [Set Up This PC](Set-Up-This-PC) again. For one game: **TAB > MAP BUTTONS**. |
 | A game does not start | Its log: `manifest\ampanel.log` and `frontend\ArcadeMaster\log.txt`. Check the BIOS for that system in `bios`. |
-| A game will not close | Hold Esc (or the panel's exit button) longer: computers and PC games need a long hold. On a wheel, hold PS for 5 s or press L2 + R2. |
+| A game will not close | Hold the exit button (Esc on every cabinet) longer: computers and PC games need a long hold. On a wheel, hold PS for 5 s or press L2 + R2. |
 | The frontend closed by itself | F8 quits it. Check the log for "Exiting". |
 | Lights wrong or off | Tray > **Buttons...** to check the wiring; Tray > **Status** shows whether the LED boards were found; Tray > **Re-scan boards** after plugging one in. |
 | A controller stopped working after moving it to another USB port | **Tools > Repair Controller IDs**. |

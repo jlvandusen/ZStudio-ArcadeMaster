@@ -15,7 +15,7 @@ page lists them all.
 | Setting | What it does |
 |---|---|
 | CABINET TYPE | What this cabinet is. The boot intro, the menus and the theme per mode follow it. See [Cabinet Types](Cabinet-Types). |
-| CABINET LINK | While nobody is here, follow a similar cabinet: the same game selected, and join its game after a 10 s countdown (touch STAY HERE to cancel). See [Racing and Linked Cabinets](Racing-and-Linked-Cabinets). |
+| CABINET LINK | While nobody is here, follow a similar cabinet: the same game selected, and join its game after a 10 s countdown (touch STAY HERE to cancel). On in a new install. See [Racing and Linked Cabinets](Racing-and-Linked-Cabinets). |
 | FOLLOW THE HARDWARE | Wheel unplugged and a flight stick in? The cabinet becomes a flight cabinet. |
 | SHOW EVERY MODE | The main menu lists Racing / Flight / Light gun even when their controls are not plugged in. |
 
@@ -36,7 +36,7 @@ page lists them all.
 | GAME LIST VIEW | How the game lists look: DEFAULT, WALL, PITWALL, SPLIT or COCKPIT. See [Themes and Game List Views](Themes-and-Game-List-Views). |
 | SPECIAL-CONTROL REMINDERS | Banner for trackball, spinner, gun, wheel and 4-way games. |
 | RECORD GAME VIDEOS | A game without a preview video records 45 s of play the first time it runs, and that becomes its video. |
-| ATTRACT MODE | Idle time before the menus start browsing by themselves (off / 20 / 60 / 120 s). |
+| ATTRACT MODE | Idle time before the menus start browsing by themselves (off / 20 / 60 / 120 s). A new install starts at 20 s. |
 | ATTRACT MODE NEXT GAME | How long attract mode stays on each game. |
 | FORCE FEEDBACK IN MENUS | Centre spring, detent ticks and a thunk on select; released when a game starts. |
 | BASS SHAKERS / BASS SHAKER STRENGTH | Game sound to the shaker amplifier, and how hard they kick. |
