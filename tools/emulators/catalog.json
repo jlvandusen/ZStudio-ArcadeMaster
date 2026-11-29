@@ -16,7 +16,7 @@
     "citra":       { "exe": ["citra-qt.exe", "azahar.exe", "lime3ds-gui.exe"], "systems": ["3ds"] },
     "xemu":        { "exe": ["xemu.exe"], "systems": ["xbox"] },
     "xenia":       { "exe": ["xenia_canary.exe", "xenia.exe"], "systems": ["xbox360"] },
-    "flycast":     { "exe": ["flycast.exe"], "systems": ["dreamcast", "naomi", "atomiswave"] },
+    "flycast":     { "exe": ["flycast.exe"], "systems": ["dreamcast", "naomi", "atomiswave", "naomi2"] },
     "redream":     { "exe": ["redream.exe"], "systems": ["dreamcast"] },
     "demul":       { "exe": ["demul.exe"], "systems": ["naomi", "atomiswave", "dreamcast"] },
     "rpcs3":       { "exe": ["rpcs3.exe"], "systems": ["ps3"] },

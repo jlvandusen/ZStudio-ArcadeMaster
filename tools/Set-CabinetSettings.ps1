@@ -102,6 +102,10 @@ $S.gameListView = @{ group = 'MENUS'; label = 'GAME LIST VIEW'; detail = 'DEFAUL
 $S.controlHints = @{ group = 'MENUS'; label = 'SPECIAL-CONTROL REMINDERS'; detail = 'Banner for trackball, spinner, gun, wheel and 4-way games'; kind = 'switch'; default = $true
   get = { [bool](Read-AmUi $ManifestDir).controlHints }
   set = { param($on) 'layout updated' + (SetUi 'controlHints' $on) } }
+# a game with no menu video records one while it is played (tools\Record-GameClip.ps1, from the game hooks)
+$S.recordClips = @{ group = 'MENUS'; label = 'RECORD GAME VIDEOS'; detail = 'A game without a preview video records 45 s of play the first time it runs, and that becomes its video'; kind = 'switch'; default = $true
+  get = { [bool](Read-AmUi $ManifestDir).recordClips }
+  set = { param($on) $u = Read-AmUi $ManifestDir; $u.recordClips = [bool]$on; Write-AmUi $ManifestDir $u; '' } }
 $S.attractModeTime = @{ group = 'MENUS'; label = 'ATTRACT MODE'; detail = 'Idle time before the menus start browsing by themselves'; kind = 'cycle'; presets = @(0, 20, 60, 120); default = 20
   get = { $v = Conf 'attractModeTime'; if ($v -match '^\d+$') { [int]$v } else { 0 } }
   show = { param($v) Seconds $v }

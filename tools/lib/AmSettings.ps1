@@ -84,7 +84,7 @@ function Set-AmJsonNumber([string]$File, [string]$Key, [double]$Value) {
 }
 
 # ---- manifest\ui.json: what the ArcadeMaster layout shows, applied by tools\Set-LayoutUi.ps1
-$script:AmUiDefaults = [ordered]@{ story = $true; controlHints = $true; menuSounds = $true; videoVolume = 100; streamDeck = $true }
+$script:AmUiDefaults = [ordered]@{ story = $true; controlHints = $true; menuSounds = $true; videoVolume = 100; streamDeck = $true; recordClips = $true }
 function Read-AmUi([string]$ManifestDir) {
   $u = [ordered]@{}; foreach ($k in $script:AmUiDefaults.Keys) { $u[$k] = $script:AmUiDefaults[$k] }
   $f = Join-Path $ManifestDir 'ui.json'
