@@ -12,6 +12,7 @@
     { "emulator": "sinclair zx spectrum", "hold": 1500 },
     { "emulator": "pc gamer", "hold": 1500, "_why": "PC games use Esc for their own menus" },
     { "emulator": "PC Games", "hold": 1500, "_why": "RACE / DRIVE builds name the PC launcher PC Games: PC games use Esc for their own menus (GRID, Batman) - hold Esc to end" },
+    {"exe": "odin", "close": "close", "grace": 0, "_why": "Odin (Hikaru / Gaelco): Esc opens its menu, so the window is closed at once"},
     { "exe": "mame64", "close": "self", "grace": 2500 },
     { "exe": "mame", "close": "self", "grace": 2500 },
     { "exe": "mameNEW64", "close": "self", "grace": 2500 },

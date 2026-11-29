@@ -67,7 +67,7 @@
       "version": { "fileVersion": true },
       "latest": { "github": "Tovarichtch/Odin" }, "asset": "^odin-v[0-9.]+-windows-x86_64\\.zip$",
       "action": "update", "keep": ["odin.ini", "saves", "states", "artwork", "cache", "portable.txt"],
-      "install": { "folder": "odin", "portable": ["portable.txt"], "needs": "the MAME sets hikaru and mie beside the Hikaru games; tools/Import-ArcadePacks.py points its games at it" },
+      "install": { "folder": "odin", "portable": ["portable.txt"], "needs": "the MAME sets hikaru and mie beside the Hikaru games; tools/Import-GamePacks.py points its games at it" },
       "note": "Batocera 44's emulator for Sega Hikaru and Gaelco games. Settings, saves and states are kept." }
   ]
 }

@@ -1150,7 +1150,14 @@ class Emulators:
                 if p.parent.parts[:1] and p.parent.parts[0].lower() == 'collections':
                     label, kind = 'PC', 'pc'
                 else:
-                    label = folder or ln
+                    # what cmd runs, not cmd's own folder: "cmd /C am-wiiu.bat" said RUNS ON System32 (2P stand-up
+                    # 2026-11-29). The first path in its arguments: its folder (cemu-am), else its name; else the launcher
+                    m = re.search(r'([A-Za-z]:\\[^"]+?\.(?:bat|cmd|exe|ps1))', args) or re.search(r'"?([^"\s]+\.(?:bat|cmd|exe|ps1))', args)
+                    if m:
+                        q = Path(m.group(1).replace('/', '\\'))
+                        label = q.parent.name if q.parent.name and q.parent.name.lower() not in ('system32', 'windows') else q.stem
+                    else:
+                        label = ln if folder.lower() == 'system32' else (folder or ln)
             else:
                 label = f'{folder} · {p.name}' if folder and folder.lower() != stem else p.name
         self.cols[col] = (label, kind, base, conf)
