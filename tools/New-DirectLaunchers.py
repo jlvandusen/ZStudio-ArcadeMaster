@@ -58,7 +58,8 @@ STANDALONE = {
     "wiiu": [("cemu", "Cemu.exe", '-f -g "{rom}"')],
     "switch": [("yuzu", "yuzu.exe", '-f -g "{rom}"'), ("yuzu", "suyu.exe", '-f -g "{rom}"'), ("ryujinx", "Ryujinx.exe", '--fullscreen "{rom}"')],
     "xbox": [("xemu", "xemu.exe", '-full-screen -dvd_path "{rom}"')],
-    "xbox360": [("xenia", "xenia_canary.exe", '--fullscreen "{rom}"'), ("xenia", "xenia.exe", '--fullscreen "{rom}"')],
+    # Xbox 360: Xenia-Edge first (Batocera 44's pick, Update-Emulators -Update xenia), then Canary, then the old Xenia
+    "xbox360": [("xenia", "xenia_edge.exe", '--fullscreen "{rom}"'), ("xenia", "xenia_canary.exe", '--fullscreen "{rom}"'), ("xenia", "xenia.exe", '--fullscreen "{rom}"')],
     "dreamcast": [("flycast", "flycast.exe", '-config window:fullscreen=yes "{rom}"')],
     "naomi": [("flycast", "flycast.exe", '-config window:fullscreen=yes "{rom}"')],
     "atomiswave": [("flycast", "flycast.exe", '-config window:fullscreen=yes "{rom}"')],

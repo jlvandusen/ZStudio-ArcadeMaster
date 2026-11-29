@@ -12,6 +12,10 @@
                   panel's keys in every emulator (Set-EmulatorPanelKeys.py)
   4. links        Move-OffRetroBat.py: folder links in ArcadeMaster's tree to the emulators, BIOS, saves and game
                   folders another frontend owns; that frontend keeps working (-Move: move them in instead)
+  4a. emulators   Update-Emulators.ps1 -All: every emulator in catalog\emulators.json this PC lacks (xemu, Xenia-Edge,
+                  Flycast, PCSX2, RPCS3, MAME ...) downloaded into <root>\emulators, the safe ones updated
+      bios        Set-EmulatorBios.ps1: each emulator's BIOS / firmware from the one <root>\bios (linked, not copied);
+                  then discovery and the launchers again, so the lists use the new emulators
   5. content      Update-CabinetContent.ps1 -Force: stories, art, tiles, hero menus, controls cards, search index;
                   New-LedColorsAuto.py: the button lights
   6. check        Test-ArcadeMaster.ps1 -Cabinet
@@ -29,7 +33,8 @@ param(
   [switch]$SkipDiscovery,            # reuse discovery.json (a full scan takes minutes)
   [string]$ImportFolder,             # take in this folder first (tools/Import-Folder.py: an emulator, a system's games, or many)
   [string]$ImportSystem,             # the system the folder's games are for, when its name does not say
-  [string]$Library                   # the game library's folder (kept in <manifest>\library.json; default <root>\library\roms)
+  [string]$Library,                  # the game library's folder (kept in <manifest>\library.json; default <root>\library\roms)
+  [switch]$NoEmulatorDownloads       # step 4a: do not download / update emulators (offline, or a metered link)
 )
 $ErrorActionPreference = 'Stop'
 $tools = $PSScriptRoot
@@ -133,6 +138,22 @@ if ($RetroBat) {
   $mv = @((Join-Path $tools 'Move-OffRetroBat.py'), '--retrobat', $RetroBat, '--dest', $root, '--retrofe', $RetroFE, '--manifest', $ManifestDir, '--mode', $(if ($Move) { 'move' } else { 'link' }))
   if ($Apply) { $mv += '--apply' }
   Step $(if ($Move) { 'moves' } else { 'links' }) $py $mv
+}
+# 4a. emulators + BIOS (James 2026-11-29: "How do we automate and centralize this like a first time install?"): every
+# emulator in catalog\emulators.json that this PC lacks is downloaded (official release, checksum checked) into the ONE
+# central <root>\emulators, the safe ones are updated, and each gets its BIOS / firmware from the ONE central <root>\bios.
+# Then discovery and the launchers run again so the lists use them. -NoEmulatorDownloads skips the downloads.
+if ($Apply -and -not $NoEmulatorDownloads) {
+  New-Item -ItemType Directory -Force (Join-Path $root 'emulators') | Out-Null
+  Step 'emulators' 'powershell' @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $tools 'Update-Emulators.ps1'), '-RetroFE', $RetroFE, '-ManifestDir', $ManifestDir, '-DownloadDir', (Join-Path $root '_downloads\emulators'), '-All')
+} elseif (-not $Apply) {
+  Step 'emulators' 'powershell' @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $tools 'Update-Emulators.ps1'), '-RetroFE', $RetroFE, '-ManifestDir', $ManifestDir)
+}
+$bv = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $tools 'Set-EmulatorBios.ps1'), '-Root', $root); if ($Apply) { $bv += '-Apply' }
+Step 'bios' 'powershell' $bv
+if ($Apply -and -not $NoEmulatorDownloads) {
+  Step 'discovery (new emulators)' $py @((Join-Path $tools 'Find-Emulators.py'), '--manifest', $ManifestDir)
+  Step 'launchers (new emulators)' $py @((Join-Path $tools 'New-DirectLaunchers.py'), '--retrofe', $RetroFE, '--manifest', $ManifestDir)
 }
 # 4b. the panel's keys in every emulator: after the links, because on a fresh install <root>\emulators only exists now
 if ($Apply -and (Test-Path (Join-Path $root 'emulators'))) {

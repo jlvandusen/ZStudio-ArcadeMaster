@@ -21,18 +21,28 @@ param(
   [string]$ManifestDir = 'D:\ArcadeMaster\manifest',
   [string]$Update,
   [string]$DownloadDir = 'D:\ArcadeMaster\_downloads\emulators',
-  [string]$Catalog
+  [string]$Catalog,
+  # the central emulators folder (<ArcadeMaster>\emulators, next to the manifest): what the lists' direct launchers,
+  # Configure-Emulators and Set-EmulatorPanelKeys use. Checked as well as <RetroFE>\emulators, and new installs go there.
+  [string]$EmulatorsDir,
+  [switch]$All                                # install every missing catalog emulator and update the safe ones (first install)
 )
 $ErrorActionPreference = 'Stop'
 if (-not $Catalog) { $Catalog = Join-Path (Split-Path $PSScriptRoot) 'catalog\emulators.json' }
 $cat = (Get-Content -LiteralPath $Catalog -Raw | ConvertFrom-Json).emulators
-$emuRoot = Join-Path $RetroFE 'emulators'
+if (-not $EmulatorsDir) { $EmulatorsDir = Join-Path (Split-Path $ManifestDir) 'emulators' }
+$roots = @(@($EmulatorsDir, (Join-Path $RetroFE 'emulators')) | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -Unique)
+$emuRoot = if (Test-Path -LiteralPath $EmulatorsDir) { $EmulatorsDir } else { Join-Path $RetroFE 'emulators' }   # where installs go
 $ua = 'ArcadeMaster-cabinet'
 $dry = $env:AM_SYSTEM_DRYRUN -eq '1'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
 function Get-Json([string]$url) {
   $h = @{ 'User-Agent' = $ua; Accept = 'application/vnd.github+json' }
+  # GitHub allows 60 anonymous API calls an hour: a check plus a few installs ran out (403, 2026-11-29). A token in
+  # GITHUB_TOKEN / GH_TOKEN raises that; without one it works as before.
+  $tok = @($env:GITHUB_TOKEN, $env:GH_TOKEN) | Where-Object { $_ } | Select-Object -First 1
+  if ($tok -and $url -like 'https://api.github.com/*') { $h['Authorization'] = "Bearer $tok" }
   Invoke-RestMethod -Uri $url -Headers $h -TimeoutSec 20
 }
 function Get-Installed($e, [string]$dir) {
@@ -67,7 +77,7 @@ function Get-Norm([string]$v) { (($v -replace '^v', '') -replace '-git-[0-9a-f]+
 # ---- check
 $rows = @()
 foreach ($e in $cat) {
-  $dirs = @(Get-ChildItem -LiteralPath $emuRoot -Directory -ErrorAction SilentlyContinue | Where-Object { $_.Name -match $e.folder -and (Test-Path -LiteralPath (Join-Path $_.FullName $e.exe)) })
+  $dirs = @(foreach ($root in $roots) { Get-ChildItem -LiteralPath $root -Directory -ErrorAction SilentlyContinue | Where-Object { $_.Name -match $e.folder -and (Test-Path -LiteralPath (Join-Path $_.FullName $e.exe)) } })
   foreach ($d in $dirs) {
     $inst = Get-Installed $e $d.FullName
     $lat = $null; $err = $null
@@ -84,6 +94,28 @@ New-Item -ItemType Directory -Force $ManifestDir | Out-Null
 $out = @{ checked = (Get-Date -Format s); emulators = $rows }
 [IO.File]::WriteAllText((Join-Path $ManifestDir 'emulator-versions.json'), ($out | ConvertTo-Json -Depth 5), (New-Object Text.UTF8Encoding($false)))
 
+if ($All) {
+  # first install / Set up this PC: every catalog emulator that is missing gets installed, every one that can be updated
+  # safely gets updated - one at a time, each with its own checks (a failure is reported and the others go on)
+  $ids = @()
+  foreach ($e in $cat) {
+    $have = @($rows | Where-Object { $_.id -eq $e.id })
+    if ($e.install -and -not @($have | Where-Object { $_.installed })) { $ids += $e.id; continue }
+    if ($e.install -and $e.action -ne 'update') {
+      $lat = $null; try { $lat = Get-Latest $e } catch { }
+      $f = if ($lat) { $e.install.folder -replace '\{tag\}', ([string]$lat.tag -replace '[^\w.\-]', '') -replace '\{v\}', ([string]$lat.version -replace '[^\w.\-]', '') }
+      if ($f -and -not (Test-Path -LiteralPath (Join-Path (Join-Path $emuRoot $f) $e.exe))) { $ids += $e.id }
+      continue
+    }
+    if ($e.action -eq 'update' -and @($have | Where-Object { $_.status -eq 'newer' })) { $ids += $e.id }
+  }
+  if (-not $ids) { Write-Host 'emulators: every catalog emulator is installed and up to date'; return }
+  foreach ($id in $ids) {
+    Write-Host "--- $id"
+    try { & $PSCommandPath -RetroFE $RetroFE -ManifestDir $ManifestDir -DownloadDir $DownloadDir -EmulatorsDir $EmulatorsDir -Update $id } catch { Write-Host "  $id failed: $($_.Exception.Message)" }
+  }
+  return
+}
 if (-not $Update) {
   foreach ($r in $rows) {
     $what = switch ($r.status) {
