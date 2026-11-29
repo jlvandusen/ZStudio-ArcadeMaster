@@ -147,15 +147,19 @@ foreach ($g in $todo) {
   # never Windows' own folder: a cmd.exe launcher's folder is System32, and a new Windows program there is not the game's
   $win = $env:WINDIR.TrimEnd('\').ToLower() + '\'
   $roots = @($amRoot, $RetroFE, (Split-Path $exe)) | Where-Object { $_ } | ForEach-Object { $_.TrimEnd('\').ToLower() + '\' } | Where-Object { -not $_.StartsWith($win) }
-  # then whatever started while this game ran (an emulator a .bat started and let go of - Daphne lives on F:\Emulators),
-  # except Windows' own programs and ArcadeMaster's helpers
+  # then what this game started and left behind (an emulator a .bat started and let go of - Daphne lives on
+  # F:\Emulators): a program from ArcadeMaster's folders, or one that started during the game AND has a window of its
+  # own. Never a windowless tool (it closed the grep / timeout of a session working beside it, 2026-11-29), never
+  # Windows' own programs, Git, Python or ArcadeMaster's helpers.
   foreach ($p in Get-Process -ErrorAction SilentlyContinue) {
     if ($before.ContainsKey($p.Id) -or $p.Id -eq $PID -or ($ff -and $p.Id -eq $ff.Id)) { continue }
     $pp = $null; try { $pp = $p.Path } catch { }
-    if (-not $pp -or $p.ProcessName -match '^(retrofe|AmPanel|ArcadeMaster|LEDBlinky|powershell|pwsh|python|conhost|ffmpeg|explorer|Code|claude|node|git)$') { continue }
+    if (-not $pp -or $p.ProcessName -match '^(retrofe|AmPanel|ArcadeMaster|LEDBlinky|powershell|pwsh|python|pythonw|conhost|ffmpeg|explorer|Code|claude|node|git|bash|sh)$') { continue }
+    $pl = $pp.ToLower()
+    if ($pl.StartsWith($win) -or $pl -match '\\git\\|\\python\d*\\|\\nodejs\\|\\microsoft vs code\\') { continue }
     $st = $null; try { $st = $p.StartTime } catch { }
-    $ours = @($roots | Where-Object { $pp.ToLower().StartsWith($_) }).Count -gt 0
-    $during = $st -and $st -ge $start -and -not $pp.ToLower().StartsWith($win)
+    $ours = @($roots | Where-Object { $pl.StartsWith($_) }).Count -gt 0
+    $during = $st -and $st -ge $start -and $p.MainWindowHandle -ne [IntPtr]::Zero
     if ($ours -or $during) { try { Stop-Process -Id $p.Id -Force; Say ("    closed {0}" -f $p.ProcessName) } catch { } }
   }
   $took = ((Get-Date) - $start).TotalSeconds
