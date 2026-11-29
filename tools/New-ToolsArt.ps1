@@ -46,6 +46,7 @@ $meta = @{
   PanelTest          = @{ icon = 'buttons'; color = 'ff2fa0'; what = 'Press every button, move every stick, spin the dial: each control lights up on screen with its name and the key it sends.' }
   DetectControllers  = @{ icon = 'detect'; color = '2ec8ff'; what = 'See everything plugged in: wheel, pedals, handbrake, pads, guns, trackball, screens.' }
   RepairIds          = @{ icon = 'repair'; color = '2ec8ff'; what = 'Controller moved to another USB port? Re-point every game to the controllers plugged in now.' }
+  RecordVideos       = @{ icon = 'rebuild'; color = 'ff2fa0'; what = 'Games without a menu video: ArcadeDB''s video first, else the game is started, its attract mode recorded and the game closed. 10 games a run.' }
   ImportGames        = @{ icon = 'rebuild'; color = '3ddc84'; what = 'Pick a folder with the joystick and import its games: game packs, a system''s games, PC arcade games. Menus, controls and names follow.' }
   RebuildMenus       = @{ icon = 'rebuild'; color = 'ffb000'; what = 'Rescan the game library and rebuild the Racing, Flight and Arcade menus for this cabinet.' }
   ToggleFfb          = @{ icon = 'ffb'; color = 'ff2fa0'; what = 'Centre spring, detent ticks and a thunk on select while you browse. Released when a game starts.'; toggle = 'ffb' }

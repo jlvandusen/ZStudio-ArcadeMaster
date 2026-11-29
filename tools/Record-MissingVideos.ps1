@@ -1,0 +1,144 @@
+<#
+.SYNOPSIS
+  Fills the menu videos that are still missing, by itself (James 2026-11-29: "you visit the game then load it recording
+  the attract playing and then close it in 2mins ... that would be a way to auto update them all"). For each game of the
+  game lists that has no video (medium_artwork\video or am_video):
+    1. an arcade game (its item is a MAME set name) first gets ArcadeDB's gameplay video (tools\Get-ArcadeDbArt.py)
+    2. otherwise the game is started exactly as the frontend starts it (the list's launcher, or the game's own one in
+       collections\<list>\launchers\<item>.conf; the same %ITEM_...% values), left to load (-LoadSec), its attract mode
+       recorded (-RecordSec, the main screen, like tools\Record-GameClip.ps1), then closed - all inside -MaxSec
+    3. the clip is kept as video\<item>.mp4 and am_video\<item>.mp4 (one file, two names), and listed in
+       <manifest>\clips-recorded.txt
+  Closing: WM_CLOSE to the game's windows, then the process tree it started, then any program that started meanwhile
+  from ArcadeMaster's own folders (an emulator that detached from its launcher). Nothing else is touched.
+  Run it when nobody is playing: the games take the main screen while they record. -Max limits a run; the next run goes
+  on with the games still missing. A run is logged in <manifest>\record-missing-videos.log.
+.EXAMPLE
+  tools\Record-MissingVideos.ps1 -RetroFE D:\ArcadeMaster\frontend\CORE-am -ManifestDir D:\ArcadeMaster\manifest -WhatIf
+  tools\Record-MissingVideos.ps1 -RetroFE ... -ManifestDir ... -Lists 'More Arcade Boards','Naomi' -Max 10
+#>
+param(
+  [Parameter(Mandatory)][string]$RetroFE,
+  [Parameter(Mandatory)][string]$ManifestDir,
+  [string[]]$Lists,                  # default: every game list (not menus, not the merged Racing / Arcade ... views, not Tools)
+  [int]$Max = 10,
+  [int]$LoadSec = 35,
+  [int]$RecordSec = 45,
+  [int]$MaxSec = 120,
+  [switch]$NoArcadeDb,
+  [switch]$WhatIf
+)
+$ErrorActionPreference = 'Stop'
+$t = $PSScriptRoot
+$cols = Join-Path $RetroFE 'collections'
+$log = Join-Path $ManifestDir 'record-missing-videos.log'
+function Say([string]$m) { Write-Host $m; try { Add-Content $log ("[{0:yyyy-MM-dd HH:mm:ss}] {1}" -f (Get-Date), $m) -Encoding UTF8 } catch { } }
+function Conf([string]$file) { $h = @{}; if (Test-Path -LiteralPath $file) { foreach ($l in Get-Content -LiteralPath $file) { if ($l -match '^\s*([^#=]+?)\s*=\s*(.*)$') { $h[$Matches[1].Trim()] = $Matches[2].Trim() } } }; $h }
+. (Join-Path $t 'lib\AmPython.ps1'); $py = Find-AmPython
+$ffmpeg = @('D:\ArcadeMaster\_tools\ffmpeg\ffmpeg.exe', (Get-Command ffmpeg -ErrorAction SilentlyContinue).Source) +
+  @(Get-ChildItem "$env:LOCALAPPDATA\Microsoft\WinGet\Packages\*FFmpeg*\*\bin\ffmpeg.exe" -ErrorAction SilentlyContinue | ForEach-Object FullName) |
+  Where-Object { $_ -and (Test-Path $_) } | Select-Object -First 1
+if (-not $ffmpeg -and -not $WhatIf) { Say 'ERROR no ffmpeg - nothing can be recorded'; exit 1 }
+$amRoot = Split-Path $ManifestDir
+
+# ---------------------------------------------------------------- which games
+if (-not $Lists) {
+  $Lists = @(Get-ChildItem $cols -Directory | Where-Object {
+    $n = $_.Name
+    (Test-Path (Join-Path $_.FullName 'settings.conf')) -and -not (Test-Path (Join-Path $_.FullName 'menu.txt')) -and
+    -not (Get-ChildItem $_.FullName -Filter '*.sub' -File -ErrorAction SilentlyContinue | Select-Object -First 1) -and
+    $n -notmatch '^(Main|Tools|SETTINGS.*|Recently Played|zzzShutdown)$' -and $n -notmatch '\.am-bak'
+  } | ForEach-Object Name)
+}
+$todo = [System.Collections.Generic.List[object]]::new()
+foreach ($l in $Lists) {
+  $dir = Join-Path $cols $l; $c = Conf (Join-Path $dir 'settings.conf')
+  $lp = $c['list.path']; $listDir = if (-not $lp) { Join-Path $dir 'roms' } elseif ([IO.Path]::IsPathRooted($lp)) { $lp } else { Join-Path $RetroFE $lp }
+  $exts = @(("$($c['list.extensions'])" -split ',') | ForEach-Object { $_.Trim().TrimStart('.').ToLower() } | Where-Object { $_ })
+  $inc = Join-Path $dir 'include.txt'; $exc = Join-Path $dir 'exclude.txt'
+  $excl = if (Test-Path $exc) { @(Get-Content $exc | ForEach-Object { $_.Trim() }) } else { @() }
+  $files = @{}
+  foreach ($f in Get-ChildItem -LiteralPath $listDir -File -ErrorAction SilentlyContinue) { if (-not $exts.Count -or $exts -contains $f.Extension.TrimStart('.').ToLower()) { if (-not $files.ContainsKey($f.BaseName)) { $files[$f.BaseName] = $f.FullName } } }
+  $items = if (Test-Path $inc) { @(Get-Content $inc | ForEach-Object { $_.Trim() } | Where-Object { $_ }) } else { @($files.Keys | Sort-Object) }
+  foreach ($it in $items) {
+    if ($excl -contains $it) { continue }
+    $has = $false
+    foreach ($k in 'video', 'am_video') { if (Get-ChildItem -LiteralPath (Join-Path $dir "medium_artwork\$k") -Filter "$it.*" -File -ErrorAction SilentlyContinue | Select-Object -First 1) { $has = $true; break } }
+    if ($has) { continue }
+    $own = Join-Path $dir "launchers\$it.conf"
+    $ln = if (Test-Path -LiteralPath $own) { (Get-Content -LiteralPath $own | Where-Object { $_.Trim() } | Select-Object -First 1).Trim() } else { ("$($c['launcher'])").Replace('%ITEM_COLLECTION_NAME%', $l) }
+    $path = if ($files.ContainsKey($it)) { $files[$it] } else { Join-Path $listDir $it }
+    $todo.Add([pscustomobject]@{ List = $l; Item = $it; Launcher = $ln; Path = $path; Dir = $dir })
+  }
+}
+Say ("=== {0} game(s) without a video in {1} list(s); this run: up to {2}{3}" -f $todo.Count, $Lists.Count, $Max, $(if ($WhatIf) { ' - what it would do, nothing runs' } else { '' }))
+
+# ---------------------------------------------------------------- one game
+function Expand([string]$s, $g) {
+  $s.Replace('%ITEM_FILEPATH%', $g.Path).Replace('%ITEM_NAME%', $g.Item).Replace('%ITEM_FILENAME%', [IO.Path]::GetFileName($g.Path)).
+    Replace('%ITEM_DIRECTORY%', [IO.Path]::GetDirectoryName($g.Path)).Replace('%ITEM_COLLECTION_NAME%', $g.List).Replace('%RETROFE_PATH%', $RetroFE).
+    Replace('%COLLECTION_PATH%', $g.Dir).Replace('%CMD%', $env:COMSPEC)
+}
+$done = 0; $recorded = 0; $fromDb = 0
+foreach ($g in $todo) {
+  if ($done -ge $Max) { break }
+  $done++
+  # 1. ArcadeDB
+  if (-not $NoArcadeDb -and $py -and $g.Item -cmatch '^[a-z0-9_]{2,20}$') {
+    if ($WhatIf) { Say ("{0} / {1}: ArcadeDB first, then record if it has none" -f $g.List, $g.Item) }
+    else {
+      $eap = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
+      & $py (Join-Path $t 'Get-ArcadeDbArt.py') --retrofe $RetroFE --manifest $ManifestDir --list $g.List --item $g.Item --kinds video 2>&1 | Out-Null
+      $ErrorActionPreference = $eap
+      $v = Get-ChildItem -LiteralPath (Join-Path $g.Dir 'medium_artwork\video') -Filter "$($g.Item).*" -File -ErrorAction SilentlyContinue | Select-Object -First 1
+      if ($v) { $fromDb++; Say ("{0} / {1}: video from ArcadeDB" -f $g.List, $g.Item); continue }
+    }
+  }
+  # 2. the game's launcher
+  $lc = Conf (Join-Path $RetroFE "launchers.windows\$($g.Launcher).conf")
+  if (-not $lc['executable']) { Say ("{0} / {1}: no launcher '{2}' - skipped" -f $g.List, $g.Item, $g.Launcher); continue }
+  $exe = Expand $lc['executable'] $g; if (-not [IO.Path]::IsPathRooted($exe)) { $exe = Join-Path $RetroFE $exe }
+  $args = Expand "$($lc['arguments'])" $g
+  $cwd = if ($lc['currentDirectory']) { Expand $lc['currentDirectory'] $g } else { Split-Path $exe }
+  if (-not [IO.Path]::IsPathRooted($cwd)) { $cwd = Join-Path $RetroFE $cwd }
+  if ($WhatIf) { Say ("{0} / {1}: would start {2} {3}" -f $g.List, $g.Item, $exe, $args); continue }
+  if (-not (Test-Path -LiteralPath $exe)) { Say ("{0} / {1}: {2} not found - skipped" -f $g.List, $g.Item, $exe); continue }
+  $before = @{}; foreach ($p in Get-Process -ErrorAction SilentlyContinue) { $before[$p.Id] = $true }
+  $start = Get-Date
+  Say ("{0} / {1}: starting" -f $g.List, $g.Item)
+  try { $proc = Start-Process -FilePath $exe -ArgumentList $args -WorkingDirectory $cwd -PassThru } catch { Say ("    could not start: {0}" -f $_.Exception.Message); continue }
+  Start-Sleep -Seconds $LoadSec
+  # 3. record the main screen
+  $tmp = Join-Path $env:TEMP ("am-attract-{0}.mp4" -f [guid]::NewGuid().ToString('N'))
+  $rec = [Math]::Max(10, [Math]::Min($RecordSec, $MaxSec - $LoadSec - 10))
+  $enc = if ((& $ffmpeg -hide_banner -encoders 2>$null | Out-String) -match 'h264_nvenc') { '-c:v h264_nvenc -preset p4 -b:v 3M' } else { '-c:v libx264 -preset veryfast -crf 23' }
+  $ff = Start-Process -FilePath $ffmpeg -ArgumentList ("-hide_banner -loglevel error -y -f lavfi -i ddagrab=output_idx=0:framerate=30 -t {0} -vf hwdownload,format=bgra,scale=1280:720,format=yuv420p {1} -movflags +faststart `"{2}`"" -f $rec, $enc, $tmp) -WindowStyle Hidden -PassThru
+  $null = $ff.Handle
+  if (-not $ff.WaitForExit(($rec + 20) * 1000)) { try { $ff.Kill() } catch { } }
+  # 4. close what it started
+  try { $proc.CloseMainWindow() | Out-Null } catch { }
+  Start-Sleep -Seconds 3
+  try { if (-not $proc.HasExited) { & taskkill.exe /PID $proc.Id /T /F 2>$null | Out-Null } } catch { }
+  # never Windows' own folder: a cmd.exe launcher's folder is System32, and a new Windows program there is not the game's
+  $win = $env:WINDIR.TrimEnd('\').ToLower() + '\'
+  $roots = @($amRoot, $RetroFE, (Split-Path $exe)) | Where-Object { $_ } | ForEach-Object { $_.TrimEnd('\').ToLower() + '\' } | Where-Object { -not $_.StartsWith($win) }
+  foreach ($p in Get-Process -ErrorAction SilentlyContinue) {
+    if ($before.ContainsKey($p.Id) -or $p.Id -eq $PID -or $p.Id -eq $ff.Id) { continue }
+    $pp = $null; try { $pp = $p.Path } catch { }
+    if (-not $pp -or $p.ProcessName -match '^(retrofe|AmPanel|ArcadeMaster|powershell|pwsh|python|conhost|ffmpeg)$') { continue }
+    if (@($roots | Where-Object { $pp.ToLower().StartsWith($_) }).Count) { try { Stop-Process -Id $p.Id -Force } catch { } }
+  }
+  $took = ((Get-Date) - $start).TotalSeconds
+  if ((Test-Path $tmp) -and (Get-Item $tmp).Length -ge 100KB) {
+    $vd = Join-Path $g.Dir 'medium_artwork\video'; $ad = Join-Path $g.Dir 'medium_artwork\am_video'
+    New-Item -ItemType Directory -Force $vd, $ad | Out-Null
+    $dst = Join-Path $vd "$($g.Item).mp4"; Copy-Item $tmp $dst -Force
+    $dst2 = Join-Path $ad "$($g.Item).mp4"
+    try { New-Item -ItemType HardLink -Path $dst2 -Target $dst -Force -ErrorAction Stop | Out-Null } catch { Copy-Item $dst $dst2 -Force }
+    Add-Content (Join-Path $ManifestDir 'clips-recorded.txt') ("{0}`t{1}`t{2}`tattract" -f (Get-Date).ToString('s'), $g.List, $g.Item) -Encoding UTF8
+    $recorded++; Say ("    recorded {0} s of its attract mode ({1:N0} s in all)" -f $rec, $took)
+  } else { Say ("    nothing usable recorded (the game may not have shown a picture) - {0:N0} s" -f $took) }
+  Remove-Item $tmp -ErrorAction SilentlyContinue
+  Start-Sleep -Seconds 2
+}
+Say ("=== done: {0} from ArcadeDB, {1} recorded; {2} still without a video" -f $fromDb, $recorded, [Math]::Max(0, $todo.Count - $fromDb - $recorded))

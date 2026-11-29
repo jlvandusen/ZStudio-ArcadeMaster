@@ -33,6 +33,7 @@ $items = [ordered]@{
   '3 Repair Controller IDs'  = @('RepairIds', '2ec8ff')
   '4 Rebuild Game Menus'     = @('RebuildMenus', 'ffb000')
   '4a Import Games'          = @('ImportGames', '3ddc84')
+  '4b Record Missing Videos' = @('RecordVideos', 'ff2fa0')
   '5 Force Feedback On-Off'  = @('ToggleFfb', 'ff2fa0')
   '5a Bass Shakers On-Off'   = @('ToggleTactile', 'ff6a00')
   '6 Second Screen On-Off'   = @('ToggleSecondScreen', '9be7ff')
