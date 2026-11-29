@@ -430,6 +430,32 @@ class PixelDirect
         }
         return bmp;
     }
+    // the frontend started: the marquee plays the same intro as the screen's boot splash (James 2026-11-29: "for booting up
+    // marquee I want instead of welcome I want the panel intro and animation there too") - the Real Z Studios logo, a
+    // neon intro that lands on this cabinet's title card (layouts\<layout>\images\intro\intro_title.png, drawn by
+    // tools\New-CabinetIntro.ps1), the title card held. Returns false when the layout has neither picture (the start
+    // text is shown instead).
+    public bool Boot(string layoutDir, string fallbackTitle)
+    {
+        string logo = layoutDir == null ? null : Path.Combine(layoutDir, "images", "studio_realz.png");
+        string card = layoutDir == null ? null : Path.Combine(layoutDir, "images", "intro", "intro_title.png");
+        bool haveLogo = logo != null && File.Exists(logo), haveCard = card != null && File.Exists(card);
+        if (!haveLogo && !haveCard) return false;
+        var seq = new List<Item>();
+        if (haveLogo) { var l = FileItem(logo, 2, true); if (l != null) seq.Add(l); }
+        Bitmap first = null;
+        try { if (haveCard) using (var img = Image.FromFile(card)) { first = new Bitmap(W, H); using (var g = Graphics.FromImage(first)) { g.Clear(Color.Black); g.DrawImage(img, 0, 0, W, H); } } } catch { first = null; }
+        string style; lock (rnd) style = Intros[rnd.Next(Intros.Length)];
+        try { var it = IntroItem(style, ShortTitle(fallbackTitle ?? "ARCADEMASTER"), first); if (it != null) seq.Add(it); }
+        catch (Exception e) { log("marquee: boot intro " + style + " failed - " + e.Message); }
+        if (first != null) first.Dispose();
+        Item hold = haveCard ? FileItem(card, -1, false) : null;
+        if (hold == null) { string f = FindArt("console", "default-marquee"); hold = f != null ? FileItem(f, -1) : null; }
+        seq.Add(hold ?? Solid(Color.Black, -1));
+        Play(seq);
+        log("marquee: boot intro (" + style + ")");
+        return true;
+    }
     public void Console(string system, string altText) { Play(new List<Item> { ConsoleItem(system, altText) }); }
     public void Text(string text, Color c) { var t = TextItem(text, c, 1); if (t != null) Play(new List<Item> { t }); }
     // the frontend closed: the goodbye text once, then the cabinet's default marquee held (black without one) - the one-off

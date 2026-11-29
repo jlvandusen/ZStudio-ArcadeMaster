@@ -49,6 +49,27 @@ if (-not $PSBoundParameters.ContainsKey('TeknoParrot')) {
     # AM_TP_* collection from New-RetroFECollections.
     $inside = $_.ToLower().StartsWith($RetroFE.TrimEnd('\').ToLower() + '\')
     $col = if ($inside) { $cols | Where-Object { $_ -eq $leaf -or ($variant -eq 'standalone' -and $_ -eq 'TeknoParrot') } | Select-Object -First 1 } else { $null }
+    # ... and only when that list really reads THIS install's profiles: the 2P stand-up's Teknoparrot_Subscribed games
+    # (Transformers, Shadows Rising ...) were filed under "TeknoParrot", which reads emulators\Teknoparrot\UserProfiles,
+    # so they were in no menu (James 2026-11-29: "missing many teknoparrot lightgun games")
+    # The list chosen is one that reads its UserProfiles, the one with the most logos first: on the 2P stand-up
+    # "Arcade PC" and "TeknoParrot" both read emulators\Teknoparrot\UserProfiles and only Arcade PC has the art.
+    $readers = @()
+    if ($inside) {
+      $want = [IO.Path]::GetFullPath((Join-Path $_ 'UserProfiles')).TrimEnd('\')
+      foreach ($cn in $cols) {
+        $sc = Join-Path $RetroFE "collections\$cn\settings.conf"
+        if (-not (Test-Path -LiteralPath $sc)) { continue }
+        $mm = Select-String -LiteralPath $sc -Pattern '^\s*list\.path\s*=\s*(.+?)\s*$' | Select-Object -First 1
+        if (-not $mm) { continue }
+        $lp = $mm.Matches[0].Groups[1].Value
+        $reads = if ([IO.Path]::IsPathRooted($lp)) { $lp } else { Join-Path $RetroFE $lp }
+        try { if ([IO.Path]::GetFullPath($reads).TrimEnd('\') -ne $want) { continue } } catch { continue }
+        $logos = @(Get-ChildItem (Join-Path $RetroFE "collections\$cn\medium_artwork\logo") -File -ErrorAction SilentlyContinue).Count
+        $readers += [pscustomobject]@{ Name = $cn; Logos = $logos }
+      }
+    }
+    $col = @($readers | Sort-Object Logos -Descending | ForEach-Object Name)[0]
     @{ Name = $leaf; Path = $_; Variant = $variant; Collection = $col } })
   Write-Host ("TeknoParrot installs found: {0}" -f (($TeknoParrot | ForEach-Object { "$($_.Path) [$($_.Variant)]" }) -join '; '))
 }
@@ -89,7 +110,7 @@ function Resolve-GamePath([string]$tp, [string]$p) {
   return $full
 }
 $script:brokenPaths = @()
-function New-Game([string]$id) { [ordered]@{ id = $id; title = $id; year = $null; platform = $null; genre = $null; category = $null; tags = @(); wheelRotation = $null; variants = [ordered]@{}; media = [ordered]@{}; sources = @() } }
+function New-Game([string]$id) { [ordered]@{ id = $id; title = $id; year = $null; platform = $null; genre = $null; manufacturer = $null; players = $null; ctrltype = $null; category = $null; tags = @(); wheelRotation = $null; variants = [ordered]@{}; media = [ordered]@{}; sources = @() } }
 
 $games = [ordered]@{}
 
@@ -108,17 +129,32 @@ foreach ($tp in $TeknoParrot) {
   if (-not (Test-Path $tp.Path)) { continue }
   foreach ($up in Get-ChildItem (Join-Path $tp.Path 'UserProfiles') -Filter *.xml -File -ErrorAction SilentlyContinue) {
     $id = $up.BaseName
-    $xml = $null; try { [xml]$xml = Get-Content $up.FullName -Raw } catch { continue }
+    # TeknoParrot's files are UTF-8 without a BOM: Windows PowerShell 5.1 reads those as the ANSI code page unless told
+    # (2026-11-29: "Pokken Tournament" with an e-acute came out garbled in the catalog and as "Pokkn" on the pedestal's
+    # touch screen)
+    $xml = $null; try { [xml]$xml = Get-Content $up.FullName -Raw -Encoding UTF8 } catch { continue }
     $gp = Resolve-GamePath $tp.Path ($xml.SelectSingleNode('//GamePath').InnerText)
     if (-not $games.Contains($id)) { $games[$id] = New-Game $id }
     $g = $games[$id]
     $metaFile = $metaIndex[$id]
     if ($metaFile -and $g.title -eq $id) {
-      $meta = Get-Content $metaFile -Raw | ConvertFrom-Json
+      $meta = Get-Content $metaFile -Raw -Encoding UTF8 | ConvertFrom-Json
       $g.title = $meta.game_name; $g.genre = $meta.game_genre; $g.platform = $meta.platform
       if ($meta.release_year) { $g.year = $meta.release_year }
       if ($meta.wheel_rotation) { $g.wheelRotation = [int]$meta.wheel_rotation }
     }
+    # the maker: TeknoParrot's metadata has none, its platform names one ("Namco ES3B", "SEGA Lindbergh Red", "Raw
+    # Thrills Linux PC Based") - the touch screen's MAKER was blank for every TeknoParrot game
+    if (-not $g.manufacturer -and $g.platform) {
+      $pf = "$($g.platform)"
+      $mk = @('Raw Thrills', 'Global VR', 'Bandai Namco', 'Namco', 'SEGA', 'Sega', 'Taito', 'Konami', 'Capcom', 'Examu', 'Adrenaline', 'Andamiro', 'UNIS', 'ICE', 'Gaelco', 'Wahlap', 'Arc System Works', 'Arika', 'Banpresto') | Where-Object { $pf -match "^(?i)$([regex]::Escape($_))\b" } | Select-Object -First 1
+      if ($mk) { $g.manufacturer = if ($mk -ceq 'SEGA') { 'Sega' } else { $mk } }
+    }
+    # players and controls from the profile itself: the highest "Player N" its buttons name, a light gun when one is
+    # bound (2Spicy is a two-gun game; its list said "1 player, gamepad")
+    $pn = @($xml.SelectNodes('//JoystickButtons/ButtonName') | ForEach-Object { if ($_.InnerText -match '(?i)\bPlayer\s*(\d)\b') { [int]$Matches[1] } } | Sort-Object -Descending)
+    if ($pn.Count -and (-not $g.players -or $pn[0] -gt [int]$g.players)) { $g.players = $pn[0] }
+    if (@($xml.SelectNodes('//JoystickButtons/InputMapping') | Where-Object { $_.InnerText -match 'LightGun' }).Count) { $g.ctrltype = 'lightgun' }
     # a profile renamed by a collection's builder ("After Burner Climax.xml") has no Metadata\<id>.json: the profile
     # itself still carries the game's name and genre (<GameName>, <GameGenre>Flying), so a flight game stays flight
     if (-not $g.genre) { $pg = $xml.SelectSingleNode('//GameGenre'); if ($pg -and $pg.InnerText) { $g.genre = $pg.InnerText } }
@@ -177,6 +213,9 @@ foreach ($col in Get-ChildItem (Join-Path $RetroFE 'collections') -Directory) {
     $item = $f.BaseName; $id = "$($col.Name):$item"
     $g = New-Game $id; $hg = $hyper[$item]
     if ($hg) { $g.title = $hg.description; $g.year = $hg.year; $g.genre = $hg.genre; $g.platform = $col.Name } else { $g.title = $item; $g.platform = $col.Name }
+    # the list's own controls field says Lightgun (MAME: Area 51, Beast Busters, CarnEvil ... whose genre is only
+    # "Shooter"): a gun game whatever its genre (James 2026-11-29: "map all games that are lightgun games")
+    if ($hg -and "$($hg.ctrltype)" -match '(?i)light ?gun') { $g.category = 'lightgun' }
     $si = $setInfo[$item]
     if ($si -and $si.title -and (-not $hg -or "$($hg.description)".Trim() -in '', 'NA', $item)) {
       # a clone carries its version in the name, so the menu tells "Scud Race (Australia, Twin/DX)" from "Scud Race"

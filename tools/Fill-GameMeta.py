@@ -19,8 +19,11 @@ import shutil
 import subprocess
 import xml.etree.ElementTree as ET
 
-FIELDS = ("year", "manufacturer", "genre")
+# players / ctrltype / buttons too: the touch screen's PLAYERS and CONTROLS were blank for 19XX in a list built from a
+# CPS-2 set (2026-11-29), while MAME's list had them for the same set
+FIELDS = ("year", "manufacturer", "genre", "players", "ctrltype", "buttons")
 SET_NAME = re.compile(r"^[a-z0-9_]+$")
+GARBLED = re.compile("[ÂÃ][\u0080-¿‘-›€ŒœŠšŸŽžƒˆ˜]|â€")
 # the lists whose items are MAME / FBNeo arcade sets (the same family Search.cs ranks as arcade, minus TeknoParrot)
 ARCADE_LIST = re.compile(r"^(MAME|Final Burn|Arcade|Arcades|ArcadesMini|Fight|Atomiswave|Naomi|Model \d|Neo Geo|Laser Disc|All |CPS|Capcom|Sega|Konami|"
                          r"Cave|Toaplan|Kaneko|Irem|Seibu|Technos|Video System)", re.I)
@@ -120,9 +123,31 @@ def main():
                 trees[f] = ET.ElementTree(ET.fromstring(t.encode("utf-8")))
             except ET.ParseError as e:
                 print("  skipped %s: %s" % (os.path.basename(f), e))
-    # 1. what any list knows per set name
+    # 0. text written from the wrong code page (UTF-8 read as Windows-1252: "PokkÃ©n Tournament") is put right in every
+    # list - the touch screen dropped those characters ("Pokkn")
+    fixed_text = 0
+    for f, t in trees.items():
+        n_fix = 0
+        for e in t.getroot().iter():
+            s = e.text or ""
+            if GARBLED.search(s):
+                try:
+                    good = s.encode("cp1252").decode("utf-8")
+                except (UnicodeEncodeError, UnicodeDecodeError):
+                    continue
+                if good != s:
+                    print("  %s: %r -> %r" % (os.path.basename(f), s, good))
+                    e.text = good; n_fix += 1
+        if n_fix:
+            fixed_text += n_fix
+            if not a.dry_run:
+                if not os.path.exists(f + ".am-bak-meta"):
+                    shutil.copy2(f, f + ".am-bak-meta")
+                t.write(f, encoding="utf-8", xml_declaration=True)
+    # 1. what any list knows per set name - MAME's own list first (a CPS list said "1 player, gamepad" for 19XX)
     known = {}
-    for t in trees.values():
+    for f in sorted(trees, key=lambda p: (os.path.basename(p).lower() != "mame.xml", p)):
+        t = trees[f]
         for g in t.getroot().iter("game"):
             n = g.get("name")
             if not n:
@@ -130,7 +155,7 @@ def main():
             k = known.setdefault(n, {})
             for fld in FIELDS:
                 v = (g.findtext(fld) or "").strip()
-                if v and fld not in k:
+                if v and fld not in k and not (fld == "ctrltype" and v.lower() == "gamepad"):
                     k[fld] = v
             desc = (g.findtext("description") or "").strip()
             if desc and desc != n and "description" not in k:
@@ -159,9 +184,13 @@ def main():
                 if de is None:
                     de = ET.SubElement(g, "description")
                 de.text = src["description"]; n_here += 1
+            # an arcade set's "gamepad" (with its "1 player") is a placeholder a console-style list wrote, not the
+            # game's control: MAME's real values replace it
+            placeholder = (g.findtext("ctrltype") or "").strip().lower() == "gamepad" and src.get("ctrltype")
             for fld in FIELDS:
                 e = g.find(fld)
-                if src.get(fld) and (e is None or not (e.text or "").strip()):
+                stale = placeholder and fld in ("ctrltype", "players") and (e is not None) and (e.text or "").strip() != src.get(fld)
+                if src.get(fld) and (e is None or not (e.text or "").strip() or stale):
                     if e is None:
                         e = ET.SubElement(g, fld)
                     e.text = src[fld]; n_here += 1
