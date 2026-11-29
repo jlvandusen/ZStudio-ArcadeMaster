@@ -68,7 +68,7 @@ def main():
     a = ap.parse_args()
 
     installs = [i for i in (a.installs or []) if os.path.exists(os.path.join(i, "TeknoParrotUi.exe"))] or find_installs(a.roots)
-    # the frontend's OWN TeknoParrot always counts: Import-ArcadePacks.py writes new PC games' UserProfiles there, and the
+    # the frontend's OWN TeknoParrot always counts: Import-GamePacks.py writes new PC games' UserProfiles there, and the
     # drive walk can miss it (2026-11-29: 20 new games not listed)
     own = os.path.join(a.retrofe, "emulators", "TeknoParrot")
     if os.path.exists(os.path.join(own, "TeknoParrotUi.exe")) and not any(os.path.normcase(os.path.abspath(i)) == os.path.normcase(os.path.abspath(own)) for i in installs):
