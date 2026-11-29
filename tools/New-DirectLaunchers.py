@@ -35,7 +35,7 @@ CORES = {
     # RetroBat's own names for the same systems
     "lynx": ["handy"], "sg1000": ["genesis_plus_gx"], "neogeo": ["fbneo"], "amiga": ["puae"], "msx": ["bluemsx"],
     "fbneo": ["fbneo"], "dreamcast": ["flycast"], "naomi": ["flycast"], "atomiswave": ["flycast"],
-    "atari5200": ["a5200", "atari800"], "atari800": ["atari800"], "neogeocd": ["neocd"],
+    "atari5200": ["a5200", "atari800"], "atari800": ["atari800"], "neogeocd": ["neocd"], "atarist": ["hatari"],
     # arcade boards LaunchBox keeps apart (tools/Import-Folder.py), all FinalBurn Neo sets; Naomi 2 on Flycast
     "cps1": ["fbneo"], "cps2": ["fbneo"], "cave": ["fbneo"], "toaplan": ["fbneo"], "kaneko": ["fbneo"],
     "seibu": ["fbneo"], "videosystem": ["fbneo"], "technos": ["fbneo"], "irem": ["fbneo"], "segasys16": ["fbneo"],
