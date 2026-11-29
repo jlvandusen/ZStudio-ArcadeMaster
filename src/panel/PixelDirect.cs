@@ -442,7 +442,9 @@ class PixelDirect
         bool haveLogo = logo != null && File.Exists(logo), haveCard = card != null && File.Exists(card);
         if (!haveLogo && !haveCard) return false;
         var seq = new List<Item>();
-        if (haveLogo) { var l = FileItem(logo, 2, true); if (l != null) seq.Add(l); }
+        // the logo squeezed onto 128 x 32 LEDs was hard to read (James 2026-11-29: "logo needs to be clearer ... show logo
+        // and then the NAME to the right"): the logo square on the left, the studio's name beside it
+        if (haveLogo) { var l = LogoAndName(logo, "REAL Z", "STUDIOS", 2500); if (l != null) seq.Add(l); }
         Bitmap first = null;
         try { if (haveCard) using (var img = Image.FromFile(card)) { first = new Bitmap(W, H); using (var g = Graphics.FromImage(first)) { g.Clear(Color.Black); g.DrawImage(img, 0, 0, W, H); } } } catch { first = null; }
         string style; lock (rnd) style = Intros[rnd.Next(Intros.Length)];
@@ -456,18 +458,61 @@ class PixelDirect
         log("marquee: boot intro (" + style + ")");
         return true;
     }
+    // a square logo on the left (32 x 32) and two lines of name to its right, held for ms
+    Item LogoAndName(string logoFile, string line1, string line2, int ms)
+    {
+        try
+        {
+            using (var bmp = new Bitmap(W, H))
+            using (var g = Graphics.FromImage(bmp))
+            using (var img = Image.FromFile(logoFile))
+            {
+                g.Clear(Color.Black);
+                g.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
+                float k = Math.Min(32f / img.Width, 32f / img.Height);
+                int lw = (int)(img.Width * k), lh = (int)(img.Height * k);
+                g.DrawImage(img, (32 - lw) / 2, (H - lh) / 2, lw, lh);
+                g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.SingleBitPerPixelGridFit;   // crisp on LEDs
+                var lines = new[] { new { t = line1, c = NeonA }, new { t = line2, c = NeonB } };
+                for (int i = 0; i < 2; i++)
+                {
+                    // the biggest bold size whose line fits the 94 x 15 px beside the logo
+                    float size = 14f;
+                    Font f = null;
+                    for (; size >= 6f; size -= 0.5f)
+                    {
+                        if (f != null) f.Dispose();
+                        f = new Font("Arial Black", size, FontStyle.Regular, GraphicsUnit.Pixel);
+                        var sz = g.MeasureString(lines[i].t, f, 400, StringFormat.GenericTypographic);
+                        if (sz.Width <= 94 && sz.Height <= 16) break;
+                    }
+                    using (f) using (var br = new SolidBrush(lines[i].c))
+                        g.DrawString(lines[i].t, f, br, 34, i * 16, StringFormat.GenericTypographic);
+                }
+                var it = new Item { Loops = 1, What = "logo + name" };
+                it.Frames.Add(Convert(bmp)); it.Delays.Add(ms);
+                return it;
+            }
+        }
+        catch (Exception e) { log("marquee: logo + name failed - " + e.Message); return null; }
+    }
     public void Console(string system, string altText) { Play(new List<Item> { ConsoleItem(system, altText) }); }
     public void Text(string text, Color c) { var t = TextItem(text, c, 1); if (t != null) Play(new List<Item> { t }); }
-    // the frontend closed: the goodbye text once, then the cabinet's default marquee held (black without one) - the one-off
-    // text fell back to the last game's logo, which stayed lit after quitting (James 2026-11-28)
+    // the frontend closed: the goodbye text once, then the marquee goes dark (James 2026-11-29: "when quitting out of
+    // AmPanel or closing out of the frontend the marquee is left on"; before, the default marquee stayed lit)
     public void Quit(string text, Color c)
     {
         var seq = new List<Item>();
         var t = TextItem(text, c, 1); if (t != null) seq.Add(t);
-        string f = FindArt("console", "default-marquee");
-        Item idle = f != null ? FileItem(f, -1) : null;
-        seq.Add(idle ?? Solid(Color.Black, -1));
+        seq.Add(Solid(Color.Black, -1));
         Play(seq);
+    }
+    // the panel itself is closing: dark now, then the board is let go
+    public void Shutdown()
+    {
+        Black();
+        System.Threading.Thread.Sleep(400);   // the player thread sends the black frame
+        Close();
     }
     public void RandomAnimation()
     {

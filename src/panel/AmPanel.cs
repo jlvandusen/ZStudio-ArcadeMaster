@@ -201,6 +201,7 @@ static class AmPanel
             new Thread(PipeServer) { IsBackground = true, Name = "pipe" }.Start();
             RunTray();
             quitting = true;
+            if (marquee != null) try { marquee.Shutdown(); } catch { }   // the marquee goes dark with the panel
             if (leds != null) leds.Close();
             if (sticks != null) sticks.Close();
             Log("AmPanel stopped");
