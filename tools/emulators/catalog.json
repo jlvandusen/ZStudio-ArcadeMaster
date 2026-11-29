@@ -35,7 +35,7 @@
     "saturn": ["saturn", "Sega Saturn"], "dreamcast": ["dreamcast", "dc", "Sega Dreamcast"], "psx": ["psx", "ps1", "PlayStation", "Sony Playstation"],
     "ps2": ["ps2", "PlayStation 2", "Sony Playstation 2"], "psp": ["psp", "Sony PSP"], "ps3": ["ps3", "Sony Playstation 3"],
     "xbox": ["xbox"], "xbox360": ["xbox360"], "pcengine": ["pcengine", "tg16", "TurboGrafx-16", "NEC TurboGrafx-16", "PC Engine"],
-    "neogeo": ["neogeo", "SNK Neo Geo", "Neo Geo"], "mame": ["mame", "arcade", "roms"], "morearcade": ["morearcade", "More Arcade Boards"], "model3": ["model3", "Sega Model 3"],
+    "neogeo": ["neogeo", "SNK Neo Geo", "Neo Geo"], "mame": ["mame", "arcade", "roms"], "morearcade": ["mame-more", "morearcade", "More Arcade Boards"], "model3": ["model3", "Sega Model 3"],
     "model2": ["model2", "Sega Model 2"], "naomi": ["naomi", "Sega Naomi"], "atomiswave": ["atomiswave", "Sammy Atomiswave"],
     "atari2600": ["atari2600", "Atari 2600"], "c64": ["c64", "Commodore 64"], "amiga": ["amiga", "Commodore Amiga"],
     "atari5200": ["atari5200", "Atari 5200"], "atarist": ["atarist", "Atari ST"], "atari800": ["atari800", "Atari 800", "Atari XEGS"], "atari7800": ["atari7800", "Atari 7800"], "atarilynx": ["atarilynx", "lynx", "Atari Lynx"],
