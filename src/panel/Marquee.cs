@@ -132,7 +132,30 @@ class Marquee
     }
 
     // ---------------------------------------------------------------- the frontend's events
-    public void FrontendStart() { if (direct != null) { direct.Text(StartText, ToColor(PickColor(null))); return; } inAttract = false; Send(Text(StartText, 1, "FEStart")); }
+    // the frontend started: the boot splash's intro on the marquee too (the logo, a neon intro, this cabinet's title
+    // card), the start text only when the layout has neither picture
+    public void FrontendStart()
+    {
+        if (direct != null) { if (!direct.Boot(LayoutDir(), "ARCADEMASTER")) direct.Text(StartText, ToColor(PickColor(null))); return; }
+        inAttract = false; Send(Text(StartText, 1, "FEStart"));
+    }
+    // the frontend's layout folder (settings.conf "layout = ArcadeMaster")
+    string LayoutDir()
+    {
+        if (RetroFERoot == null) return null;
+        string name = "ArcadeMaster";
+        try
+        {
+            foreach (var l in File.ReadAllLines(Path.Combine(RetroFERoot, "settings.conf")))
+            {
+                var m = System.Text.RegularExpressions.Regex.Match(l, @"^\s*layout\s*=\s*(.+?)\s*$");
+                if (m.Success) { name = m.Groups[1].Value; break; }
+            }
+        }
+        catch { }
+        string d = Path.Combine(RetroFERoot, "layouts", name);
+        return Directory.Exists(d) ? d : Path.Combine(RetroFERoot, "layouts", "ArcadeMaster");
+    }
     public void FrontendQuit()
     {
         if (direct != null) { direct.Quit(QuitText, ToColor(PickColor(null))); return; }
