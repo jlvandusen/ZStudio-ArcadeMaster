@@ -295,8 +295,18 @@ def sig_from_games_json(c: dict) -> Sig:
         labels = [labels[k] for k in sorted(labels, key=lambda x: to_int(x))]
     sig = Sig(to_int(c.get('players'), 1), False, stick, min(to_int(c.get('buttons')), 9), extras,
               [str(x) for x in labels][:9])
-    if c.get('pedals'):
-        sig.pedals = tuple(str(x or '') for x in c['pedals'])[:3]
+    # pedals: a light-gun game's list of what each cabinet pedal does, OR (games.json's controls since the library import,
+    # 2026-11-29) a plain true / false "the game has pedals". A bool used to crash the whole run ("'bool' object is not
+    # iterable": Set up this PC > Button layout cards failed and every arcade game kept the Xbox-pad card).
+    p = c.get('pedals')
+    if isinstance(p, (list, tuple)):
+        if any(p):
+            sig.pedals = tuple(str(x or '') for x in p)[:3]
+    elif isinstance(p, str):
+        if p.strip():
+            sig.pedals = tuple(s.strip() for s in p.split(','))[:3]
+    elif p and 'pedal' not in sig.extras:
+        sig = Sig(sig.players, sig.alt, sig.stick, sig.buttons, set(sig.extras) | {'pedal'}, sig.labels)
     return sig
 
 
