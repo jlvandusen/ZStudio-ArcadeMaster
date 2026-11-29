@@ -18,7 +18,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 S = 2
 W, H = 720, 200
 ACCENT, TEXT, DIM = (46, 200, 255), (240, 244, 250), (154, 163, 178)
-MAKERS = ["Nintendo", "Sega", "Sony", "Microsoft", "Atari", "NEC", "SNK", "Computers", "Arcade Boards", "Other Systems"]
+MAKERS = ["Nintendo", "Sega", "Sony", "Microsoft", "Atari", "NEC", "SNK", "Computers", "Home Computers", "Arcade Boards", "Other Systems"]
 # list names that aren't a RetroBat full name -> RetroBat system key
 ALIAS = {
     "super nintendo entertainment system": "snes", "nintendo entertainment system - famicom": "nes", "megadrive - genesis": "megadrive",

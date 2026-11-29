@@ -142,6 +142,11 @@ COLORS = {"Nintendo": "ff3b3b", "Sega": "2e8bff", "Sony": "9be7ff", "Microsoft":
           "Arcade Boards": "ff2fa0", "Other Systems": "9aa3b2", "Recently Played": "ffe259"}
 
 
+# "Home Computers": the maker menu's name where a build has its own COMPUTERS folder (Import-RetroBatSystems.py)
+for _d in (HEROES, CAST, TIMELINE, FACTS, COLORS):
+    if "Computers" in _d:
+        _d["Home Computers"] = _d["Computers"]
+
 def font(px):
     from PIL import ImageFont
     for n in ("seguibl.ttf", "seguibli.ttf", "arialbd.ttf"):
