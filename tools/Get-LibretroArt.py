@@ -76,21 +76,31 @@ def main():
     items = sorted({os.path.splitext(f)[0] for f in os.listdir(roms)
                     if not exts or os.path.splitext(f)[1].lower().lstrip(".") in exts})
 
-    tree = json.loads(fetch("https://api.github.com/repos/libretro-thumbnails/%s/git/trees/master?recursive=1" % a.repo))
+    # the library's own branch (Sega_-_Naomi is on "main", most are on "master"), and one folder at a time: the whole
+    # MAME library in one listing is more than GitHub will send (HTTP 500, 2P stand-up 2026-11-29)
+    branch = json.loads(fetch("https://api.github.com/repos/libretro-thumbnails/%s" % a.repo)).get("default_branch", "master")
     kinds = {"Named_Boxarts": {}, "Named_Snaps": {}, "Named_Titles": {}}
-    for t in tree.get("tree", []):
-        p = t["path"]
-        k, _, f = p.partition("/")
-        if k in kinds and f.lower().endswith(".png") and "/" not in f:
-            kinds[k][f[:-4]] = p
+    for k in kinds:
+        try:
+            tree = json.loads(fetch("https://api.github.com/repos/libretro-thumbnails/%s/git/trees/%s:%s" % (a.repo, branch, k)))
+        except Exception as e:
+            print("  %s: no %s (%s)" % (a.repo, k, e))
+            continue
+        for t in tree.get("tree", []):
+            f = t["path"]
+            if f.lower().endswith(".png"):
+                kinds[k][f[:-4]] = k + "/" + f
     titles = sorted(set(kinds["Named_Boxarts"]) | set(kinds["Named_Snaps"]) | set(kinds["Named_Titles"]), key=len)
     tw = [(t, squash(title_words(t))) for t in titles]
     print("libretro %s: %d titles" % (a.repo, len(titles)))
 
     meta_p = os.path.join(a.retrofe, "meta", "hyperlist", a.list + ".xml")
-    have_desc = set()
+    have_desc, desc_of = set(), {}
     if os.path.exists(meta_p):
-        have_desc = set(re.findall(r'<game name="([^"]+)"', open(meta_p, encoding="utf-8", errors="replace").read()))
+        mt = open(meta_p, encoding="utf-8", errors="replace").read()
+        have_desc = set(re.findall(r'<game name="([^"]+)"', mt))
+        for m in re.finditer(r'<game name="([^"]+)"[^>]*>\s*<description>([^<]*)</description>', mt):
+            desc_of[m.group(1)] = m.group(2).replace("&amp;", "&")
     # made cards (tools/Get-GameArt.py: the name on a plain card) are replaced by real art; made logo cards are redrawn
     # with the proper name
     gen_file = os.path.join(a.manifest, "art-generated.txt")
@@ -102,6 +112,9 @@ def main():
     found, names, log = 0, {}, []
     for it in items:
         w = squash(words(it))
+        # an arcade set name ("2020bb") says nothing: the list's own title for it ("2020 Super Baseball") is matched
+        if it in desc_of and (len(w) < 3 or re.fullmatch(r"[a-z0-9]+", it)):
+            w = squash(title_words(desc_of[it]))
         if len(w) < 3:
             continue
         roman = squash(re.sub(r"\b([2-5])\b", lambda m: ["ii", "iii", "iv", "v"][int(m.group(1)) - 2], words(it)))
@@ -124,7 +137,7 @@ def main():
             src = next((kinds[s][best] for s in srcs if best in kinds[s]), None)
             if not src or a.dry_run:
                 continue
-            url = "https://raw.githubusercontent.com/libretro-thumbnails/%s/master/%s" % (a.repo, urllib.parse.quote(src))
+            url = "https://raw.githubusercontent.com/libretro-thumbnails/%s/%s/%s" % (a.repo, branch, urllib.parse.quote(src))
             try:
                 data = fetch(url)
                 os.makedirs(d, exist_ok=True)

@@ -185,7 +185,7 @@ def rebuild_db(retrofe):
 MAKERS = [
     # first: an arcade board is not its maker's home system ("Sega System 16" is not a Sega console)
     ("Arcade Boards", r"final burn|naomi|atomiswave|model [123]|teknoparrot|cps|capcom play system|daphne|laser|"
-                      r"\bcave\b|toaplan|kaneko|seibu|video system|technos|\birem\b|system 1[68]|system 24|[xy] board|st-v"),
+                      r"\bcave\b|toaplan|kaneko|seibu|video system|technos|\birem\b|system 1[68]|system 24|[xy] board|st-v|more arcade"),
     ("Nintendo", r"nintendo|super nintendo|\bnes\b|famicom|game ?boy|\bwii\b|wii u|switch|gamecube|\bds\b|3ds"),
     ("Sega", r"sega|master system|mark iii|megadrive|genesis|\b32x\b|game gear|saturn|dreamcast|sg-1000"),
     ("Sony", r"playstation|\bpsp\b"),
