@@ -62,6 +62,12 @@
       "latest": { "github": "RPCS3/rpcs3-binaries-win" }, "asset": "_win64(_msvc)?\\.7z$",
       "action": "update", "keep": ["config", "dev_hdd0", "dev_hdd1", "dev_flash", "dev_usb000", "GuiConfigs", "input_configs"],
       "install": { "folder": "rpcs3", "needs": "the PS3 firmware PS3UPDAT.PUP (RPCS3: File > Install Firmware)" },
-      "note": "Settings, firmware (dev_flash), installed games and saves are kept." }
+      "note": "Settings, firmware (dev_flash), installed games and saves are kept." },
+    { "id": "odin", "name": "Odin (Sega Hikaru / Gaelco)", "folder": "^odin", "exe": "odin.exe",
+      "version": { "fileVersion": true },
+      "latest": { "github": "Tovarichtch/Odin" }, "asset": "^odin-v[0-9.]+-windows-x86_64\\.zip$",
+      "action": "update", "keep": ["odin.ini", "saves", "states", "artwork", "cache", "portable.txt"],
+      "install": { "folder": "odin", "portable": ["portable.txt"], "needs": "the MAME sets hikaru and mie beside the Hikaru games; tools/Import-GamePacks.py points its games at it" },
+      "note": "Batocera 44's emulator for Sega Hikaru and Gaelco games. Settings, saves and states are kept." }
   ]
 }

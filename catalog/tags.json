@@ -1,6 +1,48 @@
 ﻿{
     "_help":  "Edit \u0027tags\u0027 per game. Cabinet types: racing, flight, lightgun, standup (shown as Arcade). Any other words are free tags (linked, kids, favorite...). Remove \"auto\": true once you have checked an entry; auto entries may be re-derived by Build-Manifest.ps1.",
     "games":  {
+                  "Atomiswave:sprtshot":  {
+                              "title":  "Sports Shooting USA",
+                              "tags":  [
+                                           "lightgun"
+                                       ]
+                          },
+                  "Atomiswave:rangrmsn":  {
+                              "title":  "Ranger Mission",
+                              "tags":  [
+                                           "lightgun"
+                                       ]
+                          },
+                  "Atomiswave:xtrmhunt":  {
+                              "title":  "Extreme Hunting",
+                              "tags":  [
+                                           "lightgun"
+                                       ]
+                          },
+                  "Atomiswave:xtrmhnt2":  {
+                              "title":  "Extreme Hunting 2",
+                              "tags":  [
+                                           "lightgun"
+                                       ]
+                          },
+                  "Naomi:confmiss":  {
+                              "title":  "Confidential Mission",
+                              "tags":  [
+                                           "lightgun"
+                                       ]
+                          },
+                  "Naomi:lupinsho":  {
+                              "title":  "Lupin the Third: The Shooting",
+                              "tags":  [
+                                           "lightgun"
+                                       ]
+                          },
+                  "Naomi:mok":  {
+                              "title":  "The Maze of the Kings",
+                              "tags":  [
+                                           "lightgun"
+                                       ]
+                          },
                   "PC Games:Crazy taxi 3 High Roller":  {
                               "title":  "Crazy Taxi 3: High Roller",
                               "tags":  [
