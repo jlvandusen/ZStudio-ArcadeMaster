@@ -49,6 +49,15 @@ if (-not $PSBoundParameters.ContainsKey('TeknoParrot')) {
     # AM_TP_* collection from New-RetroFECollections.
     $inside = $_.ToLower().StartsWith($RetroFE.TrimEnd('\').ToLower() + '\')
     $col = if ($inside) { $cols | Where-Object { $_ -eq $leaf -or ($variant -eq 'standalone' -and $_ -eq 'TeknoParrot') } | Select-Object -First 1 } else { $null }
+    # ... and only when that list really reads THIS install's profiles: the 2P stand-up's Teknoparrot_Subscribed games
+    # (Transformers, Shadows Rising ...) were filed under "TeknoParrot", which reads emulators\Teknoparrot\UserProfiles,
+    # so they were in no menu (James 2026-11-29: "missing many teknoparrot lightgun games")
+    if ($col) {
+      $lp = $null; $sc = Join-Path $RetroFE "collections\$col\settings.conf"
+      if (Test-Path -LiteralPath $sc) { $mm = Select-String -LiteralPath $sc -Pattern '^\s*list\.path\s*=\s*(.+?)\s*$' | Select-Object -First 1; if ($mm) { $lp = $mm.Matches[0].Groups[1].Value } }
+      $reads = if ($lp) { if ([IO.Path]::IsPathRooted($lp)) { $lp } else { Join-Path $RetroFE $lp } } else { $null }
+      if (-not $reads -or ([IO.Path]::GetFullPath($reads).TrimEnd('\') -ne [IO.Path]::GetFullPath((Join-Path $_ 'UserProfiles')).TrimEnd('\'))) { $col = $null }
+    }
     @{ Name = $leaf; Path = $_; Variant = $variant; Collection = $col } })
   Write-Host ("TeknoParrot installs found: {0}" -f (($TeknoParrot | ForEach-Object { "$($_.Path) [$($_.Variant)]" }) -join '; '))
 }
