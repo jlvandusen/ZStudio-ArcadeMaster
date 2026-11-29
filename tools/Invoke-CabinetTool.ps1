@@ -7,7 +7,7 @@
   Afterwards it refreshes the Tools list art (state shown on each item) - RetroFE restarts (reboot = yes).
 #>
 param(
-  [Parameter(Mandatory)][ValidateSet('WheelSetup', 'FlightSetup', 'GpuDriver', 'RestartPC', 'ShutdownPC', 'EmulatorUpdates', 'MenuButtons', 'PanelTest', 'DetectControllers', 'RepairIds', 'RebuildMenus', 'ImportGames', 'ToggleFfb', 'ToggleTactile', 'ToggleSecondScreen', 'ShuffleBackgrounds', 'TogglePerfLog', 'MenuMusic', 'CabinetType', 'SystemSettings', 'SystemHealth', 'Themes', 'ResetTheme', 'SystemHelpers')]
+  [Parameter(Mandatory)][ValidateSet('WheelSetup', 'FlightSetup', 'GpuDriver', 'RestartPC', 'ShutdownPC', 'EmulatorUpdates', 'MenuButtons', 'PanelTest', 'DetectControllers', 'RepairIds', 'RebuildMenus', 'ImportGames', 'RecordVideos', 'ToggleFfb', 'ToggleTactile', 'ToggleSecondScreen', 'ShuffleBackgrounds', 'TogglePerfLog', 'MenuMusic', 'CabinetType', 'SystemSettings', 'SystemHealth', 'Themes', 'ResetTheme', 'SystemHelpers')]
   [string]$Tool,
   [Parameter(Mandatory)][string]$RetroFE,
   [string]$ManifestDir = 'D:\ArcadeMaster\manifest',
@@ -205,6 +205,13 @@ switch ($Tool) {
     Banner 'PANEL TEST - press every button, move every stick, spin the dial (30 s)'
     $env:AM_VISUAL = $(if ($visual) { '1' } else { '' })
     Run 'Watch-Inputs.ps1' @('-Seconds', '30', '-Panel', (Join-Path $ManifestDir 'panel.json'), '-Out', (Join-Path $ManifestDir 'input-capture.txt')) | Out-Null
+  }
+  'RecordVideos' {
+    # menu videos still missing: ArcadeDB's first, else the game is started, its attract mode recorded, the game closed
+    # (James 2026-11-29: "you visit the game then load it recording the attract playing and then close it in 2mins").
+    # 10 games a run; the next run goes on with the rest
+    Banner 'RECORD MISSING VIDEOS - each game starts, plays its attract mode and closes (about 2 minutes a game)'
+    Run 'Record-MissingVideos.ps1' @('-RetroFE', $RetroFE, '-ManifestDir', $ManifestDir, '-Max', '10') | Out-Null
   }
   'ImportGames' {
     # the folder is picked on the cabinet screen by AmPanel (ImportScreen.cs, James 2026-11-29: "browse and pick visually
