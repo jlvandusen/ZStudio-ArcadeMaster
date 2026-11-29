@@ -107,12 +107,22 @@ foreach ($g in $m.games) {
   # (James 2026-11-27, 2P stand-up: All Games "picks up settings screens here")
   if ("$($g.id)" -match '^SETTINGS\b' -or @($g.sources | Where-Object { "$($_.collection)" -match '^SETTINGS\b' }).Count) { $skipped.Add("$($g.id) - a settings screen, not a game"); continue }
   if ($g.fit -and $g.fit.level -eq 'unsupported' -and -not $IncludeUnsupported) { $skipped.Add("$($g.id) - not playable on this cabinet: $(($g.fit.notes) -join '; ')"); continue }
-  $cat = $g.category; if ($cat -eq 'arcade' -or -not $names.ContainsKey($cat)) { $cat = 'standup' }
-  if ($Modes -notcontains $cat) { $skipped.Add("$($g.id) [$cat] - not a mode of this cabinet"); continue }
+  # A game can be in SEVERAL menus (James 2026-11-29: "Anything in those other boards is also a arcade game - ensure we can
+  # tag games with multiple categories"): its own category (racing / flight / lightgun / standup), every category among
+  # its tags (catalog\tags.json: "tags": ["lightgun", "racing"] puts it in both), and Arcade for every arcade game - a
+  # TeknoParrot gun game is in Lightgun AND Arcade, a Model 2 racer in Racing AND Arcade.
+  $cat0 = $g.category; if ($cat0 -eq 'arcade' -or -not $names.ContainsKey($cat0)) { $cat0 = 'standup' }
+  $cats = @($cat0)
+  foreach ($tg in @($g.tags)) { $t2 = "$tg".ToLower(); if ($t2 -eq 'arcade') { $t2 = 'standup' }; if ($names.ContainsKey($t2) -and $cats -notcontains $t2) { $cats += $t2 } }
+  $isArcade = Test-ArcadeGame $g
+  if ($isArcade -and $cats -notcontains 'standup') { $cats += 'standup' }
   # Arcade is arcade games only: MAME / FinalBurn sets, TeknoParrot and the arcade boards. A home console or computer game
   # with no category of its own stays in its system's menu (James 2026-11-28 on the pedestal: "I am in arcade and it has
   # Amiga games in here").
-  if ($cat -eq 'standup' -and -not (Test-ArcadeGame $g)) { $skipped.Add("$($g.id) [$cat] - not an arcade platform ($($g.platform)): in its own menu, not in Arcade"); continue }
+  if (-not $isArcade -and $cats -contains 'standup') { $cats = @($cats | Where-Object { $_ -ne 'standup' }); if (-not $cats) { $skipped.Add("$($g.id) [standup] - not an arcade platform ($($g.platform)): in its own menu, not in Arcade"); continue } }
+  $cats = @($cats | Where-Object { $Modes -contains $_ })
+  if (-not $cats) { $skipped.Add("$($g.id) [$cat0] - not a mode of this cabinet"); continue }
+  $cat = $cats[0]
   $picked = @()
   foreach ($v in Get-VariantOrder $g) {
     if ($v.Value.retrofeCollection) { $picked += , @($v.Value.retrofeCollection, $v.Value.profile, $v.Name) }
@@ -143,9 +153,11 @@ foreach ($g in $m.games) {
       $extraTP[$inst].Items.Add($item); $extraTP[$inst].Games += $g
       $srcCol = 'AM_TP_' + (($inst -replace '^[A-Za-z]:\\', '') -replace '[^A-Za-z0-9]+', '_').Trim('_')
     }
-    if (-not $subs.ContainsKey($cat)) { $subs[$cat] = @{} }
-    if (-not $subs[$cat].ContainsKey($srcCol)) { $subs[$cat][$srcCol] = New-Object System.Collections.Generic.List[string] }
-    if (-not $subs[$cat][$srcCol].Contains($item)) { $subs[$cat][$srcCol].Add($item) }
+    foreach ($c in $cats) {
+      if (-not $subs.ContainsKey($c)) { $subs[$c] = @{} }
+      if (-not $subs[$c].ContainsKey($srcCol)) { $subs[$c][$srcCol] = New-Object System.Collections.Generic.List[string] }
+      if (-not $subs[$c][$srcCol].Contains($item)) { $subs[$c][$srcCol].Add($item) }
+    }
     if (-not $metaItems.ContainsKey($srcCol)) { $metaItems[$srcCol] = @{} }; $metaItems[$srcCol][$item] = $g
   }
 }
