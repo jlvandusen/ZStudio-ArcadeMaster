@@ -105,6 +105,15 @@ def donor_index(roots, skip):
     return idx
 
 
+def card_text(title):
+    """the name on a made card: no "(USA)" / "(set 1)" / "[!]", no subtitle after " / " (MAME's alternate names)"""
+    t = re.sub(r"\s*[\(\[][^\)\]]*[\)\]]", "", title).strip()
+    t = t.split(" / ")[0].strip()
+    if t.endswith(", The"):
+        t = "The " + t[:-5]
+    return t or title
+
+
 def title_card(title, pic, out):
     W, H, S = 640, 200, 2
     im = Image.new("RGBA", (W * S, H * S), (0, 0, 0, 0))
@@ -219,6 +228,12 @@ def main():
             byfull[(s.get("fullname") or "").lower()] = s.get("system")
     gen_file = os.path.join(a.manifest, "art-generated.txt")
     generated = set(open(gen_file, encoding="utf-8").read().splitlines()) if os.path.exists(gen_file) else set()
+    # the text each made logo card was drawn with (a card made before its list had titles is drawn again)
+    drawn_file = os.path.join(a.manifest, "art-cards.json")
+    try:
+        drawn = json.load(open(drawn_file, encoding="utf-8"))
+    except (OSError, ValueError):
+        drawn = {}
     print("indexing logos in other builds ...", flush=True)
     donors = donor_index(a.donors, a.retrofe)
     print("  %d logos found elsewhere" % len(donors), flush=True)
@@ -239,6 +254,12 @@ def main():
             os.makedirs(cover_dir, exist_ok=True); os.makedirs(logo_dir, exist_ok=True)
             pic = tiles.picture(a.themes, key) if key else None
             lr = LIBRETRO.get(key or "")
+            titles = {}
+            hl = os.path.join(a.retrofe, "meta", "hyperlist", system + ".xml")
+            if os.path.exists(hl):
+                for m in re.finditer(r'<game name="([^"]+)"[^>]*>\s*<description>([^<]*)</description>',
+                                     open(hl, encoding="utf-8", errors="replace").read()):
+                    titles[m.group(1).lower()] = m.group(2).replace("&amp;", "&")
             for it in items:
                 tag = system + "\t" + it
                 # logo: a real one from another build replaces a made card
@@ -255,9 +276,13 @@ def main():
                             generated.discard(tag); stats["logo_donor"] += 1
                         except Exception:
                             pass
-                    elif not have(logo_dir, it):
-                        title_card(it, pic, os.path.join(logo_dir, it + ".png"))
-                        generated.add(tag); stats["logo_card"] += 1
+                    else:
+                        # a made card shows the game's title from the list's details (an arcade set "2020bb" is
+                        # "2020 SUPER BASEBALL"), redrawn when that title changes
+                        text = card_text(titles.get(it.lower()) or it)
+                        if not have(logo_dir, it) or (tag in generated and drawn.get(tag) != text):
+                            title_card(text, pic, os.path.join(logo_dir, it + ".png"))
+                            generated.add(tag); drawn[tag] = text; stats["logo_card"] += 1
                 # cover: the libretro thumbnail library
                 if not have(cover_dir, it) and lr and not a.no_download and (not a.limit or downloads < a.limit):
                     got = False
@@ -275,11 +300,13 @@ def main():
                     time.sleep(0.25)
                 # still no cover (not in the library, or --no-download): a made cover with the system's console picture
                 if not have(cover_dir, it):
-                    cover_card(it, pic, os.path.join(cover_dir, it + ".png"))
+                    cover_card(card_text(titles.get(it.lower()) or it), pic, os.path.join(cover_dir, it + ".png"))
                     generated.add("cover\t" + tag); stats["cover_card"] = stats.get("cover_card", 0) + 1
             print("  %-42s done (covers %d, missing %d, logos copied %d, cards %d)" % (system, stats["cover"], stats["cover_miss"], stats["logo_donor"], stats["logo_card"]), flush=True)
     with open(gen_file, "w", encoding="utf-8") as f:
         f.write("\n".join(sorted(generated)) + ("\n" if generated else ""))
+    with open(drawn_file, "w", encoding="utf-8") as f:
+        json.dump(drawn, f, indent=0)
     print("art: %d covers downloaded, %d not in the library, %d cover cards made; logos: %d copied from other builds, %d title cards made" %
           (stats["cover"], stats["cover_miss"], stats.get("cover_card", 0), stats["logo_donor"], stats["logo_card"]))
 
