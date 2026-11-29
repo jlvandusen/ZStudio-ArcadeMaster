@@ -176,7 +176,7 @@ class Marquee
     public void Selected(string game, string system)
     {
         if (string.IsNullOrEmpty(game)) return;
-        if (direct != null) { direct.Game(system, game, null, true); return; }
+        if (direct != null) { direct.Game(system, game, Speech.Title(game), true); return; }
         Send(StopAttract(), Stream(game, system, 0, null, "FEScroll"));
     }
     public void GameStart(string game, string system, string title)
@@ -188,7 +188,7 @@ class Marquee
         Send(StopAttract(), "/arcade/stream/black/dummy?l=0&event=GameStart", Text(np, 1, "GameStart", "green", game, system),
              Stream(game, system, 99999, game, "GameStart"));
     }
-    public void GameStop(string selected, string system) { if (direct != null) { if (!string.IsNullOrEmpty(selected)) direct.Game(system, selected, null, true); return; } if (!string.IsNullOrEmpty(selected)) Send(Stream(selected, system, 0, null, "FEScroll")); }
+    public void GameStop(string selected, string system) { if (direct != null) { if (!string.IsNullOrEmpty(selected)) direct.Game(system, selected, Speech.Title(selected), true); return; } if (!string.IsNullOrEmpty(selected)) Send(Stream(selected, system, 0, null, "FEScroll")); }
     public void ScreensaverStart()
     {
         // "random" (default): a random animation from <Pixelcade>\animations, held until the screensaver ends -
@@ -200,7 +200,7 @@ class Marquee
     }
     public void ScreensaverStop(string selected, string system)
     {
-        if (direct != null) { if (!string.IsNullOrEmpty(selected)) direct.Game(system, selected, null, true); return; }
+        if (direct != null) { if (!string.IsNullOrEmpty(selected)) direct.Game(system, selected, Speech.Title(selected), true); return; }
         string stop = StopAttract();
         if (!string.IsNullOrEmpty(selected)) Send(stop, Stream(selected, system, 0, null, "FEScroll")); else Send(stop);
     }
