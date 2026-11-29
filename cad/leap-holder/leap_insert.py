@@ -23,11 +23,12 @@ CH_W, CH_D = 50.0, 25.0        # channel: width (back plate -> panel), depth
 FIT = 0.6                      # body this much narrower than the channel; the crush ribs take up the slack
 L = 120.0                      # insert length (Leap + its plug)
 H = CH_D                       # insert height: top flush with the channel's lip (raise if the panel top is higher)
-LEAP = (80.0, 31.0, 15.0)      # Leap length, depth (front-back), height
+LEAP = (80.0, 31.0, 12.0)      # Leap length, depth (front-back), pocket height (James 2026-11-29: 12, a bare Leap is ~11.3)
+RECESS = 1.5                   # Leap top this far below the insert top, so the roof over the plug can be 3 mm thick
 PLAY = 0.5                     # clearance each side of the Leap
 LEAP_R = 4.0                   # Leap corner radius
 END = 3.0                      # end wall at the Leap's far end
-PLUG_W, PLUG_H = 18.0, 10.0    # plug boot cross-section (photo scaled from the 80 mm Leap: ~16 wide; measure)
+PLUG_W, PLUG_H = 18.0, 9.0     # plug boot cross-section (photo scaled from the 80 mm Leap: ~16 wide; measure)
 PLUG_Z = None                  # plug centre height; None = mid-height of the Leap
 ROOF = 3.0                     # material over the plug and cable
 WALL = 2.4                     # side walls of the hollow underside
@@ -64,8 +65,8 @@ def build():
     lx, ld, lh = LEAP
     pw, pd = lx + 2 * PLAY, ld + 2 * PLAY
     px0, py0 = END, y_mid - pd / 2
-    pz0 = H - lh                                   # pocket floor: Leap top flush with the insert top
-    cut = rounded(px0, py0, pz0, pw, pd, lh + 1, LEAP_R + PLAY)
+    pz0 = H - RECESS - lh                          # pocket floor: Leap top RECESS below the insert top
+    cut = rounded(px0, py0, pz0, pw, pd, lh + RECESS + 1, LEAP_R + PLAY)
 
     # finger notch through the far end wall, from the top
     cut += box(-1, y_mid - NOTCH_W / 2, H - NOTCH_D, px0 + 2, y_mid + NOTCH_W / 2, H + 1)
