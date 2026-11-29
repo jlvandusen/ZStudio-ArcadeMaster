@@ -39,7 +39,7 @@ CORES = {
     # arcade boards LaunchBox keeps apart (tools/Import-Folder.py), all FinalBurn Neo sets; Naomi 2 on Flycast
     "cps1": ["fbneo"], "cps2": ["fbneo"], "cave": ["fbneo"], "toaplan": ["fbneo"], "kaneko": ["fbneo"],
     "seibu": ["fbneo"], "videosystem": ["fbneo"], "technos": ["fbneo"], "irem": ["fbneo"], "segasys16": ["fbneo"],
-    "segaxboard": ["fbneo"], "segayboard": ["fbneo"], "naomi2": ["flycast"],
+    "segaxboard": ["fbneo"], "segayboard": ["fbneo"],
 }
 # steps 2-3: standalone emulators. system -> [(emulator in discovery.json, exe file name, arguments)], first one found
 # wins (the one inside the RetroBat this frontend uses first). {rom} = the game file, {name} = its name without the
@@ -62,6 +62,8 @@ STANDALONE = {
     "dreamcast": [("flycast", "flycast.exe", '-config window:fullscreen=yes "{rom}"')],
     "naomi": [("flycast", "flycast.exe", '-config window:fullscreen=yes "{rom}"')],
     "atomiswave": [("flycast", "flycast.exe", '-config window:fullscreen=yes "{rom}"')],
+    # Naomi 2: standalone Flycast only (2.0 and later; RetroArch's older Flycast cores do not run it)
+    "naomi2": [("flycast", "flycast.exe", '-config window:fullscreen=yes "{rom}"')],
     "jaguarcd": [("bigpemu", "BigPEmu.exe", '"{rom}"')],
     "3ds": [("citra", "azahar.exe", '-f "{rom}"'), ("citra", "citra-qt.exe", '-f "{rom}"'), ("citra", "lime3ds-gui.exe", '-f "{rom}"')],
 }
