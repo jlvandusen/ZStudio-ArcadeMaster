@@ -22,7 +22,8 @@ import xml.etree.ElementTree as ET
 FIELDS = ("year", "manufacturer", "genre")
 SET_NAME = re.compile(r"^[a-z0-9_]+$")
 # the lists whose items are MAME / FBNeo arcade sets (the same family Search.cs ranks as arcade, minus TeknoParrot)
-ARCADE_LIST = re.compile(r"^(MAME|Final Burn|Arcade|Arcades|ArcadesMini|Fight|Atomiswave|Naomi|Model \d|Neo Geo|Laser Disc|All |CPS|Capcom|Sega|Konami)", re.I)
+ARCADE_LIST = re.compile(r"^(MAME|Final Burn|Arcade|Arcades|ArcadesMini|Fight|Atomiswave|Naomi|Model \d|Neo Geo|Laser Disc|All |CPS|Capcom|Sega|Konami|"
+                         r"Cave|Toaplan|Kaneko|Irem|Seibu|Technos|Video System)", re.I)
 
 
 def find_mame(manifest):
@@ -85,6 +86,27 @@ def main():
     ap.add_argument("--no-mame", action="store_true", help="do not run mame -listxml (other lists + cache only)")
     a = ap.parse_args()
     hd = os.path.join(a.retrofe, "meta", "hyperlist")
+    # an arcade-set list made by an import (tools/Import-Folder.py: Neo Geo, Cave, Toaplan ...) has no details file yet:
+    # one is started with each set name, so the steps below give it its title, year and maker (the list showed "2020bb")
+    cols = os.path.join(a.retrofe, "collections")
+    for c in sorted(os.listdir(cols)) if os.path.isdir(cols) else []:
+        x = os.path.join(hd, c + ".xml")
+        if os.path.exists(x) or not ARCADE_LIST.match(c) or not os.path.exists(os.path.join(cols, c, "am-discovery.txt")):
+            continue
+        try:
+            conf = open(os.path.join(cols, c, "settings.conf"), encoding="latin-1").read()
+        except OSError:
+            continue
+        lp = re.search(r"(?m)^\s*list\.path\s*=\s*(.+?)\s*$", conf)
+        folder = lp.group(1) if lp and os.path.isabs(lp.group(1)) else os.path.join(cols, c, "roms")
+        sets = sorted({os.path.splitext(f)[0] for f in (os.listdir(folder) if os.path.isdir(folder) else [])
+                       if SET_NAME.match(os.path.splitext(f)[0])})
+        if not sets:
+            continue
+        print("  %s: details file started for %d sets" % (c, len(sets)))
+        if not a.dry_run:
+            with open(x, "w", encoding="utf-8") as f:
+                f.write('<?xml version="1.0"?>\n<menu>\n' + "".join('  <game name="%s">\n    <description>%s</description>\n  </game>\n' % (s, s) for s in sets) + "</menu>\n")
     files = [os.path.join(hd, f) for f in sorted(os.listdir(hd)) if f.lower().endswith(".xml")]
     trees = {}
     for f in files:

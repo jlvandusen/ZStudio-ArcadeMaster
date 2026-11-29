@@ -26,7 +26,7 @@ NAMES = {
     "model2": "Model 2", "naomi": "Naomi", "atomiswave": "Atomiswave", "atari2600": "Atari 2600", "c64": "Commodore 64",
     "amiga": "Amiga",
     # LaunchBox's platforms (tools/Import-Folder.py), named as LaunchBox names them
-    "atari5200": "Atari 5200", "atari7800": "Atari 7800", "atarilynx": "Atari Lynx", "jaguar": "Atari Jaguar",
+    "atari5200": "Atari 5200", "atari7800": "Atari 7800", "atarist": "Atari ST", "atari800": "Atari 800", "atarilynx": "Atari Lynx", "jaguar": "Atari Jaguar",
     "colecovision": "ColecoVision", "intellivision": "Mattel Intellivision", "wswan": "Bandai WonderSwan",
     "wswanc": "Bandai WonderSwan Color", "virtualboy": "Nintendo Virtual Boy", "sega32x": "Sega 32X", "segacd": "Sega CD",
     "naomi2": "Naomi 2", "cps1": "Capcom Play System", "cps2": "Capcom Play System II", "cps3": "Capcom Play System III",
