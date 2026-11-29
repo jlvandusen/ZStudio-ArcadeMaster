@@ -81,7 +81,16 @@ if (Test-Path $mcFile) {
 }
 $sets = @($m.games | Where-Object { $_.id -match '^(.+?):(.+)$' -and $MameSetCollections -contains $Matches[1] } | ForEach-Object { ($_.id -split ':', 2)[1] } | Sort-Object -Unique)
 if ($sets.Count -and (Test-Path $Mame)) {
-  $xmlText = & $Mame -listxml @sets 2>$null | Out-String
+  # only the sets this MAME knows: one unknown name ("bass", a Model 3 set newer than MAME 0.251) made MAME print an
+  # error, which stopped the whole step (2P stand-up 2026-11-29: "Match games to controls" failed in Rebuild Game Menus)
+  $eap = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
+  try {
+    $known = @{}; foreach ($l in (& $Mame -listfull 2>$null)) { if ("$l" -match '^(\S+)\s') { $known[$Matches[1].ToLower()] = $true } }
+    $unknown = @($sets | Where-Object { -not $known.ContainsKey($_.ToLower()) })
+    if ($unknown.Count) { Write-Host ("MAME does not know {0} set(s), left out: {1}" -f $unknown.Count, (($unknown | Select-Object -First 10) -join ', ')) }
+    $sets = @($sets | Where-Object { $known.ContainsKey($_.ToLower()) })
+    $xmlText = if ($sets.Count) { & $Mame -listxml @sets 2>$null | Out-String } else { '' }
+  } finally { $ErrorActionPreference = $eap }
   if ($xmlText -match '<mame') {
     [xml]$mx = $xmlText
     foreach ($mc in $mx.mame.machine) {

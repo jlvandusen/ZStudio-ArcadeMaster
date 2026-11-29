@@ -185,7 +185,7 @@ def rebuild_db(retrofe):
 MAKERS = [
     # first: an arcade board is not its maker's home system ("Sega System 16" is not a Sega console)
     ("Arcade Boards", r"final burn|naomi|atomiswave|model [123]|teknoparrot|cps|capcom play system|daphne|laser|"
-                      r"\bcave\b|toaplan|kaneko|seibu|video system|technos|\birem\b|system 1[68]|system 24|[xy] board|st-v"),
+                      r"\bcave\b|toaplan|kaneko|seibu|video system|technos|\birem\b|system 1[68]|system 24|[xy] board|st-v|more arcade"),
     ("Nintendo", r"nintendo|super nintendo|\bnes\b|famicom|game ?boy|\bwii\b|wii u|switch|gamecube|\bds\b|3ds"),
     ("Sega", r"sega|master system|mark iii|megadrive|genesis|\b32x\b|game gear|saturn|dreamcast|sg-1000"),
     ("Sony", r"playstation|\bpsp\b"),
@@ -193,7 +193,7 @@ MAKERS = [
     ("Atari", r"atari|jaguar|lynx"),
     ("NEC", r"pc engine|supergrafx|turbografx"),
     ("SNK", r"neo ?geo"),
-    ("Computers", r"amiga|commodore|\bc64\b|spectrum|\bmsx\b|amstrad|\bdos\b"),
+    ("Computers", r"amiga|commodore|\bc64\b|spectrum|\bmsx\b|amstrad|\bdos\b|pc games"),
 ]
 
 
@@ -231,6 +231,11 @@ def maker_menus(cols, systems=None):
         if not classic and not own:
             return "maker menus: no Classic Systems menu yet"
         systems = own + [s for s in classic if s not in own]
+        # the build's PC Games list (Cuphead, Sonic Mania ...) is in neither and was on no menu at all: it goes in Home
+        # Computers (James 2026-11-29: "PC games are like cuphead etc")
+        for extra in ("PC Games",):
+            if extra not in systems and os.path.exists(os.path.join(cols, extra, "settings.conf")):
+                systems.append(extra)
         if own:
             replaced |= set(BUILD_MENUS)
     else:

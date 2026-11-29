@@ -1,6 +1,12 @@
 ﻿{
     "_help":  "Edit \u0027tags\u0027 per game. Cabinet types: racing, flight, lightgun, standup (shown as Arcade). Any other words are free tags (linked, kids, favorite...). Remove \"auto\": true once you have checked an entry; auto entries may be re-derived by Build-Manifest.ps1.",
     "games":  {
+                  "PC Games:Crazy taxi 3 High Roller":  {
+                              "title":  "Crazy Taxi 3: High Roller",
+                              "tags":  [
+                                           "standup"
+                                       ]
+                          },
                   "abc":  {
                               "title":  "After Burner Climax",
                               "tags":  [

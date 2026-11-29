@@ -33,8 +33,9 @@ $homeSystems = '(?i)^((Sega|Sony|Nintendo|NEC|Atari|Microsoft|Commodore|SNK)\s+)
 # arriving under new names (2026-11-29, after the library import: ColecoVision, Jaguar, Lynx, MSX2, SG-1000, SuperGrafx,
 # Switch, Ports went into Arcade), so a game counts as arcade only when its platform or list matches this, or it runs on
 # TeknoParrot. The skipped list names every game left out ("not an arcade platform"), so a missing board is easy to add.
-$arcadeSystems = '(?i)(^|\s|-)(Arcades?|ArcadesMini|Fight|MAME|Final ?Burn|FBNeo|FBA|Atomiswave|Naomi|Model ?[123]|Hikaru|Chihiro|Triforce|Lindbergh|Ring ?(Edge|Wide)|SEGA (Nu|ALLS|ALL\.Net|ST-?V|System|Titan)|ST-?V|Neo ?Geo( MVS)?$|SNK Neo Geo$|Capcom|CPS[ -]?[123]?|Taito|NESiCA|Namco|Konami|Midway|Data East|Irem|Cave|Psikyo|Toaplan|Examu|Global VR|Raw Thrills|ADRENALINE|PC Based|Laser ?Disc|Daphne|TeknoParrot)\b'
+$arcadeSystems = '(?i)(^|\s|-)(Arcades?|Kaneko|Seibu|Technos|Video System|Sega [XY] Board|ArcadesMini|Fight|MAME|Final ?Burn|FBNeo|FBA|Atomiswave|Naomi|Model ?[123]|Hikaru|Chihiro|Triforce|Lindbergh|Ring ?(Edge|Wide)|SEGA (Nu|ALLS|ALL\.Net|ST-?V|System|Titan)|ST-?V|Neo ?Geo( MVS)?$|SNK Neo Geo$|Capcom|CPS[ -]?[123]?|Taito|NESiCA|Namco|Konami|Midway|Data East|Irem|Cave|Psikyo|Toaplan|Examu|Global VR|Raw Thrills|ADRENALINE|PC Based|Laser ?Disc|Daphne|TeknoParrot)\b'
 function Test-ArcadeGame($g) {
+  if ($g.ownerCategory) { return $true }   # its menu set by hand in catalog\tags.json (Magician's Dead in PC Games)
   foreach ($n in @("$($g.platform)") + @($g.sources | ForEach-Object { "$($_.collection)" })) { if ($n -and $n -notmatch $homeSystems -and $n -match $arcadeSystems) { return $true } }
   foreach ($v in $g.variants.PSObject.Properties) { if ($v.Value.emulator -eq 'teknoparrot') { return $true } }
   return $false
@@ -214,6 +215,39 @@ metadata.type = %ITEM_COLLECTION_NAME%
     }
   }
   Write-Host ("source collection {0}: {1} games from {2} ({3} art file(s) from other TeknoParrot lists)" -f $colName, $extraTP[$inst].Items.Count, $inst, $linked)
+}
+
+# lists that read the same TeknoParrot folder share their art for the .bat games in it: those games (Magician's Dead,
+# Time Crisis 4, Transformers ...) reach Arcade through the old CoinOPS list TeknoParrot.old, while Arcade PC holds their
+# logos - without this they were empty lines (2P stand-up 2026-11-29). Hard links, only what is missing.
+$tpReaders = @(foreach ($cd in Get-ChildItem $cols -Directory) {
+  $sc = Join-Path $cd.FullName 'settings.conf'
+  $mm = Select-String -LiteralPath $sc -Pattern '^\s*list\.path\s*=\s*(.+UserProfiles)\s*$' -ErrorAction SilentlyContinue | Select-Object -First 1
+  if (-not $mm) { continue }
+  $lp = $mm.Matches[0].Groups[1].Value; $full = if ([IO.Path]::IsPathRooted($lp)) { $lp } else { Join-Path $RetroFE $lp }
+  try { [pscustomobject]@{ Dir = $cd; Profiles = [IO.Path]::GetFullPath($full).TrimEnd('\') } } catch { }
+})
+foreach ($rd in $tpReaders) {
+  $peers = @($tpReaders | Where-Object { $_.Dir.Name -ne $rd.Dir.Name -and $_.Profiles -ieq $rd.Profiles })
+  if (-not $peers.Count) { continue }
+  $shared = 0
+  foreach ($bat in Get-ChildItem -LiteralPath $rd.Profiles -Filter *.bat -File -ErrorAction SilentlyContinue) {
+    $it = $bat.BaseName
+    foreach ($pr in $peers) {
+      foreach ($kd in Get-ChildItem (Join-Path $pr.Dir.FullName 'medium_artwork') -Directory -ErrorAction SilentlyContinue) {
+        if ($kd.Name -match '^am_controls|^am_hint$') { continue }
+        $to = Join-Path $rd.Dir.FullName "medium_artwork\$($kd.Name)"
+        if (Get-ChildItem -LiteralPath $to -Filter "$it.*" -File -ErrorAction SilentlyContinue) { continue }
+        $src = Get-ChildItem -LiteralPath $kd.FullName -Filter "$it.*" -File -ErrorAction SilentlyContinue | Select-Object -First 1
+        if (-not $src) { continue }
+        New-Item -ItemType Directory -Force $to | Out-Null
+        $dst = Join-Path $to $src.Name
+        try { New-Item -ItemType HardLink -Path $dst -Target $src.FullName -ErrorAction Stop | Out-Null } catch { Copy-Item -LiteralPath $src.FullName $dst }
+        $shared++
+      }
+    }
+  }
+  if ($shared) { Write-Host ("{0}: {1} art file(s) for its .bat games from {2}" -f $rd.Dir.Name, $shared, (($peers | ForEach-Object { $_.Dir.Name }) -join ', ')) }
 }
 
 # --- native Windows games: one .bat per game (cd to the game folder, run, wait)

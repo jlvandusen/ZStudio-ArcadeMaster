@@ -250,11 +250,20 @@ def main():
                 if s.lower() not in seen_sys:
                     seen_sys.add(s.lower()); systems_all.append(s)
     for c in sorted(os.listdir(cols)):
-        if c.lower() in seen_sys or re.match(r"(?i)^(SETTINGS|Main$|Tools$)", c) or c.endswith(".old"):
+        # an ".old" list is a leftover - unless a menu still shows its games (TeknoParrot.old brings Magician's Dead and
+        # the other TeknoParrot-folder .bat games into Arcade, 2P stand-up 2026-11-29)
+        in_use = any(os.path.exists(os.path.join(cols, m, c + ".sub")) for m in ("Arcade", "Lightgun", "Racing", "Flight"))
+        if c.lower() in seen_sys or re.match(r"(?i)^(SETTINGS|Main$|Tools$)", c) or (c.endswith(".old") and not in_use):
             continue
-        if not os.path.exists(os.path.join(cols, c, "settings.conf")) or os.path.exists(os.path.join(cols, c, "menu.txt")) \
-                or any(f.startswith("ARCADEMASTER-") for f in os.listdir(os.path.join(cols, c))):
-            continue                                   # a menu, or a list ArcadeMaster builds from others (.sub)
+        sc = os.path.join(cols, c, "settings.conf")
+        if not os.path.exists(sc) or os.path.exists(os.path.join(cols, c, "menu.txt")):
+            continue                                   # a menu
+        # a list ArcadeMaster builds from others (.sub) has nothing of its own - but one that reads its own games (the
+        # AM_TP_ TeknoParrot lists: list.path = ...\UserProfiles) is a game list; 2Spicy and Savage Quest had an empty
+        # line in the menu (James 2026-11-29, pedestal and 2P)
+        own_path = re.search(r"(?m)^\s*list\.path\s*=", open(sc, encoding="latin-1").read())
+        if not own_path and any(f.startswith("ARCADEMASTER-") for f in os.listdir(os.path.join(cols, c))):
+            continue
         seen_sys.add(c.lower()); systems_all.append(c)
     for maker in [None]:
         for system in systems_all:

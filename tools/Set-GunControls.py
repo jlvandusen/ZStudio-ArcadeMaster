@@ -23,12 +23,14 @@ What each emulator gets (only what is ArcadeMaster's own - a folder linked to an
 """
 import argparse
 import ctypes
+import glob
 import json
 import os
 import re
 import shutil
 import subprocess
 import sys
+from xml.sax.saxutils import escape as xml_escape
 from ctypes import wintypes
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -123,8 +125,8 @@ def panel_keys(manifest):
 
 
 # ---------------------------------------------------------------- MAME
-def set_mame(retrofe, guns, dry, notes):
-    mdir = os.path.join(retrofe, "emulators", "Mame")
+def set_mame(retrofe, guns, dry, notes, mdir=None):
+    mdir = mdir or os.path.join(retrofe, "emulators", "Mame")
     ini = os.path.join(mdir, "mame.ini")
     if not os.path.exists(ini):
         return
@@ -150,7 +152,9 @@ def set_mame(retrofe, guns, dry, notes):
         if os.path.exists(cfg):
             c = open(cfg, encoding="utf-8").read()
             c2 = re.sub(r'[ \t]*<mapdevice [^>]*controller="GUNCODE_\d+"[^>]*/>\r?\n', "", c)
-            lines = "".join('      <mapdevice device="%s" controller="GUNCODE_%d" />\n' % (g["raw_name"], g["player"]) for g in guns)
+            # a gun's Windows name has "&" in it (HID#VID_D209&PID_1601...): written raw, newer MAME (0.289) cannot read
+            # the file and will not start at all (2P stand-up 2026-11-29)
+            lines = "".join('      <mapdevice device="%s" controller="GUNCODE_%d" />\n' % (xml_escape(g["raw_name"], {'"': "&quot;"}), g["player"]) for g in guns)
             c2 = re.sub(r"(<input>\r?\n)", lambda m: m.group(1) + lines, c2, count=1)
             if c2 != c and not dry:
                 backup_once(cfg)
@@ -479,6 +483,9 @@ def main():
             json.dump({"guns": guns}, f, indent=1)
     notes = []
     set_mame(a.retrofe, guns, a.dry_run, notes)
+    # the current MAME beside it, for newer romsets (emulators\mame0289: James's Batocera 44 packs, 2026-11-29)
+    for extra in sorted(glob.glob(os.path.join(a.retrofe, "emulators", "mame0[2-9][0-9][0-9]"))):
+        set_mame(a.retrofe, guns, a.dry_run, notes, mdir=extra)
     set_model2(a.retrofe, guns, a.dry_run, notes)
     set_retroarch(a.retrofe, a.manifest, guns, a.dry_run, notes)
     set_singe(a.retrofe, guns, a.dry_run, notes)

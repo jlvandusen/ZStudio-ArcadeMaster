@@ -60,6 +60,9 @@ if (-not $PSBoundParameters.ContainsKey('TeknoParrot')) {
       foreach ($cn in $cols) {
         $sc = Join-Path $RetroFE "collections\$cn\settings.conf"
         if (-not (Test-Path -LiteralPath $sc)) { continue }
+        # not a list New-RetroFECollections makes itself (AM_TP_*): picked here, the next menu build saw no install
+        # needing it and removed it - the Subscribed games left every menu (2P stand-up 2026-11-29)
+        if (Test-Path -LiteralPath (Join-Path $RetroFE "collections\$cn\ARCADEMASTER-GENERATED.txt")) { continue }
         $mm = Select-String -LiteralPath $sc -Pattern '^\s*list\.path\s*=\s*(.+?)\s*$' | Select-Object -First 1
         if (-not $mm) { continue }
         $lp = $mm.Matches[0].Groups[1].Value
@@ -205,11 +208,32 @@ foreach ($col in Get-ChildItem (Join-Path $RetroFE 'collections') -Directory) {
   # list.path: relative to the frontend, or a full path (the game library on another drive, tools/Import-Folder.py)
   $lp = $conf['list.path']
   $listDir = if (-not $lp) { Join-Path $col.FullName 'roms' } elseif ([IO.Path]::IsPathRooted($lp)) { $lp } else { Join-Path $RetroFE $lp }
+  # a list that reads a TeknoParrot copy's profiles (the CoinOPS "TeknoParrot.old"): its games come in above from
+  # TeknoParrot itself, with their art. Scanned again here they were a second, art-less copy in Arcade (2Spicy with an
+  # empty line, James 2026-11-29)
+  # Only its .xml profiles are left out: the .bat games beside them (Magician's Dead, Dead Storm Pirates ...) are not
+  # TeknoParrot profiles, and are only found here (James 2026-11-29: Magician's Dead "should show up under arcade")
+  try { $full = [IO.Path]::GetFullPath($listDir).TrimEnd('\') } catch { $full = $listDir }
+  $tpReader = @($TeknoParrot | Where-Object { $_.Path -and $full -ieq ([IO.Path]::GetFullPath((Join-Path $_.Path 'UserProfiles')).TrimEnd('\')) }).Count -gt 0
   $exts = @(($conf['list.extensions'] -split ',') | ForEach-Object { '.' + $_.Trim().TrimStart('.') } | Where-Object { $_ -ne '.' })
   $hyper = @{}
   $hl = Join-Path $RetroFE "meta\hyperlist\$($col.Name).xml"
   if (Test-Path $hl) { try { [xml]$h = Get-Content $hl -Raw; foreach ($gn in $h.menu.game) { $hyper[$gn.name] = $gn } } catch {} }
-  foreach ($f in Get-ChildItem $listDir -File -ErrorAction SilentlyContinue | Where-Object { $exts -contains $_.Extension.ToLower() }) {
+  # the list's own include.txt / exclude.txt, as the frontend reads them: More Arcade Boards lists its games, not the
+  # BIOS sets beside them ("3dobios" showed in Arcade), and with list.includeMissingItems its disc-only games too
+  $incFile = Join-Path $col.FullName 'include.txt'; $excFile = Join-Path $col.FullName 'exclude.txt'
+  $inc = if (Test-Path $incFile) { @(Get-Content $incFile | ForEach-Object { $_.Trim() } | Where-Object { $_ }) } else { $null }
+  $exc = if (Test-Path $excFile) { @(Get-Content $excFile | ForEach-Object { $_.Trim() } | Where-Object { $_ }) } else { @() }
+  $files = @(Get-ChildItem $listDir -File -ErrorAction SilentlyContinue | Where-Object { $exts -contains $_.Extension.ToLower() -and -not ($tpReader -and $_.Extension -ieq '.xml') })
+  if ($inc) {
+    $files = @($files | Where-Object { $inc -contains $_.BaseName })
+    if ($conf['list.includeMissingItems'] -match '^(true|yes|1)$') {
+      $have = @($files | ForEach-Object BaseName)
+      $files += @($inc | Where-Object { $have -notcontains $_ } | ForEach-Object { [pscustomobject]@{ BaseName = $_; FullName = (Join-Path $listDir $_); Extension = '' } })
+    }
+  }
+  if ($exc.Count) { $files = @($files | Where-Object { $exc -notcontains $_.BaseName }) }
+  foreach ($f in $files) {
     $item = $f.BaseName; $id = "$($col.Name):$item"
     $g = New-Game $id; $hg = $hyper[$item]
     if ($hg) { $g.title = $hg.description; $g.year = $hg.year; $g.genre = $hg.genre; $g.platform = $col.Name } else { $g.title = $item; $g.platform = $col.Name }
@@ -307,6 +331,9 @@ foreach ($g in $games.Values) {
     $g.tags = @($e.Value.tags)
     $ct = @($e.Value.tags | Where-Object { $CabinetTypes -contains $_ })
     if ($ct) { $g.category = $ct[0] }                                                   # owner's tag wins
+    # set by hand (not "auto"): the menus take it as it is, even when the game's list is no arcade board (Magician's
+    # Dead lives in PC Games, James 2026-11-29: "it should show up under arcade")
+    if ($ct -and -not $e.Value.auto) { $g['ownerCategory'] = $true }
   } else {
     $g.tags = @($g.category)
     if (-not $NoSeedTags) { $seedDoc.games | Add-Member -NotePropertyName $g.id -NotePropertyValue ([pscustomobject]@{ title = $g.title; tags = @($g.category); auto = $true }); $seeded++ }
