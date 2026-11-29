@@ -18,6 +18,9 @@ import argparse
 import json
 import os
 import re
+import shutil
+
+HERE = os.path.dirname(os.path.abspath(__file__))
 
 # system -> RetroArch cores in order of preference (the first one installed is used)
 CORES = {
@@ -490,6 +493,18 @@ def main():
                     pass
             args = pick[1].replace("{rom}", "%ITEM_FILEPATH%").replace("{name}", "%ITEM_NAME%").replace("{dir}", "%ITEM_DIRECTORY%").replace("{w}", str(w)).replace("{h}", str(h))
             conf = ["executable = %s" % pick[0], "arguments = %s" % args, "currentDirectory = %s" % os.path.dirname(pick[0])]
+            # Wii U through Cemu's am-wiiu.bat (tools/cemu/am-wiiu.bat, copied beside Cemu.exe): Cemu cannot open the .zip
+            # copy a LaunchBox Wii U folder keeps beside each unpacked game ("Unable to launch game ... Bayonetta.zip",
+            # 2P stand-up 2026-11-29); the helper starts the folder of the same name, and a .wua / .wux / .rpx as it is
+            if sysname == "wiiu" and not a.dry_run:
+                helper = os.path.join(os.path.dirname(pick[0]), "am-wiiu.bat")
+                try:
+                    shutil.copyfile(os.path.join(HERE, "cemu", "am-wiiu.bat"), helper)
+                except OSError:
+                    pass
+                if os.path.exists(helper):
+                    conf = ["executable = %s" % os.path.join(os.environ.get("SystemRoot", r"C:\WINDOWS"), "System32", "cmd.exe"),
+                            'arguments = /C ""%s" "%%ITEM_FILEPATH%%""' % helper, "currentDirectory = %s" % os.path.dirname(pick[0])]
             how = os.path.basename(pick[0])
         conf += hooks(os.path.join(launchers, "AM_RB_%s.conf" % m.group(1)))
         if not a.dry_run:
