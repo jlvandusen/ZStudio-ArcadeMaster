@@ -1,6 +1,48 @@
 ﻿{
     "_help":  "Edit \u0027tags\u0027 per game. Cabinet types: racing, flight, lightgun, standup (shown as Arcade). Any other words are free tags (linked, kids, favorite...). Remove \"auto\": true once you have checked an entry; auto entries may be re-derived by Build-Manifest.ps1.",
     "games":  {
+                  "More Arcade Boards:winrun":  {
+                              "title":  "Winning Run",
+                              "tags":  [
+                                           "racing",
+                                           "standup"
+                                       ]
+                          },
+                  "More Arcade Boards:propcycl":  {
+                              "title":  "Prop Cycle",
+                              "tags":  [
+                                           "flight",
+                                           "standup"
+                                       ]
+                          },
+                  "More Arcade Boards:pharrier":  {
+                              "title":  "Planet Harriers",
+                              "tags":  [
+                                           "flight",
+                                           "standup"
+                                       ]
+                          },
+                  "More Arcade Boards:wingwar":  {
+                              "title":  "Wing War",
+                              "tags":  [
+                                           "flight",
+                                           "standup"
+                                       ]
+                          },
+                  "More Arcade Boards:skytargt":  {
+                              "title":  "Sky Target",
+                              "tags":  [
+                                           "flight",
+                                           "standup"
+                                       ]
+                          },
+                  "More Arcade Boards:smashdrv":  {
+                              "title":  "Smashing Drive",
+                              "tags":  [
+                                           "racing",
+                                           "standup"
+                                       ]
+                          },
                   "Atomiswave:sprtshot":  {
                               "title":  "Sports Shooting USA",
                               "tags":  [
