@@ -47,6 +47,29 @@ public static class AmFg {
   public class Info { public uint Pid; public int W, H; }
   // the window in front: its program and its size
   public static Info Front() { var i = new Info(); IntPtr h = GetForegroundWindow(); if (h == IntPtr.Zero) return i; uint p; GetWindowThreadProcessId(h, out p); i.Pid = p; R r; if (GetWindowRect(h, out r)) { i.W = r.Rt - r.L; i.H = r.B - r.T; } return i; }
+
+  delegate bool CB(IntPtr h, IntPtr l);
+  [DllImport("user32.dll")] static extern bool EnumWindows(CB cb, IntPtr l);
+  [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
+  [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr h);
+  [DllImport("user32.dll")] static extern bool ShowWindow(IntPtr h, int c);
+  [DllImport("user32.dll")] static extern void keybd_event(byte k, byte s, uint f, UIntPtr e);
+  // a visible window of at least minArea pixels whose program is not in 'old' (started before the game): the game's
+  // own window when it opened behind its launcher (TeknoParrot's small "game running" window stays in front)
+  public static IntPtr BigNew(System.Collections.Generic.HashSet<int> old, long minArea, out uint pid)
+  {
+      IntPtr found = IntPtr.Zero; uint fp = 0;
+      EnumWindows(delegate(IntPtr h, IntPtr l) {
+          if (!IsWindowVisible(h)) return true;
+          uint p; GetWindowThreadProcessId(h, out p); if (old.Contains((int)p)) return true;
+          R r; if (!GetWindowRect(h, out r)) return true;
+          if ((long)(r.Rt - r.L) * (r.B - r.T) >= minArea) { found = h; fp = p; return false; }
+          return true;
+      }, IntPtr.Zero);
+      pid = fp; return found;
+  }
+  // brings it to the front (an Alt tap lets a background program take the foreground)
+  public static void Front(IntPtr h) { keybd_event(0x12, 0, 0, UIntPtr.Zero); ShowWindow(h, 9); SetForegroundWindow(h); keybd_event(0x12, 0, 2, UIntPtr.Zero); }
 }
 '@
 }
@@ -116,19 +139,43 @@ foreach ($g in $todo) {
   $args = Expand "$($lc['arguments'])" $g
   $cwd = if ($lc['currentDirectory']) { Expand $lc['currentDirectory'] $g } else { Split-Path $exe }
   if (-not [IO.Path]::IsPathRooted($cwd)) { $cwd = Join-Path $RetroFE $cwd }
+  # TeknoParrot keeps its own "Game Running" window in front, and some games draw in a small window behind it: recorded
+  # unattended, the clip showed TeknoParrot's window over the menu (After Burner Climax, 2026-11-29). Its games get their
+  # video when they are played (tools\Record-GameClip.ps1 records those fine).
+  if ($exe -match '(?i)teknoparrot') { Say ("{0} / {1}: TeknoParrot game - recorded when it is played, not here" -f $g.List, $g.Item); continue }
   if ($WhatIf) { Say ("{0} / {1}: would start {2} {3}" -f $g.List, $g.Item, $exe, $args); continue }
   if (-not (Test-Path -LiteralPath $exe)) { Say ("{0} / {1}: {2} not found - skipped" -f $g.List, $g.Item, $exe); continue }
   $before = @{}; foreach ($p in Get-Process -ErrorAction SilentlyContinue) { $before[$p.Id] = $true }
   $start = Get-Date
   Say ("{0} / {1}: starting" -f $g.List, $g.Item)
   try { $proc = Start-Process -FilePath $exe -ArgumentList $args -WorkingDirectory $cwd -PassThru } catch { Say ("    could not start: {0}" -f $_.Exception.Message); continue }
-  Start-Sleep -Seconds $LoadSec
   # 3. record the main screen - only when the game is really up: the window in front belongs to a program this game
   # started and covers most of the screen. Not the frontend, not an error box (Daphne's "Bad command line" box was
-  # recorded over the menu as a "video", 2026-11-29)
+  # recorded over the menu as a "video", 2026-11-29), not TeknoParrot's small "game running" window. Checked every 3 s
+  # until it is up: -LoadSec at most, 90 s for TeknoParrot and .bat games, which load slower (they were given up on at 35 s)
   $tmp = Join-Path $env:TEMP ("am-attract-{0}.mp4" -f [guid]::NewGuid().ToString('N'))
-  $fg = [AmFg]::Front(); $sc = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
-  $up = $fg.Pid -and -not $before.ContainsKey([int]$fg.Pid) -and ($fg.W * $fg.H) -ge ($sc.Width * $sc.Height * 0.5)
+  $sc = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+  # big enough for a game: a windowed game is 640x480 (After Burner Climax in TeknoParrot's BudgieLoader); an error box
+  # is far smaller (Daphne's, TeknoParrot's 426x159)
+  $minArea = [Math]::Min([long]($sc.Width * $sc.Height * 0.5), 600 * 400)
+  $limit = if ($exe -match '(?i)teknoparrot' -or "$args" -match '(?i)\.bat"?$|teknoparrot') { [Math]::Max($LoadSec, 90) } else { $LoadSec }
+  $waited = 0; $up = $false
+  Start-Sleep -Seconds ([Math]::Min(10, $limit))
+  $waited = [Math]::Min(10, $limit)
+  $old = New-Object 'System.Collections.Generic.HashSet[int]'; foreach ($k in $before.Keys) { [void]$old.Add([int]$k) }
+  while ($true) {
+    $fg = [AmFg]::Front()
+    $up = $fg.Pid -and -not $before.ContainsKey([int]$fg.Pid) -and ($fg.W * $fg.H) -ge $minArea
+    if (-not $up) {
+      # the game's window may have opened behind its launcher: find it and bring it to the front
+      $bp = [uint32]0; $bh = [AmFg]::BigNew($old, [long]$minArea, [ref]$bp)
+      if ($bh -ne [IntPtr]::Zero) { [AmFg]::Front($bh); Start-Sleep -Milliseconds 500; $fg = [AmFg]::Front(); $up = $fg.Pid -and -not $before.ContainsKey([int]$fg.Pid) -and ($fg.W * $fg.H) -ge $minArea }
+    }
+    if ($up -or $waited -ge $limit) { break }
+    Start-Sleep -Seconds 3; $waited += 3
+  }
+  # up: give the attract mode a few seconds past the first picture (a loading or warning screen comes first)
+  if ($up) { Start-Sleep -Seconds ([Math]::Min(8, [Math]::Max(0, $limit - $waited))) }
   $ff = $null
   if ($up) {
     $rec = [Math]::Max(10, [Math]::Min($RecordSec, $MaxSec - $LoadSec - 10))
@@ -138,7 +185,7 @@ foreach ($g in $todo) {
     if (-not $ff.WaitForExit(($rec + 20) * 1000)) { try { $ff.Kill() } catch { } }
   } else {
     $who = if ($fg.Pid) { try { (Get-Process -Id ([int]$fg.Pid)).ProcessName } catch { '?' } } else { 'nothing' }
-    Say ("    the game did not come up full screen after {0} s (in front: {1}, {2}x{3}) - not recorded" -f $LoadSec, $who, $fg.W, $fg.H)
+    Say ("    the game did not come up full screen after {0} s (in front: {1}, {2}x{3}) - not recorded" -f $waited, $who, $fg.W, $fg.H)
   }
   # 4. close what it started
   try { $proc.CloseMainWindow() | Out-Null } catch { }
