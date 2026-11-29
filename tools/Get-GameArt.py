@@ -250,7 +250,10 @@ def main():
                 if s.lower() not in seen_sys:
                     seen_sys.add(s.lower()); systems_all.append(s)
     for c in sorted(os.listdir(cols)):
-        if c.lower() in seen_sys or re.match(r"(?i)^(SETTINGS|Main$|Tools$)", c) or c.endswith(".old"):
+        # an ".old" list is a leftover - unless a menu still shows its games (TeknoParrot.old brings Magician's Dead and
+        # the other TeknoParrot-folder .bat games into Arcade, 2P stand-up 2026-11-29)
+        in_use = any(os.path.exists(os.path.join(cols, m, c + ".sub")) for m in ("Arcade", "Lightgun", "Racing", "Flight"))
+        if c.lower() in seen_sys or re.match(r"(?i)^(SETTINGS|Main$|Tools$)", c) or (c.endswith(".old") and not in_use):
             continue
         sc = os.path.join(cols, c, "settings.conf")
         if not os.path.exists(sc) or os.path.exists(os.path.join(cols, c, "menu.txt")):

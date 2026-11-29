@@ -211,8 +211,10 @@ foreach ($col in Get-ChildItem (Join-Path $RetroFE 'collections') -Directory) {
   # a list that reads a TeknoParrot copy's profiles (the CoinOPS "TeknoParrot.old"): its games come in above from
   # TeknoParrot itself, with their art. Scanned again here they were a second, art-less copy in Arcade (2Spicy with an
   # empty line, James 2026-11-29)
+  # Only its .xml profiles are left out: the .bat games beside them (Magician's Dead, Dead Storm Pirates ...) are not
+  # TeknoParrot profiles, and are only found here (James 2026-11-29: Magician's Dead "should show up under arcade")
   try { $full = [IO.Path]::GetFullPath($listDir).TrimEnd('\') } catch { $full = $listDir }
-  if (@($TeknoParrot | Where-Object { $_.Path -and $full -ieq ([IO.Path]::GetFullPath((Join-Path $_.Path 'UserProfiles')).TrimEnd('\')) }).Count) { continue }
+  $tpReader = @($TeknoParrot | Where-Object { $_.Path -and $full -ieq ([IO.Path]::GetFullPath((Join-Path $_.Path 'UserProfiles')).TrimEnd('\')) }).Count -gt 0
   $exts = @(($conf['list.extensions'] -split ',') | ForEach-Object { '.' + $_.Trim().TrimStart('.') } | Where-Object { $_ -ne '.' })
   $hyper = @{}
   $hl = Join-Path $RetroFE "meta\hyperlist\$($col.Name).xml"
@@ -222,7 +224,7 @@ foreach ($col in Get-ChildItem (Join-Path $RetroFE 'collections') -Directory) {
   $incFile = Join-Path $col.FullName 'include.txt'; $excFile = Join-Path $col.FullName 'exclude.txt'
   $inc = if (Test-Path $incFile) { @(Get-Content $incFile | ForEach-Object { $_.Trim() } | Where-Object { $_ }) } else { $null }
   $exc = if (Test-Path $excFile) { @(Get-Content $excFile | ForEach-Object { $_.Trim() } | Where-Object { $_ }) } else { @() }
-  $files = @(Get-ChildItem $listDir -File -ErrorAction SilentlyContinue | Where-Object { $exts -contains $_.Extension.ToLower() })
+  $files = @(Get-ChildItem $listDir -File -ErrorAction SilentlyContinue | Where-Object { $exts -contains $_.Extension.ToLower() -and -not ($tpReader -and $_.Extension -ieq '.xml') })
   if ($inc) {
     $files = @($files | Where-Object { $inc -contains $_.BaseName })
     if ($conf['list.includeMissingItems'] -match '^(true|yes|1)$') {
@@ -329,6 +331,9 @@ foreach ($g in $games.Values) {
     $g.tags = @($e.Value.tags)
     $ct = @($e.Value.tags | Where-Object { $CabinetTypes -contains $_ })
     if ($ct) { $g.category = $ct[0] }                                                   # owner's tag wins
+    # set by hand (not "auto"): the menus take it as it is, even when the game's list is no arcade board (Magician's
+    # Dead lives in PC Games, James 2026-11-29: "it should show up under arcade")
+    if ($ct -and -not $e.Value.auto) { $g['ownerCategory'] = $true }
   } else {
     $g.tags = @($g.category)
     if (-not $NoSeedTags) { $seedDoc.games | Add-Member -NotePropertyName $g.id -NotePropertyValue ([pscustomobject]@{ title = $g.title; tags = @($g.category); auto = $true }); $seeded++ }
