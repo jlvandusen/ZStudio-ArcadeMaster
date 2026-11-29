@@ -139,6 +139,8 @@ class Marquee
         if (direct != null) { if (!direct.Boot(LayoutDir(), "ARCADEMASTER")) direct.Text(StartText, ToColor(PickColor(null))); return; }
         inAttract = false; Send(Text(StartText, 1, "FEStart"));
     }
+    // the panel is closing: the marquee goes dark (the listener's own marquee is left to the listener)
+    public void Shutdown() { var d = direct; if (d != null) { direct = null; d.Shutdown(); } }
     // the frontend's layout folder (settings.conf "layout = ArcadeMaster")
     string LayoutDir()
     {
