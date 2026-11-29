@@ -328,6 +328,17 @@ def main():
                 link_dir(d, target)
         e = {"emulator": name, "exe": os.path.join(target, os.path.basename(exe)), "version": "", "imported": True}
         if name == "retroarch":
+            # its BIOS files join ArcadeMaster's own BIOS folder (copies of the ones it lacks; tools/New-DirectLaunchers.py
+            # points RetroArch there), so a core finds its BIOS whichever RetroArch had it
+            sysdir, bios = os.path.join(d, "system"), os.path.join(root, "bios")
+            if os.path.isdir(sysdir):
+                os.makedirs(bios, exist_ok=True)
+                n = 0
+                for f in os.listdir(sysdir):
+                    s_, b_ = os.path.join(sysdir, f), os.path.join(bios, f)
+                    if os.path.isfile(s_) and not os.path.exists(b_) and os.path.getsize(s_) < 64 * 1048576:
+                        shutil.copy2(s_, b_); n += 1
+                print("  BIOS: %d file(s) from %s added to %s" % (n, sysdir, bios))
             e["cores"] = sorted(os.path.basename(c)[:-len("_libretro.dll")] for c in glob.glob(os.path.join(target, "cores", "*_libretro.dll")))
         disc["emulators"] = [x for x in disc.get("emulators", []) if os.path.normcase(x["exe"]) != os.path.normcase(e["exe"])] + [e]
         for s in cat["emulators"][name]["systems"]:

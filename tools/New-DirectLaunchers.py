@@ -37,7 +37,7 @@ CORES = {
     "fbneo": ["fbneo"], "dreamcast": ["flycast"], "naomi": ["flycast"], "atomiswave": ["flycast"],
     "atari5200": ["a5200", "atari800"], "atari800": ["atari800"], "neogeocd": ["neocd"],
     # arcade boards LaunchBox keeps apart (tools/Import-Folder.py), all FinalBurn Neo sets; Naomi 2 on Flycast
-    "cps1": ["fbneo"], "cps2": ["fbneo"], "cps3": ["fbneo"], "cave": ["fbneo"], "toaplan": ["fbneo"], "kaneko": ["fbneo"],
+    "cps1": ["fbneo"], "cps2": ["fbneo"], "cave": ["fbneo"], "toaplan": ["fbneo"], "kaneko": ["fbneo"],
     "seibu": ["fbneo"], "videosystem": ["fbneo"], "technos": ["fbneo"], "irem": ["fbneo"], "segasys16": ["fbneo"],
     "segaxboard": ["fbneo"], "segayboard": ["fbneo"], "naomi2": ["flycast"],
 }
@@ -47,6 +47,8 @@ CORES = {
 STANDALONE = {
     # MAME: the set name, with the game's own folder as its ROM path (a found MAME folder is not always MAME's own roms)
     "mame": [("mame", "mame.exe", '-skip_gameinfo -rompath "{dir}" {name}'), ("mame", "mame64.exe", '-skip_gameinfo -rompath "{dir}" {name}')],
+    # CPS-3 sets come with their CD image (<set>\<disc>.chd beside <set>.zip): MAME's, not FinalBurn Neo's
+    "cps3": [("mame", "mame64.exe", '-skip_gameinfo -rompath "{dir}" {name}'), ("mame", "mame.exe", '-skip_gameinfo -rompath "{dir}" {name}')],
     "model2": [("m2emulator", "emulator_multicpu.exe", '"{name}"'), ("m2emulator", "EMULATOR.EXE", '"{name}"')],
     "model3": [("supermodel", "supermodel.exe", '-res={w},{h} -fullscreen -wide-screen "{rom}"')],
     "gamecube": [("dolphin", "Dolphin.exe", '-b -C Dolphin.Display.Fullscreen=True -e "{rom}"')],
@@ -119,6 +121,11 @@ def retroarch_cfg(manifest, panel):
              'input_autodetect_enable = "true"', 'input_joypad_driver = "xinput"']
     lines += ['%s = "nul"' % h for h in HOTKEYS if h != "input_exit_emulator"]
     lines.append('input_exit_emulator = "escape"')   # with F12 held; AmPanel's hold-Esc exit is the everyday way out
+    # ArcadeMaster's own BIOS folder (tools/Import-Folder.py gathers every imported RetroArch's BIOS files there): the
+    # Lynx boot ROM, the 5200 BIOS ... whichever RetroArch had them
+    bios = os.path.join(os.path.dirname(os.path.normpath(manifest)), "bios")
+    if os.path.isdir(bios):
+        lines.append('system_directory = "%s"' % bios)
     for p in (panel.get("players") or []):
         n = int(re.sub(r"\D", "", p.get("position", "P1")) or 1)
         keys = p.get("keys") or {}
@@ -360,7 +367,15 @@ def main():
     if not ra:
         print("direct launchers: no RetroArch with cores found (run tools/Find-Emulators.py first)")
         return
+    # every RetroArch found except the ones inside another build's list folders (E:\...\collections\LIGHTGUNS\...)
+    all_ra = [r for r in ra if "\\collections\\" not in r["exe"].lower()] or ra
     ra = ra[0]
+
+    def core_time(r, core):
+        try:
+            return os.path.getmtime(os.path.join(os.path.dirname(r["exe"]), "cores", core + "_libretro.dll"))
+        except OSError:
+            return 0
     panel = {}
     try:
         panel = json.load(open(os.path.join(a.manifest, "panel.json"), encoding="utf-8"))
@@ -425,13 +440,22 @@ def main():
                 open(sc, "w", encoding="latin-1").write("# was AM_RB_%s (direct launcher)\n" % m.group(1) + t)
             done.append("%s=%d ports (%s)" % (c, len(made), ", ".join(made)))
             continue
-        core = next((x for x in CORES.get(sysname, []) if x in ra["cores"]), None)
+        # the RetroArch with the newest copy of the system's core (2P stand-up 2026-11-28: LaunchBox's RetroArch has every
+        # core but from 2020 - Flycast without Naomi 2 - the frontend's has fewer, newer ones)
+        core, pick_ra = None, ra
+        for x in CORES.get(sysname, []):
+            have = [r for r in all_ra if x in r["cores"]]
+            if have:
+                core = x
+                pick_ra = max(have, key=lambda r: (core_time(r, x), -pref(r["exe"])))
+                break
+        cdir = os.path.dirname(pick_ra["exe"])
         if core:
             bz = bezel_cfg(a.manifest, deco, sysname, screen) if not a.dry_run else None
             append = cfg + ("|" + bz if bz else "")
-            conf = ["executable = %s" % ra["exe"],
-                    'arguments = --appendconfig "%s" -L "%s" "%%ITEM_FILEPATH%%"' % (append, os.path.join(radir, "cores", core + "_libretro.dll")),
-                    "currentDirectory = %s" % radir]
+            conf = ["executable = %s" % pick_ra["exe"],
+                    'arguments = --appendconfig "%s" -L "%s" "%%ITEM_FILEPATH%%"' % (append, os.path.join(cdir, "cores", core + "_libretro.dll")),
+                    "currentDirectory = %s" % cdir]
             how = core + (" +bezel" if bz else "")
         else:
             # a standalone emulator (steps 2-3)
