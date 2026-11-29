@@ -239,11 +239,25 @@ def main():
     print("  %d logos found elsewhere" % len(donors), flush=True)
     stats = {"cover": 0, "cover_miss": 0, "logo_donor": 0, "logo_card": 0}
     downloads = 0
+    # every game list: the maker menus' systems, then every other list with games (Arcade PC, TeknoParrot's lists, Model
+    # 2 / 3, CPS, the laser games ...). A game with no logo showed an empty line in the left-hand menu (James 2026-11-29:
+    # "the leftside menu is missing the written name since there is no logo")
+    systems_all, seen_sys = [], set()
     for maker in tiles.MAKERS:
         mt = os.path.join(cols, maker, "menu.txt")
-        if not os.path.exists(mt):
+        if os.path.exists(mt):
+            for s in [l.strip() for l in open(mt) if l.strip()]:
+                if s.lower() not in seen_sys:
+                    seen_sys.add(s.lower()); systems_all.append(s)
+    for c in sorted(os.listdir(cols)):
+        if c.lower() in seen_sys or re.match(r"(?i)^(SETTINGS|Main$|Tools$)", c) or c.endswith(".old"):
             continue
-        for system in [l.strip() for l in open(mt) if l.strip()]:
+        if not os.path.exists(os.path.join(cols, c, "settings.conf")) or os.path.exists(os.path.join(cols, c, "menu.txt")) \
+                or any(f.startswith("ARCADEMASTER-") for f in os.listdir(os.path.join(cols, c))):
+            continue                                   # a menu, or a list ArcadeMaster builds from others (.sub)
+        seen_sys.add(c.lower()); systems_all.append(c)
+    for maker in [None]:
+        for system in systems_all:
             plain = re.sub(r"\s*\(retrobat\)\s*$", "", system.lower()).strip()
             key = tiles.ALIAS.get(plain) or EXTRA_ALIAS.get(plain) or byfull.get(plain)
             _, items = list_items(cols, a.retrofe, system)

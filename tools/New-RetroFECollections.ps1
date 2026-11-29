@@ -184,7 +184,26 @@ metadata.type = %ITEM_COLLECTION_NAME%
       if (Test-Path -LiteralPath $t.Value) { Copy-Item -LiteralPath $t.Value (Join-Path $td ($item + [IO.Path]::GetExtension($t.Value).ToLower())) -Force }
     }
   }
-  Write-Host ("source collection {0}: {1} games from {2}" -f $colName, $extraTP[$inst].Items.Count, $inst)
+  # art a game is still without: the same profile name in another list that reads TeknoParrot profiles (the 2P stand-up's
+  # Arcade PC holds the art of Teknoparrot_Subscribed's games too) - hard links, no extra space
+  $donors = @(Get-ChildItem $cols -Directory | Where-Object { $_.Name -ne $colName -and (Select-String -LiteralPath (Join-Path $_.FullName 'settings.conf') -Pattern '^\s*list\.path\s*=.*UserProfiles' -Quiet -ErrorAction SilentlyContinue) })
+  $linked = 0
+  foreach ($it in ($extraTP[$inst].Items | Sort-Object -Unique)) {
+    foreach ($dn in $donors) {
+      foreach ($kd in Get-ChildItem (Join-Path $dn.FullName 'medium_artwork') -Directory -ErrorAction SilentlyContinue) {
+        if ($kd.Name -match '^am_controls|^am_hint$') { continue }
+        $to = Join-Path $dir "medium_artwork\$($kd.Name)"
+        if (Get-ChildItem $to -Filter "$it.*" -File -ErrorAction SilentlyContinue) { continue }
+        $src = Get-ChildItem -LiteralPath $kd.FullName -Filter "$it.*" -File -ErrorAction SilentlyContinue | Select-Object -First 1
+        if (-not $src) { continue }
+        New-Item -ItemType Directory -Force $to | Out-Null
+        $dst = Join-Path $to $src.Name
+        try { New-Item -ItemType HardLink -Path $dst -Target $src.FullName -ErrorAction Stop | Out-Null } catch { Copy-Item -LiteralPath $src.FullName $dst }
+        $linked++
+      }
+    }
+  }
+  Write-Host ("source collection {0}: {1} games from {2} ({3} art file(s) from other TeknoParrot lists)" -f $colName, $extraTP[$inst].Items.Count, $inst, $linked)
 }
 
 # --- native Windows games: one .bat per game (cd to the game folder, run, wait)

@@ -52,12 +52,24 @@ if (-not $PSBoundParameters.ContainsKey('TeknoParrot')) {
     # ... and only when that list really reads THIS install's profiles: the 2P stand-up's Teknoparrot_Subscribed games
     # (Transformers, Shadows Rising ...) were filed under "TeknoParrot", which reads emulators\Teknoparrot\UserProfiles,
     # so they were in no menu (James 2026-11-29: "missing many teknoparrot lightgun games")
-    if ($col) {
-      $lp = $null; $sc = Join-Path $RetroFE "collections\$col\settings.conf"
-      if (Test-Path -LiteralPath $sc) { $mm = Select-String -LiteralPath $sc -Pattern '^\s*list\.path\s*=\s*(.+?)\s*$' | Select-Object -First 1; if ($mm) { $lp = $mm.Matches[0].Groups[1].Value } }
-      $reads = if ($lp) { if ([IO.Path]::IsPathRooted($lp)) { $lp } else { Join-Path $RetroFE $lp } } else { $null }
-      if (-not $reads -or ([IO.Path]::GetFullPath($reads).TrimEnd('\') -ne [IO.Path]::GetFullPath((Join-Path $_ 'UserProfiles')).TrimEnd('\'))) { $col = $null }
+    # The list chosen is one that reads its UserProfiles, the one with the most logos first: on the 2P stand-up
+    # "Arcade PC" and "TeknoParrot" both read emulators\Teknoparrot\UserProfiles and only Arcade PC has the art.
+    $readers = @()
+    if ($inside) {
+      $want = [IO.Path]::GetFullPath((Join-Path $_ 'UserProfiles')).TrimEnd('\')
+      foreach ($cn in $cols) {
+        $sc = Join-Path $RetroFE "collections\$cn\settings.conf"
+        if (-not (Test-Path -LiteralPath $sc)) { continue }
+        $mm = Select-String -LiteralPath $sc -Pattern '^\s*list\.path\s*=\s*(.+?)\s*$' | Select-Object -First 1
+        if (-not $mm) { continue }
+        $lp = $mm.Matches[0].Groups[1].Value
+        $reads = if ([IO.Path]::IsPathRooted($lp)) { $lp } else { Join-Path $RetroFE $lp }
+        try { if ([IO.Path]::GetFullPath($reads).TrimEnd('\') -ne $want) { continue } } catch { continue }
+        $logos = @(Get-ChildItem (Join-Path $RetroFE "collections\$cn\medium_artwork\logo") -File -ErrorAction SilentlyContinue).Count
+        $readers += [pscustomobject]@{ Name = $cn; Logos = $logos }
+      }
     }
+    $col = @($readers | Sort-Object Logos -Descending | ForEach-Object Name)[0]
     @{ Name = $leaf; Path = $_; Variant = $variant; Collection = $col } })
   Write-Host ("TeknoParrot installs found: {0}" -f (($TeknoParrot | ForEach-Object { "$($_.Path) [$($_.Variant)]" }) -join '; '))
 }
