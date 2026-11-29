@@ -74,6 +74,12 @@
       "latest": { "github": "Tovarichtch/Odin" }, "asset": "^odin-v[0-9.]+-windows-x86_64\\.zip$",
       "action": "update", "keep": ["odin.ini", "saves", "states", "artwork", "cache", "portable.txt"],
       "install": { "folder": "odin", "portable": ["portable.txt"], "needs": "the MAME sets hikaru and mie beside the Hikaru games; tools/Import-GamePacks.py points its games at it" },
-      "note": "Batocera 44's emulator for Sega Hikaru and Gaelco games. Settings, saves and states are kept." }
+      "note": "Batocera 44's emulator for Sega Hikaru and Gaelco games. Settings, saves and states are kept." },
+    { "id": "keisho", "name": "Keisho (Sega Model 1 / 2 / 3)", "folder": "^keisho", "exe": "keisho.exe",
+      "version": { "fileVersion": true },
+      "latest": { "github": "Keisho-Emu/Keisho" }, "asset": "^keisho-v[0-9.]+-windows-x86_64\\.zip$",
+      "action": "update", "keep": ["keisho.ini", "filters.ini", "saves", "states", "nvram"],
+      "install": { "folder": "keisho", "needs": "MAME-style sets (found by their contents, not names); started with --config <its folder> so keisho.ini stays beside it. Its keyboard is fixed (P1 Z X C V, P2 W A S D + G H J K): tools/key-remap.<PC>.json turns the panel's keys into those while it runs" },
+      "note": "Batocera 44's Model 1 / 2 emulator (formerly SM2-Emu; Model 3 too since November 2026). Settings and saves are kept." }
   ]
 }
