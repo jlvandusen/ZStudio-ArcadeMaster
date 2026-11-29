@@ -49,7 +49,7 @@ CORES = {
 # extension, {dir} = the game's folder, {w} {h} = the main screen's size. Each emulator's own command-line options for a full-screen batch start.
 STANDALONE = {
     # MAME: the set name, with the game's own folder as its ROM path (a found MAME folder is not always MAME's own roms)
-    # More Arcade Boards: arcade sets made for the NEWEST MAME (Import-ArcadePacks.py, 2026-11-29: System 22, Model 1,
+    # More Arcade Boards: arcade sets made for the NEWEST MAME (tools/Import-GamePacks.py -> <library>\mame-more, 2026-11-29: System 22, Model 1,
     # ZN-1, Konami boards ...) - beside the frontend's old MAME 0.196 list, so neither breaks the other's sets
     "morearcade": [("mame", "mame.exe", '-skip_gameinfo -rompath "{dir}" {name}'), ("mame", "mame64.exe", '-skip_gameinfo -rompath "{dir}" {name}')],
     "mame": [("mame", "mame.exe", '-skip_gameinfo -rompath "{dir}" {name}'), ("mame", "mame64.exe", '-skip_gameinfo -rompath "{dir}" {name}')],
