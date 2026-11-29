@@ -63,18 +63,35 @@ $tmp = Join-Path $env:TEMP ("am-clip-{0}.mp4" -f [guid]::NewGuid().ToString('N')
 $enc = if ((& $FFmpeg -hide_banner -encoders 2>$null | Out-String) -match 'h264_nvenc') { @('-c:v', 'h264_nvenc', '-preset', 'p4', '-b:v', '3M') } else { @('-c:v', 'libx264', '-preset', 'veryfast', '-crf', '23') }
 $ffArgs = @('-hide_banner', '-loglevel', 'error', '-y', '-f', 'lavfi', '-i', 'ddagrab=output_idx=0:framerate=30', '-t', "$Seconds",
   '-vf', 'hwdownload,format=bgra,scale=1280:720,format=yuv420p') + $enc + @('-movflags', '+faststart', $tmp)
-$started = Get-Date
-$p = Start-Process -FilePath $FFmpeg -ArgumentList ($ffArgs | ForEach-Object { if ($_ -match '\s') { '"' + $_ + '"' } else { $_ } }) -WindowStyle Hidden -PassThru
-[IO.File]::WriteAllText($state, (@{ ffmpeg = $p.Id; item = $Item; collection = $Collection; out = $tmp } | ConvertTo-Json))
-try { $p.PriorityClass = 'BelowNormal' } catch { }
-$p.WaitForExit()
-$took = ((Get-Date) - $started).TotalSeconds
-Remove-Item $state -ErrorAction SilentlyContinue
-if ($p.ExitCode -ne 0 -or $took -lt $MinSeconds -or -not (Test-Path $tmp) -or (Get-Item $tmp).Length -lt 100KB) {
-  Remove-Item $tmp -ErrorAction SilentlyContinue
-  Write-ClipLog ("$Collection / $Item not kept ({0:N0} s, ffmpeg exit {1})" -f $took, $p.ExitCode)
+# The capture can end early while the game is still running: Windows' screen capture (ddagrab) drops out when the game
+# switches its screen mode at start (Gunslinger Stratos 3 on the 2P stand-up, 2026-11-29: 3 s, ffmpeg exit 0). Then it
+# tries again, at most twice; ffmpeg's own error text goes into the play log.
+$errFile = Join-Path $env:TEMP ("am-clip-{0}.err" -f [guid]::NewGuid().ToString('N'))
+$try = 0
+while ($true) {
+  $try++
+  $started = Get-Date
+  $p = Start-Process -FilePath $FFmpeg -ArgumentList ($ffArgs | ForEach-Object { if ($_ -match '\s') { '"' + $_ + '"' } else { $_ } }) -WindowStyle Hidden -PassThru -RedirectStandardError $errFile
+  $null = $p.Handle   # without it PowerShell loses the exit code of a process started with -RedirectStandardError
+  [IO.File]::WriteAllText($state, (@{ ffmpeg = $p.Id; item = $Item; collection = $Collection; out = $tmp } | ConvertTo-Json))
+  try { $p.PriorityClass = 'BelowNormal' } catch { }
+  $p.WaitForExit()
+  $took = ((Get-Date) - $started).TotalSeconds
+  Remove-Item $state -ErrorAction SilentlyContinue
+  $err = if (Test-Path $errFile) { ([IO.File]::ReadAllText($errFile) -replace '\s+', ' ').Trim() } else { '' }
+  $good = $p.ExitCode -eq 0 -and $took -ge $MinSeconds -and (Test-Path $tmp) -and (Get-Item $tmp).Length -ge 100KB
+  if ($good) { break }
+  if ($try -lt 3 -and $took -lt $MinSeconds -and (Test-StillPlaying)) {
+    Write-ClipLog ("$Collection / $Item capture ended after {0:N0} s while the game runs{1} - trying again" -f $took, $(if ($err) { " ($err)" } else { '' }))
+    Remove-Item $tmp -ErrorAction SilentlyContinue
+    Start-Sleep -Seconds 3
+    continue
+  }
+  Remove-Item $tmp, $errFile -ErrorAction SilentlyContinue
+  Write-ClipLog ("$Collection / $Item not kept ({0:N0} s, ffmpeg exit {1}{2})" -f $took, $p.ExitCode, $(if ($err) { ": $err" } else { '' }))
   return
 }
+Remove-Item $errFile -ErrorAction SilentlyContinue
 $first = $null
 foreach ($k in 'am_video', 'video') {
   $d = Join-Path $art $k; New-Item -ItemType Directory -Force $d | Out-Null
