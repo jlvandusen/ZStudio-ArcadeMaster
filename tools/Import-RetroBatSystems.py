@@ -242,6 +242,12 @@ def maker_menus(cols, systems=None):
     order = [m for m, _ in MAKERS if m in groups] + (["Other Systems"] if "Other Systems" in groups else [])
     for m in list(order):
         d = os.path.join(cols, m)
+        if os.path.isdir(d) and not os.path.exists(os.path.join(d, MADE_HERE)) and m == "Computers":
+            # a CoinOPS build has its own COMPUTERS folder (Windows names are not case-sensitive): the maker menu is
+            # "Home Computers" there (2P stand-up, 2026-11-28: the Amiga had no menu)
+            groups["Home Computers"] = groups.pop(m)
+            order[order.index(m)] = m = "Home Computers"
+            d = os.path.join(cols, m)
         if os.path.isdir(d) and not os.path.exists(os.path.join(d, MADE_HERE)):
             print("  %s exists and was not made here - left alone" % m); order.remove(m); continue
         os.makedirs(d, exist_ok=True)
