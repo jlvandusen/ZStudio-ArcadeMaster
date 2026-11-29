@@ -88,9 +88,12 @@ def main():
     print("libretro %s: %d titles" % (a.repo, len(titles)))
 
     meta_p = os.path.join(a.retrofe, "meta", "hyperlist", a.list + ".xml")
-    have_desc = set()
+    have_desc, desc_of = set(), {}
     if os.path.exists(meta_p):
-        have_desc = set(re.findall(r'<game name="([^"]+)"', open(meta_p, encoding="utf-8", errors="replace").read()))
+        mt = open(meta_p, encoding="utf-8", errors="replace").read()
+        have_desc = set(re.findall(r'<game name="([^"]+)"', mt))
+        for m in re.finditer(r'<game name="([^"]+)"[^>]*>\s*<description>([^<]*)</description>', mt):
+            desc_of[m.group(1)] = m.group(2).replace("&amp;", "&")
     # made cards (tools/Get-GameArt.py: the name on a plain card) are replaced by real art; made logo cards are redrawn
     # with the proper name
     gen_file = os.path.join(a.manifest, "art-generated.txt")
@@ -102,6 +105,9 @@ def main():
     found, names, log = 0, {}, []
     for it in items:
         w = squash(words(it))
+        # an arcade set name ("2020bb") says nothing: the list's own title for it ("2020 Super Baseball") is matched
+        if it in desc_of and (len(w) < 3 or re.fullmatch(r"[a-z0-9]+", it)):
+            w = squash(title_words(desc_of[it]))
         if len(w) < 3:
             continue
         roman = squash(re.sub(r"\b([2-5])\b", lambda m: ["ii", "iii", "iv", "v"][int(m.group(1)) - 2], words(it)))
