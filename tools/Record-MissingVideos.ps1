@@ -35,6 +35,21 @@ $log = Join-Path $ManifestDir 'record-missing-videos.log'
 function Say([string]$m) { Write-Host $m; try { Add-Content $log ("[{0:yyyy-MM-dd HH:mm:ss}] {1}" -f (Get-Date), $m) -Encoding UTF8 } catch { } }
 function Conf([string]$file) { $h = @{}; if (Test-Path -LiteralPath $file) { foreach ($l in Get-Content -LiteralPath $file) { if ($l -match '^\s*([^#=]+?)\s*=\s*(.*)$') { $h[$Matches[1].Trim()] = $Matches[2].Trim() } } }; $h }
 . (Join-Path $t 'lib\AmPython.ps1'); $py = Find-AmPython
+Add-Type -AssemblyName System.Windows.Forms
+if (-not ('AmFg' -as [type])) {
+  Add-Type @'
+using System; using System.Runtime.InteropServices;
+public static class AmFg {
+  [StructLayout(LayoutKind.Sequential)] struct R { public int L, T, Rt, B; }
+  [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
+  [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint p);
+  [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr h, out R r);
+  public class Info { public uint Pid; public int W, H; }
+  // the window in front: its program and its size
+  public static Info Front() { var i = new Info(); IntPtr h = GetForegroundWindow(); if (h == IntPtr.Zero) return i; uint p; GetWindowThreadProcessId(h, out p); i.Pid = p; R r; if (GetWindowRect(h, out r)) { i.W = r.Rt - r.L; i.H = r.B - r.T; } return i; }
+}
+'@
+}
 $ffmpeg = @('D:\ArcadeMaster\_tools\ffmpeg\ffmpeg.exe', (Get-Command ffmpeg -ErrorAction SilentlyContinue).Source) +
   @(Get-ChildItem "$env:LOCALAPPDATA\Microsoft\WinGet\Packages\*FFmpeg*\*\bin\ffmpeg.exe" -ErrorAction SilentlyContinue | ForEach-Object FullName) |
   Where-Object { $_ -and (Test-Path $_) } | Select-Object -First 1
@@ -108,13 +123,23 @@ foreach ($g in $todo) {
   Say ("{0} / {1}: starting" -f $g.List, $g.Item)
   try { $proc = Start-Process -FilePath $exe -ArgumentList $args -WorkingDirectory $cwd -PassThru } catch { Say ("    could not start: {0}" -f $_.Exception.Message); continue }
   Start-Sleep -Seconds $LoadSec
-  # 3. record the main screen
+  # 3. record the main screen - only when the game is really up: the window in front belongs to a program this game
+  # started and covers most of the screen. Not the frontend, not an error box (Daphne's "Bad command line" box was
+  # recorded over the menu as a "video", 2026-11-29)
   $tmp = Join-Path $env:TEMP ("am-attract-{0}.mp4" -f [guid]::NewGuid().ToString('N'))
-  $rec = [Math]::Max(10, [Math]::Min($RecordSec, $MaxSec - $LoadSec - 10))
-  $enc = if ((& $ffmpeg -hide_banner -encoders 2>$null | Out-String) -match 'h264_nvenc') { '-c:v h264_nvenc -preset p4 -b:v 3M' } else { '-c:v libx264 -preset veryfast -crf 23' }
-  $ff = Start-Process -FilePath $ffmpeg -ArgumentList ("-hide_banner -loglevel error -y -f lavfi -i ddagrab=output_idx=0:framerate=30 -t {0} -vf hwdownload,format=bgra,scale=1280:720,format=yuv420p {1} -movflags +faststart `"{2}`"" -f $rec, $enc, $tmp) -WindowStyle Hidden -PassThru
-  $null = $ff.Handle
-  if (-not $ff.WaitForExit(($rec + 20) * 1000)) { try { $ff.Kill() } catch { } }
+  $fg = [AmFg]::Front(); $sc = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+  $up = $fg.Pid -and -not $before.ContainsKey([int]$fg.Pid) -and ($fg.W * $fg.H) -ge ($sc.Width * $sc.Height * 0.5)
+  $ff = $null
+  if ($up) {
+    $rec = [Math]::Max(10, [Math]::Min($RecordSec, $MaxSec - $LoadSec - 10))
+    $enc = if ((& $ffmpeg -hide_banner -encoders 2>$null | Out-String) -match 'h264_nvenc') { '-c:v h264_nvenc -preset p4 -b:v 3M' } else { '-c:v libx264 -preset veryfast -crf 23' }
+    $ff = Start-Process -FilePath $ffmpeg -ArgumentList ("-hide_banner -loglevel error -y -f lavfi -i ddagrab=output_idx=0:framerate=30 -t {0} -vf hwdownload,format=bgra,scale=1280:720,format=yuv420p {1} -movflags +faststart `"{2}`"" -f $rec, $enc, $tmp) -WindowStyle Hidden -PassThru
+    $null = $ff.Handle
+    if (-not $ff.WaitForExit(($rec + 20) * 1000)) { try { $ff.Kill() } catch { } }
+  } else {
+    $who = if ($fg.Pid) { try { (Get-Process -Id ([int]$fg.Pid)).ProcessName } catch { '?' } } else { 'nothing' }
+    Say ("    the game did not come up full screen after {0} s (in front: {1}, {2}x{3}) - not recorded" -f $LoadSec, $who, $fg.W, $fg.H)
+  }
   # 4. close what it started
   try { $proc.CloseMainWindow() | Out-Null } catch { }
   Start-Sleep -Seconds 3
@@ -122,11 +147,16 @@ foreach ($g in $todo) {
   # never Windows' own folder: a cmd.exe launcher's folder is System32, and a new Windows program there is not the game's
   $win = $env:WINDIR.TrimEnd('\').ToLower() + '\'
   $roots = @($amRoot, $RetroFE, (Split-Path $exe)) | Where-Object { $_ } | ForEach-Object { $_.TrimEnd('\').ToLower() + '\' } | Where-Object { -not $_.StartsWith($win) }
+  # then whatever started while this game ran (an emulator a .bat started and let go of - Daphne lives on F:\Emulators),
+  # except Windows' own programs and ArcadeMaster's helpers
   foreach ($p in Get-Process -ErrorAction SilentlyContinue) {
-    if ($before.ContainsKey($p.Id) -or $p.Id -eq $PID -or $p.Id -eq $ff.Id) { continue }
+    if ($before.ContainsKey($p.Id) -or $p.Id -eq $PID -or ($ff -and $p.Id -eq $ff.Id)) { continue }
     $pp = $null; try { $pp = $p.Path } catch { }
-    if (-not $pp -or $p.ProcessName -match '^(retrofe|AmPanel|ArcadeMaster|powershell|pwsh|python|conhost|ffmpeg)$') { continue }
-    if (@($roots | Where-Object { $pp.ToLower().StartsWith($_) }).Count) { try { Stop-Process -Id $p.Id -Force } catch { } }
+    if (-not $pp -or $p.ProcessName -match '^(retrofe|AmPanel|ArcadeMaster|LEDBlinky|powershell|pwsh|python|conhost|ffmpeg|explorer|Code|claude|node|git)$') { continue }
+    $st = $null; try { $st = $p.StartTime } catch { }
+    $ours = @($roots | Where-Object { $pp.ToLower().StartsWith($_) }).Count -gt 0
+    $during = $st -and $st -ge $start -and -not $pp.ToLower().StartsWith($win)
+    if ($ours -or $during) { try { Stop-Process -Id $p.Id -Force; Say ("    closed {0}" -f $p.ProcessName) } catch { } }
   }
   $took = ((Get-Date) - $start).TotalSeconds
   if ((Test-Path $tmp) -and (Get-Item $tmp).Length -ge 100KB) {
