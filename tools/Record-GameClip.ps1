@@ -75,6 +75,28 @@ Start-Sleep -Seconds $Wait
 # every reason not to record is in the log (2P stand-up 2026-11-29: Club Kart was played 101 s and left no line)
 if (-not (Test-StillPlaying)) { Write-ClipLog "$Collection / $Item ended (or another game started) within $Wait s - not recorded"; return }
 
+# only when a game is what is in front: not the frontend, not a launcher's own window (TeknoParrot's "Game Running" or
+# its Privacy Notice), not Explorer, and big enough to be a game (a windowed game is 640x480, a box far smaller). Halo
+# was "recorded" as 45 s of the menu behind TeknoParrot's Privacy Notice (2P stand-up, 2026-11-29).
+if (-not ('AmClipFg' -as [type])) {
+  Add-Type @'
+using System; using System.Runtime.InteropServices;
+public static class AmClipFg {
+  [StructLayout(LayoutKind.Sequential)] struct R { public int L, T, Rt, B; }
+  [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
+  [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint p);
+  [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr h, out R r);
+  public static int[] Front() { IntPtr h = GetForegroundWindow(); if (h == IntPtr.Zero) return new int[] { 0, 0, 0 }; uint p; GetWindowThreadProcessId(h, out p); R r; GetWindowRect(h, out r); return new int[] { (int)p, r.Rt - r.L, r.B - r.T }; }
+}
+'@
+}
+$fg = [AmClipFg]::Front()
+$fgName = if ($fg[0]) { try { (Get-Process -Id $fg[0] -ErrorAction Stop).ProcessName } catch { '?' } } else { 'nothing' }
+if ($fgName -match '^(retrofe|explorer|TeknoParrotUi|AmPanel|ArcadeMaster|LEDBlinky|powershell|conhost|ShellExperienceHost|nothing)$' -or ($fg[1] * $fg[2]) -lt (600 * 400)) {
+  Write-ClipLog ("$Collection / $Item not recorded: no game in front after $Wait s (in front: {0}, {1}x{2})" -f $fgName, $fg[1], $fg[2])
+  return
+}
+
 $tmp = Join-Path $env:TEMP ("am-clip-{0}.mp4" -f [guid]::NewGuid().ToString('N'))
 $enc = if ((& $FFmpeg -hide_banner -encoders 2>$null | Out-String) -match 'h264_nvenc') { @('-c:v', 'h264_nvenc', '-preset', 'p4', '-b:v', '3M') } else { @('-c:v', 'libx264', '-preset', 'veryfast', '-crf', '23') }
 $ffArgs = @('-hide_banner', '-loglevel', 'error', '-y', '-f', 'lavfi', '-i', 'ddagrab=output_idx=0:framerate=30', '-t', "$Seconds",
