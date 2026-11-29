@@ -60,6 +60,9 @@ if (-not $PSBoundParameters.ContainsKey('TeknoParrot')) {
       foreach ($cn in $cols) {
         $sc = Join-Path $RetroFE "collections\$cn\settings.conf"
         if (-not (Test-Path -LiteralPath $sc)) { continue }
+        # not a list New-RetroFECollections makes itself (AM_TP_*): picked here, the next menu build saw no install
+        # needing it and removed it - the Subscribed games left every menu (2P stand-up 2026-11-29)
+        if (Test-Path -LiteralPath (Join-Path $RetroFE "collections\$cn\ARCADEMASTER-GENERATED.txt")) { continue }
         $mm = Select-String -LiteralPath $sc -Pattern '^\s*list\.path\s*=\s*(.+?)\s*$' | Select-Object -First 1
         if (-not $mm) { continue }
         $lp = $mm.Matches[0].Groups[1].Value
