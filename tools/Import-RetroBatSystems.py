@@ -193,7 +193,7 @@ MAKERS = [
     ("Atari", r"atari|jaguar|lynx"),
     ("NEC", r"pc engine|supergrafx|turbografx"),
     ("SNK", r"neo ?geo"),
-    ("Computers", r"amiga|commodore|\bc64\b|spectrum|\bmsx\b|amstrad|\bdos\b"),
+    ("Computers", r"amiga|commodore|\bc64\b|spectrum|\bmsx\b|amstrad|\bdos\b|pc games"),
 ]
 
 
@@ -231,6 +231,11 @@ def maker_menus(cols, systems=None):
         if not classic and not own:
             return "maker menus: no Classic Systems menu yet"
         systems = own + [s for s in classic if s not in own]
+        # the build's PC Games list (Cuphead, Sonic Mania ...) is in neither and was on no menu at all: it goes in Home
+        # Computers (James 2026-11-29: "PC games are like cuphead etc")
+        for extra in ("PC Games",):
+            if extra not in systems and os.path.exists(os.path.join(cols, extra, "settings.conf")):
+                systems.append(extra)
         if own:
             replaced |= set(BUILD_MENUS)
     else:
