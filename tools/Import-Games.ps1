@@ -57,6 +57,9 @@ if (-not $WhatIf) {
   $steps.Add(@('Build the menus', 'powershell', (& $ps 'New-RetroFECollections.ps1' @('-RetroFE', $RetroFE, '-Cabinet', $cab, '-Manifest', (Join-Path $ManifestDir 'games.json'), '-RebuildDatabase'))))
   $steps.Add(@('TeknoParrot controls', 'powershell', (& $ps 'Set-TeknoParrotControls.ps1' @('-RetroFE', $RetroFE, '-Apply'))))
   $steps.Add(@('Light guns', $py, @((Join-Path $t 'Set-GunControls.py'), '--retrofe', $RetroFE, '--manifest', $ManifestDir)))
+  # real logos, descriptions and arcade videos for what came in, before the made name cards fill the rest
+  $steps.Add(@('Logos and details (LaunchBox)', $py, @((Join-Path $t 'Get-LaunchBoxDb.py'), '--retrofe', $RetroFE, '--manifest', $ManifestDir, '--max-logos', '3000')))
+  $steps.Add(@('Arcade videos and art (ArcadeDB)', $py, @((Join-Path $t 'Get-ArcadeDbArt.py'), '--retrofe', $RetroFE, '--manifest', $ManifestDir, '--all-arcade')))
   $steps.Add(@('Names for games without a logo', $py, @((Join-Path $t 'Get-GameArt.py'), '--retrofe', $RetroFE, '--manifest', $ManifestDir)))
 }
 
