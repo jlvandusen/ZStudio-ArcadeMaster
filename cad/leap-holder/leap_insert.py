@@ -19,18 +19,23 @@ import manifold3d as m3
 import trimesh
 
 # ---- sizes (mm); every size the part needs lives here -------------------------------------------------------------
-CH_W, CH_D = 50.0, 25.0        # channel: width (back plate -> panel), depth
+CH_W, CH_D = 47.0, 25.0        # channel: width (back plate -> panel), depth (James 2026-11-29 after the first
+                               # print: the channel is 47 wide, not 50)
 FIT = 0.6                      # body this much narrower than the channel; the crush ribs take up the slack
 L = 120.0                      # insert length (Leap + its plug)
-H = CH_D                       # insert height: top flush with the channel's lip (raise if the panel top is higher)
+H = CH_D - 3.0                 # insert height: 3 mm under the channel depth - the first print stood 3 mm proud
+                               # (James 2026-11-29, photo of the fit on the 2P stand-up)
 LEAP = (80.0, 31.0, 12.0)      # Leap length, depth (front-back), pocket height (James 2026-11-29: 12, a bare Leap is ~11.3)
-RECESS = 1.5                   # Leap top this far below the insert top, so the roof over the plug can be 3 mm thick
+RECESS = 2.0                   # Leap top this far below the insert top: level with the underside of the roof
 PLAY = 0.5                     # clearance each side of the Leap
 LEAP_R = 4.0                   # Leap corner radius
 END = 3.0                      # end wall at the Leap's far end
 PLUG_W, PLUG_H = 18.0, 9.0     # plug boot cross-section (photo scaled from the 80 mm Leap: ~16 wide; measure)
 PLUG_Z = None                  # plug centre height; None = mid-height of the Leap
-ROOF = 3.0                     # material over the plug and cable
+ROOF = 2.0                     # top over the plug and cable (James 2026-11-29: "I still want a 1-3mm top", the open
+                               # route showed the USB cable). The tunnel under it is as tall as the Leap pocket, so the
+                               # plug can't lift the Leap (the first print's 3 mm roof over a 9 mm tunnel did).
+                               # 0 = open to the top.
 WALL = 2.4                     # side walls of the hollow underside
 FLOOR = 2.4                    # pocket floor
 CABLE_W, CABLE_H = 7.0, 6.0    # cable exit through the plug-end wall, at the bottom
@@ -73,16 +78,20 @@ def build():
 
     # plug + cable tunnel: from the pocket's plug end to the far wall, under a roof, open at the bottom
     pz = (pz0 + lh / 2) if PLUG_Z is None else PLUG_Z
-    tun_top = min(pz + PLUG_H / 2, H - ROOF)
+    tun_top = (H + 1) if ROOF <= 0 else H - ROOF   # ROOF 0: open through the top; else up to the roof (= Leap top)
     px1 = px0 + pw
     cut += box(px1 - 1, y_mid - PLUG_W / 2, -1, L - WALL, y_mid + PLUG_W / 2, tun_top)
     # cable exit through the plug-end wall, at the bottom (to run along the channel)
-    cut += box(L - WALL - 1, y_mid - CABLE_W / 2, -1, L + 1, y_mid + CABLE_W / 2, CABLE_H)
+    # ROOF 0: a slot down from the top, as deep as the plug tunnel, so the cable leaves level with the top
+    if ROOF <= 0:
+        cut += box(L - WALL - 1, y_mid - CABLE_W / 2, pz - PLUG_H / 2, L + 1, y_mid + CABLE_W / 2, H + 1)
+    else:
+        cut += box(L - WALL - 1, y_mid - CABLE_W / 2, -1, L + 1, y_mid + CABLE_W / 2, CABLE_H)
 
     # hollow underside under the pocket (saves filament; printed upside down it's open to the top)
     cut += box(WALL, WALL, -1, px1, W - WALL, pz0 - FLOOR)
     # and under the tunnel's sides
-    cut += box(px1, WALL, -1, L - WALL, W - WALL, tun_top - 4)
+    cut += box(px1, WALL, -1, L - WALL, W - WALL, (pz - PLUG_H / 2 - 2) if ROOF <= 0 else tun_top - 4)
 
     part = body - cut
     return part, dict(W=W, pocket=(pw, pd, lh), pocket_floor=pz0, plug_z=pz, tunnel_top=tun_top)

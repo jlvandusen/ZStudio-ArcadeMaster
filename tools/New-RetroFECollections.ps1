@@ -28,9 +28,17 @@ $names = @{ racing = 'Racing'; flight = 'Flight'; lightgun = 'Lightgun'; standup
 # platforms / source lists that are home consoles or computers, never the Arcade list (zzzShutdown = CoinOPS scripts).
 # A maker may come first (the 2P stand-up's CoinOPS lists: Sega Genesis, Sony PlayStation ...), and its PC lists
 # (PC Games, Doom Slayers Collection, PopCap) are home computer games too.
-# consoles added by the import tool (WonderSwan, ColecoVision, Intellivision ...) had their games in Arcade
-# (James 2026-11-29, 2P stand-up: "Arcade games being mixed with console")
-$homeSystems = '(?i)^((Sega|Sony|Nintendo|NEC|Atari|Microsoft|Commodore|SNK|Bandai|Mattel|Coleco|Philips|Magnavox|GCE|Fairchild|Watara)\s+)?(WonderSwan|ColecoVision|Intellivision|Vectrex|Virtual Boy|Odyssey|Channel F|CD-?i|Supervision|Doom Slayers|PC Games?\b|PopCap|Amiga|Amiga CD32|Commodore|C64|Atari (ST|800|5200|7800|2600|Jaguar|Lynx)|Super Nintendo|SNES|Nintendo|NES|Famicom|Game ?Boy|GameCube|Wii|Genesis|Mega ?Drive|Master System|Saturn|Dreamcast|Sega CD|32X|Game Gear|Playstation|PSP|PS[1-5]|Xbox|PC Gamer|PC Engine|TurboGrafx|Neo Geo (CD|Pocket)|3DO|MSX|ZX|Amstrad|DOS|zzzShutdown)\b'
+$homeSystems = '(?i)^((Sega|Sony|Nintendo|NEC|Atari|Microsoft|Commodore|SNK)\s+)?(Doom Slayers|PC Games?\b|PopCap|Amiga|Amiga CD32|Commodore|C64|Atari (ST|800|5200|7800|2600|Jaguar|Lynx)|Super Nintendo|SNES|Nintendo|NES|Famicom|Game ?Boy|GameCube|Wii|Genesis|Mega ?Drive|Master System|Saturn|Dreamcast|Sega CD|32X|Game Gear|Playstation|PSP|PS[1-5]|Xbox|PC Gamer|PC Engine|TurboGrafx|Neo Geo (CD|Pocket)|3DO|MSX|ZX|Amstrad|DOS|zzzShutdown)\b'
+# ... and the other way round: Arcade takes only platforms / source lists that ARE arcade hardware. Home systems keep
+# arriving under new names (2026-11-29, after the library import: ColecoVision, Jaguar, Lynx, MSX2, SG-1000, SuperGrafx,
+# Switch, Ports went into Arcade), so a game counts as arcade only when its platform or list matches this, or it runs on
+# TeknoParrot. The skipped list names every game left out ("not an arcade platform"), so a missing board is easy to add.
+$arcadeSystems = '(?i)(^|\s|-)(Arcades?|ArcadesMini|Fight|MAME|Final ?Burn|FBNeo|FBA|Atomiswave|Naomi|Model ?[123]|Hikaru|Chihiro|Triforce|Lindbergh|Ring ?(Edge|Wide)|SEGA (Nu|ALLS|ALL\.Net|ST-?V|System|Titan)|ST-?V|Neo ?Geo( MVS)?$|SNK Neo Geo$|Capcom|CPS[ -]?[123]?|Taito|NESiCA|Namco|Konami|Midway|Data East|Irem|Cave|Psikyo|Toaplan|Examu|Global VR|Raw Thrills|ADRENALINE|PC Based|Laser ?Disc|Daphne|TeknoParrot)\b'
+function Test-ArcadeGame($g) {
+  foreach ($n in @("$($g.platform)") + @($g.sources | ForEach-Object { "$($_.collection)" })) { if ($n -and $n -notmatch $homeSystems -and $n -match $arcadeSystems) { return $true } }
+  foreach ($v in $g.variants.PSObject.Properties) { if ($v.Value.emulator -eq 'teknoparrot') { return $true } }
+  return $false
+}
 # whole arcade-board lists that are not in games.json (made by Import-RetroBatSystems.py ...) go into Arcade as a full
 # merge (an empty .sub = every game of that list): the standalone arcade emulators - Model 2, Model 3, Naomi, Atomiswave,
 # FinalBurn, Neo Geo (James 2026-11-28: "It should have teknoparrot and standalone arcade games system and system3
@@ -103,7 +111,7 @@ foreach ($g in $m.games) {
   # Arcade is arcade games only: MAME / FinalBurn sets, TeknoParrot and the arcade boards. A home console or computer game
   # with no category of its own stays in its system's menu (James 2026-11-28 on the pedestal: "I am in arcade and it has
   # Amiga games in here").
-  if ($cat -eq 'standup' -and ("$($g.platform)" -match $homeSystems -or @($g.sources | Where-Object { "$($_.collection)" -match $homeSystems }).Count)) { $skipped.Add("$($g.id) [$cat] - home system ($($g.platform)): in its own menu, not in Arcade"); continue }
+  if ($cat -eq 'standup' -and -not (Test-ArcadeGame $g)) { $skipped.Add("$($g.id) [$cat] - not an arcade platform ($($g.platform)): in its own menu, not in Arcade"); continue }
   $picked = @()
   foreach ($v in Get-VariantOrder $g) {
     if ($v.Value.retrofeCollection) { $picked += , @($v.Value.retrofeCollection, $v.Value.profile, $v.Name) }

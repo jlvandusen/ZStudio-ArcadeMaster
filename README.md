@@ -2,6 +2,8 @@
 
 A deployable arcade-cabinet system from **The Real Z Studios**. It covers racing, flight and lightgun stand-ups, runs on a patched, faster RetroFE build, and ships an original neon layout and a single install package.
 
+**Wiki (players, cabinet owners, builders): https://github.com/jlvandusen/ZStudio-ArcadeMaster/wiki** (its pages are kept in `docs/wiki/`).
+
 ## Status (2026-11-22)
 
 | Area | State |

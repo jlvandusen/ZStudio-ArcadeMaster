@@ -235,6 +235,21 @@ public static class AmDraw {
         var cols = new[] { AmPal.Red, AmPal.Amber, AmPal.Green, AmPal.Cyan, AmPal.Violet, Color.White };
         for (int i = 0; i < 6; i++) using (var b = new SolidBrush(cols[i])) g.FillEllipse(b, x + s * (.4f + (i % 3) * .17f), y + s * (.56f + (i / 3) * .13f), s * .1f, s * .1f);
         break; }
+      case "help": case "question": {
+        // a question mark in a ring
+        using (var pen = P(c, w)) g.DrawEllipse(pen, x + s * .08f, y + s * .08f, s * .84f, s * .84f);
+        using (var pen = P(c, s / 10)) { g.DrawArc(pen, x + s * .35f, y + s * .22f, s * .3f, s * .28f, 180, 240); g.DrawLine(pen, x + s * .58f, y + s * .45f, x + s * .5f, y + s * .52f); g.DrawLine(pen, x + s * .5f, y + s * .52f, x + s * .5f, y + s * .6f); }
+        using (var b = new SolidBrush(c)) g.FillEllipse(b, x + s * .445f, y + s * .68f, s * .11f, s * .11f);
+        break; }
+      case "hand": case "leap": {
+        // an open palm (Leap Motion): four fingers, a thumb, the palm
+        using (var p = Round(new RectangleF(x + s * .28f, y + s * .46f, s * .46f, s * .42f), s * .14f)) { using (var b = new SolidBrush(AmPal.A(c, 60))) g.FillPath(b, p); using (var pen = P(c, w)) g.DrawPath(pen, p); }
+        using (var pen = P(c, s / 11)) {
+          float[] fx = { .34f, .45f, .56f, .67f }, top = { .2f, .1f, .12f, .22f };
+          for (int i = 0; i < 4; i++) g.DrawLine(pen, x + s * fx[i], y + s * .5f, x + s * fx[i], y + s * top[i]);
+          g.DrawLine(pen, x + s * .3f, y + s * .66f, x + s * .14f, y + s * .46f);
+        }
+        break; }
       default: {
         using (var pen = P(c, w)) g.DrawEllipse(pen, x + s * .15f, y + s * .15f, s * .7f, s * .7f);
         break; }

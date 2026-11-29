@@ -1,0 +1,1 @@
+ArcadeMaster is free software under the [GNU General Public License v3.0](https://github.com/jlvandusen/ZStudio-ArcadeMaster/blob/main/LICENSE). Made by The Real Z Studios. The frontend is our fork of [RetroFE](https://github.com/jlvandusen/ZStudio-retrofe): thanks to the RetroFE and CoinOPS teams, whose work it builds on, and to the authors of every emulator it runs.

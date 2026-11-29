@@ -21,6 +21,8 @@ param(
   [int]$TimeoutSec = 900
 )
 $ErrorActionPreference = 'Stop'
+# Help runs no tool: it is its own page (topics from docs\wiki), drawn in the same style
+if ($Tool -eq 'Help') { & (Join-Path $PSScriptRoot 'Show-HelpScreen.ps1') -RetroFE $RetroFE -ManifestDir $ManifestDir -Screen $Screen; return }
 . (Join-Path $PSScriptRoot 'lib\AmVisual.ps1')
 Add-Type -AssemblyName System.Windows.Forms
 $amWinSrc = @'
