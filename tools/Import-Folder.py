@@ -364,11 +364,12 @@ def main():
             lst = None
         if lst and os.path.isdir(reads) and os.path.realpath(reads).lower() != os.path.realpath(target).lower():
             sources.append(os.path.realpath(reads))
+        before = len(left)
         if not sources and not lst:
             print("  %-12s already in the library: %s" % (s, target))
-            continue
-        before = len(left)
-        added, how = merge(s, target, sources, a, left, log)
+            added, how = [0], "none"                    # nothing to add; its record below is still brought up to date
+        else:
+            added, how = merge(s, target, sources, a, left, log)
         if lst and any(l.endswith("\t" + sources[-1]) for l in left[before:]):
             # the list's own games are too big to bring in: it keeps reading them (it would lose them otherwise); the
             # library's games for the system get a list of their own (tools/New-ListsFromDiscovery.py)
@@ -376,6 +377,8 @@ def main():
             lst = None
         if how == "link":
             print("  %-12s %5d games -> folder link %s -> %s" % (s, added[0], target, sources[0]))
+        elif how == "none":
+            pass
         else:
             print("  %-12s new games %-16s -> %s%s" % (s, "/".join(map(str, added)), target, ("   (list %s joins it)" % lst) if lst else ""))
         done.append(s)
@@ -403,6 +406,11 @@ def main():
                     t = (t[:m.start()] + line + t[m.end():]) if m else t.rstrip() + "\n" + line + "\n"
                     open(sc, "w", encoding="latin-1", newline="").write(t)
         entry = disc.setdefault("systems", {}).setdefault(s, {"emulators": [], "games": []})
+        # the emulators already known that run this system (a system new to the catalog - Atari ST - had games but no
+        # emulator, so no list was made for it)
+        for e in disc.get("emulators", []):
+            if s in cat["emulators"].get(e.get("emulator"), {}).get("systems", []) and e["exe"] not in entry.setdefault("emulators", []):
+                entry["emulators"].append(e["exe"])
         entry["games"] = [g for g in entry.get("games", []) if os.path.normcase(g["path"]) != os.path.normcase(target)]
         entry["games"].insert(0, {"path": target, "games": len(entries(target)) if os.path.isdir(target) else sum(added), "imported": True})
     for l in left:
