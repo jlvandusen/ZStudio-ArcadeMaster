@@ -84,12 +84,22 @@ def check_write_dir(target: str, root: str) -> None:
     and it resolves inside the root and off the forbidden drives."""
     target = os.path.abspath(target)
     root = os.path.abspath(root)
-    if os.path.commonpath([target.lower(), root.lower()]) != root.lower():
+    try:
+        inside = os.path.commonpath([target.lower(), root.lower()]) == root.lower()
+    except ValueError:
+        inside = False
+    if not inside:
         raise Unsafe(f'{target} is not inside {root}')
     if on_forbidden_drive(target) or on_forbidden_drive(root):
         raise Unsafe(f'{target} resolves onto a forbidden drive')
     real_t, real_r = os.path.realpath(target), os.path.realpath(root)
-    if os.path.commonpath([real_t.lower(), real_r.lower()]) != real_r.lower():
+    # a folder that really lives on another drive (a list's artwork linked to D:\ / G:\ ...) is outside too; commonpath
+    # raised ValueError for it, which ended the whole run instead of skipping that list (2P stand-up 2026-11-29)
+    try:
+        inside = os.path.commonpath([real_t.lower(), real_r.lower()]) == real_r.lower()
+    except ValueError:
+        inside = False
+    if not inside:
         raise Unsafe(f'{target} resolves to {real_t}, outside {real_r}')
     p = target
     while True:
