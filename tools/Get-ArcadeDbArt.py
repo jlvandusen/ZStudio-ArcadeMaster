@@ -60,12 +60,37 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--retrofe", required=True)
     ap.add_argument("--manifest", required=True)
-    ap.add_argument("--list", required=True)
+    ap.add_argument("--list", help="one list; or --all-arcade")
+    ap.add_argument("--all-arcade", action="store_true", help="every list whose games are MAME sets (the content refresh)")
     ap.add_argument("--hd", action="store_true", help="the HD gameplay video (bigger files)")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--item", help="only this game (its set name): what the game recorder asks at a game start")
     ap.add_argument("--kinds", default="video,marquee,cover,fanart", help="which of video, marquee, cover, fanart")
     a = ap.parse_args()
+    if a.all_arcade:
+        cols = os.path.join(a.retrofe, "collections")
+        lists = []
+        for c in sorted(os.listdir(cols)):
+            if not os.path.exists(os.path.join(cols, c, "settings.conf")) or os.path.exists(os.path.join(cols, c, "menu.txt")):
+                continue
+            try:
+                its = items_of(a.retrofe, c)
+            except Exception:
+                continue
+            # MAME set names (propcycl, 1942): most of the list's games look like one
+            if len(its) >= 3 and sum(1 for i in its if re.fullmatch(r"[a-z0-9_]{2,20}", i)) >= 0.8 * len(its):
+                lists.append(c)
+        print("arcade lists: " + ", ".join(lists))
+    elif a.list:
+        lists = [a.list]
+    else:
+        ap.error("--list or --all-arcade")
+    for l in lists:
+        a.list = l
+        one_list(a)
+
+
+def one_list(a):
     art = os.path.join(a.retrofe, "collections", a.list, "medium_artwork")
     gen_p = os.path.join(a.manifest, "art-generated.txt")
     generated = set(open(gen_p, encoding="utf-8").read().splitlines()) if os.path.exists(gen_p) else set()

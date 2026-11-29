@@ -33,6 +33,12 @@ try {
   $sw = [Diagnostics.Stopwatch]::StartNew()
   # name, script, its arguments (the stories tools take no --manifest)
   $steps = @(
+    # real logos, descriptions and details first (James 2026-11-29: "build all and automate during install"), then the
+    # stories and the made name cards for whatever is still missing:
+    #   LaunchBox Games Database - clear logos, overviews, genre / players / year (free, one download every 14 days)
+    #   ArcadeDB - the arcade sets' gameplay videos, marquees, flyers and in-game pictures
+    @('logos and details (LaunchBox)', 'Get-LaunchBoxDb.py', @('--retrofe', $RetroFE, '--manifest', $ManifestDir, '--max-logos', '3000')),
+    @('arcade videos and art (ArcadeDB)', 'Get-ArcadeDbArt.py', @('--retrofe', $RetroFE, '--manifest', $ManifestDir, '--all-arcade')),
     @('game stories', 'New-GameStories.py', @('--retrofe', $RetroFE, '--manifest', $ManifestDir)),
     @('art', 'Get-GameArt.py', @('--retrofe', $RetroFE, '--manifest', $ManifestDir)),
     @('system tiles', 'New-SystemTiles.py', @('--retrofe', $RetroFE, '--manifest', $ManifestDir)),
