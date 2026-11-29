@@ -1,18 +1,19 @@
 # Leap Motion insert (2P stand-up)
 
 A printed block that drops into the felt-lined channel between the screen's back plate and the top of the control
-panel, centred. The original Leap Motion sits face up in a pocket with its top flush. The USB plug is covered, and
-the cable runs out of the underside or out through a slot at the bottom of the plug end, along the channel.
+panel, centred. The original Leap Motion sits face up in a pocket with its top flush. The USB plug sits in an open
+slot flush with the top, and the cable runs out of the underside or out through the open slot in the plug end, along
+the channel.
 
 ![sections](out/leap_insert_sections.png)
 
 | | mm |
 |---|---|
-| Insert | 120 long, 49.4 wide (50.6 over the crush ribs, for the 50 mm channel), 25 high |
+| Insert | 120 long, 46.4 wide (47.6 over the crush ribs, for the 47 mm channel), 22 high (3 mm under the channel depth: the first print stood 3 mm proud) |
 | Leap pocket | 81 x 32, 12 deep (a bare Leap is ~11.3), floor 1.5 below the insert top + 12 |
-| Leap top | 1.5 below the insert top, so the plug's roof can be 3 mm thick |
-| Plug tunnel | 18 wide, 9 high, roof 3 mm, open underneath |
-| Cable slot | 7 x 6 through the plug-end wall (spare route along the channel) |
+| Leap top | 1.5 below the insert top |
+| Plug tunnel | 18 wide, open to the top and underneath, so the plug and cable sit flush with the top and the Leap lies flat |
+| Cable slot | 7 wide through the plug-end wall, open from the top down to the plug's underside (route along the channel) |
 
 ## Fitting it (the cable goes down through a drilled hole)
 
