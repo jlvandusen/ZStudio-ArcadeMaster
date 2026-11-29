@@ -100,8 +100,23 @@ if (-not $Update) {
 # ---- update one
 $r = @($rows | Where-Object { $_.id -eq $Update }) | Select-Object -First 1
 $e = @($cat | Where-Object { $_.id -eq $Update }) | Select-Object -First 1
-if (-not $r) { throw "no emulator '$Update' in $emuRoot" }
-if ($e.action -ne 'update') { Write-Host "$($e.name): $($r.note)"; return }
+$installing = $false
+# an emulator that is "shown only" (MAME: a new version needs its own ROM sets) but can be installed goes in BESIDE the old
+# one, in its own folder (emulators\mame0289 next to emulators\mame, as on the 2P stand-up)
+if ($r -and $e -and $e.install -and $e.action -ne 'update') { $r = $null }
+if (-not $r) {
+  # not on this cabinet yet: an emulator whose catalog entry has "install" is downloaded into <RetroFE>\emulators\<folder>
+  # (James 2026-11-29: "ensure we have the latest build to support downloading ... emulators for xbox and 360 and other
+  # systems")
+  if (-not $e -or -not $e.install) { throw "no emulator '$Update' in $emuRoot (and the catalog cannot install it)" }
+  $lat0 = Get-Latest $e
+  $folder = $e.install.folder -replace '\{tag\}', ([string]$lat0.tag -replace '[^\w.\-]', '') -replace '\{v\}', ([string]$lat0.version -replace '[^\w.\-]', '')
+  $r = [pscustomobject]@{ id = $e.id; path = (Join-Path $emuRoot $folder); installed = $null; status = 'missing'; note = $e.note }
+  if (Test-Path -LiteralPath (Join-Path $r.path $e.exe)) { Write-Host "$($e.name) is already in $($r.path)"; return }
+  $installing = $true
+  Write-Host "installing $($e.name) $($lat0.version) into $($r.path)"
+}
+if ($e.action -ne 'update' -and -not $installing) { Write-Host "$($e.name): $($r.note)"; return }
 if ($r.status -eq 'newest') { Write-Host "$($e.name) is already the newest ($($r.installed))"; return }
 $procName = [IO.Path]::GetFileNameWithoutExtension($e.exe)
 if (Get-Process -Name $procName -ErrorAction SilentlyContinue) { throw "$($e.name) is running - close the game first" }
@@ -129,11 +144,16 @@ elseif ($file -match '\.7z$') {
   & $sevenZip t $file | Out-Null; if ($LASTEXITCODE) { Remove-Item -LiteralPath $file; throw 'the archive failed its own test - removed' }
   Write-Host 'download checked: archive test passed'
   & $sevenZip x -y "-o$stage" $file | Out-Null; if ($LASTEXITCODE) { throw '7-Zip could not unpack it' }
+} elseif ($file -match '\.exe$' -and $e.install -and $e.install.sfx) {
+  # a self-extracting 7-Zip archive (MAME's mame0289b_x64.exe): unpacked with 7-Zip, never run
+  if (-not $sevenZip) { throw '7-Zip is needed to unpack this release' }
+  & $sevenZip x -y "-o$stage" $file | Out-Null; if ($LASTEXITCODE) { throw '7-Zip could not unpack it' }
 } else { throw "unknown archive type: $file" }
 $src = $stage; $top = @(Get-ChildItem -LiteralPath $stage); if ($top.Count -eq 1 -and $top[0].PSIsContainer) { $src = $top[0].FullName }
 if (-not (Get-ChildItem -LiteralPath $src -Filter $e.exe -File)) { throw "the release has no $($e.exe) - not copied" }
 
 $keep = @($e.keep | ForEach-Object { ($_ -replace '/', '\').TrimEnd('\').ToLower() })
+if ($installing) { $keep = @() }      # a new install has nothing of ours to keep: the release's own config folders go in
 $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'; $bak = Join-Path $r.path "am-update-backup-$stamp"
 $copied = 0; $kept = 0; $backed = 0
 foreach ($f in Get-ChildItem -LiteralPath $src -Recurse -File) {
@@ -148,5 +168,10 @@ foreach ($f in Get-ChildItem -LiteralPath $src -Recurse -File) {
 Remove-Item -LiteralPath $stage -Recurse -Force -ErrorAction SilentlyContinue
 if ($dry) { Write-Host "DRY RUN: would copy $copied file(s) into $($r.path), keeping $kept of yours"; return }
 Set-Content -LiteralPath (Join-Path $r.path 'am-version.txt') $lat.version -Encoding ascii
+if ($installing) {
+  foreach ($p in @($e.install.portable)) { if ($p) { $pf = Join-Path $r.path $p; if (-not (Test-Path -LiteralPath $pf)) { Set-Content -LiteralPath $pf '' -Encoding ascii } } }
+  Write-Host "INSTALLED $($e.name) $($lat.version) in $($r.path): $copied file(s). Next: Configure-Emulators / Set-EmulatorPanelKeys for its keys$(if ($e.install.needs) { '; it also needs: ' + $e.install.needs })"
+  return
+}
 Write-Host "UPDATED $($e.name) $($r.installed) -> $($lat.version): $copied file(s) copied, $kept kept (settings / saves), $backed old file(s) in $bak"
 if ($e.warn) { Write-Host $e.warn }
