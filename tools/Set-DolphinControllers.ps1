@@ -215,6 +215,9 @@ foreach ($u in $DolphinUser) {
   $c = Join-Path $emu 'Cemu'
   if ((Test-Path (Join-Path $c 'Cemu.exe')) -and -not (Get-Item $c).LinkType) { $cemus += $c }
 }
+# ArcadeMaster's own Cemu (our build, jlvandusen/Cemu: Dolphin-style Wii Remote calibration), portable
+$own = Join-Path (Split-Path $ManifestDir) 'emulators\cemu-am'
+if (Test-Path (Join-Path $own 'Cemu.exe')) { $cemus += $own }
 $liveSlots = @()
 $lf = Join-Path $ManifestDir 'wii-remotes.json'
 if (Test-Path $lf) { try { $liveSlots = @((Get-Content $lf -Raw | ConvertFrom-Json).slots | ForEach-Object { [int]$_ }) } catch { } }
@@ -223,8 +226,15 @@ $wiimoteMap = @( @(1, 11), @(2, 10), @(3, 9), @(4, 8), @(5, 17), @(6, 16), @(7, 
 # the nunchuk stick comes from the keyboard: AmPanel reads it and presses F17 up / F18 down / F19 left / F20 right while
 # Cemu is in front (James's nunchuk reports max 0 / min 0 in its calibration, so Cemu turned every push into "left")
 $stickKeys = @( @(13, 128), @(14, 129), @(15, 130), @(16, 131) )
+# player 1 takes every family at once - the first Wii Remote, the panel, the first pad (tools\Set-CemuPlayer1.py); the
+# other remotes are players 2-4 below (James 2026-11-29: "allow multiple controllers to be p1 as long as they are
+# different families")
+. (Join-Path $PSScriptRoot 'lib\AmPython.ps1'); $cpy = Find-AmPython
+$p1Remote = $liveSlots.Count -gt 0
+if ($p1Remote) { $liveSlots = @($liveSlots | Select-Object -Skip 1) }
 foreach ($c in $cemus) {
-  $pd = Join-Path $c 'controllerProfiles'; New-Item -ItemType Directory -Force $pd | Out-Null
+  if ($cpy) { & $cpy (Join-Path $PSScriptRoot 'Set-CemuPlayer1.py') --cemu $c --manifest $ManifestDir 2>&1 | ForEach-Object { Write-Host "  $_" } }
+  $pd = Join-Path $(if (Test-Path (Join-Path $c 'portable')) { Join-Path $c 'portable' } else { $c }) 'controllerProfiles'; New-Item -ItemType Directory -Force $pd | Out-Null
   $bak = Join-Path $pd 'ArcadeMaster-before'; New-Item -ItemType Directory -Force $bak | Out-Null
   $done = @()
   for ($i = 0; $i -lt 3; $i++) {   # Controller 2-4
