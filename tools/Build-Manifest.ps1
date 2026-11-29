@@ -130,7 +130,8 @@ foreach ($tp in $TeknoParrot) {
   foreach ($up in Get-ChildItem (Join-Path $tp.Path 'UserProfiles') -Filter *.xml -File -ErrorAction SilentlyContinue) {
     $id = $up.BaseName
     # TeknoParrot's files are UTF-8 without a BOM: Windows PowerShell 5.1 reads those as the ANSI code page unless told
-    # (2026-11-29: "Pokkén Tournament" became "PokkÃ©n" in the catalog and "Pokkn" on the pedestal's touch screen)
+    # (2026-11-29: "Pokken Tournament" with an e-acute came out garbled in the catalog and as "Pokkn" on the pedestal's
+    # touch screen)
     $xml = $null; try { [xml]$xml = Get-Content $up.FullName -Raw -Encoding UTF8 } catch { continue }
     $gp = Resolve-GamePath $tp.Path ($xml.SelectSingleNode('//GamePath').InnerText)
     if (-not $games.Contains($id)) { $games[$id] = New-Game $id }
