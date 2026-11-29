@@ -1,0 +1,117 @@
+r"""Pictures and videos for arcade games from ArcadeDB (adb.arcadeitalia.net, Arcade Italia's MAME database), by MAME
+set name - the arcade lists whose games have no art (James 2026-11-29, Prop Cycle, Smashing Drive, Winning Run: "we need
+the artwork for these.. very fun games").
+
+For every game of a list (its folder's files, or its include.txt when it has one):
+  medium_artwork\video\<item>.mp4     <- ArcadeDB's short gameplay video (the HD one with --hd)
+  medium_artwork\marquee\<item>.png   <- the cabinet's marquee (the Pixelcade and the marquee screen use it)
+  medium_artwork\cover\<item>.png     <- the flyer
+  medium_artwork\fanart\<item>.png    <- an in-game picture (the backdrop)
+Only what is missing is fetched; a made card (tools/Get-GameArt.py lists them in <manifest>\art-generated.txt) counts as
+missing and is replaced. ArcadeDB has no logos: the menu keeps the game's logo or its name card. One request a second.
+  python tools/Get-ArcadeDbArt.py --retrofe D:/ArcadeMaster/frontend/CORE-am --manifest D:/ArcadeMaster/manifest
+      --list "More Arcade Boards" [--hd] [--dry-run]
+"""
+import argparse
+import gzip
+import json
+import os
+import re
+import time
+import urllib.parse
+import urllib.request
+
+UA = {"User-Agent": "ArcadeMaster-art/1.0", "Accept-Encoding": "identity"}
+API = "https://adb.arcadeitalia.net/service_scraper.php?ajax=query_mame&game_name=%s"
+KINDS = [("video", "url_video_shortplay", ".mp4"), ("marquee", "url_image_marquee", ".png"),
+         ("cover", "url_image_flyer", ".png"), ("fanart", "url_image_ingame", ".png")]
+
+
+def fetch(url, tries=3):
+    for i in range(tries):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=90) as r:
+                data = r.read()
+                # ArcadeDB answers gzipped even when asked not to
+                if data[:2] == bytes([0x1F, 0x8B]):
+                    data = gzip.decompress(data)
+                return data, r.headers.get("Content-Type", "")
+        except Exception:
+            if i == tries - 1:
+                raise
+            time.sleep(3)
+
+
+def items_of(retrofe, lst):
+    col = os.path.join(retrofe, "collections", lst)
+    inc = os.path.join(col, "include.txt")
+    if os.path.exists(inc):
+        return [l.strip() for l in open(inc, encoding="utf-8", errors="replace") if l.strip()]
+    conf = open(os.path.join(col, "settings.conf"), encoding="latin-1").read()
+    lp = re.search(r"(?m)^\s*list\.path\s*=\s*(.+?)\s*$", conf)
+    roms = lp.group(1) if lp else os.path.join(col, "roms")
+    if not os.path.isabs(roms):
+        roms = os.path.join(retrofe, roms)
+    return sorted({os.path.splitext(f)[0] for f in os.listdir(roms) if f.lower().endswith((".zip", ".7z"))})
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--retrofe", required=True)
+    ap.add_argument("--manifest", required=True)
+    ap.add_argument("--list", required=True)
+    ap.add_argument("--hd", action="store_true", help="the HD gameplay video (bigger files)")
+    ap.add_argument("--dry-run", action="store_true")
+    a = ap.parse_args()
+    art = os.path.join(a.retrofe, "collections", a.list, "medium_artwork")
+    gen_p = os.path.join(a.manifest, "art-generated.txt")
+    generated = set(open(gen_p, encoding="utf-8").read().splitlines()) if os.path.exists(gen_p) else set()
+    got, none, failed = 0, [], []
+    for it in items_of(a.retrofe, a.list):
+        def have(kind):
+            d = os.path.join(art, kind)
+            made = ("%s\t%s\t%s" % (kind, a.list, it)) in generated
+            return (not made) and os.path.isdir(d) and any(os.path.splitext(f)[0].lower() == it.lower() for f in os.listdir(d))
+        need = [k for k in KINDS if not have(k[0])]
+        if not need:
+            continue
+        try:
+            body, _ = fetch(API % urllib.parse.quote(it))
+            res = (json.loads(body.decode("utf-8", "replace")).get("result") or [])
+        except Exception as e:
+            failed.append("%s (%s)" % (it, e)); time.sleep(1); continue
+        time.sleep(1)
+        if not res:
+            none.append(it); continue
+        r = res[0]
+        for kind, key, ext in need:
+            url = r.get(key + "_hd") if (a.hd and kind == "video" and r.get(key + "_hd")) else r.get(key)
+            if not url:
+                continue
+            if a.dry_run:
+                print("  %-12s %-8s %s" % (it, kind, url)); continue
+            try:
+                data, ctype = fetch(url)
+                time.sleep(1)
+            except Exception as e:
+                failed.append("%s %s (%s)" % (it, kind, e)); continue
+            if len(data) < 2000 or (kind == "video" and "video" not in ctype and not data[4:8] == b"ftyp"):
+                continue                       # a placeholder or an error page, not the picture
+            if kind != "video" and data[:3] == b"\xff\xd8\xff":
+                ext = ".jpg"
+            d = os.path.join(art, kind); os.makedirs(d, exist_ok=True)
+            for f in os.listdir(d):             # a made card of the same name makes way
+                if os.path.splitext(f)[0].lower() == it.lower():
+                    os.remove(os.path.join(d, f))
+            open(os.path.join(d, it + ext), "wb").write(data)
+            generated.discard("%s\t%s\t%s" % (kind, a.list, it))
+            got += 1
+        print("  %-12s %s" % (it, r.get("title") or ""))
+    if not a.dry_run:
+        open(gen_p, "w", encoding="utf-8").write("\n".join(sorted(generated)) + "\n")
+    print("%s: %d file(s) %s; ArcadeDB does not know: %s; failed: %s" % (
+        a.list, got, "fetched" if not a.dry_run else "(dry run)", ", ".join(none) or "-", "; ".join(failed) or "-"))
+
+
+if __name__ == "__main__":
+    main()
