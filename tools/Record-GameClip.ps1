@@ -44,6 +44,22 @@ $art = Join-Path $RetroFE "collections\$Collection\medium_artwork"
 foreach ($k in 'am_video', 'video') {
   if (Get-ChildItem -LiteralPath (Join-Path $art $k) -Filter "$Item.*" -File -ErrorAction SilentlyContinue | Select-Object -First 1) { Write-ClipLog "$Collection / $Item has a video ($k) - not recorded"; return }
 }
+# no video yet: an arcade game (its item is a MAME set name - propcycl, smashdrv) first gets ArcadeDB's gameplay video,
+# and is recorded only when ArcadeDB has none (James 2026-11-29: "if there is no video then download from arcadedb if not
+# found then record"). Fetched while the game loads, so it costs no extra wait.
+if ($Item -cmatch '^[a-z0-9_]{2,20}$') {
+  try {
+    . (Join-Path $PSScriptRoot 'lib\AmPython.ps1'); $py = Find-AmPython
+    if ($py) {
+      $eap = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
+      & $py (Join-Path $PSScriptRoot 'Get-ArcadeDbArt.py') --retrofe $RetroFE --manifest $ManifestDir --list $Collection --item $Item --kinds video 2>&1 | Out-Null
+      $ErrorActionPreference = $eap
+      $got = Get-ChildItem -LiteralPath (Join-Path $art 'video') -Filter "$Item.*" -File -ErrorAction SilentlyContinue | Select-Object -First 1
+      if ($got) { Write-ClipLog "$Collection / $Item video from ArcadeDB ($([int]($got.Length / 1MB)) MB) - not recorded"; return }
+      Write-ClipLog "$Collection / $Item has no ArcadeDB video - recording it"
+    }
+  } catch { Write-ClipLog "$Collection / $Item ArcadeDB not reached ($($_.Exception.Message)) - recording it" }
+}
 if (-not $FFmpeg) {
   $FFmpeg = @('D:\ArcadeMaster\_tools\ffmpeg\ffmpeg.exe', (Get-Command ffmpeg -ErrorAction SilentlyContinue).Source) +
     @(Get-ChildItem "$env:LOCALAPPDATA\Microsoft\WinGet\Packages\*FFmpeg*\*\bin\ffmpeg.exe" -ErrorAction SilentlyContinue | ForEach-Object FullName) |

@@ -11,6 +11,7 @@ Only what is missing is fetched; a made card (tools/Get-GameArt.py lists them in
 missing and is replaced. ArcadeDB has no logos: the menu keeps the game's logo or its name card. One request a second.
   python tools/Get-ArcadeDbArt.py --retrofe D:/ArcadeMaster/frontend/CORE-am --manifest D:/ArcadeMaster/manifest
       --list "More Arcade Boards" [--hd] [--dry-run]
+  one game's video only (tools/Record-GameClip.ps1, before it records): --list <list> --item <set> --kinds video
 """
 import argparse
 import gzip
@@ -62,17 +63,20 @@ def main():
     ap.add_argument("--list", required=True)
     ap.add_argument("--hd", action="store_true", help="the HD gameplay video (bigger files)")
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--item", help="only this game (its set name): what the game recorder asks at a game start")
+    ap.add_argument("--kinds", default="video,marquee,cover,fanart", help="which of video, marquee, cover, fanart")
     a = ap.parse_args()
     art = os.path.join(a.retrofe, "collections", a.list, "medium_artwork")
     gen_p = os.path.join(a.manifest, "art-generated.txt")
     generated = set(open(gen_p, encoding="utf-8").read().splitlines()) if os.path.exists(gen_p) else set()
     got, none, failed = 0, [], []
-    for it in items_of(a.retrofe, a.list):
+    kinds = [k for k in KINDS if k[0] in a.kinds.split(",")]
+    for it in ([a.item] if a.item else items_of(a.retrofe, a.list)):
         def have(kind):
             d = os.path.join(art, kind)
             made = ("%s\t%s\t%s" % (kind, a.list, it)) in generated
             return (not made) and os.path.isdir(d) and any(os.path.splitext(f)[0].lower() == it.lower() for f in os.listdir(d))
-        need = [k for k in KINDS if not have(k[0])]
+        need = [k for k in kinds if not have(k[0])]
         if not need:
             continue
         try:
