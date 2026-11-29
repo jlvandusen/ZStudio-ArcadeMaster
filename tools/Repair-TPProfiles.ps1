@@ -48,7 +48,11 @@ $results = foreach ($f in Get-ChildItem (Join-Path $TpDir 'UserProfiles') -Filte
   $raw = Get-GamePath $f.FullName
   if (-not $raw) { continue }
   $full = Resolve-GamePath $TpDir $raw
-  if (Test-Path -LiteralPath $full) { continue }
+  # a GamePath that climbs above the drive root (R:\..\..\TeknoParrot\...) makes Test-Path throw instead of saying no
+  # (CORE TYPE R, 2026-11-29: the whole run stopped at Star Trek Voyager) - such a path is simply broken
+  try { $full = [IO.Path]::GetFullPath($full) } catch { }          # R:\..\..\X -> R:\X (Split-Path / Test-Path throw on it)
+  $exists = $false; try { $exists = Test-Path -LiteralPath $full } catch { }
+  if ($exists) { continue }
 
   $new = $null; $how = $null
   foreach ($h in $HintDirs) {
