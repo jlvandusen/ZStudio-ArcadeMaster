@@ -524,6 +524,10 @@ static class AmPanel
             switch (c)
             {
                 case "1": State["frontend"] = "running"; what = "frontend start";
+                    // the menus are up, so no game is running: a Tools page (Rebuild Game Menus ...) sends a game start
+                    // and, when the frontend restarts itself after it, never a game stop - "playing" stayed true and
+                    // blocked SEARCH (2026-11-29, pedestal 12:35 and 17:21)
+                    if (State.ContainsKey("playing") && State["playing"] is bool && (bool)State["playing"]) { State["playing"] = false; State["game"] = null; what += " (game state cleared)"; }
                     System.Threading.ThreadPool.QueueUserWorkItem(delegate { FrontendFocus.BringFrontendForward(Log); });   // not behind VS Code / the desktop
                     break;
                 case "2": State["frontend"] = "quit"; State["game"] = null; what = "frontend quit"; break;
