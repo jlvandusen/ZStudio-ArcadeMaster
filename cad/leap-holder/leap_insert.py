@@ -26,15 +26,16 @@ L = 120.0                      # insert length (Leap + its plug)
 H = CH_D - 3.0                 # insert height: 3 mm under the channel depth - the first print stood 3 mm proud
                                # (James 2026-11-29, photo of the fit on the 2P stand-up)
 LEAP = (80.0, 31.0, 12.0)      # Leap length, depth (front-back), pocket height (James 2026-11-29: 12, a bare Leap is ~11.3)
-RECESS = 1.5                   # Leap top this far below the insert top, so the roof over the plug can be 3 mm thick
+RECESS = 2.0                   # Leap top this far below the insert top: level with the underside of the roof
 PLAY = 0.5                     # clearance each side of the Leap
 LEAP_R = 4.0                   # Leap corner radius
 END = 3.0                      # end wall at the Leap's far end
 PLUG_W, PLUG_H = 18.0, 9.0     # plug boot cross-section (photo scaled from the 80 mm Leap: ~16 wide; measure)
 PLUG_Z = None                  # plug centre height; None = mid-height of the Leap
-ROOF = 0.0                     # 0 = the plug tunnel and the cable exit are open to the top: the plug and cable sit
-                               # flush with the top and the Leap lies flat (James 2026-11-29: the covered tunnel
-                               # held the Leap up at the plug end)
+ROOF = 2.0                     # top over the plug and cable (James 2026-11-29: "I still want a 1-3mm top", the open
+                               # route showed the USB cable). The tunnel under it is as tall as the Leap pocket, so the
+                               # plug can't lift the Leap (the first print's 3 mm roof over a 9 mm tunnel did).
+                               # 0 = open to the top.
 WALL = 2.4                     # side walls of the hollow underside
 FLOOR = 2.4                    # pocket floor
 CABLE_W, CABLE_H = 7.0, 6.0    # cable exit through the plug-end wall, at the bottom
@@ -77,7 +78,7 @@ def build():
 
     # plug + cable tunnel: from the pocket's plug end to the far wall, under a roof, open at the bottom
     pz = (pz0 + lh / 2) if PLUG_Z is None else PLUG_Z
-    tun_top = (H + 1) if ROOF <= 0 else min(pz + PLUG_H / 2, H - ROOF)   # ROOF 0: open through the top
+    tun_top = (H + 1) if ROOF <= 0 else H - ROOF   # ROOF 0: open through the top; else up to the roof (= Leap top)
     px1 = px0 + pw
     cut += box(px1 - 1, y_mid - PLUG_W / 2, -1, L - WALL, y_mid + PLUG_W / 2, tun_top)
     # cable exit through the plug-end wall, at the bottom (to run along the channel)
