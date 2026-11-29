@@ -398,12 +398,16 @@ if ($RebuildDatabase) {
       }
       # placeholders only (empty, "NA", the raw set name such as "scudau") get the catalog's name / year - a real name
       # someone wrote stays as it is
-      foreach ($kv in @(@('description', $g.title), @('year', $g.year), @('genre', $g.genre))) {
+      # ... and a name written from a wrong code page ("PokkÃ©n Tournament": UTF-8 read as ANSI) gets the catalog's own
+      foreach ($kv in @(@('description', $g.title), @('year', $g.year), @('genre', $g.genre), @('manufacturer', $g.manufacturer))) {
         $new = [string]$kv[1]; if (-not $new -or $new -eq 'NA' -or $new -eq $item) { continue }
         $e = $node.SelectSingleNode($kv[0]); $cur = if ($e) { $e.InnerText.Trim() } else { '' }
-        if ($cur -in '', 'NA', $item) { if (-not $e) { $e = $doc.CreateElement($kv[0]); [void]$node.AppendChild($e) }; $e.InnerText = $new }
+        $garbled = $cur -match '[ÂÃ][\u0080-¿]|â€' -and $new -notmatch '[ÂÃ][\u0080-¿]|â€'
+        if ($cur -in '', 'NA', $item -or $garbled) { if (-not $e) { $e = $doc.CreateElement($kv[0]); [void]$node.AppendChild($e) }; $e.InnerText = $new }
       }
-      $vals = [ordered]@{ players = $c.players; ctrltype = $c.ctrltype; buttons = $c.buttons; joyways = $c.ways }
+      # players / controls: the game's controls data, else what the catalog read from the game itself (a TeknoParrot
+      # profile's "Player 2 ..." buttons and gun bindings)
+      $vals = [ordered]@{ players = $(if ($c.players) { $c.players } else { $g.players }); ctrltype = $(if ($c.ctrltype) { $c.ctrltype } else { $g.ctrltype }); buttons = $c.buttons; joyways = $c.ways }
       foreach ($k in $vals.Keys) {
         if ($null -eq $vals[$k] -or "$($vals[$k])" -eq '' -or "$($vals[$k])" -eq '0') { continue }
         $e = $node.SelectSingleNode($k); if (-not $e) { $e = $doc.CreateElement($k); [void]$node.AppendChild($e) }
