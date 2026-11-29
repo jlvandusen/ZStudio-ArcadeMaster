@@ -438,9 +438,22 @@ static class AmPanel
     static void ShowLoadingLater(string game)
     {
         // with the frontend doing the hand-off (gameHandOff = true) the theme's own launch screen is the loading card
-        // (layout onGameEnter: the game's fan art, logo and controls card until the game is up) - AmPanel's card and
-        // its KeepGameOnMainScreen both step aside, docs/21 phase 2
-        if (FrontendHandsOff()) return;
+        // (layout onGameEnter: the game's fan art, logo and controls card until the game is up) - AmPanel's card steps
+        // aside, docs/21 phase 2. Bringing the game's window to the front does NOT step aside any more: games still came
+        // up behind other windows under the hand-off (Tron fell back minimised, TeknoParrot games behind its "Game
+        // Running" window - James 2026-11-29: "ensure that loaded game comes forward"), so KeepGameOnMainScreen runs on
+        // every cabinet. It only acts on a new big window of the game, once it is there.
+        if (FrontendHandsOff())
+        {
+            if (string.IsNullOrEmpty(game) || game.StartsWith("__")) return;
+            if (State.ContainsKey("emulator") && Convert.ToString(State["emulator"]) == "am_tools") return;
+            HashSet<IntPtr> b0;
+            try { b0 = LoadingScreen.Snapshot(); } catch { return; }
+            System.Threading.ThreadPool.QueueUserWorkItem(delegate {
+                LoadingScreen.KeepGameOnMainScreen(b0, delegate { lock (Gate) return State.ContainsKey("playing") && State["playing"] is bool && (bool)State["playing"]; }, Log);
+            });
+            return;
+        }
         if (loadingOff || ui == null || string.IsNullOrEmpty(game) || game.StartsWith("__")) return;
         if (State.ContainsKey("emulator") && Convert.ToString(State["emulator"]) == "am_tools") return;   // Tools pages draw their own
         int seq = System.Threading.Interlocked.Increment(ref loadingSeq);

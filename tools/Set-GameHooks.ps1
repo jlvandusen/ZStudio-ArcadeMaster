@@ -45,6 +45,14 @@ foreach ($f in Get-ChildItem $dir -Filter *.conf -File) {
     if ($skip -gt 0 -and $l -match '^\s*(pre|post)(executable|arguments)\s*=') { $skip--; continue }
     $skip = 0; $kept.Add($l)
   }
+  # TeknoParrot starts minimised: its "Game Running" window covered the loading screen and the game's own window opened
+  # behind it (2P stand-up, 2026-11-29: "ensure that loaded game comes forward ... the loading screen in front till the
+  # game is loaded"). TeknoParrotUi takes --startMinimized.
+  if (@($kept | Where-Object { $_ -match '^\s*executable\s*=.*TeknoParrotUi\.exe' }).Count) {
+    for ($i = 0; $i -lt $kept.Count; $i++) {
+      if ($kept[$i] -match '^\s*arguments\s*=' -and $kept[$i] -notmatch '--startMinimized') { $kept[$i] = $kept[$i].TrimEnd() + ' --startMinimized' }
+    }
+  }
   $other = @($kept | Where-Object { $_ -match '^\s*(pre|post)executable\s*=' })
   if ($other) { $foreign += $f.Name; continue }                      # somebody else's hook: not ours to replace
   $drop = $Remove -or $isMenu
