@@ -148,6 +148,62 @@ def main():
         done.append(path)
 
     E = a.emulators
+    # ---- Naomi / Naomi 2 / Atomiswave: standalone Flycast (portable: mappings\ next to flycast.exe). Arcade games take
+    # the panel's own button numbers - button 1-6 = Naomi buttons 1-6 (Flycast's btn_a, b, c, x, y, z), start, coin
+    # (btn_d), and both players. Read from Flycast's source (core/hw/maple/maple_jvs.cpp naomi_button_mapping,
+    # core/input/mapping.cpp, gamepad_device.cpp make_mapping_filename: "<api>_<device>_arcade.cfg", SDL scancodes,
+    # a trailing "2" = player 2).
+    p = os.path.join(E, "flycast", "flycast.exe")
+    if os.path.exists(p):
+        names = ["btn_a", "btn_b", "btn_c", "btn_x", "btn_y", "btn_z"]
+        binds = []
+        for pl in panel["players"][:2]:
+            n = int(re.sub(r"\D", "", pl.get("position", "P1")) or 1)
+            suf = "" if n == 1 else str(n)
+            k = pl.get("keys") or {}
+            for i, nm in enumerate(names):
+                c = sdl(k.get("P%dB%d" % (n, i + 1), "") or "")
+                if c:
+                    binds.append("%d:%s%s" % (c, nm, suf))
+            for what, nm in (("START", "btn_start"), ("COIN", "btn_d")):
+                c = sdl(k.get("P%d%s" % (n, what), "") or "")
+                if c:
+                    binds.append("%d:%s%s" % (c, nm, suf))
+            for d, kk in (DIRS1 if n == 1 else DIRS2).items():
+                c = sdl(kk)
+                if c:
+                    binds.append("%d:btn_dpad1_%s%s" % (c, d, suf))
+        binds += ["%d:btn_dpad2_up" % 60, "%d:btn_dpad2_down" % 61, "41:btn_escape"]   # F3 service, F4 test, Esc quits
+        text = "[emulator]\nmapping_name = ArcadeMaster panel (tools/Set-EmulatorPanelKeys.py)\nversion = 3\n\n[digital]\n" + \
+               "".join("bind%d = %s\n" % (i, b) for i, b in enumerate(binds))
+        write(os.path.join(E, "flycast", "mappings", "SDL_Keyboard_arcade.cfg"), text)
+    # ---- PS3: ArcadeMaster's RPCS3 (portable: config\input_configs\global\Default.yml). Player 1 and 2 = the panel's two
+    # sides (keyboard handler, Qt key names), player 3 = the first XInput pad. Format from RPCS3's source
+    # (Emu/Io/pad_config.h: "Player N Input" -> Handler / Device / Config; Input/keyboard_pad_handler.cpp key names).
+    if os.path.exists(os.path.join(E, "rpcs3", "rpcs3.exe")):
+        QTN = {"LCONTROL": "Ctrl", "RCONTROL": "Ctrl", "LALT": "Alt", "RALT": "Alt", "LSHIFT": "Shift", "RSHIFT": "Shift",
+               "SPACE": "Space", "ENTER": "Return", "UP": "Up", "DOWN": "Down", "LEFT": "Left", "RIGHT": "Right"}
+        qn = lambda k: QTN.get((k or "").upper(), (k or "").upper())
+        blocks = []
+        for pl in panel["players"][:2]:
+            n = int(re.sub(r"\D", "", pl.get("position", "P1")) or 1)
+            k = pl.get("keys") or {}
+            dirs = DIRS1 if n == 1 else DIRS2
+            cfg = {"Cross": "B1", "Circle": "B2", "Square": "B3", "Triangle": "B4", "L1": "B5", "R1": "B6",
+                   "Start": "START", "Select": "COIN"}
+            lines = ["Player %d Input:" % n, "  Handler: Keyboard", "  Device: Keyboard", "  Config:"]
+            for name, b in cfg.items():
+                v = k.get("P%d%s" % (n, b))
+                if v:
+                    lines.append('    %s: "%s"' % (name, qn(v)))
+            for d, kk in dirs.items():
+                cap = d.capitalize()
+                lines.append('    %s: "%s"' % (cap, qn(kk)))
+                lines.append('    Left Stick %s: "%s"' % (cap, qn(kk)))
+            lines.append('  Buddy Device: ""')
+            blocks.append("\n".join(lines))
+        blocks.append("Player 3 Input:\n  Handler: XInput\n  Device: XInput Pad #1\n  Buddy Device: \"\"")
+        write(os.path.join(E, "rpcs3", "config", "input_configs", "global", "Default.yml"), "\n".join(blocks) + "\n")
     # ---- PS2: PCSX2 (button layout = system_buttons.NATIVE["ps2"])
     p = os.path.join(E, "pcsx2", "inis", "PCSX2.ini")
     if os.path.exists(p):
