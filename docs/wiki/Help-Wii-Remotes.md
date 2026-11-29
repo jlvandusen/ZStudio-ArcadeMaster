@@ -2,7 +2,8 @@
 <!-- needs: wii -->
 
 ## Connecting
-- A synced remote is found within a few seconds.
+- Pair a remote with the DolphinBar: follow Mayflash's instructions.
+- A paired remote is found within a few seconds.
 - The cabinet asks who plays with it: player 1-4, or menus.
 
 ## In the menus

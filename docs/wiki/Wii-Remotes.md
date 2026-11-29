@@ -7,7 +7,8 @@ games. Without a remote, the control panel stands in for one.
 
 ### Connecting
 
-Remotes connect through a **Mayflash DolphinBar** (4 slots). A remote synced to the bar is found within about
+Remotes connect through a **Mayflash DolphinBar** (4 slots). To pair a remote with the bar, follow Mayflash's own
+instructions for the DolphinBar. A remote synced to the bar is found within about
 5 seconds. The cabinet then asks **"WII REMOTE IN SLOT n: WHO PLAYS WITH IT IN ARCADE GAMES?"**: player 1 to 4, or
 **MENUS ONLY**. The answer is kept for that slot.
 

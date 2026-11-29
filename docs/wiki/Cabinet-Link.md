@@ -22,7 +22,7 @@ same game on both rigs" can become a real two-player race.
 
 | Part | Where | State |
 |---|---|---|
-| 1. The frontend says what it is doing and takes two commands | frontend fork (`Control/AmLink`) | done, off by default |
+| 1. The frontend says what it is doing and takes two commands | frontend fork (`Control/AmLink`) | done; on in a new install from the release |
 | 2. The link helper: finds similar cabinets, passes selections on, decides who follows | `tools\AmLink.ps1` | done |
 | 3. "JOINING IN ..." card on the following cabinet; any button cancels | `tools\AmLink.ps1` | done |
 | 4. The idle rig's wheel turns with the other rig's steering | frontend force feedback | to do |
@@ -30,7 +30,7 @@ same game on both rigs" can become a real two-player race.
 
 ## Part 1: the frontend's link events
 
-In the frontend's `settings.conf`: `linkEvents = yes` (default no), `linkSendPort = 47801`, `linkRecvPort = 47802`.
+In the frontend's `settings.conf`: `linkEvents = yes` (a release install starts with it on; RetroFE's own default is no), `linkSendPort = 47801`, `linkRecvPort = 47802`.
 UDP on 127.0.0.1, one line per datagram, fields separated by tabs.
 
 Out (to the helper):

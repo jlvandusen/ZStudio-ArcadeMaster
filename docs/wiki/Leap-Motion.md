@@ -4,6 +4,8 @@ A Leap Motion hand sensor lets players work the menus by waving a hand. Our 2-pl
 
 ## For players
 
+Hold your hand **1 to 3 feet (30 to 90 cm) above the sensor**, palm down.
+
 | Hand move | Menu action |
 |---|---|
 | swipe up / down / left / right | move |

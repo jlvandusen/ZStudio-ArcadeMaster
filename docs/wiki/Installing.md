@@ -64,6 +64,12 @@ Each start, `ArcadeMaster.exe`:
 - waits for the controllers, repairs controller ids, renders the boot intro and the Tools art, shuffles the backdrops;
 - starts the frontend under a crash watchdog, with AmPanel in the system tray.
 
+A new install starts with these on:
+- **attract mode:** the menus start browsing by themselves after 20 s idle (change it in **Tools > Cabinet Settings**);
+- **cabinet link:** it follows a similar cabinet on the network while nobody is playing (also in **Cabinet Settings**);
+- **game hand-off:** the frontend brings each game to the front and returns after it. To turn it off, set
+  `gameHandOff = false` in `frontend\ArcadeMaster\settings.conf`.
+
 | Run | What it does |
 |---|---|
 | `ArcadeMaster.exe` | Update check, then the full start |

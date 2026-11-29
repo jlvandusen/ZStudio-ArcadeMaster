@@ -8,7 +8,7 @@
 
 ## Search
 - Tap SEARCH on the touch screen.
-- Or press TAB on a keyboard, then SEARCH ALL GAMES.
+- Or press the TAB button, then SEARCH ALL GAMES.
 - Type a few letters; arcade originals come first.
 - Pick a result to jump straight to it.
 
