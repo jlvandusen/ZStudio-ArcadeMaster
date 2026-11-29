@@ -42,7 +42,7 @@ if ($Stop) {
 
 $art = Join-Path $RetroFE "collections\$Collection\medium_artwork"
 foreach ($k in 'am_video', 'video') {
-  if (Get-ChildItem -LiteralPath (Join-Path $art $k) -Filter "$Item.*" -File -ErrorAction SilentlyContinue | Select-Object -First 1) { return }   # it has one
+  if (Get-ChildItem -LiteralPath (Join-Path $art $k) -Filter "$Item.*" -File -ErrorAction SilentlyContinue | Select-Object -First 1) { Write-ClipLog "$Collection / $Item has a video ($k) - not recorded"; return }
 }
 if (-not $FFmpeg) {
   $FFmpeg = @('D:\ArcadeMaster\_tools\ffmpeg\ffmpeg.exe', (Get-Command ffmpeg -ErrorAction SilentlyContinue).Source) +
@@ -56,7 +56,8 @@ $cur = Join-Path $playDir 'current.json'
 function Test-StillPlaying { try { (Get-Content $cur -Raw | ConvertFrom-Json).key -eq $key } catch { $false } }
 
 Start-Sleep -Seconds $Wait
-if (-not (Test-StillPlaying)) { return }
+# every reason not to record is in the log (2P stand-up 2026-11-29: Club Kart was played 101 s and left no line)
+if (-not (Test-StillPlaying)) { Write-ClipLog "$Collection / $Item ended (or another game started) within $Wait s - not recorded"; return }
 
 $tmp = Join-Path $env:TEMP ("am-clip-{0}.mp4" -f [guid]::NewGuid().ToString('N'))
 $enc = if ((& $FFmpeg -hide_banner -encoders 2>$null | Out-String) -match 'h264_nvenc') { @('-c:v', 'h264_nvenc', '-preset', 'p4', '-b:v', '3M') } else { @('-c:v', 'libx264', '-preset', 'veryfast', '-crf', '23') }

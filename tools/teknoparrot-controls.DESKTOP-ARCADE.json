@@ -26,5 +26,9 @@
     "Reload": ["gun1", "RightButton"],
     "Pedal Left": ["footswitch", "F13"],
     "Pedal Right": ["footswitch", "F15"]
+  },
+  "Gunslinger": {
+    "ENTER Switch": ["panel", "D1"],
+    "COIN": ["panel", "D5"]
   }
 }
