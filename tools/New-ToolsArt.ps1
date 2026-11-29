@@ -34,6 +34,7 @@ $state = @{
 }
 
 $meta = @{
+  Help               = @{ icon = 'help'; color = '3ddc84'; what = 'How to play on this cabinet: getting around, playing and leaving a game, the controls card, and help for the controllers it has.' }
   WheelSetup         = @{ icon = 'setup'; color = 'ff2fa0'; what = 'Turn, press and release each control once. Every game gets a best-practice mapping for this wheel.' }
   EmulatorUpdates    = @{ icon = 'rebuild'; color = '3ddc84'; what = 'Check every emulator against its newest release and update the ones that can be: settings, saves and wheel bindings are kept, old files backed up.' }
   MenuButtons        = @{ icon = 'buttons'; color = '2ec8ff'; what = 'The same menu buttons on every cabinet: what each button does in the menus, named for the controllers this cabinet has.' }
@@ -227,6 +228,14 @@ function Draw-Now($g, [string]$tool, $acc, [Drawing.RectangleF]$r) {
         [AmDraw]::Text($g, 'All helpers on', $val, [AmPal]::Text, (RectF ($r.X + 84) $r.Y ($r.Width - 84) 60), 'Near', 'Center')
         [AmDraw]::Text($g, (@($sj.items | ForEach-Object { $_.task -replace '^ArcadeMaster ', '' }) -join ', '), $small, [AmPal]::Dim, (RectF ($r.X + 86) ($r.Y + 58) ($r.Width - 86) 34), 'Near', 'Center')
       }
+    }
+    'Help' {
+      # the topics this cabinet gets (docs\wiki\Help-*.md, filtered like the Help page itself)
+      . (Join-Path $PSScriptRoot 'lib\AmHelp.ps1')
+      $hs = @(Get-AmHelpTopics -Dir (Join-Path (Split-Path $PSScriptRoot) 'docs\wiki') -ManifestDir $ManifestDir)
+      if (-not $hs.Count) { [AmDraw]::Text($g, 'No help pages installed yet', $val, [AmPal]::Amber, (RectF $r.X $r.Y $r.Width 60), 'Near', 'Center'); return }
+      $x = $r.X; foreach ($h in ($hs | Select-Object -First 8)) { [AmDraw]::Icon($g, $h.icon, (RectF $x ($r.Y + 4) 64 64), $acc, 0); $x += 80 }
+      [AmDraw]::Text($g, "$($hs.Count) topic$(if ($hs.Count -ne 1) { 's' }) for this cabinet", $small, [AmPal]::Dim, (RectF $r.X ($r.Y + 76) $r.Width 34), 'Near', 'Center')
     }
     'FlightSetup' {
       $pf = Join-Path $PSScriptRoot 'wheelmap\profiles\HOTAS.json'

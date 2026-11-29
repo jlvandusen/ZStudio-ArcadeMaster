@@ -139,6 +139,7 @@ DirectInput instance GUIDs change when a device moves USB port or Windows re-enu
 | Reset Theme | `Reset-Theme.ps1` | ArcadeMaster layout, original style, per-mode themes removed |
 | Graphics Driver | `Update-GpuDriver.ps1` | checks NVIDIA / AMD for the newest driver for this exact card, legacy cards included (NVIDIA's lookup is per product, so a GTX 1060 gets the 58x security branch and a Kepler card 474.xx). If one is newer, it downloads it, checks the maker's signature and installs it silently: Windows asks for admin, then a restart. AMD: starts AMD's Auto-Detect installer, which asks its own questions. The health check reads the daily answer (`manifest\gpu-driver.json`) and warns when an update is waiting. `AM_SYSTEM_DRYRUN=1` prints the install command instead of running it |
 | Flight Stick Setup | `WheelMap.ps1 -Capture -Name HOTAS -CabinetType flight` | only listed while a flight stick is plugged in; the flight wizard (stick, twist, throttle, buttons) |
+| Help | `Show-HelpScreen.ps1` (no tool runs) | a card per help topic this cabinet can use, then a topic's sections as cards (see **Help pages** below) |
 
 How it fits together:
 
@@ -152,6 +153,29 @@ How it fits together:
 - **Returning:** once the tool is done, a key, tap or **short press-and-release** of any controller button returns to the arcade. Otherwise the page closes itself after 15 s. Held buttons never close it; an H-shifter sitting in gear reports one. Chattering buttons are ignored. The close reason is logged to `%TEMP%\am-toolscreen.log`, and paint errors to `%TEMP%\am-toolscreen-errors.txt`.
 - **Launching:** the `AM_TOOLS` launcher runs `wscript RunHidden.vbs <item>.bat`, so no console window opens. It has `reboot = yes`, so RetroFE restarts and the new settings take effect.
 - Generated items are marked `ARCADEMASTER-TOOLS.txt`, so `Build-Manifest` skips them. `-Remove` deletes the collection.
+
+### Help pages (Tools > Help)
+
+- **Content** is Markdown, not code: `docs/wiki/Help-<Topic>.md`. Line 1 `# <Title>`, line 2 `<!-- needs: <capability> -->`
+  (`any`, `lightgun`, `touch`, `wii`, `leap`, `wheel`, `trackball`, `spinner`), then 2-6 `## <heading>` sections of at
+  most 5 `- ` bullets. `tools/lib/AmHelp.ps1` reads exactly that; anything else in a file is skipped, never an error.
+  `Test-ArcadeMaster.ps1` checks the parser and that every `docs/wiki/Help-*.md` keeps the format.
+- **Which topics show:** the same `manifest\cabinet.json` the Tools list uses. `any` always shows; `lightgun` needs a gun,
+  `touch` a touch screen or touch board, `wii` a Wii Remote or DolphinBar, `wheel` a wheel, `trackball` / `spinner` a
+  trackball. `leap` shows where the Leap Motion service (`LeapService`) is installed, as in AmPanel. No `cabinet.json`:
+  every topic shows.
+- **The page:** `tools/Show-HelpScreen.ps1`, started by `Show-ToolScreen.ps1 -Tool Help`, in the tool-page style and
+  scaled to the display. The list is a grid of topic cards plus **CLOSE HELP**. A topic shows its sections as cards, with
+  the bullets in the largest font that fits; a topic too full for one screen is split over two (PAGE 1 OF 2).
+  - Stick, wheel, d-pad or arrows move; on a topic, left / right go to the previous / next topic.
+  - Any controller button, Enter or P1 button 1 opens a topic, and on a topic goes back to the list.
+  - Esc, Backspace or P1 button 2 go back; on the list they close Help. Taps work on the cards and on the
+    PREVIOUS / ALL TOPICS / NEXT / CLOSE buttons. F8 always closes it, and so do 5 minutes without input.
+- **Launching:** Help only reads, so it has its own launcher, `AM_HELP` (`reboot = no`), named by
+  `collections\Tools\launchers  Help.conf`: the frontend waits under the page as it does under a game and needs no
+  restart afterwards.
+- **Without a cabinet:** `Show-HelpScreen.ps1 -HelpDir tools	ests\help-fixtures -RenderDir <folder> -RenderSize 1280x720`
+  draws the list and every topic page to PNG files (`-Have wheel,touch` or `-ShowAll` picks the topics).
 
 **Second-screen layouts:** `layout - 1.xml` (root and Main) must declare `<layout monitor="1" ...>`. Without it, RetroFE draws the pedestal layout (touch bar, title, PLAYERS/MAKER) over the main screen on a single-display cabinet. With it, RetroFE skips the layout when monitor 1 doesn't exist.
 ## Boot intro: cabinet type

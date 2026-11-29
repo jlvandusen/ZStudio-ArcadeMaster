@@ -2,8 +2,9 @@
 .SYNOPSIS
   Puts the ArcadeMaster maintenance commands into the frontend: a "Tools" collection whose items are
   .bat launchers for Invoke-CabinetTool.ps1 (wheel setup, detect controllers, repair IDs, rebuild menus,
-  FFB / second screen / perf log toggles, shuffle backgrounds, cabinet settings, themes, reset theme). Neon logo per item, RetroFE restarts after
-  each tool (launcher reboot = yes) so settings apply. Adds Tools to Main\menu.txt.
+  FFB / second screen / perf log toggles, shuffle backgrounds, cabinet settings, themes, reset theme) plus Help (the
+  docs\wiki help pages for this cabinet). Neon logo per item, RetroFE restarts after each tool (launcher reboot = yes)
+  so settings apply; Help changes nothing, so it has its own launcher (AM_HELP, reboot = no). Adds Tools to Main\menu.txt.
   Marked ARCADEMASTER-TOOLS.txt (New-RetroFECollections leaves it alone; Build-Manifest skips it).
 #>
 param(
@@ -17,13 +18,14 @@ $col = Join-Path $RetroFE 'collections\Tools'
 $menuTxt = Join-Path $RetroFE 'collections\Main\menu.txt'
 if ($Remove) {
   if (Test-Path (Join-Path $col 'ARCADEMASTER-TOOLS.txt')) { Remove-Item $col -Recurse -Force }
-  Remove-Item (Join-Path $RetroFE 'launchers.windows\AM_TOOLS.conf') -ErrorAction SilentlyContinue
+  Remove-Item (Join-Path $RetroFE 'launchers.windows\AM_TOOLS.conf'), (Join-Path $RetroFE 'launchers.windows\AM_HELP.conf') -ErrorAction SilentlyContinue
   if (Test-Path $menuTxt) { Set-Content $menuTxt (@(Get-Content $menuTxt) | Where-Object { $_ -ne 'Tools' }) -Encoding ascii }
   Write-Host 'Tools collection removed'; return
 }
 
 $items = [ordered]@{
   '0 Cabinet Settings'       = @('SystemSettings', 'ffb000')
+  '0 Help'                   = @('Help', '3ddc84')
   '00 System Health'         = @('SystemHealth', '3ddc84')
   '0a Menu Buttons'          = @('MenuButtons', '2ec8ff')
   '1 Wheel Setup'            = @('WheelSetup', 'ff2fa0')
@@ -65,6 +67,12 @@ Set-Content (Join-Path $col 'settings.conf') "# ArcadeMaster cabinet tools`r`nli
 # Terminal); the .bat starts Show-ToolScreen, a full-screen window sized to the cabinet display
 Set-Content (Join-Path $col 'RunHidden.vbs') "' ArcadeMaster: run a Tools .bat without a console window and wait for it`r`nCreateObject(`"WScript.Shell`").Run `"cmd /c `"`"`" & WScript.Arguments(0) & `"`"`"`", 0, True`r`n" -Encoding ascii
 Set-Content (Join-Path $RetroFE 'launchers.windows\AM_TOOLS.conf') "executable = C:\Windows\System32\wscript.exe`r`narguments = `"$col\RunHidden.vbs`" `"%ITEM_FILEPATH%`"`r`nreboot = yes" -Encoding ascii
+# Help only reads: the frontend waits under the page as it does under a game and comes back without a restart.
+# An item picks its own launcher with collections\<list>\launchers\<item>.conf.
+Set-Content (Join-Path $RetroFE 'launchers.windows\AM_HELP.conf') "executable = C:\Windows\System32\wscript.exe`r`narguments = `"$col\RunHidden.vbs`" `"%ITEM_FILEPATH%`"`r`nreboot = no" -Encoding ascii
+$itemLauncher = { param($name) if ($items[$name][0] -eq 'Help') { 'AM_HELP' } else { 'AM_TOOLS' } }
+New-Item -ItemType Directory -Force (Join-Path $col 'launchers') | Out-Null
+foreach ($name in $items.Keys) { if ((& $itemLauncher $name) -ne 'AM_TOOLS') { Set-Content (Join-Path $col "launchers\$name.conf") (& $itemLauncher $name) -Encoding ascii } }
 
 foreach ($name in $items.Keys) {
   $id = $items[$name][0]
@@ -87,7 +95,7 @@ if (Test-Path (Join-Path $zs 'roms')) {
   $ld = Join-Path $zs 'Launchers'; New-Item -ItemType Directory -Force $ld | Out-Null
   foreach ($name in $items.Keys) {
     Copy-Item (Join-Path $col "roms\$name.bat") (Join-Path $zs "roms\$name.bat") -Force
-    Set-Content (Join-Path $ld "$name.conf") 'AM_TOOLS' -Encoding ascii
+    Set-Content (Join-Path $ld "$name.conf") (& $itemLauncher $name) -Encoding ascii
   }
   foreach ($kind in Get-ChildItem (Join-Path $col 'medium_artwork') -Directory -ErrorAction SilentlyContinue) {
     $dst = Join-Path $zs "medium_artwork\$($kind.Name)"; New-Item -ItemType Directory -Force $dst | Out-Null
