@@ -15,6 +15,7 @@ first push of a big cabinet is mostly videos). Rebuild Game Menus and the daily 
       [--share Z:\ArcadeMaster\art] [--push] [--pull] [--max-mb 80] [--dry-run]
 """
 import argparse
+import glob
 import os
 import shutil
 
@@ -40,16 +41,33 @@ def lib_dir(share, t, col):
     return os.path.join(share, "_all" if t in SHARED_ALL else system_of(col), t)
 
 
+UNREADABLE = []
+
+
+def listdir(d):
+    """os.listdir that names an unreadable folder and goes on (2P, 2026-11-30: a folder on a failing SSD was
+    "corrupted and unreadable" and stopped the whole sync)"""
+    try:
+        return os.listdir(d) if os.path.isdir(d) else []
+    except OSError as e:
+        UNREADABLE.append("%s (%s)" % (d, e.strerror or e))
+        return []
+
+
 def generated(manifest):
+    """made art, from <manifest>\\art-generated.txt. Two kinds of line: "list TAB item" (a made title / cover card) and
+    "kind TAB list TAB item" (one made file of that kind: a made video, a made picture - New-MadeVideos, ArcadeDB ...).
+    Returns ({(list, item)}, {(kind, list, item)}, path), all lower case."""
     p = os.path.join(manifest, "art-generated.txt")
-    out = set()
+    cards, kinds = set(), set()
     if os.path.exists(p):
         for l in open(p, encoding="utf-8-sig", errors="replace"):
-            parts = l.rstrip("\r\n").split("\t")
-            if len(parts) >= 2:
-                out.add((parts[0].lower(), parts[1].lower()))
-    return out, p
-
+            parts = [x.lower() for x in l.rstrip("\r\n").split("\t")]
+            if len(parts) >= 3:
+                kinds.add((parts[0], parts[1], parts[2]))
+            elif len(parts) == 2:
+                cards.add((parts[0], parts[1]))
+    return cards, kinds, p
 
 def items_of(cols, col):
     """the item names a list shows: its roms (files) and its include.txt / sub lists - what art is looked up by"""
@@ -57,11 +75,11 @@ def items_of(cols, col):
     d = os.path.join(cols, col)
     roms = os.path.join(d, "roms")
     if os.path.isdir(roms):
-        names.update(os.path.splitext(f)[0] for f in os.listdir(roms))
+        names.update(os.path.splitext(f)[0] for f in listdir(roms))
     inc = os.path.join(d, "include.txt")
     if os.path.exists(inc):
         names.update(l.strip() for l in open(inc, encoding="utf-8-sig", errors="replace") if l.strip())
-    for sub in os.listdir(d) if os.path.isdir(d) else []:
+    for sub in listdir(d):
         if sub.lower().endswith(".sub"):
             names.update(l.strip() for l in open(os.path.join(d, sub), encoding="utf-8-sig", errors="replace") if l.strip())
     return names
@@ -85,14 +103,14 @@ def main():
         print("art sync: the NAS (%s) is not reachable - skipped" % a.share)
         return
     cols = os.path.join(a.retrofe, "collections")
-    made, made_file = generated(a.manifest)
+    made, made_kind, made_file = generated(a.manifest)
     limit = a.max_mb * 1048576
     # what the library has: folder -> lower(item) -> filename (read once per folder)
     libc = {}
 
     def lib_of(d):
         if d not in libc:
-            libc[d] = {os.path.splitext(f)[0].lower(): f for f in os.listdir(d)} if os.path.isdir(d) else {}
+            libc[d] = {os.path.splitext(f)[0].lower(): f for f in listdir(d)}
         return libc[d]
     pushed = pulled = replaced = 0
     pushed_mb = pulled_mb = 0.0
@@ -107,14 +125,16 @@ def main():
             lib = lib_of(ldir)
             have = {}
             if os.path.isdir(tdir):
-                for f in os.listdir(tdir):
+                for f in listdir(tdir):
                     stem, ext = os.path.splitext(f)
                     if ext.lower() in EXT:
                         have[stem.lower()] = f
             # push: real art the library lacks
             if a.push:
                 for low, f in have.items():
-                    if low in lib or (col.lower(), low) in made:
+                    # made art stays on this cabinet (before 2026-11-30 a "kind TAB list TAB item" line was read as
+                    # list = kind, so made files of that form could reach the library)
+                    if low in lib or (col.lower(), low) in made or (t, col.lower(), low) in made_kind:
                         continue
                     src = os.path.join(tdir, f)
                     try:
@@ -135,7 +155,7 @@ def main():
                     low = item.lower()
                     if low not in lib:
                         continue
-                    is_made = (col.lower(), low) in made and t in ("logo", "cover")
+                    is_made = ((col.lower(), low) in made and t in ("logo", "cover")) or (t, col.lower(), low) in made_kind
                     if low in have and not is_made:
                         continue
                     src = os.path.join(ldir, lib[low])
@@ -148,7 +168,16 @@ def main():
                                 os.remove(old)
                             except OSError:
                                 pass
-                        took_off.add((col.lower(), low))
+                        took_off.add((col.lower(), low)); took_off.add((t, col.lower(), low))
+                        if t == "video" and ("am_video", col.lower(), low) in made_kind:
+                            # the made preview copy goes too: the cabinet's preview step makes am_video from the real one
+                            for f in glob.glob(os.path.join(art, "am_video", glob.escape(item) + ".*")):
+                                if not a.dry_run:
+                                    try:
+                                        os.remove(f)
+                                    except OSError:
+                                        pass
+                            took_off.add(("am_video", col.lower(), low))
                     pulled += 1
                     try:
                         pulled_mb += os.path.getsize(src) / 1048576
@@ -159,9 +188,14 @@ def main():
                         shutil.copyfile(src, dst + ".part")
                         os.replace(dst + ".part", dst)
     if took_off and not a.dry_run and os.path.exists(made_file):
-        keep = [l for l in open(made_file, encoding="utf-8-sig", errors="replace")
-                if tuple(x.lower() for x in l.rstrip("\r\n").split("\t")[:2]) not in took_off]
+        def gone(l):
+            parts = tuple(x.lower() for x in l.rstrip("\r\n").split("\t"))
+            return parts[:3] in took_off if len(parts) >= 3 else parts[:2] in took_off
+        keep = [l for l in open(made_file, encoding="utf-8-sig", errors="replace") if not gone(l)]
         open(made_file, "w", encoding="utf-8").writelines(keep)
+    if UNREADABLE:
+        print("art sync: %d folder(s) could not be read and were left out - check the drive (chkdsk): %s"
+              % (len(UNREADABLE), "; ".join(UNREADABLE[:5])))
     print("art sync (%s): pushed %d file(s) %.0f MB, pulled %d file(s) %.0f MB (%d made card(s) replaced by real art)%s"
           % (a.share, pushed, pushed_mb, pulled, pulled_mb, replaced, " - dry run" if a.dry_run else ""))
 
