@@ -22,6 +22,7 @@ param(
   [string]$RetroFERuntime          # a build's retrofe\ folder; found from retrofe\fork.txt's build key when not given
 )
 $ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot 'lib\AmFs.ps1')   # Remove-AmTree: deletes never follow folder links into a user's files
 $repo = Split-Path $PSScriptRoot
 if (-not $Out) { $Out = Join-Path $repo 'dist\release' }
 $git = (Get-Command git -ErrorAction SilentlyContinue).Source
@@ -51,7 +52,7 @@ Write-Host "release $Version from commit $commit, RetroFE $RetroFERuntime"
 $name = "ArcadeMaster-$Version-win64"
 $stageTop = Join-Path $Out $name
 $stage = Join-Path $stageTop 'ArcadeMaster'
-if (Test-Path $stageTop) { Remove-Item $stageTop -Recurse -Force }
+if (Test-Path $stageTop) { Remove-AmTree $stageTop }
 New-Item -ItemType Directory -Force $stage | Out-Null
 
 # programs, fresh from this commit
@@ -116,5 +117,5 @@ if (Test-Path $zip) { Remove-Item $zip -Force }
 Compress-Archive -Path $stage -DestinationPath $zip -CompressionLevel Optimal
 $hash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
 "$hash  $name.zip" | Set-Content "$zip.sha256" -Encoding ASCII
-Remove-Item $stageTop -Recurse -Force
+Remove-AmTree $stageTop
 Write-Host ("built {0} ({1:N0} MB), sha256 {2}" -f $zip, ((Get-Item $zip).Length / 1MB), $hash)

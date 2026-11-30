@@ -22,6 +22,7 @@ param(
   [switch]$Remove
 )
 $ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot 'lib\AmFs.ps1')   # Remove-AmTree: deletes never follow folder links into a user's files
 $cols = Join-Path $RetroFE 'collections'
 $marker = 'ARCADEMASTER-GENERATED.txt'
 $names = @{ racing = 'Racing'; flight = 'Flight'; lightgun = 'Lightgun'; standup = 'Arcade' }
@@ -55,7 +56,7 @@ $arcadeBoardLists = @('Model 2', 'Model 3', 'Naomi (RetroBat)', 'Atomiswave', 'F
 # TeknoParrot games without a story until the next Rebuild Game Menus.
 $storyKeep = Join-Path $RetroFE 'am-story-keep'
 $listKeep = Join-Path $RetroFE 'am-lists-keep'   # not cleared here: lists of a menu not made this time wait for the next rebuild
-if (Test-Path -LiteralPath $storyKeep) { Remove-Item -LiteralPath $storyKeep -Recurse -Force }
+if (Test-Path -LiteralPath $storyKeep) { Remove-AmTree $storyKeep }
 $ownLaunchers = @(foreach ($d in Get-ChildItem $cols -Directory) {
   if (-not (Test-Path (Join-Path $d.FullName $marker))) { continue }
   $l = Select-String -LiteralPath (Join-Path $d.FullName 'settings.conf') -Pattern '^\s*launcher\s*=\s*(AM_\S+)\s*$' -ErrorAction SilentlyContinue | Select-Object -First 1
@@ -70,7 +71,7 @@ $ownLaunchers = @(foreach ($d in Get-ChildItem $cols -Directory) {
   # even with -Remove: favourites must never be lost to a rebuild
   $pl = Join-Path $d.FullName 'playlists'
   if (Test-Path -LiteralPath $pl) { $to = Join-Path $listKeep $d.Name; New-Item -ItemType Directory -Force $to | Out-Null; foreach ($f in Get-ChildItem -LiteralPath $pl -File) { Copy-Item -LiteralPath $f.FullName (Join-Path $to $f.Name) -Force } }
-  Remove-Item $d.FullName -Recurse -Force
+  Remove-AmTree $d.FullName
 })
 foreach ($l in $ownLaunchers) { Remove-Item (Join-Path $RetroFE "launchers.windows\$l.conf") -Force -ErrorAction SilentlyContinue }
 $menuTxt = Join-Path $cols 'Main\menu.txt'
@@ -342,7 +343,7 @@ if (Test-Path -LiteralPath $storyKeep) {
       foreach ($f in Get-ChildItem -LiteralPath $typeDir.FullName -File) { if (-not (Test-Path -LiteralPath (Join-Path $dst $f.Name))) { Move-Item -LiteralPath $f.FullName $dst; $kept++ } }
     }
   }
-  Remove-Item -LiteralPath $storyKeep -Recurse -Force -ErrorAction SilentlyContinue
+  try { Remove-AmTree $storyKeep } catch { }
   if ($kept) { Write-Host "art: $kept file(s) kept for the rebuilt PC / TeknoParrot lists (stories, previews, backdrops, controls cards)" }
 }
 
@@ -485,7 +486,7 @@ if (Test-Path -LiteralPath $listKeep) {
     $col = Join-Path $cols $k.Name; if (-not (Test-Path -LiteralPath $col)) { continue }   # menu not made this time: kept for later
     $pl = Join-Path $col 'playlists'; New-Item -ItemType Directory -Force $pl | Out-Null
     foreach ($f in Get-ChildItem -LiteralPath $k.FullName -File) { if (-not (Test-Path -LiteralPath (Join-Path $pl $f.Name))) { Copy-Item -LiteralPath $f.FullName $pl; $back++ } }
-    Remove-Item -LiteralPath $k.FullName -Recurse -Force
+    Remove-AmTree $k.FullName
   }
   if ($back) { Write-Host "playlists: $back file(s) kept through the rebuild (favourites, last played, series)" }
 }

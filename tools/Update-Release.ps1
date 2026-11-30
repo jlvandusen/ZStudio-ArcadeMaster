@@ -26,6 +26,7 @@ param(
   [string]$Zip                       # install this release zip (+ <zip>.sha256 next to it) instead of asking GitHub
 )
 $ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot 'lib\AmFs.ps1')   # Remove-AmTree: deletes never follow folder links into a user's files
 $log = Join-Path $ManifestDir 'release-update.log'
 function Say([string]$m) { Write-Host $m; try { Add-Content $log ("[{0:yyyy-MM-dd HH:mm:ss}] {1}" -f (Get-Date), $m) -Encoding UTF8 } catch { } }
 if (Test-Path (Join-Path $Root 'repo\.git')) { Say 'a git install updates through git (ArcadeMaster.exe), not releases'; return }
@@ -33,8 +34,7 @@ if (Test-Path (Join-Path $Root 'repo\.git')) { Say 'a git install updates throug
 # themes link their main-menu art to ArcadeMaster's (New-MenuHeroArt.py). Links go first, one by one, without following.
 function Remove-Safely([string]$p) {
   if (-not (Test-Path -LiteralPath $p)) { return }
-  Get-ChildItem -LiteralPath $p -Recurse -Force -Attributes ReparsePoint -ErrorAction SilentlyContinue | Sort-Object { $_.FullName.Length } -Descending | ForEach-Object { [IO.Directory]::Delete($_.FullName, $false) }
-  Remove-Item -LiteralPath $p -Recurse -Force
+  Remove-AmTree $p
 }
 $verFile = Join-Path $Root 'version.txt'
 $have = if (Test-Path $verFile) { ((Get-Content $verFile -TotalCount 1) -split '\s+')[0] } else { '0' }

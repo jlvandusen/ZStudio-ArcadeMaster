@@ -21,6 +21,7 @@ param(
   [switch]$Apply
 )
 $ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot 'lib\AmFs.ps1')   # Remove-AmTree: deletes never follow folder links into a user's files
 $work = Join-Path $env:TEMP ('am-ffbdevice-' + [guid]::NewGuid().ToString('N').Substring(0, 8))
 New-Item -ItemType Directory -Force $work | Out-Null
 try {
@@ -87,4 +88,4 @@ class P {
   }
   Write-Host ("{0} plugin configs: {1} already on the wheel, {2} {3}, {4} not checked" -f @($inis).Count, $ok, $changed, $(if ($Apply) { 'fixed' } else { 'to fix (dry run - add -Apply)' }), $unknown.Count)
   foreach ($u in $unknown) { Write-Host "  not checked: $u" }
-} finally { Remove-Item $work -Recurse -Force -ErrorAction SilentlyContinue }
+} finally { try { Remove-AmTree $work } catch { } }

@@ -12,6 +12,7 @@ param(
   [int]$Repeats = 8        # the loop is ~1.5 s; repeat it so RetroFE restarts the file less often
 )
 $ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot 'lib\AmFs.ps1')   # Remove-AmTree: deletes never follow folder links into a user's files
 $FrameDir = (Resolve-Path $FrameDir).Path
 New-Item -ItemType Directory -Force (Split-Path $Out) | Out-Null
 $frames = @(Get-ChildItem $FrameDir -Filter 'f*.png' | Sort-Object Name)
@@ -31,4 +32,4 @@ try {
   if ($LASTEXITCODE -ne 0) { throw "gst-launch failed ($LASTEXITCODE)" }
   Write-Host ("{0}  {1:N1} MB  ({2} frames x {3})" -f $Out, ((Get-Item $Out).Length / 1MB), $frames.Count, $Repeats)
 }
-finally { Remove-Item $tmp -Recurse -Force -ErrorAction SilentlyContinue }
+finally { try { Remove-AmTree $tmp } catch { } }

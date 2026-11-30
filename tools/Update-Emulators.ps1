@@ -28,6 +28,7 @@ param(
   [switch]$All                                # install every missing catalog emulator and update the safe ones (first install)
 )
 $ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot 'lib\AmFs.ps1')   # Remove-AmTree: deletes never follow folder links into a user's files
 if (-not $Catalog) { $Catalog = Join-Path (Split-Path $PSScriptRoot) 'catalog\emulators.json' }
 $cat = (Get-Content -LiteralPath $Catalog -Raw | ConvertFrom-Json).emulators
 if (-not $EmulatorsDir) { $EmulatorsDir = Join-Path (Split-Path $ManifestDir) 'emulators' }
@@ -197,7 +198,7 @@ foreach ($f in Get-ChildItem -LiteralPath $src -Recurse -File) {
   New-Item -ItemType Directory -Force (Split-Path $dst) | Out-Null
   Copy-Item -LiteralPath $f.FullName $dst -Force; $copied++
 }
-Remove-Item -LiteralPath $stage -Recurse -Force -ErrorAction SilentlyContinue
+try { Remove-AmTree $stage } catch { }
 if ($dry) { Write-Host "DRY RUN: would copy $copied file(s) into $($r.path), keeping $kept of yours"; return }
 Set-Content -LiteralPath (Join-Path $r.path 'am-version.txt') $lat.version -Encoding ascii
 if ($installing) {

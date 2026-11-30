@@ -24,6 +24,7 @@ param(
   [switch]$Runtime        # a release install: only what the tools need to RUN (Python + Pillow, ffmpeg) - no compiler, no git
 )
 $ErrorActionPreference = 'Continue'
+. (Join-Path $PSScriptRoot 'lib\AmFs.ps1')   # Remove-AmTree: deletes never follow folder links into a user's files
 $dry = $Check -or $env:AM_SYSTEM_DRYRUN -eq '1'
 $gstVer = '1.24.13'
 $gstUrl = "https://gstreamer.freedesktop.org/data/pkg/windows/$gstVer/msvc"
@@ -119,7 +120,7 @@ else {
     $p = Start-Process msiexec.exe -ArgumentList "/a `"$(Join-Path $dl $f)`" /qn TARGETDIR=`"$gstDir`"" -Wait -PassThru
     if ($p.ExitCode -ne 0) { Write-Host "FAILED     GStreamer unpack ($f, msiexec exit $($p.ExitCode))"; $ok = $false; break }
   }
-  if ($ok -and (Test-Path ([IO.Path]::Combine($gstKit, 'include')))) { Write-Host "installed  GStreamer $gstVer kit ($gstKit)"; Remove-Item $dl -Recurse -Force -ErrorAction SilentlyContinue }
+  if ($ok -and (Test-Path ([IO.Path]::Combine($gstKit, 'include')))) { Write-Host "installed  GStreamer $gstVer kit ($gstKit)"; try { Remove-AmTree $dl } catch { } }
   else { if ($ok) { Write-Host "FAILED     GStreamer: unpacked, but $gstKit\include is missing" }; $failed++ }
 }
 

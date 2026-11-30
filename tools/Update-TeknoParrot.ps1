@@ -25,6 +25,7 @@ param(
   [switch]$Force
 )
 $ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot 'lib\AmFs.ps1')   # Remove-AmTree: deletes never follow folder links into a user's files
 $ProgressPreference = 'SilentlyContinue'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 Add-Type -AssemblyName System.IO.Compression.FileSystem
@@ -79,7 +80,7 @@ foreach ($p in $parts) {
       if ($DryRun) { continue }
       if (Test-Path $target) {
         if (-not $prev) {
-          $base = "$Root.am-prev"; if (Test-Path $base) { Remove-Item $base -Recurse -Force }
+          $base = "$Root.am-prev"; if (Test-Path $base) { Remove-AmTree $base }
           $prev = Join-Path $base (Get-Date -Format 'yyyyMMdd-HHmm'); New-Item -ItemType Directory -Force $prev | Out-Null
         }
         $bk = Join-Path $prev ($target.Substring($Root.Length).TrimStart('\')); New-Item -ItemType Directory -Force (Split-Path $bk) | Out-Null
