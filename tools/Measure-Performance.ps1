@@ -92,7 +92,7 @@ public static class AmPerfInput {
   }
 }
 '@
-$VK = @{ Up = 0x26; Down = 0x28; Left = 0x25; Right = 0x27; Return = 0x0D; Back = 0x08; Esc = 0x1B; Z = 0x5A; X = 0x58; V = 0x56; F3 = 0x72; Space = 0x20; LShift = 0xA0 }
+$VK = @{ Up = 0x26; Down = 0x28; Left = 0x25; Right = 0x27; Return = 0x0D; Back = 0x08; Esc = 0x1B; Z = 0x5A; X = 0x58; V = 0x56; F3 = 0x72; Space = 0x20; LShift = 0xA0; PageUp = 0x21 }
 function Get-Rfe { Get-Process retrofe -ErrorAction SilentlyContinue | Where-Object { $_.Path -and $_.Path.StartsWith($Root, [StringComparison]::OrdinalIgnoreCase) } | Select-Object -First 1 }
 function Focus-Rfe { $p = Get-Rfe; if (-not $p) { throw 'the frontend is not running' }; [void][AmPerfInput]::Focus([AmPerfInput]::MainWindow($p.Id)) }
 function Tap([string]$k, [int]$holdMs = 60) { [AmPerfInput]::Key($VK[$k], $false); Start-Sleep -Milliseconds $holdMs; [AmPerfInput]::Key($VK[$k], $true) }
@@ -106,7 +106,7 @@ function Invoke-Action([string]$action) {
   if ($script:pressOk -ne $false) {
     for ($i = 0; $i -lt 8; $i++) {
       Send-Link "press`t$action"
-      $until = (Get-Date).AddMilliseconds(250)
+      $until = (Get-Date).AddMilliseconds(700)   # the log line can lag: a quicker resend pressed twice
       while ((Get-Date) -lt $until) {
         foreach ($l in Read-NewLog) { $script:kept.Add($l); if ($l -match "\[Link\] press $([regex]::Escape($action))") { $script:pressOk = $true; return } }
         Start-Sleep -Milliseconds 25
@@ -218,8 +218,12 @@ try {
     if ($DeferredWaitSec -gt 0) {
       Say "waiting for the boot's after-the-menu work (up to $DeferredWaitSec s)"
       $until = (Get-Date).AddSeconds($DeferredWaitSec); $dl = $null
+      $nudge = Get-Date
       while (-not $dl -and (Get-Date) -lt $until) {
         Start-Sleep -Seconds 3
+        # attract mode starts after 60 s without input and opens the big lists by itself (then the cold open is gone):
+        # a harmless action every 20 s keeps the menu where it is
+        if (((Get-Date) - $nudge).TotalSeconds -ge 20) { try { Focus-Rfe; Tap 'PageUp' } catch { }; $nudge = Get-Date }   # a real key (PageUp = hideGameInfo): a link command does not count as input for attract mode
         try { $fs = New-Object IO.FileStream($llog, 'Open', 'Read', 'ReadWrite'); [void]$fs.Seek($llogLen, 'Begin'); $dl = ((New-Object IO.StreamReader($fs)).ReadToEnd() -split "`r?`n" | Where-Object { $_ -match '\] deferred [\d.]+s:' } | Select-Object -Last 1); $fs.Close() } catch { }
       }
       $res.boot.deferred = "$dl" -replace '^\[[^\]]+\]\s*', ''
@@ -227,7 +231,8 @@ try {
     }
     Start-Sleep -Seconds 5
   }
-  [void](Read-NewLog)   # skip what came before
+  [void](Read-NewLog)   # skip what came before (the boot's hitches are its splash, not the menus)
+  $script:allHitches.Clear()
   Focus-Rfe
 
   # ---------------- 2. open lists (cold = the first open after the start)
@@ -298,8 +303,9 @@ try {
       try { $emu.Refresh(); [void][AmPerfInput]::Focus($emu.MainWindowHandle) } catch { }
       [void](Read-NewLog); Start-Disk
       Tap 'Esc' 120   # MAME ends itself on Esc (AmPanel exit-rules: close self)
-      if (-not $emu.WaitForExit(10000)) { Say 'MAME did not end on Esc - closing it'; $emu.CloseMainWindow() | Out-Null; if (-not $emu.WaitForExit(5000)) { Stop-Process -Id $emu.Id -Force } }
-      $gone = $emu.ExitTime
+      $until = (Get-Date).AddSeconds(10); while (-not $emu.HasExited -and (Get-Date) -lt $until) { Start-Sleep -Milliseconds 20 }
+      if (-not $emu.HasExited) { Say 'MAME did not end on Esc - closing its window'; [void]$emu.CloseMainWindow(); $until = (Get-Date).AddSeconds(10); while (-not $emu.HasExited -and (Get-Date) -lt $until) { Start-Sleep -Milliseconds 20 }; if (-not $emu.HasExited) { Stop-Process -Id $emu.Id -Force; [void]$emu.WaitForExit(5000) } }
+      $gone = Get-Date   # seen within 20 ms of the emulator ending (its ExitTime is not always readable)
       $l = Wait-Log 'Execution completed' 30
       $back = if ($l) { Get-LogTime $l } else { $null }
       Start-Sleep -Seconds 3
