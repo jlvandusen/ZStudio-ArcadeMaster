@@ -589,8 +589,10 @@ $crash = @(Get-ChildItem $RetroFE -Directory -Filter 'crash-*' | Sort-Object Nam
 # real crashes (a minidump, or the crash handler's FATAL CRASH line) go to the NAS once, before the local cap below drops
 # them: Z:\ArcadeMaster\reports\crashes\<PC>\<folder> (docs/14 item 9). A folder from a killed or closed RetroFE has
 # neither and stays local. sent.txt marks a folder as copied.
-$crashShare = Join-Path 'Z:\ArcadeMaster\reports\crashes' $env:COMPUTERNAME; $sent = 0
-foreach ($c in $crash) {
+$crashShare = [IO.Path]::Combine('Z:\ArcadeMaster\reports\crashes', $env:COMPUTERNAME); $sent = 0
+# only where our NAS really is: on somebody else's PC Z: may be their own drive, and nothing of ours belongs there
+$nasHere = Test-Path -LiteralPath 'Z:\ArcadeMaster\reports'
+foreach ($c in @(if ($nasHere) { $crash })) {
   if (Test-Path (Join-Path $c.FullName 'sent.txt')) { continue }
   $real = (Test-Path (Join-Path $c.FullName 'retrofe_crash.dmp')) -or (Select-String -LiteralPath (Join-Path $c.FullName 'log.txt') -Pattern 'FATAL CRASH' -Quiet -ErrorAction SilentlyContinue)
   if (-not $real -or -not $fix) { continue }
