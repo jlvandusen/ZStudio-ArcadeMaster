@@ -52,6 +52,7 @@ $meta = @{
   ToggleFfb          = @{ icon = 'ffb'; color = 'ff2fa0'; what = 'Centre spring, detent ticks and a thunk on select while you browse. Released when a game starts.'; toggle = 'ffb' }
   ToggleSecondScreen = @{ icon = 'screen2'; color = '9be7ff'; what = 'Marquee banner, game header and touch buttons on the pedestal / second screen.'; toggle = 'screens' }
   ShuffleBackgrounds = @{ icon = 'shuffle'; color = '7b5cff'; what = 'Deal a fresh random set of game backdrops for the main menu.' }
+  MenuMusic          = @{ icon = 'shuffle'; color = 'ff2fa0'; what = 'The music that plays in the menus: pick the tracks, shuffle them, or turn the menu music off.' }
   Themes             = @{ icon = 'shuffle'; color = '7b5cff'; what = 'Change the whole look - ArcadeMaster or a theme imported from CoinOPS / Core. Kept per cabinet mode.' }
   SystemHealth       = @{ icon = 'repair'; color = '3ddc84'; what = 'Check and repair the install: runtime, settings, controls, screens, menus, launchers, logs, disk, art.' }
   SystemSettings     = @{ icon = 'buttons'; color = 'ffb000'; what = 'Every cabinet setting in one list: type, screens, sounds, story panel, attract mode, button lights, Stream Deck, Windows switches.' }
@@ -257,7 +258,10 @@ function Draw-Now($g, [string]$tool, $acc, [Drawing.RectangleF]$r) {
 $made = 0
 foreach ($bat in Get-ChildItem (Join-Path $col 'roms') -Filter *.bat -File) {
   $m0 = Select-String -Path $bat.FullName -Pattern '-Tool\s+(\w+)' | Select-Object -First 1; if (-not $m0) { continue }
-  $tool = $m0.Matches[0].Groups[1].Value; $m = $meta[$tool]; if (-not $m) { continue }
+  $tool = $m0.Matches[0].Groups[1].Value; $m = $meta[$tool]
+  # a tool not in the table above still gets a plain tile: it used to be skipped and showed as a BLANK entry in the Tools
+  # list (James 2026-11-29, "7a Menu Music"). Add it to the table for its own icon and words.
+  if (-not $m) { $m = @{ icon = 'buttons'; color = '9aa3b2'; what = (($bat.BaseName -replace '^\w+\s+', '') + '.') } }
   $name = $bat.BaseName; $acc = [AmPal]::Hex($m.color); $label = ($name -replace '^\d+[a-z]?\s+', '' -replace '\s+On-Off$', '').ToUpper()
 
   # ---- logo (1000x200): neon label, plus a live switch for toggles
