@@ -11,13 +11,24 @@ BIOS files, emulators or game art.
 Merged after v0.1.20261129.2.
 
 ### Games and controls
+- Model 3 (Supermodel) games work from the panel; before, every control was on an Xbox pad only (#493).
+- GameCube (Dolphin): the panel stick drives the main stick, not only the d-pad, and player 2 gets the player 2 keys
+  (#493).
+- PSP (PPSSPP): the panel's keys reach the game (#493).
+- The panel's keys in every emulator are put back at every start, so an emulator update no longer wipes them (#493).
 - The printed Leap Motion holder for the stand-up has no finger notch any more (#491).
 
 ### Install and updates
+- An emulator that lives on another frontend's drive can become ArcadeMaster's own copy, with its big game folders
+  left where they are (#493).
+- `Install.ps1 -NoWizard` no longer opens Set up this PC (#494).
 - The wiki says what a new install really starts with: the LOADING card between the menu and a game (no game
   hand-off) and attract mode after 60 seconds (#492).
 - The user guide, the wiki, the front page and this changelog match what ArcadeMaster does today: the favourite
   buttons, the full Tools menu, the cabinet types, leaving a game, and the settings every cabinet shares.
+
+### Fixes
+- With `AM_SYSTEM_DRYRUN=1` set, the system helpers install only says what it would do (#494).
 
 ## v0.1.20261129.2 (29 November 2026)
 
