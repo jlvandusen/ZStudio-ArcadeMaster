@@ -117,7 +117,14 @@ foreach ($game in $cfg.PSObject.Properties | Where-Object { $_.Name -notlike '_*
     if (-not (Test-Path $f)) { continue }
     [xml]$x = Get-Content $f -Raw
     $n = 0
-    foreach ($b in $game.Value.PSObject.Properties) {
+    # "_inputApi": "RawInput" - the panel is a keyboard, which a game set to DirectInput (joysticks) does not read
+    # (Ikaruga: "not mapped", 2P stand-up 2026-11-29)
+    $api = $game.Value.PSObject.Properties['_inputApi']
+    if ($api) {
+      $fi = $x.GameProfile.ConfigValues.FieldInformation | Where-Object FieldName -eq 'Input API' | Select-Object -First 1
+      if ($fi -and $fi.FieldValue -ne $api.Value) { Write-Host ("  {0,-8} Input API {1} -> {2}" -f $game.Name, $fi.FieldValue, $api.Value); $fi.FieldValue = [string]$api.Value; $n++ }
+    }
+    foreach ($b in $game.Value.PSObject.Properties | Where-Object { $_.Name -notlike '_*' }) {
       $dn, $what = $b.Value
       if (-not $dev.ContainsKey($dn)) { continue }
       $d = $dev[$dn]
