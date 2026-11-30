@@ -60,8 +60,6 @@ REPO = Path(__file__).resolve().parent.parent
 SRC = REPO / 'layouts' / 'ArcadeMaster'            # the ArcadeMaster layout: boot intro, Tools screen, sounds, font
 W, H = 1920, 1080
 FONT = SRC / 'fonts' / 'OpenSans.ttf'
-FFMPEG_FALLBACK = (r'C:\Users\vdfgamer\AppData\Local\Microsoft\WinGet\Packages'
-                   r'\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\ffmpeg-9.1-full_build\bin\ffmpeg.exe')
 MARKER = 'theme.json'                              # marks a folder this script made (install never replaces others)
 
 
@@ -1387,7 +1385,10 @@ class Samples:
         return None
 
     def _frame(self, mp4: Path):
-        ff = shutil.which('ffmpeg') or (FFMPEG_FALLBACK if Path(FFMPEG_FALLBACK).exists() else None)
+        # tools/am_ffmpeg.py: the same lookup in every tool (the fixed fallback here was another PC's user folder)
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        from am_ffmpeg import find_ffmpeg
+        ff = find_ffmpeg()
         if not ff or not mp4.exists():
             return None
         with tempfile.TemporaryDirectory() as td:
