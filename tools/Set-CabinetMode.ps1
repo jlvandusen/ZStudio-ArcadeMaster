@@ -98,7 +98,11 @@ if (Test-Path $profDir) {
   $out = @("$mark from catalog\frontend-settings ($($from -join ', ')) for a $($eff.id) cabinet.",
     '# Do not edit here: change the catalog file (every cabinet of the type), or set the key in settings.conf (this cabinet only).')
   $skipped = @()
+  # keys common.conf names in amSharedKeys are the same on every cabinet: they win over the cabinet's own value
+  $shared = @(if ($prof.Contains('amSharedKeys')) { $prof['amSharedKeys'] -split '\s*,\s*' | Where-Object { $_ } })
   foreach ($k in $prof.Keys) {
+    if ($k -eq 'amSharedKeys') { continue }
+    if ($shared -contains $k) { $out += "$k = $($prof[$k])"; continue }
     if ($listKeys -contains $k -and $own.ContainsKey($k.ToLower())) {
       $both = @(@($prof[$k] -split '\s*,\s*') + @($ownVal[$k.ToLower()] -split '\s*,\s*') | Where-Object { $_ } | Select-Object -Unique)
       $out += "$k = $($both -join ',')"; continue
