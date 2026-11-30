@@ -40,6 +40,8 @@ try {
     @('logos and details (LaunchBox)', 'Get-LaunchBoxDb.py', @('--retrofe', $RetroFE, '--manifest', $ManifestDir, '--max-logos', '3000')),
     @('arcade videos and art (ArcadeDB)', 'Get-ArcadeDbArt.py', @('--retrofe', $RetroFE, '--manifest', $ManifestDir, '--all-arcade')),
     @('game stories', 'New-GameStories.py', @('--retrofe', $RetroFE, '--manifest', $ManifestDir)),
+    # the shared art library on the NAS first (tools/Sync-GameArt.py): what another cabinet found, this one gets
+    @('shared art', 'Sync-GameArt.py', @('--retrofe', $RetroFE, '--manifest', $ManifestDir)),
     @('art', 'Get-GameArt.py', @('--retrofe', $RetroFE, '--manifest', $ManifestDir)),
     @('system tiles', 'New-SystemTiles.py', @('--retrofe', $RetroFE, '--manifest', $ManifestDir)),
     @('system stories', 'New-SystemStories.py', @('--retrofe', $RetroFE)),

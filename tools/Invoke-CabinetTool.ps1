@@ -320,6 +320,11 @@ switch ($Tool) {
       Step 'bezels' 'Bezels for arcade games' $(if ($LASTEXITCODE -eq 0) { 'ok' } else { 'fail' })
       # covers and a title card for every game without a logo (a blank tile in the list otherwise - James 2026-11-29,
       # HALO Fireteam Raven after an import): it too used to wait for the once-a-day content refresh
+      # the shared art library on the NAS (Z:\ArcadeMasterrt): this cabinet's real art up, the other cabinets' down -
+      # logos by name for every system, backgrounds / videos / covers per system (James 2026-11-29: "stay in sync")
+      Step 'shared' 'Shared art (with the other cabinets)' 'run'
+      & $py (Join-Path $t 'Sync-GameArt.py') --retrofe $RetroFE --manifest $ManifestDir 2>&1 | ForEach-Object { [Console]::Out.WriteLine("$_") }
+      Step 'shared' 'Shared art (with the other cabinets)' $(if ($LASTEXITCODE -eq 0) { 'ok' } else { 'fail' })
       Step 'names' 'Names and covers for games without art' 'run'
       & $py (Join-Path $t 'Get-GameArt.py') --retrofe $RetroFE --manifest $ManifestDir 2>&1 | ForEach-Object { [Console]::Out.WriteLine("$_") }
       Step 'names' 'Names and covers for games without art' $(if ($LASTEXITCODE -eq 0) { 'ok' } else { 'fail' })
