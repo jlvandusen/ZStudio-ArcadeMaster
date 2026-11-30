@@ -46,8 +46,6 @@ from PIL import Image, ImageEnhance, ImageFilter, ImageStat
 
 DEFAULT_RETROFE = r'R:\ArcadeMaster\frontend\LEGENDS-am'
 MANIFEST_DIR = r'R:\ArcadeMaster\manifest'
-FFMPEG_FALLBACK = (r'C:\Users\vdfgamer\AppData\Local\Microsoft\WinGet\Packages'
-                   r'\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\ffmpeg-9.1-full_build\bin')
 VIDEO_EXTS = ['.mp4', '.mkv', '.webm', '.flv', '.avi', '.mov', '.m4v', '.wmv', '.mpg', '.mpeg']
 SKIP_NAMES = {'main', 'tools'}
 sys.path.insert(0, str(Path(__file__).resolve().parent / 'lib'))
@@ -132,10 +130,13 @@ def find_ffmpeg(arg: str | None) -> tuple[str, str]:
     if arg:
         a = Path(arg)
         cands.append(a.parent if a.is_file() else a)
-    w = shutil.which('ffmpeg')
+    # tools/am_ffmpeg.py: PATH, winget (Links, packages), Program Files, <root>\_tools\ffmpeg - the same in every tool
+    # (the fixed fallback here was another PC's user folder)
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from am_ffmpeg import find_ffmpeg as _find
+    w = _find()
     if w:
         cands.append(Path(w).parent)
-    cands.append(Path(FFMPEG_FALLBACK))
     for d in cands:
         ff, fp = d / 'ffmpeg.exe', d / 'ffprobe.exe'
         if ff.is_file() and fp.is_file():
