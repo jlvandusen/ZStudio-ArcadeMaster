@@ -1,0 +1,156 @@
+<!--
+  AM-Cinema - GAME LIST (c) The Real Z Studios - art: tools/New-MarathonThemes.py
+  The video fills the screen (one fixed size, alpha only). The logos run along a ticker strip at the
+  bottom on an amber underline; the title block and controls card slide in when you stop; shutters cut
+  between playlists and close on launch. KEYS: UP / DOWN = previous / next, LEFT / RIGHT = playlists.
+-->
+<layout width="1920" height="1080" font="fonts/OpenSans.ttf" loadFontSize="48" fontColor="ffffff" minShowTime="0">
+  <sound type="select"    src="sounds/select.wav"/>
+  <sound type="highlight" src="sounds/highlight.wav"/>
+  <sound type="load"      src="sounds/load.wav"/>
+  <image src="images/cin_bg.jpg" x="0" y="0" width="1920" height="1080" alpha="1" layer="0"/>
+  <reloadableImage type="am_backdrop" x="960" y="540" xOrigin="center" yOrigin="center" width="2040" height="1148" alpha="0" layer="1">
+    <onMenuScroll><set duration=".08"><animate type="alpha" to="0"/></set></onMenuScroll>
+    <onMenuIdle><set duration=".5"><animate type="alpha" from="0" to="1" algorithm="easeOutCubic"/><animate type="x" to="960"/></set><set duration="18"><animate type="x" to="910" algorithm="easeInOutSine"/><animate type="y" to="524" algorithm="easeInOutSine"/></set><set duration="18"><animate type="x" to="1010" algorithm="easeInOutSine"/><animate type="y" to="556" algorithm="easeInOutSine"/></set><set duration="10"><animate type="x" to="960" algorithm="easeInOutSine"/><animate type="y" to="540" algorithm="easeInOutSine"/></set></onMenuIdle>
+    <onPlaylistNextEnter><set duration=".12"><animate type="x" to="920" algorithm="easeInCubic"/></set></onPlaylistNextEnter>
+    <onPlaylistNextExit><set duration=".01"><animate type="x" to="1040"/></set><set duration=".34"><animate type="x" to="960" algorithm="easeOutQuintic"/></set></onPlaylistNextExit>
+    <onPlaylistPrevEnter><set duration=".12"><animate type="x" to="1000" algorithm="easeInCubic"/></set></onPlaylistPrevEnter>
+    <onPlaylistPrevExit><set duration=".01"><animate type="x" to="880"/></set><set duration=".34"><animate type="x" to="960" algorithm="easeOutQuintic"/></set></onPlaylistPrevExit>
+    <onMenuExit><set duration=".1"><animate type="alpha" to="0"/></set></onMenuExit>
+  </reloadableImage>
+  <reloadableVideo type="am_video" imageType="logo" menuScrollReload="true" x="960" y="540" xOrigin="center" yOrigin="center" width="1920" maxHeight="1080" alpha="0" layer="3">
+    <onMenuScroll><set duration=".05"><animate type="alpha" to="0"/></set></onMenuScroll>
+    <onMenuIdle><set duration=".6"><animate type="nop"/></set><set duration=".35"><animate type="alpha" to="1" algorithm="easeOutCubic"/><animate type="x" to="960"/></set></onMenuIdle>
+    <onMenuExit><set duration=".1"><animate type="alpha" to="0"/></set></onMenuExit>
+    <onGameEnter><set duration=".15"><animate type="alpha" to="0"/></set></onGameEnter>
+    <onGameExit><set duration=".3"><animate type="alpha" to="1"/></set></onGameExit>
+  </reloadableVideo>
+  <image src="images/cin_top.png" x="0" y="0" width="1920" height="280" alpha="1" layer="5"/>
+  <image src="images/cin_bottom.png" x="0" y="440" width="1920" height="640" alpha="1" layer="5"/>
+  <image src="images/cin_left.png" x="0" y="0" width="900" height="1080" alpha="1" layer="5"/>
+  <image src="images/cin_marquee.png" x="960" y="92" xOrigin="center" yOrigin="center" width="660" height="150" alpha="1" layer="8"/>
+  <reloadableImage type="marquee" x="960" y="92" xOrigin="center" yOrigin="center" width="616" maxHeight="112" alpha="0" layer="9">
+    <onMenuScroll><set duration=".05"><animate type="alpha" to=".2"/></set></onMenuScroll>
+    <onMenuIdle><set duration=".3"><animate type="alpha" to="1" algorithm="easeOutCubic"/><animate type="x" to="960"/></set></onMenuIdle>
+    <onMenuExit><set duration=".1"><animate type="alpha" to="0"/></set></onMenuExit>
+  </reloadableImage>
+  <image src="images/cin_glint.png" x="670" y="92" xOrigin="center" yOrigin="center" width="84" height="142" alpha="0" layer="10" additive="true">
+    <onIdle><set duration="1.6"><animate type="nop"/></set><set duration=".01"><animate type="x" to="670"/><animate type="alpha" to="0"/></set><set duration="0.30"><animate type="x" to="844" algorithm="easeInSine"/><animate type="alpha" to="0.85"/></set><set duration="0.70"><animate type="x" to="1250" algorithm="easeOutSine"/><animate type="alpha" to="0" algorithm="easeInQuadratic"/></set><set duration="5"><animate type="nop"/></set></onIdle>
+    <onGameEnter><set duration=".15"><animate type="alpha" to="0"/></set></onGameEnter>
+  </image>
+  <reloadableImage type="am_hint" x="960" y="204" xOrigin="center" yOrigin="center" width="900" height="84" alpha="0" layer="16">
+    <onMenuScroll><set duration=".05"><animate type="alpha" to="0"/><animate type="y" to="204"/></set></onMenuScroll>
+    <onMenuIdle><set duration="1.1"><animate type="nop"/></set><set duration=".25"><animate type="alpha" to="1" algorithm="easeOutCubic"/><animate type="y" to="214" algorithm="easeOutQuintic"/></set></onMenuIdle>
+    <onIdle><set duration="1.2"><animate type="alpha" to=".8" algorithm="easeInOutSine"/></set><set duration="1.2"><animate type="alpha" to="1" algorithm="easeInOutSine"/></set></onIdle>
+    <onGameEnter><set duration=".15"><animate type="alpha" to="0"/></set></onGameEnter>
+    <onMenuExit><set duration=".1"><animate type="alpha" to="0"/></set></onMenuExit>
+  </reloadableImage>
+  <text value="NOW PLAYING" x="68" y="690" xOrigin="left" yOrigin="center" font="fonts/Rajdhani-Bold.ttf" fontSize="26" loadFontSize="26" fontColor="ffb240" alpha="0.95" layer="15"/>
+  <reloadableScrollingText type="title" menuScrollReload="true" x="64" y="712" width="1120" height="118" font="fonts/BebasNeue-Regular.ttf" textFormat="uppercase" fontSize="104" loadFontSize="104" fontColor="ffffff" alignment="left" direction="horizontal" scrollingSpeed="90" startPosition="0" startTime="2.5" endTime="2" alpha="0" layer="15">
+    <onMenuScroll><set duration=".05"><animate type="alpha" to="0"/></set></onMenuScroll>
+    <onMenuIdle><set duration=".12"><animate type="nop"/></set><set duration=".45"><animate type="alpha" to="1" algorithm="easeOutCubic"/><animate type="x" from="14" to="64" algorithm="easeOutQuintic"/></set></onMenuIdle>
+    <onGameEnter><set duration=".15"><animate type="alpha" to="0"/></set></onGameEnter>
+    <onMenuExit><set duration=".1"><animate type="alpha" to="0"/></set></onMenuExit>
+  </reloadableScrollingText>
+  <reloadableText type="year" menuScrollReload="true" x="68" y="846" xOrigin="left" yOrigin="center" font="fonts/Rajdhani-Bold.ttf" fontSize="34" loadFontSize="34" fontColor="ffb240" alpha="0" layer="15">
+    <onMenuIdle><set duration=".25"><animate type="alpha" to="1" algorithm="easeOutCubic"/></set></onMenuIdle>
+    <onMenuScroll><set duration=".05"><animate type="alpha" to="0"/></set></onMenuScroll>
+    <onMenuExit><set duration=".1"><animate type="alpha" to="0"/></set></onMenuExit>
+  </reloadableText>
+  <reloadableText type="manufacturer" menuScrollReload="true" x="160" y="846" xOrigin="left" yOrigin="center" font="fonts/Rajdhani-Bold.ttf" maxWidth="640" fontSize="34" loadFontSize="34" fontColor="ffffff" alpha="0" layer="15">
+    <onMenuIdle><set duration=".25"><animate type="alpha" to="1" algorithm="easeOutCubic"/></set></onMenuIdle>
+    <onMenuScroll><set duration=".05"><animate type="alpha" to="0"/></set></onMenuScroll>
+    <onMenuExit><set duration=".1"><animate type="alpha" to="0"/></set></onMenuExit>
+  </reloadableText>
+  <reloadableText type="genre" menuScrollReload="true" x="68" y="884" xOrigin="left" yOrigin="center" font="fonts/Rajdhani-Bold.ttf" maxWidth="700" fontSize="24" loadFontSize="24" fontColor="c9c2b8" alpha="0" layer="15">
+    <onMenuIdle><set duration=".25"><animate type="alpha" to="1" algorithm="easeOutCubic"/></set></onMenuIdle>
+    <onMenuScroll><set duration=".05"><animate type="alpha" to="0"/></set></onMenuScroll>
+    <onMenuExit><set duration=".1"><animate type="alpha" to="0"/></set></onMenuExit>
+  </reloadableText>
+  <reloadableImage type="am_controls" x="1540" y="800" xOrigin="center" yOrigin="center" width="640" height="175" alpha="0" layer="15">
+    <onMenuScroll><set duration=".06"><animate type="alpha" to="0"/></set></onMenuScroll>
+    <onMenuIdle><set duration=".8"><animate type="nop"/></set><set duration=".45"><animate type="alpha" to="1" algorithm="easeOutCubic"/><animate type="x" from="1640" to="1540" algorithm="easeOutQuintic"/></set></onMenuIdle>
+    <onGameEnter><set duration=".15"><animate type="alpha" to="0"/></set></onGameEnter>
+    <onMenuExit><set duration=".1"><animate type="alpha" to="0"/></set></onMenuExit>
+  </reloadableImage>
+  <image src="images/cin_strip.png" x="0" y="894" width="1920" height="170" alpha="1" layer="11"/>
+  <image src="images/cin_sel.png" x="960" y="972" xOrigin="center" yOrigin="center" width="360" height="160" alpha="0.75" layer="12" additive="true">
+    <onMenuScroll><set duration=".06"><animate type="alpha" to="1"/><animate type="width" to="420"/></set></onMenuScroll>
+    <onMenuIdle><set duration=".4"><animate type="alpha" to=".75" algorithm="easeOutCubic"/><animate type="width" to="360" algorithm="easeOutQuintic"/></set></onMenuIdle>
+    <onIdle><set duration="1.6"><animate type="alpha" to="0.5" algorithm="easeInOutSine"/></set><set duration="1.6"><animate type="alpha" to="0.85" algorithm="easeInOutSine"/></set></onIdle>
+  </image>
+  <menu type="custom" imageType="logo" useTextureCache="true" scrollTime=".18" scrollAcceleration=".04" minScrollTime=".05" orientation="vertical">
+    <itemDefaults x="960" y="978" xOrigin="center" yOrigin="center" width="210" maxHeight="78" alpha="0" layer="10" fontColor="ffffff" fontSize="30" loadFontSize="30" font="fonts/Rajdhani-Bold.ttf"/>
+    <item xOffset="-1072" width="160" maxHeight="58" alpha="0" layer="10"/>
+    <item xOffset="-804" width="176" maxHeight="64" alpha="0.26" layer="11"/>
+    <item xOffset="-536" width="190" maxHeight="70" alpha="0.42" layer="12"/>
+    <item xOffset="-268" width="210" maxHeight="78" alpha="0.6" layer="13"/>
+    <item selected="true" xOffset="0" width="300" maxHeight="112" alpha="1" layer="14"/>
+    <item xOffset="268" width="210" maxHeight="78" alpha="0.6" layer="13"/>
+    <item xOffset="536" width="190" maxHeight="70" alpha="0.42" layer="12"/>
+    <item xOffset="804" width="176" maxHeight="64" alpha="0.26" layer="11"/>
+    <item xOffset="1072" width="160" maxHeight="58" alpha="0" layer="10"/>
+  </menu>
+  <reloadableImage type="playlist" mode="commonlayout" x="320" y="40" xOrigin="center" yOrigin="center" width="520" height="50" alpha="1" layer="15">
+    <onPlaylistEnter><set duration=".08"><animate type="alpha" to=".4"/></set><set duration=".25"><animate type="alpha" to="1" algorithm="easeOutCubic"/></set></onPlaylistEnter>
+  </reloadableImage>
+  <reloadableText type="collectionIndexSize" menuScrollReload="true" x="600" y="40" xOrigin="left" yOrigin="center" fontSize="22" loadFontSize="22" fontColor="9aa3b2" alpha=".9" layer="15"/>
+  <reloadableText type="am_breadcrumb" x="1316" y="40" yOrigin="center" fontSize="22" loadFontSize="22" fontColor="e6e9f0" alpha=".95" layer="15"/>
+  <text value="&lt; BACK" x="68" y="87" yOrigin="center" fontSize="20" loadFontSize="20" fontColor="ff2fa0" alpha=".9" layer="15"/>
+  <text value="&lt; &gt;  FILTERS" x="572" y="87" xOrigin="right" yOrigin="center" fontSize="20" loadFontSize="20" fontColor="2ec8ff" alpha=".9" layer="15"/>
+  <image src="images/touch_hit.png" touchAction="back" x="60" y="69" width="130" height="40" layer="16"/>
+  <image src="images/touch_hit.png" touchAction="prevPlaylist" x="60" y="15" width="110" height="50" layer="16"/>
+  <image src="images/touch_hit.png" touchAction="nextPlaylist" x="470" y="15" width="110" height="50" layer="16"/>
+  <image src="images/cin_shutter.png" x="0" y="-580" width="1920" height="560" alpha="1" layer="17">
+    <onPlaylistNextEnter><set duration=".12"><animate type="y" to="0" algorithm="easeInCubic"/></set></onPlaylistNextEnter>
+    <onPlaylistNextExit><set duration=".08"><animate type="nop"/></set><set duration=".34"><animate type="y" to="-580" algorithm="easeOutQuintic"/></set></onPlaylistNextExit>
+    <onPlaylistPrevEnter><set duration=".12"><animate type="y" to="0" algorithm="easeInCubic"/></set></onPlaylistPrevEnter>
+    <onPlaylistPrevExit><set duration=".08"><animate type="nop"/></set><set duration=".34"><animate type="y" to="-580" algorithm="easeOutQuintic"/></set></onPlaylistPrevExit>
+    <onGameEnter><set duration=".35"><animate type="y" to="0" algorithm="easeInCubic"/></set></onGameEnter>
+    <onGameExit><set duration=".5"><animate type="y" to="-580" algorithm="easeOutQuintic"/></set></onGameExit>
+  </image>
+  <image src="images/cin_edge.png" x="0" y="-28" width="1920" height="16" alpha="1" layer="17" additive="true">
+    <onPlaylistNextEnter><set duration=".12"><animate type="y" to="552" algorithm="easeInCubic"/></set></onPlaylistNextEnter>
+    <onPlaylistNextExit><set duration=".08"><animate type="nop"/></set><set duration=".34"><animate type="y" to="-28" algorithm="easeOutQuintic"/></set></onPlaylistNextExit>
+    <onPlaylistPrevEnter><set duration=".12"><animate type="y" to="552" algorithm="easeInCubic"/></set></onPlaylistPrevEnter>
+    <onPlaylistPrevExit><set duration=".08"><animate type="nop"/></set><set duration=".34"><animate type="y" to="-28" algorithm="easeOutQuintic"/></set></onPlaylistPrevExit>
+    <onGameEnter><set duration=".35"><animate type="y" to="552" algorithm="easeInCubic"/></set></onGameEnter>
+    <onGameExit><set duration=".5"><animate type="y" to="-28" algorithm="easeOutQuintic"/></set></onGameExit>
+  </image>
+  <image src="images/cin_shutter.png" x="0" y="1100" width="1920" height="560" alpha="1" layer="17">
+    <onPlaylistNextEnter><set duration=".12"><animate type="y" to="540" algorithm="easeInCubic"/></set></onPlaylistNextEnter>
+    <onPlaylistNextExit><set duration=".08"><animate type="nop"/></set><set duration=".34"><animate type="y" to="1100" algorithm="easeOutQuintic"/></set></onPlaylistNextExit>
+    <onPlaylistPrevEnter><set duration=".12"><animate type="y" to="540" algorithm="easeInCubic"/></set></onPlaylistPrevEnter>
+    <onPlaylistPrevExit><set duration=".08"><animate type="nop"/></set><set duration=".34"><animate type="y" to="1100" algorithm="easeOutQuintic"/></set></onPlaylistPrevExit>
+    <onGameEnter><set duration=".35"><animate type="y" to="540" algorithm="easeInCubic"/></set></onGameEnter>
+    <onGameExit><set duration=".5"><animate type="y" to="1100" algorithm="easeOutQuintic"/></set></onGameExit>
+  </image>
+  <image src="images/cin_edge.png" x="0" y="1096" width="1920" height="16" alpha="1" layer="17" additive="true">
+    <onPlaylistNextEnter><set duration=".12"><animate type="y" to="536" algorithm="easeInCubic"/></set></onPlaylistNextEnter>
+    <onPlaylistNextExit><set duration=".08"><animate type="nop"/></set><set duration=".34"><animate type="y" to="1096" algorithm="easeOutQuintic"/></set></onPlaylistNextExit>
+    <onPlaylistPrevEnter><set duration=".12"><animate type="y" to="536" algorithm="easeInCubic"/></set></onPlaylistPrevEnter>
+    <onPlaylistPrevExit><set duration=".08"><animate type="nop"/></set><set duration=".34"><animate type="y" to="1096" algorithm="easeOutQuintic"/></set></onPlaylistPrevExit>
+    <onGameEnter><set duration=".35"><animate type="y" to="536" algorithm="easeInCubic"/></set></onGameEnter>
+    <onGameExit><set duration=".5"><animate type="y" to="1096" algorithm="easeOutQuintic"/></set></onGameExit>
+  </image>
+  <image src="images/black.png" x="0" y="0" width="1920" height="1080" alpha="0" layer="18">
+    <onGameEnter><set duration=".2"><animate type="nop"/></set><set duration=".45"><animate type="alpha" to="1"/></set></onGameEnter>
+    <onGameExit><set duration=".6"><animate type="alpha" to="0"/></set></onGameExit>
+  </image>
+  <reloadableImage type="logo" x="center" y="center" xOrigin="center" yOrigin="center" width="700" maxHeight="360" alpha="0" layer="19">
+    <onGameEnter><set duration=".35"><animate type="alpha" to="1" algorithm="easeOutCubic"/></set><set duration="1"><animate type="nop"/></set><set duration=".3"><animate type="alpha" to="0"/></set></onGameEnter>
+    <onGameExit><set duration=".01"><animate type="alpha" to="0"/></set></onGameExit>
+  </reloadableImage>
+  <image src="images/black.png" x="0" y="0" width="1920" height="1080" alpha="0" layer="19">
+    <onMenuExit><set duration=".12"><animate type="alpha" to=".7"/></set></onMenuExit>
+    <onExit><set duration=".12"><animate type="alpha" to=".7"/></set></onExit>
+    <onMenuEnter><set duration=".2"><animate type="alpha" to="0"/></set></onMenuEnter>
+    <onEnter><set duration=".2"><animate type="alpha" to="0"/></set></onEnter>
+  </image>
+  <text value="LOADING - PLEASE WAIT" x="960" y="540" xOrigin="center" yOrigin="center" fontSize="64" loadFontSize="64" fontColor="ffe259" alpha="0" layer="19">
+    <onMenuExit><set duration=".12"><animate type="alpha" to="1"/></set></onMenuExit>
+    <onExit><set duration=".12"><animate type="alpha" to="1"/></set></onExit>
+    <onMenuEnter><set duration=".2"><animate type="alpha" to="0"/></set></onMenuEnter>
+    <onEnter><set duration=".2"><animate type="alpha" to="0"/></set></onEnter>
+  </text>
+</layout>

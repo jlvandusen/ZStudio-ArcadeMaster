@@ -1,0 +1,10 @@
+{
+  "name": "AM-Orbit",
+  "label": "Orbit",
+  "about": "the logos ride a glowing ring in perspective along the bottom, the chosen game at the front; a light runs round the ring, the video floats above it in a glass frame, the marquee glows in a lightbox",
+  "idea": "a ring of games turning in front of you, the one at the front lit up",
+  "keys": "UP / DOWN: turn the ring   LEFT / RIGHT: playlists   SELECT: play   BACK: main menu",
+  "madeBy": "tools/New-ArcadeThemes.py",
+  "resolution": "1920x1080",
+  "monitors": 2
+}

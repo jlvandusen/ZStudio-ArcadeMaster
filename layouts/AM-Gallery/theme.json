@@ -1,0 +1,10 @@
+{
+  "name": "AM-Gallery",
+  "label": "Gallery",
+  "about": "a quiet gallery wall: the video hangs as a framed painting under a breathing spotlight, the game's details are on a museum label, the box art stands on a glossy floor with real reflections",
+  "idea": "walking through an exhibition of arcade games, each one framed and labelled",
+  "keys": "UP / DOWN: previous / next box (the row is sideways, the menu is vertical)   LEFT / RIGHT: playlists",
+  "madeBy": "tools/New-ArcadeThemes.py",
+  "resolution": "1920x1080",
+  "monitors": 2
+}
