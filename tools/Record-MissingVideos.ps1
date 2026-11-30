@@ -74,9 +74,7 @@ public static class AmFg {
 }
 '@
 }
-$ffmpeg = @('D:\ArcadeMaster\_tools\ffmpeg\ffmpeg.exe', (Get-Command ffmpeg -ErrorAction SilentlyContinue).Source) +
-  @(Get-ChildItem "$env:LOCALAPPDATA\Microsoft\WinGet\Packages\*FFmpeg*\*\bin\ffmpeg.exe" -ErrorAction SilentlyContinue | ForEach-Object FullName) |
-  Where-Object { $_ -and (Test-Path $_) } | Select-Object -First 1
+. (Join-Path $t 'lib\AmFFmpeg.ps1'); $ffmpeg = Find-AmFFmpeg -Root (Split-Path $ManifestDir)
 if (-not $ffmpeg -and -not $WhatIf) { Say 'ERROR no ffmpeg - nothing can be recorded'; exit 1 }
 $amRoot = Split-Path $ManifestDir
 

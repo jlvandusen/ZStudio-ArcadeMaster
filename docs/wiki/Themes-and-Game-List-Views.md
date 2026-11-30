@@ -15,6 +15,12 @@ card and the hero main menu.
 | Spin Wheel | A curved logo wheel on the right, big preview left, story ticker at the bottom |
 | Showcase | A stage: light beams sweep over the game's art, its video glows in a double neon frame, the logo drops in, box art fans out on a lit floor |
 | Arcade Hall | A games room: the chosen game is a lit arcade cabinet (marquee on top, video on the screen, controls on the deck), the list a stack of glowing marquees |
+| Drive-In | A drive-in at night: the preview on a big outdoor screen lit by the game's own art, the list a row of tickets with the chosen game in a marquee sign of chasing bulbs, an INTERMISSION card with the controls every 12 seconds |
+| Big Type | Huge bold words: the games' names are the list, the chosen one over a faint poster-size copy of itself; logo, year, maker, players and the controls card rise in one after another |
+
+**Animations.** The chosen game breathes gently while the list stands still. In attract mode (the list playing
+itself), black cinema bars slide in from the top and the bottom with PRESS ANY BUTTON TO PLAY, and slide away the
+moment anyone touches a control. Every animation only fades or moves small pictures, so no theme slows the menus.
 
 Themes already in your frontend (for example a CoinOPS theme) can be imported and show up in the list too.
 

@@ -89,12 +89,36 @@ try {
   # 1. pull
   if (-not $DeployOnly -and -not $NoPull -and $git) {
     $br = (& $git -C $repo rev-parse --abbrev-ref HEAD 2>$null)
+    # files the boot itself rebuilds (the launcher's icon, Build-Launcher) are not edits: put back as committed, so they
+    # never stop the pull (the 2P stand-up's clone stayed "1 edited file" - dist\ArcadeMaster.ico - 2026-11-29)
+    $rebuilt = @('dist/ArcadeMaster.ico')
+    $dirtyNames = @(& $git -C $repo status --porcelain --untracked-files=no 2>$null | ForEach-Object { $_.Substring(3).Trim('"') })
+    foreach ($f in @($dirtyNames | Where-Object { $rebuilt -contains $_ })) { & $git -C $repo checkout -- $f 2>$null }
     $dirty = @(& $git -C $repo status --porcelain --untracked-files=no 2>$null)
     if ($br -ne 'main') { Say "pull skipped: the clone is on '$br', not main" }
     elseif ($dirty.Count) { Say "pull skipped: $($dirty.Count) edited file(s) in the clone" }
     else {
       $before = (& $git -C $repo rev-parse --short HEAD)
       $ErrorActionPreference = 'Continue'; $o = & $git -C $repo pull --ff-only --quiet 2>&1; $ErrorActionPreference = 'Stop'
+      # files that are not in the clone's history stand where the update brings files of the same name: git refuses the
+      # whole pull (2026-11-29: two stray empty files held the 2P stand-up an hour behind, silently). They are moved
+      # aside - kept, never deleted - to <manifest>\update-aside\<time>\, and the pull runs again.
+      if ($LASTEXITCODE -and ($o | Out-String) -match 'untracked working tree files would be overwritten') {
+        $aside = Join-Path $ManifestDir ("update-aside\" + (Get-Date -Format 'yyyyMMdd-HHmmss'))
+        $moved = @()
+        foreach ($line in ($o | Out-String) -split "`r?`n") {
+          $rel = $line.Trim()
+          if (-not $rel -or $rel -match '^(error|Please|Aborting|hint)\b' -or $rel -match ':$') { continue }
+          $src = Join-Path $repo $rel
+          if (-not (Test-Path -LiteralPath $src -PathType Leaf)) { continue }
+          $dst = Join-Path $aside $rel; New-Item -ItemType Directory -Force (Split-Path $dst) | Out-Null
+          Move-Item -LiteralPath $src $dst; $moved += $rel
+        }
+        if ($moved) {
+          Say "pull blocked by $($moved.Count) file(s) not in the clone - moved aside to $aside ($($moved -join ', ')), pulling again"
+          $ErrorActionPreference = 'Continue'; $o = & $git -C $repo pull --ff-only --quiet 2>&1; $ErrorActionPreference = 'Stop'
+        }
+      }
       $after = (& $git -C $repo rev-parse --short HEAD)
       if ($LASTEXITCODE) { Say "pull failed: $(($o | Out-String).Trim())" } elseif ($before -ne $after) { Say "pulled main $before -> $after" }
     }

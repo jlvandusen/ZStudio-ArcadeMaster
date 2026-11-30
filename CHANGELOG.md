@@ -10,7 +10,19 @@ BIOS files, emulators or game art.
 
 Merged after v0.1.20261129.2.
 
+### Themes
+- Two new themes: **Drive-In** (the preview on a big outdoor screen, the list a row of tickets with the chosen game in
+  a marquee sign of chasing bulbs, an intermission card with the controls) and **Big Type** (the games' names in huge
+  bold words over the game's own art). Install them with `tools\New-ArcadeThemes.py --install`.
+- Attract mode slides black cinema bars in with PRESS ANY BUTTON TO PLAY, in every theme; the chosen game breathes
+  gently while the list stands still.
+- Slide-ins that were meant to bounce or overshoot moved at a constant speed (the frontend does not know those curves);
+  they now ease out smoothly.
+
 ### Games and controls
+- Opening a big game list is much faster: 11,000 games open from the menu in about 0.15 s instead of 1-2.5 s. The
+  frontend no longer checks each game against every other one, sorts without copying titles, skips needless database
+  work, only looks up artwork for the games on screen, and only reads info files that exist.
 - On a panel cabinet, player 2 pulling the stick down no longer opens the Favourites list (#496).
 - Attract mode starts after 60 seconds on every cabinet, the race cabinets too. Cabinet Settings > ATTRACT MODE can
   change it for one cabinet, and shows "(this cabinet)" or "(shared)" (#499).

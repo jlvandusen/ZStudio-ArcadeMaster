@@ -60,11 +60,7 @@ if ($Item -cmatch '^[a-z0-9_]{2,20}$') {
     }
   } catch { Write-ClipLog "$Collection / $Item ArcadeDB not reached ($($_.Exception.Message)) - recording it" }
 }
-if (-not $FFmpeg) {
-  $FFmpeg = @('D:\ArcadeMaster\_tools\ffmpeg\ffmpeg.exe', (Get-Command ffmpeg -ErrorAction SilentlyContinue).Source) +
-    @(Get-ChildItem "$env:LOCALAPPDATA\Microsoft\WinGet\Packages\*FFmpeg*\*\bin\ffmpeg.exe" -ErrorAction SilentlyContinue | ForEach-Object FullName) |
-    Where-Object { $_ -and (Test-Path $_) } | Select-Object -First 1
-}
+if (-not $FFmpeg) { . (Join-Path $PSScriptRoot 'lib\AmFFmpeg.ps1'); $FFmpeg = Find-AmFFmpeg -Root (Split-Path $ManifestDir) }
 if (-not $FFmpeg) { Write-ClipLog "no ffmpeg - $Collection / $Item not recorded"; return }
 
 $key = "_$($Collection):$Item"

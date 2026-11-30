@@ -122,6 +122,33 @@ function Write-WheelPicture([string]$srcPath, [string]$dest, [string]$fit = '') 
     $bmp = New-Object Drawing.Bitmap $raw.Width, $raw.Height, ([Drawing.Imaging.PixelFormat]::Format32bppArgb)
     $gg = [Drawing.Graphics]::FromImage($bmp); $gg.DrawImage($raw, 0, 0, $raw.Width, $raw.Height); $gg.Dispose()
   } finally { $raw.Dispose() }
+  # "photo:x0,y0,x1,y1": a product photo with a scene behind it (the T.Flight HOTAS 4 on a desk): no background removal -
+  # that part of the picture, framed round with a soft edge
+  if ($fit -match '^photo:([\d.]+),([\d.]+),([\d.]+),([\d.]+)$') {
+    $px0 = [int]([double]$Matches[1] * $bmp.Width); $py0 = [int]([double]$Matches[2] * $bmp.Height)
+    $pw = [int](([double]$Matches[3] - [double]$Matches[1]) * $bmp.Width); $ph = [int](([double]$Matches[4] - [double]$Matches[2]) * $bmp.Height)
+    $canvas = New-Object Drawing.Bitmap $Size, $Size, ([Drawing.Imaging.PixelFormat]::Format32bppArgb)
+    $g = [Drawing.Graphics]::FromImage($canvas)
+    $g.SmoothingMode = 'AntiAlias'; $g.InterpolationMode = 'HighQualityBicubic'; $g.PixelOffsetMode = 'HighQuality'; $g.Clear([Drawing.Color]::Transparent)
+    # a square around the box's centre, never past the photo's edges (a white band otherwise)
+    $side = [Math]::Min([Math]::Max($pw, $ph), [Math]::Min($bmp.Width, $bmp.Height))
+    $sx = [Math]::Max(0, [Math]::Min($bmp.Width - $side, $px0 + [int](($pw - $side) / 2)))
+    $sy = [Math]::Max(0, [Math]::Min($bmp.Height - $side, $py0 + [int](($ph - $side) / 2)))
+    $circle = New-Object Drawing.Drawing2D.GraphicsPath; $circle.AddEllipse(2, 2, $Size - 4, $Size - 4); $g.SetClip($circle)
+    $g.DrawImage($bmp, (New-Object Drawing.RectangleF 0, 0, $Size, $Size), (New-Object Drawing.RectangleF $sx, $sy, $side, $side), [Drawing.GraphicsUnit]::Pixel)
+    $g.ResetClip()
+    # soft edge: the outer ring fades to the menu (dark from the rim inwards), then a thin light ring
+    $edge = New-Object Drawing.Drawing2D.PathGradientBrush $circle
+    $edge.CenterColor = [Drawing.Color]::FromArgb(0, 0, 0, 0); $edge.SurroundColors = @([Drawing.Color]::FromArgb(235, 8, 10, 18))
+    # factor 0 = the rim's dark, 1 = the clear centre colour: dark only in the outer 18 %
+    $blend = New-Object Drawing.Drawing2D.Blend; $blend.Positions = [single[]]@(0, 0.18, 1); $blend.Factors = [single[]]@(0, 1, 1); $edge.Blend = $blend
+    $g.FillEllipse($edge, 2, 2, $Size - 4, $Size - 4)
+    $g.DrawEllipse((New-Object Drawing.Pen ([Drawing.Color]::FromArgb(150, 120, 170, 255)), 3), 3, 3, $Size - 6, $Size - 6)
+    $g.Dispose(); $edge.Dispose(); $circle.Dispose(); $bmp.Dispose()
+    New-Item -ItemType Directory -Force (Split-Path $dest) | Out-Null
+    $tmp = "$dest.tmp.png"; $canvas.Save($tmp, [Drawing.Imaging.ImageFormat]::Png); $canvas.Dispose(); Move-Item $tmp $dest -Force
+    return
+  }
   if (-not [AmWheelBg]::HasTransparency($bmp)) { [AmWheelBg]::Remove($bmp, 28) }
   $step = [Math]::Max(1, [int]($bmp.Width / 400)); $minX = $bmp.Width; $minY = $bmp.Height; $maxX = 0; $maxY = 0
   for ($y = 0; $y -lt $bmp.Height; $y += $step) { for ($x = 0; $x -lt $bmp.Width; $x += $step) { if ($bmp.GetPixel($x, $y).A -gt 24) { if ($x -lt $minX) { $minX = $x }; if ($x -gt $maxX) { $maxX = $x }; if ($y -lt $minY) { $minY = $y }; if ($y -gt $maxY) { $maxY = $y } } } }
@@ -163,6 +190,41 @@ function Write-WheelPicture([string]$srcPath, [string]$dest, [string]$fit = '') 
 if ($Prefetch) {
   $ok = 0; foreach ($e in $list) { if (Get-CachedPicture $e) { $ok++ } }
   Write-Host "wheel cache: $ok of $($list.Count) pictures in $Cache"; return
+}
+
+# ---------------------------------------------------------------- the flight stick (James 2026-11-29: "a flight cab
+# that shows the ... flight stick combo for ps4"): the same lookup in the catalog's flightSticks list, for the device
+# the cabinet counts as a flight stick; writes images\flight_stick_real.png (Set-LayoutThemes shows it on the flight
+# skins), removed again when no listed stick is plugged in. Only with the detected devices (not -Model).
+if (-not $Model) {
+  $fsList = @(); if (Test-Path $Catalog) { $fsList = @((Get-Content $Catalog -Raw | ConvertFrom-Json).flightSticks | Where-Object { $_ }) }
+  $fsOut = Join-Path (Split-Path $Out) 'flight_stick_real.png'; $fsStamp = Join-Path $ManifestDir 'flight_stick_real.src'
+  $fsEntry = $null; $fsName = $null
+  $cabF = Join-Path $ManifestDir 'cabinet.json'
+  if ((Test-Path $cabF) -and $fsList.Count) {
+    $cj = Get-Content $cabF -Raw | ConvertFrom-Json
+    if ($cj.capabilities.flightStick) {
+      foreach ($d in @($cj.devices | Where-Object { $_.type -match 'Joystick|Flight|Gamepad' -and $_.role -notmatch 'wheel|gun|pedals|handbrake' })) {
+        $u = if ($d.id -match 'VID_([0-9A-F]{4})&PID_([0-9A-F]{4})') { "$($Matches[1]):$($Matches[2])" } else { '' }
+        $hitU = @($fsList | Where-Object { $u -and @($_.usb) -contains $u })
+        $hitN = @($fsList | ForEach-Object { $e = $_; $h = @($e.match | Where-Object { $_ -and $d.name -like "*$_*" } | Sort-Object Length -Descending)[0]; if ($h) { [pscustomobject]@{ e = $e; len = $h.Length } } } | Sort-Object len -Descending | ForEach-Object { $_.e })
+        $fsEntry = if ($hitU.Count) { $hitU[0] } elseif ($hitN.Count) { $hitN[0] } else { $null }
+        if ($fsEntry) { $fsName = $d.name; break }
+      }
+    }
+  }
+  $fsSrc = if ($fsEntry) { Get-CachedPicture $fsEntry } else { $null }
+  if (-not $fsSrc) {
+    if (Test-Path $fsOut) { Remove-Item $fsOut -Force; Remove-Item $fsStamp -ErrorAction SilentlyContinue; Write-Host 'real flight stick: none detected or no picture - the drawn one is used' }
+  } else {
+    $fsKey = "$($fsSrc.FullName)|$($fsSrc.LastWriteTimeUtc.Ticks)|$Size|$($fsEntry.fit)|1"
+    if ((Test-Path $fsOut) -and (Test-Path $fsStamp) -and (Get-Content $fsStamp -Raw).Trim() -eq $fsKey) { Write-Host "real flight stick: $($fsEntry.model) up to date" }
+    else {
+      Write-WheelPicture $fsSrc.FullName $fsOut ([string]$fsEntry.fit)
+      Set-Content $fsStamp $fsKey -Encoding ascii
+      Write-Host "real flight stick: $($fsEntry.model) ($fsName) -> $fsOut"
+    }
+  }
 }
 
 # ---------------------------------------------------------------- which wheel

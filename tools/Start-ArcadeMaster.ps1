@@ -387,14 +387,15 @@ try {
 # backgrounds: the deal for THIS boot was made after the menu came up last time (-Deferred), so the boot only shuffles
 # when it has to - no backgrounds yet, the menus were just rebuilt (new lists need theirs), or the cabinet's style or skin
 # choice changed since the last deal (Set-LayoutThemes then copies the slot art too). 11 s on the pedestal's disk.
-$deferShuffle = $false
+# When it does, it deals in its own PowerShell while the rest of the boot runs (cabinet mode, hooks, intro, health
+# check write other files), and the boot waits for it just before RetroFE starts, so the menu never sees a half-dealt set.
+$deferShuffle = $false; $shuffleProc = $null; $shuffleClock = $null
 if (-not $NoShuffle) {
   $lay = Join-Path $Root "layouts\$Layout"
   # what the deal depends on besides chance: the cabinet's effective mode (its style) and the skin choice. Kept in
   # manifest\shuffle-inputs.txt by whichever shuffle ran last (cabinet-mode.json itself is rewritten at every boot)
   $siFile = Join-Path $ManifestDir 'shuffle-inputs.txt'
   $siNow = Get-ShuffleInputs
-
   $siLast = if (Test-Path -LiteralPath $siFile) { "$([IO.File]::ReadAllText($siFile))".Trim() } else { $null }
   $why = if ($menusRebuilt) { 'menus rebuilt' }
          elseif (-not @(Get-ChildItem (Join-Path $lay 'collections\Main\system_artwork') -Filter 'am_bg1.*' -File -ErrorAction SilentlyContinue).Count) { 'no backgrounds yet' }
@@ -402,11 +403,12 @@ if (-not $NoShuffle) {
          elseif ($siLast -ne $siNow) { 'style or skins changed' }
   if ($why -or $PrepOnly -or $env:AM_BOOT_SHUFFLE -eq '1') {
     try {
-      $sw = [Diagnostics.Stopwatch]::StartNew()
-      & (Join-Path $PSScriptRoot 'Set-LayoutThemes.ps1') -LayoutDir $lay -CollectionsDir (Join-Path $Root 'collections') -ManifestDir $ManifestDir -Shuffle -BackgroundsOnly | Out-Null
-      $script:timings.Add(('Shuffle {0:N1}s' -f $sw.Elapsed.TotalSeconds)); Write-Log "backgrounds shuffled before the menu ($(if ($why) { $why } else { 'asked for' }))"
-      Set-Content -LiteralPath $siFile $siNow -Encoding ascii
-    } catch { Write-Log "shuffle failed: $($_.Exception.Message)" }   # never block boot on cosmetics
+      $shArgs = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $PSScriptRoot 'Set-LayoutThemes.ps1'), '-LayoutDir', $lay, '-CollectionsDir', (Join-Path $Root 'collections'), '-ManifestDir', $ManifestDir, '-Shuffle', '-BackgroundsOnly') | ForEach-Object { if ($_ -match '[\s"]') { '"' + ($_ -replace '"', '\"') + '"' } else { $_ } }
+      $shuffleClock = [Diagnostics.Stopwatch]::StartNew()
+      $shuffleProc = Start-Process powershell -ArgumentList ($shArgs -join ' ') -WindowStyle Hidden -PassThru
+      [void]$shuffleProc.Handle
+      Write-Log "backgrounds dealt before the menu ($(if ($why) { $why } else { 'asked for' }))"
+    } catch { Write-Log "shuffle failed to start: $($_.Exception.Message)" }   # never block boot on cosmetics
   } else { $deferShuffle = $true }
 }
 
@@ -476,6 +478,15 @@ try {
 # meta.db: skip RetroFE's re-import of every hyperlist when nothing in meta\ changed (Set-MetaLock above)
 $meta = $null
 Measure-Step 'metaLock' { try { $script:meta = Set-MetaLock } catch { Write-Log "metaLock check failed: $($_.Exception.Message)" } }
+
+# the backgrounds dealt in parallel (above) must be complete before RetroFE reads them
+if ($shuffleProc) {
+  $sw = [Diagnostics.Stopwatch]::StartNew()
+  if ($shuffleProc.WaitForExit(90000)) {
+    if ($shuffleProc.ExitCode) { Write-Log "shuffle failed (exit $($shuffleProc.ExitCode))" } else { Set-Content -LiteralPath $siFile $siNow -Encoding ascii }
+  } else { Write-Log 'shuffle still running after 90 s - starting RetroFE anyway' }
+  $script:timings.Add(('Shuffle {0:N1}s in parallel, waited {1:N1}s' -f $shuffleClock.Elapsed.TotalSeconds, $sw.Elapsed.TotalSeconds))
+}
 
 if ($PrepOnly) {
   Write-Log ('boot prep {0:N1}s: {1}' -f $bootClock.Elapsed.TotalSeconds, ($script:timings -join ', '))
