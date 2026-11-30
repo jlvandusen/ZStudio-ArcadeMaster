@@ -54,8 +54,12 @@ if ($Startup) {
 try { & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $repo 'tools\Install-SystemTasks.ps1') -ManifestDir $manifest | ForEach-Object { Say "  $_" } }
 catch { Say "  note  system helpers not installed: $($_.Exception.Message) - Set up this PC asks again" }
 
-# 5. Set up this PC
-Start-Process (Join-Path $root 'AmPanel.exe') -ArgumentList 'setup' -WorkingDirectory $root
+# 5. Set up this PC (-NoWizard: not opened, e.g. a test on a PC whose AmPanel is already running)
 Say ''
-Say 'Done. "Set up this PC" is opening: press 1. CHECK THIS PC, read the report, then 2. SET IT UP.'
+if ($NoWizard) {
+  Say 'Done. Open "Set up this PC" from the AmPanel tray icon (or run AmPanel.exe setup) when you are ready.'
+} else {
+  Start-Process (Join-Path $root 'AmPanel.exe') -ArgumentList 'setup' -WorkingDirectory $root
+  Say 'Done. "Set up this PC" is opening: press 1. CHECK THIS PC, read the report, then 2. SET IT UP.'
+}
 Say "Afterwards start ArcadeMaster with $root\ArcadeMaster.exe."

@@ -34,6 +34,11 @@ if ($Check) {
   exit $(if ($waiting.Count) { 1 } else { 0 })
 }
 if (-not $waiting.Count) { Write-Host 'system helpers: all in place'; exit 0 }
+# AM_SYSTEM_DRYRUN=1 (the house rule for testing anything that changes Windows): say what would happen, change nothing
+if ($env:AM_SYSTEM_DRYRUN -eq '1') {
+  Write-Host ("system helpers: would install {0} (AM_SYSTEM_DRYRUN=1: nothing changed)" -f (($waiting | ForEach-Object { $_.task }) -join ', '))
+  exit 0
+}
 $admin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
 if (-not $admin) {
   Write-Host ("system helpers: {0} - Windows asks once for admin rights" -f (($waiting | ForEach-Object { $_.task }) -join ', '))
