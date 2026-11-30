@@ -53,8 +53,12 @@ if ($Install) {
   $task = 'ArcadeMaster Update'
   # Register-ScheduledTask, not schtasks /TR (that one stops at 261 characters - this command is longer)
   $argLine = "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$PSCommandPath`" -Root `"$Root`" -ManifestDir `"$ManifestDir`" -BuildRoot `"$BuildRoot`""
-  if ($env:AM_SYSTEM_DRYRUN) { Write-Host "DRY RUN: task '$task' every $EveryMinutes min as $env:USERNAME (only while logged on): $pwsh $argLine"; return }
-  $action = New-ScheduledTaskAction -Execute $pwsh -Argument $argLine -WorkingDirectory $repo
+  if ($env:AM_SYSTEM_DRYRUN) { Write-Host "DRY RUN: task '$task' every $EveryMinutes min as $env:USERNAME (only while logged on, through conhost --headless: no window): $pwsh $argLine"; return }
+  # through conhost --headless: a console program started by a task in the user's session shows its window before
+  # -WindowStyle Hidden can hide it, a flash over the menus or a game every 15 minutes (Windows 10 1809+; older: direct)
+  $conhost = Join-Path $env:SystemRoot 'System32\conhost.exe'
+  $action = if ([Environment]::OSVersion.Version.Build -ge 17763 -and (Test-Path $conhost)) { New-ScheduledTaskAction -Execute $conhost -Argument "--headless `"$pwsh`" $argLine" -WorkingDirectory $repo }
+            else { New-ScheduledTaskAction -Execute $pwsh -Argument $argLine -WorkingDirectory $repo }
   $trigger = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(1) -RepetitionInterval (New-TimeSpan -Minutes $EveryMinutes)
   $settings = New-ScheduledTaskSettingsSet -MultipleInstances IgnoreNew -ExecutionTimeLimit (New-TimeSpan -Hours 2) -StartWhenAvailable
   $principal = New-ScheduledTaskPrincipal -UserId "$env:USERDOMAIN\$env:USERNAME" -LogonType Interactive -RunLevel Limited

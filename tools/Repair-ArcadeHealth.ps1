@@ -408,6 +408,19 @@ else {
       & $pwsh -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'Update-Cabinet.ps1') -Root $RetroFE -ManifestDir $ManifestDir -Install *>&1 | Out-Null
       if (Get-ScheduledTask -TaskName 'ArcadeMaster Update' -ErrorAction SilentlyContinue) { $uDid += 'automatic updates were off - scheduled again (every 15 min)' } else { $uWarn += 'automatic updates are off and could not be scheduled' }
     } else { $uWarn += "automatic updates are off - run: pwsh tools\Update-Cabinet.ps1 -Root '$RetroFE' -Install$(if (-not $pwsh) { ' (needs PowerShell 7)' })" }
+  } else {
+    # a task registered before 2026-11-29 starts PowerShell directly: its console flashes over the menus or a game every
+    # 15 minutes. Wrap the SAME command in conhost --headless (its arguments - the cabinet's own -BuildRoot ... - are kept).
+    $a = @($task.Actions)[0]; $conhost = Join-Path $env:SystemRoot 'System32\conhost.exe'
+    if ($a -and $a.Execute -notmatch '(?i)conhost' -and [Environment]::OSVersion.Version.Build -ge 17763 -and (Test-Path $conhost)) {
+      if ($fix -and -not $env:AM_SYSTEM_DRYRUN) {
+        try {
+          $na = New-ScheduledTaskAction -Execute $conhost -Argument ("--headless `"$($a.Execute)`" $($a.Arguments)") -WorkingDirectory $a.WorkingDirectory
+          Set-ScheduledTask -TaskName 'ArcadeMaster Update' -Action $na -ErrorAction Stop | Out-Null
+          $uDid += 'automatic updates now run without a console window flashing on screen'
+        } catch { $uWarn += "automatic updates flash a console window every 15 min - could not change the task: $($_.Exception.Message)" }
+      } else { $uWarn += 'automatic updates flash a console window every 15 min (the health check with repairs on fixes it)' }
+    }
   }
   $ulog = Join-Path $ManifestDir 'update-cabinet.log'
   $last = if (Test-Path $ulog) { Get-Content $ulog -Tail 1 } else { '' }
