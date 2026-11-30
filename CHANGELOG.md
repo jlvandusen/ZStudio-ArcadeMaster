@@ -36,6 +36,19 @@ Merged after v0.1.20261129.2.
 - The user guide, the wiki, the front page and this changelog match what ArcadeMaster does today: the favourite
   buttons, the full Tools menu, the cabinet types, leaving a game, and the settings every cabinet shares.
 
+### Self-healing
+- A controller, light gun, pad, wheel, touch screen or mouse device plugged in or pulled shows in the tray within
+  about a second. The cabinet's emulators follow it, and only the steps that need it run again.
+- A USB device that fails ("Unknown USB Device") is reset at once, not up to 2 minutes later.
+- Device menus (Rollerball, Spinner, Twin Stick, Flight Stick, Wheel, Light Gun) show only while their device is
+  plugged in.
+- A drive that comes back under another letter: the library's links follow it by themselves. A new drive's games
+  and emulators are linked into the library; moving them in is only offered.
+- After every game: broken links, a moved TeknoParrot game, a missing controls card and a system whose emulator is
+  gone are put right (the system is hidden until its emulator is back). Every repair shows in System Health.
+- The boot health check does only what the menu needs, and the rest in the background once the menu is up.
+- A cheap "Generic USB Joystick" pad no longer counts as a flight stick (it put a Flight menu on the pedestal).
+
 ### Fixes
 - Deleting one of ArcadeMaster's folders can never delete the games a folder link points to (#502).
 - Cabinet Settings > RESTORE DEFAULTS resets everything it can and names what it couldn't, instead of stopping at the

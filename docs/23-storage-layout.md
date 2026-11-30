@@ -39,6 +39,29 @@ ArcadeMaster's files point at the link, so a later move changes nothing for Arca
   - `<root>\STORAGE.md` for people;
   - `<manifest>\storage-map.json` for tools.
 
+## Drives that come, go or change letter (2026-11-29)
+
+`tools/Update-Storage.ps1` keeps the tree's links right by itself. It runs when AmPanel sees a drive arrive, leave or
+change letter, in the deferred half of the health check at every boot, after a game whose library link was broken,
+and by hand (`-NoFix` only reports).
+
+- **Links re-pointed:** a link whose folder is gone is pointed at the same folder on another drive letter
+  (`R:\CP78\RetroBat\roms\model2` -> `S:\CP78\RetroBat\roms\model2`), or at where `storage-map.json` last saw it. Only
+  the link is removed and made again; what it pointed at is never touched. Tested 2026-11-29 with a folder that moved
+  from C: to E:.
+- **New drives:** a drive not in `<manifest>\drives.json` (label + size) is looked over, two folders deep, for
+  `roms` / `library\roms` / `emulators` folders (a RetroBat, a CoinOPS build, another cabinet's tree). Each system or
+  emulator the tree does not have yet gets a link: `<root>\library\roms\<system>`, `<root>\emulators\<emulator>`
+  (an emulator needs an .exe). Nothing already there is replaced. The first run on a cabinet only learns its drives.
+  Tested with a test folder on E:; it also found the CoinOPS LEGENDS 4 build's 14 emulators there.
+- **Record:** `storage-map.json` (now with `drives`, `broken` and `offers`) and `STORAGE.md` are written again
+  whenever a link changed, and at least once a day.
+- **Moves are offered, never done:** the map and System Health say how many linked folders sit on the tree's own drive
+  (`Move-OffRetroBat.py --mode move`: an instant rename) and how many on other drives (a copy, when there is room).
+- **Missing emulator:** a system whose emulator went with a drive is hidden from the menus, and comes back when the
+  emulator is found again (`tools/lib/AmSystems.ps1`, `<manifest>\hidden-systems.json`).
+- **System Health:** "Storage links" and "Systems without an emulator".
+
 ## Combining later
 
 Each cabinet's `storage-map.json` lists every link and its real folder. To bring a cabinet's files together:

@@ -54,11 +54,31 @@ if (Test-Path $mt0) {
   Set-Content $fullFile $full -Encoding ascii
   $showAll = (Get-Setting 'cabinetShowAllModes') -match '^(yes|true|1)$'
   $modeCols = Get-AmAllModeCollections; $want = Get-AmModeCollectionsFor $eff.id
-  $visible = @($full | Where-Object { $showAll -or $modeCols -notcontains $_ -or $want -contains $_ })
+  # device menus (Rollerball, Spinner, Twin Stick, Flight Stick, Wheel, Light Gun): only with their device
+  $noDevice = @(if (-not $showAll) { Get-AmHiddenDeviceMenus $(if ($cab) { $cab.capabilities } else { $null }) })
+  # ... and a system whose emulator is missing stays hidden (lib\AmSystems.ps1, manifest\hidden-systems.json)
+  $noEmu = @(); $hsf = Join-Path $ManifestDir 'hidden-systems.json'
+  if (Test-Path $hsf) { try { $noEmu = @((Get-Content $hsf -Raw | ConvertFrom-Json).hidden | Where-Object { $_.menu -eq 'Main' } | ForEach-Object { $_.collection }) } catch { } }
+  $visible = @($full | Where-Object { ($showAll -or $modeCols -notcontains $_ -or $want -contains $_) -and $noDevice -notcontains $_ -and $noEmu -notcontains $_ })
   if (($visible -join '|') -ne ($cur -join '|')) {
     Set-Content $mt0 $visible -Encoding ascii
     $hidden = @($full | Where-Object { $visible -notcontains $_ })
     $actions += "main menu: $($visible -join ', ')$(if ($hidden) { "  (hidden until their controls are plugged in: $($hidden -join ', '))" })"
+  }
+  # the same for a device menu inside another menu (a maker menu, a "Controllers" menu): each such menu.txt keeps its
+  # full list in <ManifestDir>\menu-full\<collection>.txt. Only the main menu's own entries are looked at (a dozen
+  # files, not every collection on a busy disk).
+  $allDev = @((Get-AmDeviceMenus).Values | ForEach-Object { $_ })
+  $fullDir = Join-Path $ManifestDir 'menu-full'
+  foreach ($sub in @($full | Where-Object { $_ -ne 'Main' -and (Test-Path -LiteralPath (Join-Path $RetroFE "collections\$_\menu.txt")) } | ForEach-Object { Get-Item -LiteralPath (Join-Path $RetroFE "collections\$_") })) {
+    $smt = Join-Path $sub.FullName 'menu.txt'; $sFull = Join-Path $fullDir "$($sub.Name).txt"
+    $sCur = @(Get-Content -LiteralPath $smt | Where-Object { $_.Trim() } | ForEach-Object { $_.Trim() })
+    $sSaved = @(if (Test-Path -LiteralPath $sFull) { Get-Content -LiteralPath $sFull | Where-Object { $_.Trim() } | ForEach-Object { $_.Trim() } })
+    if (-not @(@($sCur) + @($sSaved) | Where-Object { $allDev -contains $_ }).Count) { continue }   # no device menu in it: not ours to touch
+    $sAll = @($sSaved | Where-Object { Test-Path -LiteralPath (Join-Path $RetroFE "collections\$_") }); foreach ($c in $sCur) { if ($sAll -notcontains $c) { $sAll += $c } }
+    New-Item -ItemType Directory -Force $fullDir | Out-Null; Set-Content -LiteralPath $sFull $sAll -Encoding ascii
+    $sVis = @($sAll | Where-Object { $noDevice -notcontains $_ })
+    if (($sVis -join '|') -ne ($sCur -join '|')) { Set-Content -LiteralPath $smt $sVis -Encoding ascii; $actions += "main menu > $($sub.Name): $($sVis -join ', ')" }
   }
 }
 

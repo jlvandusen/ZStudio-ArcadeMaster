@@ -20,9 +20,21 @@
     ffbdriver  a wheel's force feedback driver is really installed (G HUB uninstalled = no force anywhere)
     emulators  each emulator the menus use against its newest release (looked up once a day in the background)
     tactile    bass shakers switched on (manifest\tactile.json): VoiceMeeter running (started when not), shaker card present
+    devices    the controllers and devices plugged in now, the last one plugged in / pulled, failed USB devices healed
+               (AmPanel's hot-plug listener: manifest\devices-live.json)
+    storage    every folder link of the central library / emulators points at a real folder; links whose drive came
+               back under another letter are pointed again, a new drive's games and emulators are linked in
+               (Update-Storage.ps1, which also refreshes storage-map.json); systems whose emulator is missing are
+               hidden from the menus until it is back (lib\AmSystems.ps1)
+  -Fast       the boot: only what the menu needs before it draws (runtime, settings, controls, the active theme's
+              screens, menu, art, game events), then the rest starts by itself in the background (-Deferred) once the
+              frontend is up. health.json keeps the last results of the deferred checks until they are run again.
+  -Deferred   everything -Fast leaves out, at low priority, after the frontend has started (waits up to -WaitFrontend
+              seconds for it, then 20 s more so the menu draws first). Its results are merged into health.json.
   -Snapshot   when everything is OK: save a last-known-good copy of the configs (manifest\lkg\<stamp>, keeps 3)
   -RestoreLkg put the newest last-known-good configs back (used by the watchdog after a crash loop)
   Writes manifest\health.json; with AM_VISUAL=1 it emits @AM step events for the visual tool page.
+  Boot: Start-ArcadeMaster calls  Repair-ArcadeHealth.ps1 -RetroFE <root> -ManifestDir <manifest> -Fast
 #>
 param(
   [string]$RetroFE = 'D:\ArcadeMaster\frontend\DRIVE-coinops',
@@ -30,10 +42,32 @@ param(
   [switch]$Snapshot,
   [switch]$RestoreLkg,
   [switch]$NoFix,
-  [int]$CrashHours = 24               # how far back 'crashes' looks
+  [int]$CrashHours = 24,              # how far back 'crashes' looks
+  [switch]$Fast,                      # boot: the checks the menu needs, the rest in the background (-Deferred)
+  [switch]$Deferred,                  # the checks -Fast leaves out, after the frontend has started
+  [int]$WaitFrontend = 0              # -Deferred: seconds to wait for the frontend to start first
 )
 $ErrorActionPreference = 'Continue'
 . (Join-Path $PSScriptRoot 'lib\AmFs.ps1')   # Remove-AmTree: deletes never follow folder links into a user's files
+. (Join-Path $PSScriptRoot 'lib\AmHealth.ps1')
+$healthClock = [Diagnostics.Stopwatch]::StartNew()
+# the checks the menu needs before it draws; everything else is -Deferred
+$fastIds = @('runtime', 'settings', 'controls', 'screens', 'menu', 'art', 'events')
+function Want([string]$id) { if ($Fast) { return $fastIds -contains $id }; if ($Deferred) { return $fastIds -notcontains $id }; return $true }
+if ($Deferred) {
+  # one deferred run at a time (a second boot within minutes, Tools > System Health ...)
+  $lock = Join-Path $ManifestDir 'health-deferred.lock'
+  $other = if (Test-Path $lock) { "$(Get-Content $lock -Raw -ErrorAction SilentlyContinue)".Trim() } else { '' }
+  if ($other -match '^\d+$' -and [int]$other -ne $PID -and (Get-Process -Id ([int]$other) -ErrorAction SilentlyContinue | Where-Object { $_.ProcessName -match 'powershell|pwsh' })) { Write-Host "health: deferred checks already running (process $other)"; exit 0 }
+  Set-Content $lock $PID -ErrorAction SilentlyContinue
+  try { [Diagnostics.Process]::GetCurrentProcess().PriorityClass = 'BelowNormal' } catch { }
+  # after the frontend has started (and drawn its menu): never compete with the boot for the disk
+  if ($WaitFrontend -gt 0) {
+    $until = (Get-Date).AddSeconds($WaitFrontend)
+    while ((Get-Date) -lt $until -and -not (Get-Process retrofe -ErrorAction SilentlyContinue)) { Start-Sleep -Seconds 2 }
+    Start-Sleep -Seconds 20
+  }
+}
 $visual = $env:AM_VISUAL -eq '1'
 function Emit([hashtable]$o) { if ($visual) { [Console]::Out.WriteLine('@AM ' + (ConvertTo-Json $o -Compress -Depth 5)) } }
 $sc = Join-Path $RetroFE 'settings.conf'
@@ -52,16 +86,20 @@ if ($RestoreLkg) {
 }
 
 $results = New-Object Collections.Generic.List[object]
+$stepTimes = New-Object Collections.Generic.List[string]; $stepClock = [Diagnostics.Stopwatch]::StartNew()
 function Add-Result([string]$id, [string]$label, [string]$state, [string]$detail) {
+  # the slow steps, for the summary line (a busy disk shows here first)
+  if ($script:stepClock.Elapsed.TotalSeconds -ge 0.5) { $script:stepTimes.Add(('{0} {1:N1}s' -f $id, $script:stepClock.Elapsed.TotalSeconds)) }; $script:stepClock.Restart()
   $results.Add([ordered]@{ id = $id; label = $label; state = $state; detail = $detail })
   Emit @{ type = 'step'; id = $id; label = "$label - $detail"; status = $(switch ($state) { 'OK' { 'ok' } 'FIXED' { 'ok' } 'WARN' { 'fail' } default { 'pending' } }) }
   Write-Host ("  {0,-6} {1,-10} {2}" -f $state, $id, $detail)
 }
 $fix = -not $NoFix
 $cab = $null; $cf = Join-Path $ManifestDir 'cabinet.json'; if (Test-Path $cf) { $cab = Get-Content $cf -Raw | ConvertFrom-Json }
-$checks = [ordered]@{ runtime = 'RetroFE runtime'; settings = 'Settings'; controls = 'Controls file'; screens = 'Second-screen layouts'; menu = 'Main menu'; launchers = 'Launchers'; games = 'Games that can start'; pedals = 'Pedals in TeknoParrot games'; wheel = 'Wheel bindings in TeknoParrot games'; updates = 'Automatic updates'; system = 'System helpers'; tactile = 'Bass shakers'; crashes = 'Games that crashed'; ffbdriver = 'Wheel force feedback driver'; ghub = 'Logitech G HUB'; gpu = 'Graphics driver'; emulators = 'Emulator versions'; previews = 'Game preview videos'; panel = 'Control panel keys'; logs = 'Logs'; disk = 'Disk space'; art = 'Intro + Tools art' }
-foreach ($k in $checks.Keys) { Emit @{ type = 'step'; id = $k; label = $checks[$k]; status = 'pending' } }
+$checks = [ordered]@{ runtime = 'RetroFE runtime'; settings = 'Settings'; controls = 'Controls file'; screens = 'Second-screen layouts'; menu = 'Main menu'; launchers = 'Launchers'; games = 'Games that can start'; pedals = 'Pedals in TeknoParrot games'; wheel = 'Wheel bindings in TeknoParrot games'; updates = 'Automatic updates'; system = 'System helpers'; tactile = 'Bass shakers'; crashes = 'Games that crashed'; ffbdriver = 'Wheel force feedback driver'; ghub = 'Logitech G HUB'; gpu = 'Graphics driver'; emulators = 'Emulator versions'; previews = 'Game preview videos'; panel = 'Control panel keys'; logs = 'Logs'; disk = 'Disk space'; art = 'Intro + Tools art'; devices = 'Controllers and devices'; storage = 'Storage links' }
+foreach ($k in $checks.Keys) { if (Want $k) { Emit @{ type = 'step'; id = $k; label = $checks[$k]; status = 'pending' } } }
 
+if (-not $Deferred) {
 # runtime
 Emit @{ type = 'step'; id = 'runtime'; label = $checks.runtime; status = 'run' }
 . (Join-Path $PSScriptRoot 'lib\RetroFEPaths.ps1'); $rexe = Get-AmRetroFEExe $RetroFE   # retrofe\, core\ (CoinOPS) or the root
@@ -194,7 +232,9 @@ else {
 # screens: layout - N.xml must declare monitor
 Emit @{ type = 'step'; id = 'screens'; label = $checks.screens; status = 'run' }
 $fixedL = 0; $u8 = New-Object Text.UTF8Encoding $false
-foreach ($lf in Get-ChildItem (Join-Path $RetroFE 'layouts') -Recurse -Filter 'layout - *.xml' -File -ErrorAction SilentlyContinue) {
+# -Fast (boot): the theme in use only - every theme's folders on a busy disk took seconds; the full check does them all
+$layScan = if ($Fast -and (Get-Setting 'layout') -and (Test-Path -LiteralPath (Join-Path $RetroFE "layouts\$(Get-Setting 'layout')"))) { Join-Path $RetroFE "layouts\$(Get-Setting 'layout')" } else { Join-Path $RetroFE 'layouts' }
+foreach ($lf in Get-ChildItem $layScan -Recurse -Filter 'layout - *.xml' -File -ErrorAction SilentlyContinue) {
   if ($lf.BaseName -notmatch 'layout - (\d+)$') { continue }; $mon = $Matches[1]
   $t = [IO.File]::ReadAllText($lf.FullName); $m = [regex]::Match($t, '<layout\b[^>]*>')
   if ($m.Success -and $m.Value -notmatch '\bmonitor=' -and $fix) { Copy-Item $lf.FullName "$($lf.FullName).bak" -Force; $t = $t.Substring(0, $m.Index) + $m.Value.Replace('<layout', "<layout monitor=`"$mon`"") + $t.Substring($m.Index + $m.Length); [IO.File]::WriteAllText($lf.FullName, $t, $u8); $fixedL++ }
@@ -251,7 +291,9 @@ if (Test-Path $mt) {
   elseif ($exitMsg) { Add-Result 'menu' $checks.menu 'FIXED' $exitMsg }
   else { Add-Result 'menu' $checks.menu 'OK' ($menu -join ', ') }
 } else { Add-Result 'menu' $checks.menu 'WARN' 'Main\menu.txt missing' }
+}   # end of the -Fast part (runtime ... menu)
 
+if (-not $Fast) {
 
 # launchers (report only - emulators are never touched)
 Emit @{ type = 'step'; id = 'launchers'; label = $checks.launchers; status = 'run' }
@@ -286,6 +328,15 @@ foreach ($c in Get-ChildItem (Join-Path $RetroFE 'collections') -Directory) {
 if ($caseFixed -and -not $broken) { Add-Result 'launchers' $checks.launchers 'FIXED' ("launcher name written the way its file is spelled, so the games start: " + ($caseFixed -join '; ') + " - takes effect at the next start of the frontend") }
 elseif ($toolsLauncherFixed -and -not $broken) { Add-Result 'launchers' $checks.launchers 'FIXED' 'Tools menu launcher (AM_TOOLS) was missing - put back' }
 elseif ($broken) { Add-Result 'launchers' $checks.launchers 'WARN' (($broken | Select-Object -First 4) -join '; ') + $(if ($broken.Count -gt 4) { " (+$($broken.Count - 4) more)" }) } else { Add-Result 'launchers' $checks.launchers 'OK' 'every launcher points at an existing program' }
+# a system on the menus whose emulator is missing is hidden until the emulator is back (lib\AmSystems.ps1): picking it
+# only failed. One that was hidden comes back by itself.
+try {
+  . (Join-Path $PSScriptRoot 'lib\AmSystems.ps1')
+  $hs = Update-AmHiddenSystems -RetroFE $RetroFE -ManifestDir $ManifestDir -NoFix:(-not $fix)
+  if ($hs.hidden -or $hs.restored) { Add-Result 'systems' 'Systems without an emulator' 'FIXED' $hs.text }
+  elseif ($hs.text) { Add-Result 'systems' 'Systems without an emulator' $(if ($hs.missing.Count -gt 25) { 'WARN' } else { 'OK' }) $hs.text }
+  else { Add-Result 'systems' 'Systems without an emulator' 'OK' 'every system on the menus has its emulator' }
+} catch { Add-Result 'systems' 'Systems without an emulator' 'WARN' "not checked: $($_.Exception.Message)" }
 
 # games: TeknoParrot profiles inside THIS frontend whose game path is gone get repaired (Repair-TPProfiles: backup
 # first, path taken from the same profile in another TeknoParrot install, or found by file name); then the catalog
@@ -293,12 +344,24 @@ elseif ($broken) { Add-Result 'launchers' $checks.launchers 'WARN' (($broken | S
 Emit @{ type = 'step'; id = 'games'; label = $checks.games; status = 'run' }
 $gDid = @(); $gWarn = @()
 . (Join-Path $PSScriptRoot 'lib\AmMachine.ps1')
+# Each profile's game path is kept with the file's time (manifest\games-paths-cache.json): a profile is read again only
+# when it changed. Reading all 137 profiles took 117 s on the pedestal's busy disk (2026-11-29); the directory listing
+# alone gives the times.
+$gpCacheFile = Join-Path $ManifestDir 'games-paths-cache.json'
+$gpCache = @{}; if (Test-Path $gpCacheFile) { try { (Get-Content $gpCacheFile -Raw | ConvertFrom-Json).PSObject.Properties | ForEach-Object { $gpCache[$_.Name] = $_.Value } } catch { } }
+$gpNew = @{}; $gpRead = 0
 foreach ($tpd in Get-ChildItem (Join-Path $RetroFE 'emulators') -Directory -Filter 'TeknoParrot*' -ErrorAction SilentlyContinue) {
   $up = Join-Path $tpd.FullName 'UserProfiles'; if (-not (Test-Path $up)) { continue }
   $gone = @(foreach ($f in Get-ChildItem $up -Filter *.xml -File) {
-    $m = [regex]::Match([IO.File]::ReadAllText($f.FullName), '<GamePath>(.+?)</GamePath>'); if (-not $m.Success) { continue }
-    # the file is XML: Let&apos;s Go Jungle is Let's Go Jungle
-    $p = [Net.WebUtility]::HtmlDecode($m.Groups[1].Value)
+    $ck = $f.FullName.ToLower(); $c0 = $gpCache[$ck]
+    if ($c0 -and [string]$c0.t -eq [string]$f.LastWriteTimeUtc.Ticks) { $p = [string]$c0.p }
+    else {
+      $m = [regex]::Match([IO.File]::ReadAllText($f.FullName), '<GamePath>(.+?)</GamePath>'); $gpRead++
+      # the file is XML: Let&apos;s Go Jungle is Let's Go Jungle
+      $p = if ($m.Success) { [Net.WebUtility]::HtmlDecode($m.Groups[1].Value) } else { '' }
+    }
+    $gpNew[$ck] = @{ t = [string]$f.LastWriteTimeUtc.Ticks; p = $p }
+    if (-not $p) { continue }
     $full = if ([IO.Path]::IsPathRooted($p)) { $p } else { [IO.Path]::GetFullPath((Join-Path $tpd.FullName $p)) }
     if (-not (Test-Path -LiteralPath $full)) { $f.BaseName } })
   if (-not $gone) { continue }
@@ -318,6 +381,7 @@ foreach ($tpd in Get-ChildItem (Join-Path $RetroFE 'emulators') -Directory -Filt
     if ($left) { $gWarn +="$($tpd.Name): game files not found for $($left -join ', ')" }
   } else { $gWarn += "$($tpd.Name): game path broken for $($gone -join ', ')" }
 }
+if ($gpRead -or $gpNew.Count -ne $gpCache.Count) { try { [IO.File]::WriteAllText($gpCacheFile, ($gpNew | ConvertTo-Json -Compress -Depth 3), (New-Object Text.UTF8Encoding $false)) } catch { } }
 $gInfo = ''
 $gj = Join-Path $ManifestDir 'games.json'
 if (Test-Path $gj) {
@@ -635,6 +699,32 @@ Emit @{ type = 'step'; id = 'disk'; label = $checks.disk; status = 'run' }
 $drv = (Get-Item $RetroFE).PSDrive; $free = [Math]::Round($drv.Free / 1GB, 1)
 if ($free -lt 5) { Add-Result 'disk' $checks.disk 'WARN' "only $free GB free on $($drv.Name):" } else { Add-Result 'disk' $checks.disk 'OK' "$free GB free on $($drv.Name):" }
 
+# devices: what AmPanel's hot-plug listener sees (manifest\devices-live.json, written within a second of a plug / pull),
+# the last change and the failed USB devices it healed today. A device still failed after its heals is a cable or port.
+Emit @{ type = 'step'; id = 'devices'; label = $checks.devices; status = 'run' }
+$dl = Join-Path $ManifestDir 'devices-live.json'; $dv = $null; if (Test-Path $dl) { try { $dv = Get-Content $dl -Raw | ConvertFrom-Json } catch { } }
+if (-not $dv) { Add-Result 'devices' $checks.devices 'OK' 'no live device list yet (AmPanel writes it when it starts)' }
+else {
+  $kinds = @($dv.present | ForEach-Object { ($_ -split ':')[0] } | Group-Object | ForEach-Object { "$($_.Count) $($_.Name)" })
+  $txt = "now: $($kinds -join ', ')"
+  if ($dv.lastChange) { $lc = $dv.lastChange; $txt += "; last change $(([datetime]$lc.at).ToString('ddd HH:mm')): " + ((@($(if (@($lc.added).Count) { 'plugged in ' + (@($lc.added) -join ', ') }), $(if (@($lc.removed).Count) { 'removed ' + (@($lc.removed) -join ', ') }), $lc.heal) | Where-Object { $_ }) -join '; ') }
+  if ([int]$dv.heals -gt 0 -and $dv.healsDay -eq (Get-Date).ToString('yyyy-MM-dd')) { $txt += "; failed USB devices healed today: $($dv.heals)" }
+  if (@($dv.failed).Count) { Add-Result 'devices' $checks.devices 'WARN' ("$txt; still failed: $(@($dv.failed) -join '; ') - if it stays, re-seat its USB cable or move it to another port") }
+  elseif ([int]$dv.heals -gt 0 -and $dv.healsDay -eq (Get-Date).ToString('yyyy-MM-dd')) { Add-Result 'devices' $checks.devices 'FIXED' $txt }
+  else { Add-Result 'devices' $checks.devices 'OK' $txt }
+}
+# storage: the central library's folder links (Update-Storage.ps1: links re-pointed when a drive's letter changed, new
+# drives' games and emulators linked, storage-map.json refreshed; moves only offered)
+Emit @{ type = 'step'; id = 'storage'; label = $checks.storage; status = 'run' }
+try {
+  $so = & (Join-Path $PSScriptRoot 'Update-Storage.ps1') -RetroFE $RetroFE -ManifestDir $ManifestDir -Why 'health check' -NoFix:(-not $fix) *>&1 | Out-String
+  $sl = ($so -split "`r?`n" | Where-Object { $_ -match '^STORAGE: ' } | Select-Object -Last 1) -replace '^STORAGE: ', ''
+  $sst = if ($sl -match 'folder missing') { 'WARN' } elseif ($sl -match 'pointed again|linked from a new drive|hidden until|back on the menus') { 'FIXED' } else { 'OK' }
+  Add-Result 'storage' $checks.storage $sst $(if ($sl) { $sl } else { 'no answer from Update-Storage.ps1' })
+} catch { Add-Result 'storage' $checks.storage 'WARN' "not checked: $($_.Exception.Message)" }
+}   # end of the -Deferred part (launchers ... storage)
+
+if (-not $Deferred) {
 # art
 Emit @{ type = 'step'; id = 'art'; label = $checks.art; status = 'run' }
 $did = @(); $lay = Get-Setting 'layout'
@@ -661,7 +751,9 @@ if ($fix -and $lbDir -and -not $toShim -and (Test-Path (Join-Path $ownLb 'LEDBli
 }
 if ((Test-Path (Join-Path $tools 'ARCADEMASTER-TOOLS.txt')) -and -not (Get-ChildItem (Join-Path $tools 'medium_artwork\video') -File -ErrorAction SilentlyContinue) -and $fix) { & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'New-ToolsArt.ps1') -RetroFE $RetroFE -ManifestDir $ManifestDir | Out-Null; $did += 'Tools art regenerated' }
 if ($did) { Add-Result 'art' $checks.art 'FIXED' ($did -join '; ') } else { Add-Result 'art' $checks.art 'OK' 'present' }
+}   # end of art (-Fast part)
 
+if (-not $Fast) {
 # control panel: two buttons that send the same key (learned by Import-LEDBlinkyPanel.py into panel.json). Fine when it
 # is one physical button under two names; when they are two buttons, a game cannot tell them apart.
 $pj = Join-Path $ManifestDir 'panel.json'
@@ -673,7 +765,9 @@ if (Test-Path $pj) {
     Add-Result 'panel' $checks.panel 'WARN' "$txt - if they are one button that is fine; if two, give one a new key in the I-PAC config (WinIPAC) and in LEDBlinkyInputMap.xml, then Rebuild Game Menus"
   } else { Add-Result 'panel' $checks.panel 'OK' "$(@($pn.players).Count) players, no two buttons share a key" }
 } else { Add-Result 'panel' $checks.panel 'OK' 'not learned on this cabinet (no LEDBlinky button map)' }
+}   # end of panel (-Deferred part)
 
+if (-not $Deferred) {
 # game events: AmPanel ends a game on ONE press of the exit button (and shows its loading card) only when the menu tells
 # it that a game started. The menu does that through LEDBlinkyDirectory, pointed at AmPanel's stand-in. RACE1 never had
 # the line, so a press of exit only dropped Daytona USA into a small window that would not quit, while RACE2 closed it
@@ -692,6 +786,34 @@ if (Test-Path -LiteralPath $evExe) {
   }
   else { Add-Result 'events' 'Game events to AmPanel' 'WARN' 'the menu does not tell AmPanel about games: one press of exit will not end a game (tools\Set-ButtonLights.ps1 -Engine ArcadeMaster)' }
 }
+}   # end of game events (-Fast part)
+
+# -Fast / -Deferred: this run's lines go into health.json next to the other half's last ones (and the lines the
+# on-the-fly heals wrote); the boot then starts the deferred half in the background, at low priority, once the
+# frontend is up. Start-ArcadeMaster needs nothing else.
+if ($Fast -or $Deferred) {
+  New-Item -ItemType Directory -Force $ManifestDir | Out-Null
+  Merge-AmHealthResults -ManifestDir $ManifestDir -Results $results -Part $(if ($Fast) { 'fast' } else { 'deferred' })
+  $warn = @($results | Where-Object { $_.state -eq 'WARN' }).Count; $fixed = @($results | Where-Object { $_.state -eq 'FIXED' }).Count
+  Emit @{ type = 'tiles'; tiles = @(@{ label = 'OK'; value = "$(@($results | Where-Object { $_.state -eq 'OK' }).Count)"; icon = 'rebuild' }, @{ label = 'FIXED'; value = "$fixed"; icon = 'repair' }, @{ label = 'NEEDS A LOOK'; value = "$warn"; icon = 'detect' }) }
+  $bg = ''
+  if ($Fast -and -not $env:AM_HEALTH_NO_DEFERRED) {
+    try {
+      $a = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-File', "`"$PSCommandPath`"", '-RetroFE', "`"$RetroFE`"", '-ManifestDir', "`"$ManifestDir`"", '-Deferred', '-WaitFrontend', '180') + @(if ($NoFix) { '-NoFix' })
+      $dp = Start-Process powershell -ArgumentList $a -WindowStyle Hidden -PassThru
+      try { $dp.PriorityClass = 'BelowNormal' } catch { }
+      $bg = "; the other $(@($checks.Keys | Where-Object { $fastIds -notcontains $_ }).Count) checks run in the background once the frontend is up (process $($dp.Id))"
+    } catch { $bg = "; the background checks did not start: $($_.Exception.Message)" }
+  }
+  if ($Deferred) { Remove-Item (Join-Path $ManifestDir 'health-deferred.lock') -ErrorAction SilentlyContinue }
+  Write-Host ("health ({0}): {1} ok, {2} fixed, {3} warning(s) in {4:N1} s{5}{6}" -f $(if ($Fast) { 'fast' } else { 'deferred' }), @($results | Where-Object { $_.state -eq 'OK' }).Count, $fixed, $warn, $healthClock.Elapsed.TotalSeconds, $(if ($stepTimes.Count) { " (slow: $($stepTimes -join ', '))" }), $bg)
+  exit 0
+}
+
+# a full check: lines the on-the-fly heals wrote that no check here makes (the after-game heal ...) are kept
+$oldH = Read-AmHealthFile $ManifestDir
+$mine = @($results | ForEach-Object { $_.id }) + @($checks.Keys)
+foreach ($c in @($oldH.checks)) { if ($mine -notcontains $c.id) { $results.Add($c) } }
 # summary + last-known-good snapshot
 $warn = @($results | Where-Object { $_.state -eq 'WARN' }).Count; $fixed = @($results | Where-Object { $_.state -eq 'FIXED' }).Count
 $summary = [ordered]@{ at = (Get-Date).ToString('s'); ok = @($results | Where-Object { $_.state -eq 'OK' }).Count; fixed = $fixed; warn = $warn; checks = $results; lkg = $null }
