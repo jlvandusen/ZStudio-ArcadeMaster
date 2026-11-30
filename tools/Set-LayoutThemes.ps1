@@ -42,6 +42,9 @@ if (-not (Test-Theme $CabinetTheme)) { Write-Warning "style '$CabinetTheme' has 
 $styleFile = if ($ManifestDir) { Join-Path $ManifestDir 'layout-style.txt' } else { $null }
 # the cabinet's real wheel (New-RealWheelArt: G HUB's picture of the detected wheel) replaces the drawn one in its slot
 $realWheel = Join-Path $LayoutDir 'images\racing_wheel_real.png'
+# ... and its real flight stick / HOTAS (New-RealWheelArt: flight_stick_real.png) replaces the drawn yoke / cockpit
+# control on every flight skin (James 2026-11-29: "a flight cab that shows the ... flight stick combo for ps4")
+$realStick = Join-Path $LayoutDir 'images\flight_stick_real.png'
 # skins (New-ThemeSkins): the look chosen for each family in Tools > Themes, manifest\skins.json { "racing": "racing-rally",
 # "flight": "random" }. "random" deals a different skin of that family at every start. Collections themed "racing" or
 # "flight" (and "auto" on such a cabinet) get the chosen skin; every skin uses the same slots, so it costs nothing extra.
@@ -57,7 +60,7 @@ if ($skinFile -and (Test-Path $skinFile) -and $cfg.PSObject.Properties['skins'])
   }
 }
 function Resolve-Skin([string]$t) { if ($skinOf.ContainsKey($t)) { $skinOf[$t] } else { $t } }
-$styleKey = (Resolve-Skin $CabinetTheme) + $(if ($skinOf.Count) { '|' + (($skinOf.GetEnumerator() | Sort-Object Name | ForEach-Object { "$($_.Name)=$($_.Value)" }) -join ',') } else { '' }) + $(if (Test-Path $realWheel) { "+realwheel2:$((Get-Item $realWheel).LastWriteTimeUtc.Ticks)" } else { '+slots2' })   # bump the number when the slot set changes: every cabinet refreshes once
+$styleKey = (Resolve-Skin $CabinetTheme) + $(if ($skinOf.Count) { '|' + (($skinOf.GetEnumerator() | Sort-Object Name | ForEach-Object { "$($_.Name)=$($_.Value)" }) -join ',') } else { '' }) + $(if (Test-Path $realWheel) { "+realwheel2:$((Get-Item $realWheel).LastWriteTimeUtc.Ticks)" } else { '+slots2' }) + $(if (Test-Path $realStick) { "+realstick1:$((Get-Item $realStick).LastWriteTimeUtc.Ticks)" } else { '' })   # bump the number when the slot set changes: every cabinet refreshes once
 if ($skinOf.Count) { Write-Host ("skins: " + (($skinOf.GetEnumerator() | ForEach-Object { "$($_.Name) -> $($_.Value)" }) -join ', ')) }
 if ($BackgroundsOnly -and $styleFile) {
   $last = if (Test-Path $styleFile) { (Get-Content $styleFile -Raw).Trim() } else { '' }
@@ -242,6 +245,8 @@ foreach ($col in $map.Keys) {
     $useReal = $themeName -like 'racing*' -and (Test-Path $realWheel)
     Copy-Item $(if ($useReal) { $realWheel } else { Join-Path $LayoutDir 'images\blank.png' }) (Join-Path $dst 'am_realwheel.png') -Force
     if ($useReal) { Copy-Item (Join-Path $LayoutDir 'images\blank.png') (Join-Path $dst 'am_spinner.png') -Force }
+    # flight skins: the cabinet's real flight stick in the control's slot (am_spinner), instead of the drawn yoke
+    if ($themeName -like 'flight*' -and (Test-Path $realStick)) { Copy-Item $realStick (Join-Path $dst 'am_spinner.png') -Force }
   }
   # rotating backdrop slots
   $pool = @(Get-BgPool $col $themeName)   # @(): a one-fanart collection would otherwise unroll to a string
