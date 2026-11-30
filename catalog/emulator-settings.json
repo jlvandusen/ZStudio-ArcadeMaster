@@ -1,0 +1,49 @@
+{
+  "_about": "Settings every cabinet's emulators must have, applied at every start by tools/Set-EmulatorSettings.py to both emulator folders (<frontend>\\emulators and <ArcadeMaster>\\emulators). Each entry names the emulator folders it applies to (any that exist), the file(s) inside (wildcards allowed), the file's format and the values. Only what differs is written; the first change of a file keeps <file>.am-settings-bak; a running emulator is left alone. A setting found wrong on one cabinet is fixed HERE so every cabinet gets it and an emulator update cannot take it back. Formats: ini (key = value, optional 'section'), mameini (MAME's 'key value' lines), cfg (RetroArch: key = \"value\"), xml (the text of <a><b>value</b></a> by path 'a/b'), mamecfg-reset (MAME cfg: drop the listed <port type=...> overrides so MAME's defaults - the panel's keys - apply again).",
+  "settings": [
+    {
+      "why": "2P stand-up audit 2026-11-29: frame skip on (frameskip 2, autoframeskip 1) in mame.ini and in six per-game files copied from it - choppy games for no reason on this PC.",
+      "emulators": ["mame-extended"],
+      "files": ["*.ini"],
+      "format": "mameini",
+      "onlyIfPresent": true,
+      "set": { "autoframeskip": "0", "frameskip": "0" }
+    },
+    {
+      "why": "2P stand-up audit 2026-11-29: PPSSPP skipped every other frame (FrameSkip = 1) and could show an update notice over a game.",
+      "emulators": ["PPSSPP", "ppsspp"],
+      "files": ["memstick/PSP/SYSTEM/ppsspp.ini"],
+      "format": "ini",
+      "set": { "FrameSkip": "0", "CheckForNewVersion": "False" }
+    },
+    {
+      "why": "2P stand-up audit 2026-11-29: Supermodel showed its frame rate in the title / on screen (ShowFrameRate = 1).",
+      "emulators": ["Supermodel", "supermodel-guns"],
+      "files": ["Config/Supermodel.ini"],
+      "format": "ini",
+      "section": " Global ",
+      "set": { "ShowFrameRate": "0" }
+    },
+    {
+      "why": "2P stand-up audit 2026-11-29: Cemu drew an FPS counter over every Wii U game.",
+      "emulators": ["cemu-am", "Cemu"],
+      "files": ["portable/settings.xml", "settings.xml"],
+      "format": "xml",
+      "set": { "Overlay/FPS": "false" }
+    },
+    {
+      "why": "2P stand-up audit 2026-11-29: player 2's coin was Enter instead of the panel's 6 (the frontend copy's own RetroArch; the AM_DL launchers add retroarch-am.cfg, which has it right).",
+      "emulators": ["RetroArch"],
+      "files": ["retroarch.cfg"],
+      "format": "cfg",
+      "set": { "input_player2_select": "num6" }
+    },
+    {
+      "why": "2P stand-up audit 2026-11-29: MAME 0.220 (Street Fighter III, AM_DL_cps3) had player 1's buttons on Y / U / H, keys the panel never sends. Dropping the overrides gives MAME's defaults: LCtrl, LAlt, Space, LShift, Z, X - the panel.",
+      "emulators": ["MAME 0.220", "MAME 0.218"],
+      "files": ["cfg/default.cfg"],
+      "format": "mamecfg-reset",
+      "reset": ["P1_BUTTON1", "P1_BUTTON2", "P1_BUTTON3", "P1_BUTTON4", "P1_BUTTON5", "P1_BUTTON6"]
+    }
+  ]
+}

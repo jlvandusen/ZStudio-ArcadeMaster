@@ -123,6 +123,16 @@ if (-not $NoDeviceCheck) {
         }
       }
     }
+    # settings every cabinet's emulators must have (catalog\emulator-settings.json: no frame skip, no FPS overlays, no
+    # update pop-ups, panel keys in MAME's cfg ...), put back after an update. Every cabinet, both emulator folders.
+    . (Join-Path $PSScriptRoot 'lib\AmPython.ps1'); $esPy = Find-AmPython
+    if ($esPy) {
+      foreach ($er in @((Join-Path $Root 'emulators'), (Join-Path (Split-Path $ManifestDir) 'emulators')) | Select-Object -Unique) {
+        if (-not (Test-Path $er)) { continue }
+        $es = & $esPy (Join-Path $PSScriptRoot 'Set-EmulatorSettings.py') --emulators $er 2>&1 | Out-String
+        if ($es -match 'emulator settings: ([1-9]\d*) file') { Write-Log ("emulator settings put back in $($Matches[1]) file(s) under $er") }
+      }
+    }
     # hands-off emulator setup (James 2026-11-28): the same coin / start / test / service buttons in every emulator, and
     # the point fixes from catalog\emulator-fixes.json + the Supermodel template's extras, put back if an update or a fresh
     # copy lost them. Both change only what is wrong, skip a running emulator's files and write nothing when all is right.
