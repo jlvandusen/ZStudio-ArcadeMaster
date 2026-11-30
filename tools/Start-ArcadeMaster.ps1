@@ -110,6 +110,19 @@ if (-not $NoDeviceCheck) {
         [void](Invoke-Tool 'Set-TeknoParrotControls.ps1' @('-RetroFE', $Root, '-Apply'))
       }
     }
+    # the panel's keys in every standalone emulator, in both emulator folders (the frontend's own and <ArcadeMaster>\
+    # emulators): an emulator update or a fresh copy put back its own keyboard layout, and only Rebuild Game Menus set them
+    # again (2P stand-up audit 2026-11-29: Supermodel's panel did nothing). Writes only what differs.
+    if (Test-Path (Join-Path $ManifestDir 'panel.json')) {
+      . (Join-Path $PSScriptRoot 'lib\AmPython.ps1'); $pkPy = Find-AmPython
+      if ($pkPy) {
+        foreach ($er in @((Join-Path $Root 'emulators'), (Join-Path (Split-Path $ManifestDir) 'emulators')) | Select-Object -Unique) {
+          if (-not (Test-Path $er)) { continue }
+          $pk = & $pkPy (Join-Path $PSScriptRoot 'Set-EmulatorPanelKeys.py') --manifest $ManifestDir --emulators $er 2>&1 | Out-String
+          if ($pk -match 'panel keys: ([1-9]\d*) emulator') { Write-Log ("panel keys put back in $($Matches[1]) emulator file(s) under $er") }
+        }
+      }
+    }
     # hands-off emulator setup (James 2026-11-28): the same coin / start / test / service buttons in every emulator, and
     # the point fixes from catalog\emulator-fixes.json + the Supermodel template's extras, put back if an update or a fresh
     # copy lost them. Both change only what is wrong, skip a running emulator's files and write nothing when all is right.
