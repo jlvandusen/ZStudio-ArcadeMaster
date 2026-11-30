@@ -72,7 +72,11 @@ function Invoke-Tool([string]$name, [string[]]$toolArgs) {
 # to do when it is current). Then the full update - pull main, compile RetroFE when the patches changed - starts in the
 # background at low priority and never holds up the boot (Update-Cabinet.ps1; also every 15 min by its scheduled task).
 # Not for the self-test's temporary frontends, nor with AM_NO_UPDATE=1.
-if (-not $PrepOnly -and $env:AM_NO_UPDATE -ne '1' -and -not $Root.StartsWith($env:TEMP, [StringComparison]::OrdinalIgnoreCase)) {
+# A release install (repo\ is not a git clone) is updated by Update-Release.ps1 from GitHub releases before this runs
+# (ArcadeMaster.exe): the git update here would only redo work for nothing at every boot.
+$gitInstall = Test-Path -LiteralPath (Join-Path (Split-Path $PSScriptRoot) '.git')
+if (-not $gitInstall) { Write-Log 'release install: updates come from GitHub releases (no git update at boot)' }
+if ($gitInstall -and -not $PrepOnly -and $env:AM_NO_UPDATE -ne '1' -and -not $Root.StartsWith($env:TEMP, [StringComparison]::OrdinalIgnoreCase)) {
   try { $u = Invoke-Tool 'Update-Cabinet.ps1' @('-Root', $Root, '-ManifestDir', $ManifestDir, '-DeployOnly'); if ($u -match 'installed RetroFE') { Write-Log ((($u -split "`r?`n") | Where-Object { $_ -match 'installed RetroFE' }) -join ' ') } } catch { Write-Log "update (install a waiting build) failed: $($_.Exception.Message)" }
   try {
     $pw = (Get-Command pwsh -ErrorAction SilentlyContinue).Source
