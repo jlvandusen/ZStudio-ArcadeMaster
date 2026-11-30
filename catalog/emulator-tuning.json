@@ -1,0 +1,95 @@
+{
+  "_about": [
+    "Settings tools\\Set-EmulatorTuning.py keeps right in the emulators a cabinet launches (controls audit, 2026-11-29).",
+    "Paths: {frontend} = the RetroFE folder, {am} = its ArcadeMaster root (two levels up), {retrobat} = <drive>\\RetroBat.",
+    "A file that is not there is skipped. 'running' = process names; the file is left alone while one of them runs.",
+    "kinds: mame-ini (key value), retroarch-cfg (key = \"value\"), xml-text (every element of that tag),",
+    "mame-ports (the 'standard' sequence of each port in cfg\\default.cfg), retroarch-copy (input_playerN_* keys taken",
+    "from another RetroArch cfg)."
+  ],
+  "entries": [
+    {
+      "why": "MAME trackball, spinner and paddle games read the mouse (the panel's rollerball and spinner), not the joystick",
+      "kind": "mame-ini",
+      "files": ["{frontend}\\emulators\\mame\\mame.ini", "{am}\\emulators\\mame0289\\mame.ini"],
+      "running": ["mame", "mame64", "mameNEW64"],
+      "set": {
+        "trackball_device": "mouse",
+        "dial_device": "mouse",
+        "paddle_device": "mouse",
+        "positional_device": "mouse",
+        "mouse_device": "mouse"
+      }
+    },
+    {
+      "why": "MAME speed at 4K: no HLSL post-processing, no frame skipping",
+      "kind": "mame-ini",
+      "files": ["{frontend}\\emulators\\mame\\mame.ini", "{am}\\emulators\\mame0289\\mame.ini"],
+      "running": ["mame", "mame64", "mameNEW64"],
+      "set": { "hlsl_enable": "0", "autoframeskip": "0", "frameskip": "0" }
+    },
+    {
+      "why": "MAME twin-stick games: player 2's two sticks are the P3 and P4 sticks (P1 uses the P1 and P2 sticks), so P1's arrows no longer move player 2",
+      "kind": "mame-ports",
+      "files": ["{frontend}\\emulators\\mame\\cfg\\default.cfg", "{am}\\emulators\\mame0289\\cfg\\default.cfg"],
+      "running": ["mame", "mame64", "mameNEW64"],
+      "set": {
+        "P2_JOYSTICKLEFT_UP": "KEYCODE_EQUALS",
+        "P2_JOYSTICKLEFT_DOWN": "KEYCODE_MINUS",
+        "P2_JOYSTICKLEFT_LEFT": "KEYCODE_COMMA",
+        "P2_JOYSTICKLEFT_RIGHT": "KEYCODE_STOP",
+        "P2_JOYSTICKRIGHT_UP": "KEYCODE_Y",
+        "P2_JOYSTICKRIGHT_DOWN": "KEYCODE_N",
+        "P2_JOYSTICKRIGHT_LEFT": "KEYCODE_V",
+        "P2_JOYSTICKRIGHT_RIGHT": "KEYCODE_U"
+      }
+    },
+    {
+      "why": "Nintendo 64 (Mupen64Plus-Next): the dynamic recompiler instead of the slowest CPU core",
+      "kind": "retroarch-cfg",
+      "files": ["{retrobat}\\emulators\\retroarch\\retroarch-core-options.cfg"],
+      "running": ["retroarch"],
+      "set": { "mupen64plus-cpucore": "dynamic_recompiler" }
+    },
+    {
+      "why": "Cemu: compile Vulkan shaders in the background (no stutter the first time an effect shows)",
+      "kind": "xml-text",
+      "files": ["{am}\\emulators\\cemu\\portable\\settings.xml", "{am}\\emulators\\cemu\\settings.xml"],
+      "running": ["Cemu"],
+      "set": { "AsyncCompile": "true" }
+    },
+    {
+      "why": "RetroArchPlus (N64, GameCube, PSP, Naomi, Doom II lists): the same panel buttons as every other RetroArch list, and it stops rewriting its own config on exit",
+      "kind": "retroarch-copy",
+      "files": ["{frontend}\\emulators\\RetroArchPlus\\retroarch.cfg"],
+      "running": ["retroarch"],
+      "from": "{am}\\manifest\\emulators\\retroarch-am.cfg",
+      "players": [1, 2, 3, 4],
+      "set": { "config_save_on_exit": "false" }
+    },
+    {
+      "why": "Model 2 two-player games (fighters, beat-em-ups, shooters): the panel's keys instead of joystick buttons the I-PAC does not have. Slot list read from EMULATOR.EXE 1.1a; codes are DirectInput scan codes. Gun games (vcop, vcop2, hotd, gunblade, rchase2), Virtual On and the bat game are not in it",
+      "kind": "m2-input",
+      "files": ["{am}\\emulators\\m2emulator\\CFG\\{game}.input"],
+      "games": ["bel", "doa", "dynamcop", "fvipers", "lastbrnx", "pltkids", "schamp", "vf2", "vstriker", "zerogun"],
+      "running": ["EMULATOR", "emulator_multicpu"],
+      "slotNames": ["P1 Up", "P1 Down", "P1 Left", "P1 Right", "P1 Button 1", "P1 Button 2", "P1 Button 3", "P1 Button 4", "P1 Start", "P1 Coin",
+                    "P2 Up", "P2 Down", "P2 Left", "P2 Right", "P2 Button 1", "P2 Button 2", "P2 Button 3", "P2 Button 4", "P2 Start", "P2 Coin",
+                    "Service", "Test", "Show render stats", "Toggle tilemap render", "Cycle Tilemap update rate"],
+      "codes": [200, 208, 203, 205, 29, 56, 57, 42, 2, 6,
+                19, 33, 32, 34, 30, 31, 16, 17, 3, 7,
+                null, null, null, null, null],
+      "ifEmpty": [null, null, null, null, null, null, null, null, null, null,
+                  null, null, null, null, null, null, null, null, null, null,
+                  59, 60, 66, 65, 64]
+    },
+    {
+      "why": "RetroArchSEGA (Dreamcast): players 2-4 get the panel",
+      "kind": "retroarch-copy",
+      "files": ["{frontend}\\emulators\\RetroArchSEGA\\retroarch.cfg"],
+      "running": ["retroarch"],
+      "from": "{am}\\manifest\\emulators\\retroarch-am.cfg",
+      "players": [2, 3, 4]
+    }
+  ]
+}
