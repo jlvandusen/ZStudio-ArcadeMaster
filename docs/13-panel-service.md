@@ -317,7 +317,10 @@ and a cabinet without AmPanel installed is left alone. Before this, fixes reache
     - **Update-Controllers:** every step in one PowerShell, each skipped while its inputs are unchanged
       (`<manifest>\controllers-keys.json`). The main menu goes first (modes and device menus shown or hidden), the
       TeknoParrot profile re-pin last. It prints `MENUS:` / `TIMES:` / `CHANGED:` lines and writes System Health's
-      "Controllers and devices" line. A touch board plugged in or pulled re-applies `mouseTouchScreens`.
+      "Controllers and devices" line. A touch board plugged in or pulled re-applies `mouseTouchScreens`. The menus
+      are rebuilt only for a mode the cabinet never had (or whose list is missing): a mode that leaves is only hidden.
+      Before, pulling a pad that counted as a flight stick rebuilt every menu (45+ minutes on the pedestal's busy
+      disk, with the Arcade list gone from the running frontend meanwhile).
     - **Drives:** a drive that arrives, leaves or changes letter runs `tools\Update-Storage.ps1` 4 s later (docs/23).
     - **During a game** only the snapshot, the naming and the USB heal happen; the PowerShell refreshes wait for the
       game to end.

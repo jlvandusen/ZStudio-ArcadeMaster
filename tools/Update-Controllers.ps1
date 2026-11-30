@@ -28,6 +28,7 @@ param([Parameter(Mandatory)][string]$RetroFE, [Parameter(Mandatory)][string]$Man
 $ErrorActionPreference = 'Continue'
 $t = $PSScriptRoot
 . (Join-Path $t 'lib\AmHealth.ps1')
+. (Join-Path $t 'lib\CabinetTypes.ps1')   # Get-AmTypeCollection
 $cab = Join-Path $ManifestDir 'cabinet.json'; $hist = Join-Path $ManifestDir 'device-history.json'
 $prev = if (Test-Path $cab) { try { (Get-Content $cab -Raw | ConvertFrom-Json).capabilities } catch { $null } } else { $null }
 $times = New-Object Collections.Generic.List[string]
@@ -112,7 +113,13 @@ try { [IO.File]::WriteAllText($keysFile, ($keys | ConvertTo-Json -Compress)) } c
 # 6. menus only when what the cabinet can play changed (a wheel or a flight stick arrived / left)
 $modesNow = (@($now.modes) | Sort-Object) -join ','; $modesFile = Join-Path $ManifestDir 'last-modes.txt'
 $modesLast = if (Test-Path $modesFile) { (Get-Content $modesFile -Raw).Trim() } else { '' }
-if ($modesNow -ne $modesLast) {
+# ... and only for a mode this cabinet never had: the builder makes a collection for every mode it has ever seen
+# (modesSeen), and Set-CabinetMode above shows or hides them. A mode that LEFT (a pad pulled) used to rebuild every
+# menu too: 45+ minutes on the pedestal's busy disk, with the Arcade list gone from the running frontend meanwhile.
+$seenBefore = @(if ($prev -and $prev.modesSeen) { $prev.modesSeen } else { @($modesLast -split ',' | Where-Object { $_ }) })
+$newModes = @(@($now.modes) | Where-Object { $seenBefore -notcontains $_ -or -not (Test-Path -LiteralPath (Join-Path $RetroFE "collections\$(Get-AmTypeCollection $_)")) })
+if (-not $newModes.Count -and $modesNow -ne $modesLast) { Set-Content $modesFile $modesNow }
+if ($newModes.Count) {
   [void](Step 'menus' { & (Join-Path $t 'New-RetroFECollections.ps1') -RetroFE $RetroFE -Cabinet $cab -Manifest (Join-Path $ManifestDir 'games.json') -RebuildDatabase })
   Set-Content $modesFile $modesNow
   # the rebuild writes the main menu afresh: show / hide the modes and device menus on it again
