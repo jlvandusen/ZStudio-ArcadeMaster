@@ -122,7 +122,13 @@ try {
       $xf = @('layout.xml'); Write-Host "layout: game list kept - it plays preview videos and this cabinet has none yet (tools\New-PreviewMedia.py)"
     }
     $robo = @($lsrc, $ldst, '/E', '/XD', 'system_artwork', 'medium_artwork', (Join-Path $lsrc 'images\intro'), '/NJH', '/NJS', '/NDL', '/NC', '/NS', '/NP', '/R:1', '/W:1') + $(if ($xf) { @('/XF') + $xf } else { @() })
-    $changes = @(robocopy @robo /L 2>$null | ForEach-Object { $_.Trim() } | Where-Object { $_ -and $_ -like "$lsrc\*" })
+    # the compare (robocopy /L of the whole layout, 0.7 s warm and several seconds cold on the pedestal's disk) is only
+    # needed when main moved since the last one that found nothing left to copy - and once a day, for a hand edit
+    $syncFile = Join-Path $ManifestDir 'layout-sync.key'
+    $syncKey = "$(if ($git) { & $git -C $repo rev-parse HEAD 2>$null })|$($xf -join ',')"
+    $syncFresh = (Test-Path -LiteralPath $syncFile) -and ((Get-Date) - (Get-Item -LiteralPath $syncFile).LastWriteTime).TotalHours -lt 24 -and "$([IO.File]::ReadAllText($syncFile))".Trim() -eq $syncKey
+    $changes = if ($syncFresh) { @() } else { @(robocopy @robo /L 2>$null | ForEach-Object { $_.Trim() } | Where-Object { $_ -and $_ -like "$lsrc\*" }) }
+    if (-not $syncFresh -and -not $changes.Count -and $syncKey -notmatch '^\|') { Set-Content -LiteralPath $syncFile $syncKey -Encoding ascii }
     if ($changes.Count) {
       $bk = Join-Path $ManifestDir ("backup\layout-ArcadeMaster-" + (Get-Date -Format 'yyyyMMdd-HHmmss'))
       foreach ($c in $changes) { $rel = $c.Substring($lsrc.Length + 1); $old = Join-Path $ldst $rel; if (Test-Path -LiteralPath $old) { $to = Join-Path $bk $rel; New-Item -ItemType Directory -Force (Split-Path $to) | Out-Null; Copy-Item -LiteralPath $old $to } }
@@ -131,6 +137,7 @@ try {
       else {
         if (Test-Path (Join-Path $ManifestDir 'ui.json')) { & (Join-Path $PSScriptRoot 'Set-LayoutUi.ps1') -RetroFE $Root -ManifestDir $ManifestDir *>&1 | Out-Null }
         Say "layout: $($changes.Count) file(s) from main installed$(if (Test-Path $bk) { " (replaced files kept in $bk)" })"
+        if ($syncKey -notmatch '^\|') { Set-Content -LiteralPath $syncFile $syncKey -Encoding ascii }
       }
     }
   }
@@ -162,7 +169,10 @@ try {
     if ((Test-Path -LiteralPath $testMark) -and ((Get-Date) - (Get-Item -LiteralPath $testMark).LastWriteTime).TotalHours -lt 4) {
       Write-Host "RetroFE test build kept (${testMark}: $((Get-Content -LiteralPath $testMark -TotalCount 1)); until $((Get-Item -LiteralPath $testMark).LastWriteTime.AddHours(4).ToString('HH:mm')))"; return
     }
-    if ((Test-Path -LiteralPath $builtExe) -and (Test-Path -LiteralPath $instExe) -and (Get-FileHash -LiteralPath $builtExe).Hash -ne (Get-FileHash -LiteralPath $instExe).Hash) {
+    # same size and time stamp = the same file (both copies keep the build's time stamp): no hashing of two exes at boot
+    $sameStamp = $false
+    if ((Test-Path -LiteralPath $builtExe) -and (Test-Path -LiteralPath $instExe)) { $bi = Get-Item -LiteralPath $builtExe; $ii = Get-Item -LiteralPath $instExe; $sameStamp = $bi.Length -eq $ii.Length -and $bi.LastWriteTimeUtc -eq $ii.LastWriteTimeUtc }
+    if (-not $sameStamp -and (Test-Path -LiteralPath $builtExe) -and (Test-Path -LiteralPath $instExe) -and (Get-FileHash -LiteralPath $builtExe).Hash -ne (Get-FileHash -LiteralPath $instExe).Hash) {
       if ($running) { Say "retrofe.exe is not build $key (a test or hand-copied exe?) - it is put back when RetroFE is closed" }
       else {
         $stray = "$instExe.am-stray-" + (Get-Date -Format 'yyyyMMdd-HHmmss')
@@ -297,8 +307,9 @@ if (-not $pwsh) { $pwsh = (Get-Command powershell -ErrorAction SilentlyContinue)
   Remove-Item $deployFlag -Force -ErrorAction SilentlyContinue
   Remove-Item $lock -Force -ErrorAction SilentlyContinue
   # what this cabinet now runs -> Z:\ArcadeMaster\reports\state\<PC>.json (Compare-Cabinets.ps1). In finally: most runs end
-  # early ('up to date', 'pull skipped'), and those must report too
-  if (-not $Install) { try { & (Join-Path $PSScriptRoot 'Write-CabinetState.ps1') -Root $Root -ManifestDir $ManifestDir 6>$null | Out-Null } catch { } }
+  # early ('up to date', 'pull skipped'), and those must report too. Not at boot (-DeployOnly): it takes from seconds to
+  # minutes (git status, hashes against the NAS) and the boot's own after-the-menu step writes it.
+  if (-not $Install -and -not $DeployOnly) { try { & (Join-Path $PSScriptRoot 'Write-CabinetState.ps1') -Root $Root -ManifestDir $ManifestDir 6>$null | Out-Null } catch { } }
 }
 # robocopy's 1-7 (files copied) must not leak out as the task's 'last run result'
 exit 0
