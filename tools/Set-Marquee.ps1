@@ -68,19 +68,23 @@ $realLb = $lbDirs | Where-Object { Test-Path (Join-Path $_ 'Settings.ini') } | S
 # find Pixelcade
 $found = $null; $how = $null
 $cands = New-Object System.Collections.Generic.List[object]
+# the folder AmPanel.json already names, when it is still there: nothing else to look for. The process list, every
+# drive's root and the 2 s listener call cost about 3 s of every boot on the 2P stand-up (2026-11-30).
+if ($cfg['PixelcadeDir'] -and (Test-PixelcadeDir $cfg['PixelcadeDir'])) { $found = (Resolve-Path -LiteralPath $cfg['PixelcadeDir']).Path; $how = 'AmPanel.json' }
 if ($cfg['PixelcadeDir']) { $cands.Add(@($cfg['PixelcadeDir'], 'AmPanel.json')) }
-foreach ($lb in $lbDirs) { $d = Get-IniPixelcadeDir $lb; if ($d) { $cands.Add(@($d, "LEDBlinky Settings.ini ($lb)")) } }
-try {
+if (-not $found) { foreach ($lb in $lbDirs) { $d = Get-IniPixelcadeDir $lb; if ($d) { $cands.Add(@($d, "LEDBlinky Settings.ini ($lb)")) } } }
+if (-not $found) { try {
   Get-CimInstance Win32_Process -Filter "Name='java.exe' OR Name='javaw.exe' OR Name='pixelweb.exe'" | ForEach-Object {
     $p = $_.ExecutablePath; if (-not $p) { return }
     $d = Split-Path $p
     for ($i = 0; $i -lt 4 -and $d; $i++) { if (Test-PixelcadeDir $d) { $cands.Add(@($d, 'running listener')); break }; $d = Split-Path $d }
   }
 } catch { }
-foreach ($dr in [IO.DriveInfo]::GetDrives() | Where-Object { $_.DriveType -eq 'Fixed' -and $_.IsReady }) { $cands.Add(@((Join-Path $dr.RootDirectory.FullName 'Pixelcade'), 'drive root')) }
-$cands.Add(@((Join-Path $env:USERPROFILE 'pixelcade'), 'user folder'))
-foreach ($c in $cands) { if (Test-PixelcadeDir $c[0]) { $found = (Resolve-Path -LiteralPath $c[0]).Path; $how = $c[1]; break } }
-$listening = Test-Listener
+  foreach ($dr in [IO.DriveInfo]::GetDrives() | Where-Object { $_.DriveType -eq 'Fixed' -and $_.IsReady }) { $cands.Add(@((Join-Path $dr.RootDirectory.FullName 'Pixelcade'), 'drive root')) }
+  $cands.Add(@((Join-Path $env:USERPROFILE 'pixelcade'), 'user folder'))
+  foreach ($c in $cands) { if (Test-PixelcadeDir $c[0]) { $found = (Resolve-Path -LiteralPath $c[0]).Path; $how = $c[1]; break } }
+}
+$listening = if ($found) { $false } else { Test-Listener }   # only asked when no folder was found
 
 $mode = [string]$cfg['Marquee']
 $summary = "Pixelcade: $(if ($found) { "$found (found via $how)" } elseif ($listening) { 'listener answering on 8080 (folder not found)' } else { 'not found' }); events go to $(if ($viaShim) { 'AmPanel' } else { "LEDBlinky ($lbConf)" }); AmPanel marquee: $(if ($mode) { $mode } else { 'not set' })"
