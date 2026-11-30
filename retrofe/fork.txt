@@ -2,4 +2,4 @@
 # RetroFE fork; while this file exists, retrofe\patches\ is history only. Move the commit here (by PR) to ship a
 # frontend change to every cabinet.
 repo=https://github.com/jlvandusen/ZStudio-retrofe.git
-commit=e39675996fbc0b7ef6439d46af7c549a683eda60
+commit=0d75062d5d2af4da1c59cc0815a3cc976097ccc1
