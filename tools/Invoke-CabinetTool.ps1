@@ -314,6 +314,10 @@ switch ($Tool) {
         if (Test-Path -LiteralPath $amiga) { & $py (Join-Path $t 'Set-WinUAEPanelMap.py') --manifest $ManifestDir --configs $amiga 2>&1 | ForEach-Object { [Console]::Out.WriteLine("$_") } }
         Step 'pipmick' 'Pipmick systems (C64, ZX Spectrum, Amiga) on the panel' $(if ($LASTEXITCODE -eq 0) { 'ok' } else { 'fail' })
       }
+      # per-game bezels for the arcade games RetroArch plays (Final Burn: 1941, 19XX ... had none - James 2026-11-29)
+      Step 'bezels' 'Bezels for arcade games' 'run'
+      & $py (Join-Path $t 'Set-ArcadeBezels.py') --retrofe $RetroFE --manifest $ManifestDir --apply 2>&1 | ForEach-Object { [Console]::Out.WriteLine("$_") }
+      Step 'bezels' 'Bezels for arcade games' $(if ($LASTEXITCODE -eq 0) { 'ok' } else { 'fail' })
       # covers and a title card for every game without a logo (a blank tile in the list otherwise - James 2026-11-29,
       # HALO Fireteam Raven after an import): it too used to wait for the once-a-day content refresh
       Step 'names' 'Names and covers for games without art' 'run'
