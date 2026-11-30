@@ -457,19 +457,18 @@ $bgArt = @($procs | Where-Object { -not $_.wait })
 $jtk = Join-Path $Root 'JoyToKey\JoyToKey.exe'
 if ((Test-Path $jtk) -and -not (Get-Process JoyToKey -ErrorAction SilentlyContinue)) { Start-Process $jtk -WorkingDirectory (Split-Path $jtk) -WindowStyle Minimized; Write-Log 'JoyToKey started' }
 
-# self-healing: check (and conservatively repair) the install before every boot. When Repair-ArcadeHealth has a boot
-# mode (a -Fast / -Boot / -Quick switch: only what keeps the frontend from starting - runtime, settings, controls,
-# screens, menu), that runs here and the rest after the menu is up (its -Deferred / -Rest switch, else the whole check
-# again). Without one the whole check runs here, as before. AM_BOOT_HEALTH=deferred moves it all after the menu.
+# self-healing: check (and conservatively repair) the install before every boot. Repair-ArcadeHealth -Fast (branch
+# selfheal/realtime) runs only the 7 boot checks within its -FastBudget (3.5 s on the pedestal) and starts the rest
+# itself in the background (-Deferred -WaitFrontend 180), so nothing more is scheduled here. A Repair-ArcadeHealth
+# without -Fast runs whole, as before (either merge order works). AM_BOOT_HEALTH=deferred moves it all after the menu.
 $healthDeferred = $null
+$script:healthFast = $false
+try { $script:healthFast = (Get-Command (Join-Path $PSScriptRoot 'Repair-ArcadeHealth.ps1') -ErrorAction Stop).Parameters.ContainsKey('Fast') } catch { }
 try {
-  $hp = @((Get-Command (Join-Path $PSScriptRoot 'Repair-ArcadeHealth.ps1') -ErrorAction Stop).Parameters.Keys)
-  $fastSw = @('Fast', 'Boot', 'Quick') | Where-Object { $hp -contains $_ } | Select-Object -First 1
-  $restSw = @('Deferred', 'Rest') | Where-Object { $hp -contains $_ } | Select-Object -First 1
   $ha = @('-RetroFE', $Root, '-ManifestDir', $ManifestDir)
   if ($env:AM_BOOT_HEALTH -eq 'deferred' -and -not $PrepOnly) { $healthDeferred = 'health' }
   else {
-    if ($fastSw) { $ha += "-$fastSw"; $healthDeferred = if ($restSw) { "health:$restSw" } else { 'health' } }
+    if ($script:healthFast) { $ha += '-Fast' }
     $h = Invoke-Tool 'Repair-ArcadeHealth.ps1' $ha; Write-Log ((($h -split "`r?`n") | Where-Object { $_ -match 'FIXED|WARN|health:' } | ForEach-Object { $_.Trim() }) -join ' | ')
   }
 } catch { Write-Log "health check failed: $($_.Exception.Message)" }
@@ -618,7 +617,8 @@ while ($true) {
     $now = Get-Date; $pendingNow = Test-Path -LiteralPath $pendingFile
     # stable for 3 minutes -> remember this configuration as last-known-good (once per boot; never an unconfirmed theme)
     if (-not $snapshotDone -and -not $pendingNow -and ($now - $startedAt).TotalSeconds -ge 180) {
-      try { Invoke-Tool 'Repair-ArcadeHealth.ps1' @('-RetroFE', $Root, '-ManifestDir', $ManifestDir, '-Snapshot', '-NoFix') | Out-Null; Write-Log 'stable 3 min - last-known-good configs saved' } catch { }
+      # with -Fast the snapshot checks only the boot checks (the whole check took minutes at every boot)
+      try { Invoke-Tool 'Repair-ArcadeHealth.ps1' (@('-RetroFE', $Root, '-ManifestDir', $ManifestDir, '-Snapshot', '-NoFix') + $(if ($script:healthFast) { @('-Fast') } else { @() })) | Out-Null; Write-Log 'stable 3 min - last-known-good configs saved' } catch { }
       $snapshotDone = $true
     }
     if ($confirm -and $confirm.HasExited) { $confirm = $null; $quietSince = $now }
