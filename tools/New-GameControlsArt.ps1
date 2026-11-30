@@ -357,7 +357,9 @@ function New-GlowSet([string]$dir) {
 
 # display titles from the catalog (games.json): id / TeknoParrot profile / ROM -> "Daytona USA"
 $titles = @{}
-$catFile = 'D:\ArcadeMaster\manifest\games.json'
+# <ArcadeMaster>\manifest beside <ArcadeMaster>\frontend\<name> (a release, every cabinet); the old fixed D:\ path last
+$catFile = [IO.Path]::Combine((Split-Path (Split-Path $RetroFE)), 'manifest\games.json')
+if (-not (Test-Path -LiteralPath $catFile)) { $catFile = 'D:\ArcadeMaster\manifest\games.json' }
 if (Test-Path $catFile) { foreach ($gm in (Get-Content $catFile -Raw | ConvertFrom-Json).games) { if ($gm.id -and $gm.title) { $titles[(Get-Norm $gm.id)] = $gm.title; $titles[(Get-Norm ($gm.id -replace '^[^:]*:', ''))] = $gm.title };   # "MAME:sf2049se" -> also "sf2049se"
   foreach ($v in $gm.variants.PSObject.Properties) { if ($v.Value.file -and $gm.title) { $titles[(Get-Norm ([IO.Path]::GetFileNameWithoutExtension($v.Value.file)))] = $gm.title } }; foreach ($v in $gm.variants.PSObject.Properties) { foreach ($k in 'profile', 'rom') { if ($v.Value.$k) { $titles[(Get-Norm $v.Value.$k)] = $gm.title } } } } }
 function Get-Title([string]$item) { $k = Get-Norm $item; if ($titles.ContainsKey($k)) { return $titles[$k] }; return ($item -replace '\s*\(.*?\)', '') }

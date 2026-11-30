@@ -21,7 +21,7 @@
 param(
   [switch]$Download,
   [switch]$Install,
-  [string]$DownloadDir = 'D:\ArcadeMaster\_downloads\drivers',
+  [string]$DownloadDir,                            # default: <ArcadeMaster>\_downloads\drivers (beside -Cache's manifest folder)
   [switch]$Json,                                   # one line of JSON per card
   [string]$Cache                                   # also write the result here (the health check reads it; refreshed once a day)
 )
@@ -30,6 +30,12 @@ $ProgressPreference = 'SilentlyContinue'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 $dry = $env:AM_SYSTEM_DRYRUN -eq '1'
 if ($Install) { $Download = $true }
+# a fixed D:\ArcadeMaster\_downloads failed on a PC without D: (a release install, the pedestal)
+if (-not $DownloadDir) {
+  $DownloadDir = if ($Cache) { [IO.Path]::Combine((Split-Path (Split-Path $Cache)), '_downloads\drivers') }
+                 elseif (Test-Path -LiteralPath 'D:\ArcadeMaster') { 'D:\ArcadeMaster\_downloads\drivers' }
+                 else { Join-Path $env:LOCALAPPDATA 'ArcadeMaster\downloads\drivers' }
+}
 $ua = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) ArcadeMaster-driver-check'
 
 function Get-NvInstalledVersion([string]$winVer) {

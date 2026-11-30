@@ -395,6 +395,9 @@ else {
 # Not for the self-test's temporary frontends.
 Emit @{ type = 'step'; id = 'updates'; label = $checks.updates; status = 'run' }
 if ($RetroFE.StartsWith($env:TEMP, [StringComparison]::OrdinalIgnoreCase)) { Add-Result 'updates' $checks.updates 'OK' 'temporary frontend - not checked' }
+# a release install (no git clone) updates from GitHub releases when ArcadeMaster.exe starts (Update-Release.ps1): no
+# git-pull task is scheduled behind the user's back, and its absence is no warning
+elseif (-not (Test-Path -LiteralPath (Join-Path (Split-Path $PSScriptRoot) '.git'))) { Add-Result 'updates' $checks.updates 'OK' 'release install: updates come from GitHub releases at each start' }
 else {
   $uDid = @(); $uWarn = @()
   $task = Get-ScheduledTask -TaskName 'ArcadeMaster Update' -ErrorAction SilentlyContinue
@@ -589,8 +592,10 @@ $crash = @(Get-ChildItem $RetroFE -Directory -Filter 'crash-*' | Sort-Object Nam
 # real crashes (a minidump, or the crash handler's FATAL CRASH line) go to the NAS once, before the local cap below drops
 # them: Z:\ArcadeMaster\reports\crashes\<PC>\<folder> (docs/14 item 9). A folder from a killed or closed RetroFE has
 # neither and stays local. sent.txt marks a folder as copied.
-$crashShare = Join-Path 'Z:\ArcadeMaster\reports\crashes' $env:COMPUTERNAME; $sent = 0
-foreach ($c in $crash) {
+$crashShare = [IO.Path]::Combine('Z:\ArcadeMaster\reports\crashes', $env:COMPUTERNAME); $sent = 0
+# only where our NAS really is: on somebody else's PC Z: may be their own drive, and nothing of ours belongs there
+$nasHere = Test-Path -LiteralPath 'Z:\ArcadeMaster\reports'
+foreach ($c in @(if ($nasHere) { $crash })) {
   if (Test-Path (Join-Path $c.FullName 'sent.txt')) { continue }
   $real = (Test-Path (Join-Path $c.FullName 'retrofe_crash.dmp')) -or (Select-String -LiteralPath (Join-Path $c.FullName 'log.txt') -Pattern 'FATAL CRASH' -Quiet -ErrorAction SilentlyContinue)
   if (-not $real -or -not $fix) { continue }

@@ -13,6 +13,8 @@ param(
   [string]$Out = 'Z:\ArcadeMaster\reports\state'
 )
 $ErrorActionPreference = 'Stop'
+# no NAS (any PC but our cabinets, or the NAS away): stop before collecting anything, it would only be thrown away
+if (-not (Test-Path -LiteralPath (Split-Path $Out))) { Write-Warning "$(Split-Path $Out) not reachable - state not written"; return }
 $repo = Split-Path $PSScriptRoot
 function J([string]$p) { if (Test-Path -LiteralPath $p) { try { Get-Content -LiteralPath $p -Raw | ConvertFrom-Json } catch { $null } } }
 function Setting([string]$k) { $m = Select-String -Path (Join-Path $Root 'settings.conf') -Pattern "^\s*$([regex]::Escape($k))\s*=\s*(.*)$" -ErrorAction SilentlyContinue | Select-Object -Last 1; if ($m) { $m.Matches[0].Groups[1].Value.Trim() } else { '(default)' } }

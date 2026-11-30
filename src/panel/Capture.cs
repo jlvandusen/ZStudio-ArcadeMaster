@@ -328,7 +328,7 @@ class CaptureForm : Form
     {
         try
         {
-            string py = new[] { @"C:\Program Files\Python312\python.exe", Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), @"Programs\Python\Python312\python.exe") }.FirstOrDefault(File.Exists);
+            string py = AmPython.Find();   // any python.org Python (was: Python312 only)
             string tool = toolsDir == null ? null : Path.Combine(toolsDir, "New-PanelControlsArt.py");
             string cfg = Path.Combine(Path.GetDirectoryName(manifestDir.TrimEnd('\\')) ?? manifestDir, "ArcadeMaster.config.json"), root = null;
             if (File.Exists(cfg)) { var m = Regex.Match(File.ReadAllText(cfg), "\"RetroFERoot\"\\s*:\\s*\"((?:[^\"\\\\]|\\\\.)*)\""); if (m.Success) root = Regex.Unescape(m.Groups[1].Value); }

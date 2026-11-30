@@ -41,8 +41,7 @@ $tools = $PSScriptRoot
 $root = Split-Path $ManifestDir
 $log = Join-Path $ManifestDir 'first-run.log'
 function Say([string]$m) { Write-Host $m; Add-Content $log ("[{0:yyyy-MM-dd HH:mm:ss}] {1}" -f (Get-Date), $m) -Encoding UTF8 }
-$py = (Get-Command python -ErrorAction SilentlyContinue | Where-Object { $_.Source -notmatch 'WindowsApps' } | Select-Object -First 1).Source
-if (-not $py) { $py = Get-ChildItem "$env:LOCALAPPDATA\Programs\Python\Python3*\python.exe", "$env:ProgramFiles\Python3*\python.exe" -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty FullName }
+. (Join-Path $tools 'lib\AmPython.ps1'); $py = Find-AmPython   # also python.org's Install Manager Python (an alias in WindowsApps)
 if (-not $py) { throw 'Python 3 not found - run tools\Install-Prerequisites.ps1 first' }
 function Step([string]$name, [string]$exe, [string[]]$argv) {
   Say "--- $name"

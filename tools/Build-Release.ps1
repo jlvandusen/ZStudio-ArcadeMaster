@@ -26,8 +26,8 @@ $repo = Split-Path $PSScriptRoot
 if (-not $Out) { $Out = Join-Path $repo 'dist\release' }
 $git = (Get-Command git -ErrorAction SilentlyContinue).Source
 if (-not $git) { $git = Join-Path $env:LOCALAPPDATA 'Programs\Git\cmd\git.exe' }
-$py = (Get-Command python -ErrorAction SilentlyContinue | Where-Object { $_.Source -notmatch 'WindowsApps' } | Select-Object -First 1).Source
-if (-not $py) { $py = Get-ChildItem "$env:LOCALAPPDATA\Programs\Python\Python3*\python.exe", "$env:ProgramFiles\Python3*\python.exe" -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty FullName }
+. (Join-Path $PSScriptRoot 'lib\AmPython.ps1'); $py = Find-AmPython   # also python.org's Install Manager Python (an alias in WindowsApps)
+if (-not $py) { throw 'Python 3 not found - tools\Install-Prerequisites.ps1 -Runtime' }
 
 # only a clean main: what is released is exactly a commit
 $dirty = @(& $git -C $repo status --porcelain)
@@ -63,6 +63,13 @@ foreach ($f in 'ArcadeMaster.exe', 'AmPanel.exe', 'ArcadeMaster.ico', 'panel-rul
 }
 New-Item -ItemType Directory -Force (Join-Path $stage 'ampanel-shim') | Out-Null
 Copy-Item (Join-Path $dist 'AmPanel.exe') (Join-Path $stage 'ampanel-shim\LEDBlinky.exe')   # RetroFE's LEDBlinky calls land in AmPanel
+# the build stamps of the two programs above: without them the first boot (Update-AmPanel / Update-Launcher) compiled
+# both again from repo\ on the user's PC, which needs a C# compiler and closes AmPanel while it starts
+foreach ($u in @(@('Update-AmPanel.ps1', 'AmPanel.build.txt'), @('Update-Launcher.ps1', 'ArcadeMaster.build.txt'))) {
+  $o = & (Join-Path $PSScriptRoot $u[0]) -ManifestDir (Join-Path $stage 'manifest') -Show 6>&1 | Out-String
+  if ($o -match 'repo wants (\w+)') { "key=$($Matches[1])`r`ninstalled=$(Get-Date -Format s)`r`ncommit=$commit" | Set-Content (Join-Path $stage $u[1]) -Encoding ASCII }
+  else { Write-Warning "$($u[1]) not written: $($o.Trim())" }
+}
 
 # the repository at this commit (tracked files only)
 $tar = Join-Path $Out "$name-repo.zip"

@@ -44,5 +44,7 @@ try { $null = & (Join-Path $PSScriptRoot 'Build-Launcher.ps1') 6>&1 2>&1 }
 catch { Write-Host "ArcadeMaster.exe $key not built ($($_.Exception.Message)) - the installed one stays"; return }
 if (-not (Test-Path $built)) { Write-Host "ArcadeMaster.exe $key not built - the installed one stays"; return }
 Copy-Item $built "$exe.new" -Force
-Set-Content $stamp "key=$key`r`nstaged=$(Get-Date -Format s)`r`ncommit=$(& git -C $repo rev-parse --short HEAD 2>$null)" -Encoding ascii
+# a release install has no git: '& git' would throw here, the stamp was never written and every boot built it again
+$commit = if (Get-Command git -ErrorAction SilentlyContinue) { "$(& git -C $repo rev-parse --short HEAD 2>$null)".Trim() } else { '' }
+Set-Content $stamp "key=$key`r`nstaged=$(Get-Date -Format s)`r`ncommit=$commit" -Encoding ascii
 Write-Host "ArcadeMaster.exe $key staged (was $(if ($have) { $have } else { 'unknown' })) - used from the next start"
