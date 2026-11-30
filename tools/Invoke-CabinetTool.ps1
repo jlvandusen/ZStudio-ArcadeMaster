@@ -493,7 +493,7 @@ switch ($Tool) {
     foreach ($th in $list) { $tj = Join-Path $RetroFE "layouts\$($th.name)\theme.json"; if (Test-Path $tj) { try { $tmeta[$th.name] = Get-Content $tj -Raw | ConvertFrom-Json } catch { } } }
     $tLabel = { param($n) if ($tmeta[$n] -and $tmeta[$n].label) { [string]$tmeta[$n].label } elseif ($n -like 'CO-*') { (($n -replace '^CO-', '') -replace '-\+-', ' + ' -replace '-', ' ') + ' (imported)' } else { $n } }
     $tAbout = { param($n) if ($tmeta[$n] -and $tmeta[$n].about) { " - $($tmeta[$n].about)" } else { '' } }
-    $tPreview = { param($th) if ($th.preview) { $th.preview } else { $p = Join-Path $RetroFE "layouts\$($th.name)\preview.png"; if (Test-Path $p) { $p } else { $null } } }
+    $tPreview = { param($th) if ($th.preview) { $th.preview } else { $p = @('png', 'jpg' | ForEach-Object { Join-Path $RetroFE "layouts\$($th.name)\preview.$_" } | Where-Object { Test-Path $_ })[0]; if ($p) { $p } else { $null } } }
     $cur = Get-Setting 'layout'; $mode = $null; $mf = Join-Path $ManifestDir 'cabinet-mode.json'; if (Test-Path $mf) { $mode = ((Get-Content $mf -Raw | ConvertFrom-Json).effective -split '\+')[0] }
     Banner "THEMES - now: $cur$(if ($mode) { " (cabinet mode: $mode)" })"
     # ArcadeMaster styles (New-ThemeSkins) for this mode's family: same layout, different dials / wheel / colours - as fast

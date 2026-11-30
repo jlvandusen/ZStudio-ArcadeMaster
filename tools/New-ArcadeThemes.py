@@ -12,6 +12,19 @@ layouts on R: - see IDEAS below.
   AM-Wheel    curved logo wheel on the right, big video on the left, story ticker along the bottom
   AM-Poster   box-art carousel along the bottom over the game's full-screen backdrop
   AM-Neon     minimal centred neon text list under a huge logo: the lightest theme for weak PCs
+  AM-DriveIn  (2026-11-29) a drive-in at night: the video on a big outdoor screen, the list a row of tickets with the
+              chosen game in a marquee sign of chasing bulbs, an INTERMISSION card with the controls every 12 s
+  AM-BigType  (2026-11-29) huge bold type: the list is the games' names in big words, the chosen one over a faint
+              poster-size copy of itself; logo, year, maker, players and the controls card rise in one after another
+
+Animations every built theme gets (build_extras): attract mode slides two black cinema bars in with PRESS ANY BUTTON
+(x_attract), the chosen list item breathes slowly (x_item_fx), and only easings the fork knows are written (fix_easing:
+"easeOutBack" / "easeOutBounce" are not in the fork and ran as LINEAR). Animation rules learnt on the real build:
+  - onMenuIdle is NOT an event: it is what a component plays when it has nothing else to do and no onIdle. It replays
+    over and over, so never give it from= values (they restart the fade every cycle); put the start state in the
+    attributes and in onMenuScroll. A component with onIdle never plays its onMenuIdle.
+  - <set delay=".3"> holds the start values during the delay (cheaper than a nop set).
+  - an <item>'s onMenuEnter does not play when a list opens (the page settles first); an <item>'s onIdle does.
 
 Keys: every game list menu is orientation="vertical", so UP / DOWN move through the games and LEFT / RIGHT stay free
 for the playlists (controls.conf nextPlaylist / prevPlaylist), even where the items are laid out sideways (Poster,
@@ -317,6 +330,47 @@ def x_launch(prefix=''):
             f'<set duration="1"><animate type="nop"/></set><set duration=".3"><animate type="alpha" to="0"/></set></onGameEnter>\n'
             f'    <onGameExit><set duration=".01"><animate type="alpha" to="0"/></set></onGameExit>\n  </reloadableImage>\n'
             + x_loading(prefix))
+
+
+def x_attract(prefix='', label='PRESS ANY BUTTON TO PLAY', color='ffe259'):
+    """attract mode (the list plays itself after a while untouched): two black cinema bars slide in from the top and the
+    bottom, a "press any button" line fades in on the lower bar; they slide away the moment someone touches a control.
+    Only y / alpha of three small pieces move (black.png is one stretched pixel)."""
+    bar = 92
+    return (f'  <image src="{prefix}images/black.png" x="0" y="-{bar}" width="{W}" height="{bar}" alpha="1" layer="17">\n'
+            f'    <onAttractEnter><set duration=".7"><animate type="y" to="0" algorithm="easeOutQuintic"/></set></onAttractEnter>\n'
+            f'    <onAttractExit><set duration=".35"><animate type="y" to="-{bar}" algorithm="easeInCubic"/></set></onAttractExit>\n'
+            f'    <onGameEnter><set duration=".01"><animate type="y" to="-{bar}"/></set></onGameEnter>\n  </image>\n'
+            f'  <image src="{prefix}images/black.png" x="0" y="{H}" width="{W}" height="{bar}" alpha="1" layer="17">\n'
+            f'    <onAttractEnter><set duration=".7"><animate type="y" to="{H - bar}" algorithm="easeOutQuintic"/></set></onAttractEnter>\n'
+            f'    <onAttractExit><set duration=".35"><animate type="y" to="{H}" algorithm="easeInCubic"/></set></onAttractExit>\n'
+            f'    <onGameEnter><set duration=".01"><animate type="y" to="{H}"/></set></onGameEnter>\n  </image>\n'
+            f'  <text value="{label}" x="{W // 2}" y="{H - bar // 2}" xOrigin="center" yOrigin="center" fontSize="34" loadFontSize="34" fontColor="{color}" alpha="0" layer="17">\n'
+            f'    <onAttractEnter><set duration=".5" delay=".6"><animate type="alpha" from="0" to="1" algorithm="easeOutCubic"/></set></onAttractEnter>\n'
+            f'    <onAttractExit><set duration=".15"><animate type="alpha" to="0"/></set></onAttractExit>\n'
+            f'    <onGameEnter><set duration=".01"><animate type="alpha" to="0"/></set></onGameEnter>\n  </text>\n')
+
+
+def x_item_fx(alpha, selected=False):
+    """the chosen slot of a list breathes slowly while the list stands still (an item's own onIdle; the menu's scroll
+    motion takes over the moment it moves). Only alpha. (Tested 2026-11-29: an item's onMenuEnter does NOT play when a
+    list opens in the fork - the page settles before the first frame - so there is no per-item entrance here.)"""
+    if not selected or not alpha:
+        return ''
+    return ('      <onIdle><set duration="1.6"><animate type="alpha" to=".8" algorithm="easeInOutSine"/></set>'
+            f'<set duration="1.6"><animate type="alpha" to="{alpha}" algorithm="easeInOutSine"/></set></onIdle>\n')
+
+
+# The fork knows these easings only (Tween.cpp); any other name silently runs LINEAR. Older layouts used the "back" and
+# "bounce" names, so they moved at a constant speed - mapped to the nearest supported curve.
+EASE_FIX = {'easeOutBack': 'easeOutQuintic', 'easeInBack': 'easeInCubic', 'easeOutBounce': 'easeOutQuintic',
+            'easeInOutBack': 'easeInOutQuintic', 'easeOutElastic': 'easeOutQuintic'}
+
+
+def fix_easing(xml: str) -> str:
+    for bad, good in EASE_FIX.items():
+        xml = xml.replace(f'algorithm="{bad}"', f'algorithm="{good}"')
+    return xml
 
 
 def x_head(comment, monitor=None, min_show=True):
@@ -1339,9 +1393,437 @@ class Hall(Theme):
         return c
 
 
+# ================================================================ AM-DriveIn and AM-BigType (2026-11-29, Surface lane)
+# James 2026-11-29: "Beauty of themes and graphics. Surprise me with more themes and animations". The two idea mock-ups
+# that had no theme yet (Z:\ArcadeMaster\reports\themes\2026-11-27-ideas\theme-4-drive-in, theme-6-big-type).
+def bulb_ring(w, h, box, n_top, n_side, lit, color, r=7):
+    """marquee bulbs round a box: lit=None draws every bulb unlit (dim glass), 0 / 1 draws the even / odd bulbs lit"""
+    im = blank(w, h)
+    x0, y0, x1, y1 = box
+    pts = [(x0 + (x1 - x0) * i / n_top, y0) for i in range(n_top)] + [(x1, y0 + (y1 - y0) * i / n_side) for i in range(n_side)]
+    pts += [(x1 - (x1 - x0) * i / n_top, y1) for i in range(n_top)] + [(x0, y1 - (y1 - y0) * i / n_side) for i in range(n_side)]
+    glow = blank(w, h)
+    gd, d = ImageDraw.Draw(glow), ImageDraw.Draw(im)
+    for i, (x, y) in enumerate(pts):
+        if lit is None:
+            d.ellipse((x - r, y - r, x + r, y + r), fill=(70, 52, 30, 255), outline=(30, 22, 12, 255))
+        elif i % 2 == lit:
+            gd.ellipse((x - r * 2.6, y - r * 2.6, x + r * 2.6, y + r * 2.6), fill=rgba(color, 150))
+            d.ellipse((x - r, y - r, x + r, y + r), fill=rgba(color, 255))
+            d.ellipse((x - r * .45, y - r * .45, x + r * .45, y + r * .45), fill=(255, 250, 235, 255))
+    if lit is not None:
+        im = Image.alpha_composite(glow.filter(ImageFilter.GaussianBlur(r * 1.2)), im)
+    return im
+
+
+def x_chaser(src_a, src_b, x, y, w, h, layer, period=.32):
+    """two bulb pictures (even / odd bulbs lit) swapping: a chasing marquee for the price of two small alpha fades"""
+    out = ''
+    for src, a0, a1 in ((src_a, 1, .12), (src_b, .12, 1)):
+        out += (f'  <image src="{src}" x="{x}" y="{y}" xOrigin="center" yOrigin="center" width="{w}" height="{h}" alpha="{a0}" layer="{layer}">\n'
+                f'    <onIdle><set duration="{period}"><animate type="alpha" to="{a1}" algorithm="easeInOutSine"/></set>'
+                f'<set duration="{period}"><animate type="alpha" to="{a0}" algorithm="easeInOutSine"/></set></onIdle>\n'
+                f'    <onMenuScroll><set duration=".05"><animate type="alpha" to="1"/></set></onMenuScroll>\n  </image>\n')
+    return out
+
+
+class DriveIn(Theme):
+    name, p = 'DriveIn', 'dri'
+    label = 'Drive-In'
+    ENTRANCE = 'flicker'     # main menu: characters flicker on like a projector lamp warming up
+    about = ("a drive-in at night: the game's video on a big outdoor screen lit by its own art, the list a row of tickets "
+             "with the chosen game in a marquee sign of chasing bulbs, an intermission card with the controls")
+    idea = 'a night at the drive-in: the movie screen, the marquee sign at the gate, the tickets in the window'
+    keys = 'UP / DOWN: previous / next ticket (the row is sideways, the menu is vertical)   LEFT / RIGHT: playlists'
+    accent, accent2, bg_dark = (255, 178, 40), (70, 200, 255), (6, 8, 14)
+    VX, VY, VW, VH = 960, 400, 1040, 585            # the screen (video)
+    FX, FY, FW, FH = 380, 67, 1160, 780             # the screen's frame + posts picture
+    TY = 905                                        # the ticket row
+    SLOTS = {0: (0, 300, 104, 1), 1: (345, 220, 78, .85), 2: (590, 190, 68, .6), 3: (810, 170, 60, .35), 4: (1010, 150, 54, 0)}
+
+    def art(self, img):
+        save_jpg(plain_bg((14, 18, 30), (3, 4, 8)), img / 'dri_bg.jpg')
+        save_png(vgrad(W, 150, (0, 0, 0, 200), (0, 0, 0, 0)), img / 'dri_sky.png')
+        save_png(vgrad(W, 420, (0, 0, 0, 0), (0, 0, 0, 235)), img / 'dri_ground.png')
+        save_png(radial_fast(1500, 900, (255, 244, 226), alpha=70, power=1.3), img / 'dri_halo.png')
+        # the screen: a dark steel slab round the picture, a thin cyan edge, two posts down to the ground, NOW SHOWING
+        fw, fh = self.FW, self.FH
+        hx, hy = self.VX - self.VW // 2 - self.FX, self.VY - self.VH // 2 - self.FY     # hole, local
+        scr = blank(fw, fh)
+        d = ImageDraw.Draw(scr)
+        for px in (190, fw - 220):
+            post = vgrad(30, fh - 650, (34, 36, 44, 255), (10, 10, 14, 255))
+            ImageDraw.Draw(post).line((4, 0, 4, fh - 650), fill=(90, 94, 110, 255), width=2)
+            scr.alpha_composite(post, (px, 650))
+        d.rounded_rectangle((hx - 40, 0, hx + self.VW + 40, hy + self.VH + 40), radius=12, fill=(16, 17, 23, 248))
+        scr = clip_to(vgrad(fw, fh, (255, 255, 255, 26), (0, 0, 0, 0)), scr)
+        scr = Image.alpha_composite(scr, glow_line_layer(fw, fh, rrect_fn((hx - 3, hy - 3, hx + self.VW + 3, hy + self.VH + 3), 6), self.accent2, 2, 6, core=None))
+        ImageDraw.Draw(scr).text((hx + 4, hy - 21), 'NOW SHOWING', font=font(24, bold=True), fill=rgba(self.accent), anchor='lm')
+        scr = punch(scr, (hx, hy, hx + self.VW, hy + self.VH), r=4)
+        save_png(scr, img / 'dri_screen.png')
+        # the ticket row: every ticket but the chosen one baked into ONE picture (the logos move between fixed tickets)
+        row = blank(W, 190)
+        for j in (-3, -2, -1, 1, 2, 3):
+            dx, w, h, a = self.SLOTS[abs(j)]
+            cx, cy = W // 2 + dx * (1 if j > 0 else -1), 95
+            tw, th = w + 30, h + 40
+            t = blank(W, 190)
+            td = ImageDraw.Draw(t)
+            box = (cx - tw / 2, cy - th / 2, cx + tw / 2, cy + th / 2)
+            td.rounded_rectangle(box, radius=10, fill=(18, 16, 20, int(210 * max(a, .45))), outline=rgba(self.accent, int(150 * a)), width=2)
+            for sx in (box[0], box[2]):                 # the punched notches of a ticket
+                td.ellipse((sx - 9, cy - 9, sx + 9, cy + 9), fill=(0, 0, 0, 0))
+            for yy in range(int(box[1]) + 8, int(box[3]) - 6, 9):     # perforation
+                td.line((box[0] + 20, yy, box[0] + 20, yy + 4), fill=rgba(self.accent, int(90 * a)), width=2)
+            row = Image.alpha_composite(row, t)
+        save_png(row, img / 'dri_tickets.png')
+        # the marquee sign round the chosen game: a lit panel, a gold edge, a ring of bulbs (unlit here; two lit sets chase)
+        sw, sh = 420, 190
+        sign = blank(sw, sh)
+        ImageDraw.Draw(sign).rounded_rectangle((6, 6, sw - 7, sh - 7), radius=18, fill=(40, 10, 14, 235))
+        sign = clip_to(vgrad(sw, sh, (255, 210, 150, 40), (0, 0, 0, 0)), sign)
+        sign = Image.alpha_composite(sign, glow_line_layer(sw, sh, rrect_fn((8, 8, sw - 9, sh - 9), 16), self.accent, 3, 6))
+        bbox = (24, 24, sw - 25, sh - 25)
+        sign = Image.alpha_composite(sign, bulb_ring(sw, sh, bbox, 14, 6, None, self.accent))
+        save_png(sign, img / 'dri_sign.png')
+        save_png(bulb_ring(sw, sh, bbox, 14, 6, 0, (255, 214, 120)), img / 'dri_bulbs_a.png')
+        save_png(bulb_ring(sw, sh, bbox, 14, 6, 1, (255, 214, 120)), img / 'dri_bulbs_b.png')
+        save_png(radial_fast(700, 300, self.accent, alpha=130), img / 'dri_signglow.png')
+        # main menu: the same sign, wide, round the chosen collection
+        mw, mh = 760, 190
+        ms = blank(mw, mh)
+        ms = Image.alpha_composite(ms, glow_line_layer(mw, mh, rrect_fn((8, 8, mw - 9, mh - 9), 16), self.accent, 3, 6))
+        mbox = (24, 24, mw - 25, mh - 25)
+        save_png(Image.alpha_composite(ms, bulb_ring(mw, mh, mbox, 24, 6, None, self.accent)), img / 'dri_msign.png')
+        save_png(bulb_ring(mw, mh, mbox, 24, 6, 0, (255, 214, 120)), img / 'dri_mbulbs_a.png')
+        save_png(bulb_ring(mw, mh, mbox, 24, 6, 1, (255, 214, 120)), img / 'dri_mbulbs_b.png')
+        # side panels: the story board (right)
+        sb = blank(350, 600)
+        ImageDraw.Draw(sb).rounded_rectangle((0, 0, 349, 599), radius=14, fill=(6, 8, 14, 175), outline=rgba(self.accent2, 110), width=2)
+        save_png(sb, img / 'dri_story.png')
+        lb = blank(330, 70)
+        ImageDraw.Draw(lb).rounded_rectangle((0, 0, 329, 69), radius=35, fill=(30, 14, 4, 230), outline=rgba(self.accent, 255), width=3)
+        ImageDraw.Draw(lb).text((165, 35), 'INTERMISSION', font=font(30, bold=True), fill=rgba(self.accent), anchor='mm')
+        save_png(lb, img / 'dri_intermission.png')
+        self.art_common(img)
+
+    def menu(self):
+        items = []
+        for j in range(-4, 5):
+            dx, w, mh, a = self.SLOTS[abs(j)]
+            sg = -1 if j < 0 else 1
+            sel = ' selected="true"' if j == 0 else ''
+            fx = x_item_fx(a, j == 0)
+            body = f'>\n{fx}    </item>' if fx else '/>'
+            items.append(f'    <item{sel} xOffset="{dx * sg}" width="{w}" maxHeight="{mh}" alpha="{a}" layer="{14 - abs(j)}"{body}')
+        return ('  <menu type="custom" imageType="logo" scrollTime=".18" scrollAcceleration=".04" minScrollTime=".06" orientation="vertical">\n'
+                f'    <itemDefaults x="{W // 2}" y="{self.TY}" xOrigin="center" yOrigin="center" width="200" maxHeight="70" alpha="0" layer="10" fontColor="ffe8b0" fontSize="30" loadFontSize="30"/>\n'
+                + '\n'.join(items) + '\n  </menu>\n')
+
+    def game_xml(self):
+        VX, VY, VW, VH = self.VX, self.VY, self.VW, self.VH
+        cycle = ('<set duration=".5"><animate type="alpha" to="{a}" algorithm="easeOutCubic"/>{m}</set>'
+                 '<set duration="6"><animate type="nop"/></set>'
+                 '<set duration=".5"><animate type="alpha" to="0" algorithm="easeInCubic"/>{m2}</set>')
+
+        def intermission(tag, src_xml, a, wait, move='', move2=''):
+            """the intermission: after the video has played a while, a dark glass and the controls card slide over the
+            screen for 6 s, then the film comes back; repeats every 12 s while the game stays chosen"""
+            c = cycle.format(a=a, m=move, m2=move2)
+            return (src_xml +
+                    f'    {HIDE_ON_SCROLL}\n'
+                    f'    <onMenuIdle><set duration="{wait}"><animate type="nop"/></set>{c}</onMenuIdle>\n'
+                    f'    <onIdle><set duration="6"><animate type="nop"/></set>{c}</onIdle>\n'
+                    f'    {HIDE_ON_GAME}\n    {HIDE_ON_EXIT}\n  </{tag}>\n')
+        sy = self.VY + 40
+        return (x_head('  AM-DriveIn - GAME LIST (c) The Real Z Studios - all art drawn by tools/New-ArcadeThemes.py\n'
+                       '  A drive-in at night: the game\'s video on a big outdoor screen, lit by the game\'s own art behind it; the list\n'
+                       '  is a row of tickets with the chosen game in a marquee sign of chasing bulbs; every 12 s an INTERMISSION card\n'
+                       '  shows the controls on the screen. KEYS: the row is sideways but the menu is vertical (UP / DOWN = previous /\n'
+                       '  next ticket), LEFT / RIGHT = playlists. Fast: the tickets are one baked picture, the bulbs two small pictures\n'
+                       '  swapping alpha, the video has one fixed size.')
+                + x_sounds()
+                + x_image('images/dri_bg.jpg', 0, 0, W, H, 0, origin=False)
+                + x_backdrop(.62, 1)
+                + x_image('images/dri_sky.png', 0, 0, W, 150, 2, origin=False)
+                + x_image('images/dri_ground.png', 0, 660, W, 420, 2, origin=False)
+                + (f'  <image src="images/dri_halo.png" x="{VX}" y="{VY}" xOrigin="center" yOrigin="center" width="1500" height="900" alpha=".8" layer="3">\n'
+                   '    <onIdle><set duration="3.5"><animate type="alpha" to=".55" algorithm="easeInOutSine"/></set>'
+                   '<set duration="3.5"><animate type="alpha" to=".85" algorithm="easeInOutSine"/></set></onIdle>\n'
+                   '    <onMenuScroll><set duration=".05"><animate type="alpha" to=".35"/></set></onMenuScroll>\n  </image>\n')
+                + x_image('images/dri_screen.png', self.FX, self.FY, self.FW, self.FH, 4, origin=False)
+                + x_video(VX, VY, VW, VH, 5)
+                # the intermission over the screen
+                + intermission('image', f'  <image src="images/black.png" x="{VX}" y="{VY}" xOrigin="center" yOrigin="center" width="{VW}" height="{VH}" alpha="0" layer="6">\n', '.84', '7')
+                + intermission('image', f'  <image src="images/dri_intermission.png" x="{VX}" y="{VY - 190}" xOrigin="center" yOrigin="center" width="330" height="70" alpha="0" layer="7">\n',
+                               1, '7.1', f'<animate type="y" from="{VY - 230}" to="{VY - 190}" algorithm="easeOutQuintic"/>')
+                + intermission('reloadableImage', f'  <reloadableImage type="am_controls" x="{VX}" y="{sy}" xOrigin="center" yOrigin="center" width="1000" height="273" alpha="0" layer="7">\n',
+                               1, '7.2', f'<animate type="y" from="{sy + 50}" to="{sy}" algorithm="easeOutQuintic"/>')
+                + x_hint(VX, VY - VH // 2 + 70, 900, 85, 17)
+                # left: the playlist, the logo, what the game is
+                + x_playlist(230, 46, 400, 39, 11, 230, 88, 22, crumb=(1300, 40, 24))
+                + ('  <reloadableImage type="logo" x="155" y="270" xOrigin="center" yOrigin="center" width="320" maxHeight="150" alpha="0" layer="9">\n'
+                   '    <onMenuScroll><set duration=".05"><animate type="alpha" to="0"/><animate type="x" to="155"/></set></onMenuScroll>\n'
+                   '    <onMenuIdle><set duration=".5" delay=".15"><animate type="alpha" to="1" algorithm="easeOutCubic"/><animate type="x" to="195" algorithm="easeOutQuintic"/></set></onMenuIdle>\n'
+                   f'    {HIDE_ON_EXIT}\n  </reloadableImage>\n')
+                + x_text('year', 195, 420, 76, 'ffb228', 9)
+                + x_text('manufacturer', 195, 490, 28, '46c8ff', 9)
+                + x_text('genre', 195, 532, 24, 'c9ced8', 9)
+                + ('  <reloadableText type="numberPlayers" menuScrollReload="true" singlePostfix=" PLAYER" pluralPostfix=" PLAYERS" x="195" y="572" xOrigin="center" yOrigin="center" '
+                   'fontSize="24" loadFontSize="24" fontColor="c9ced8" alpha="0" layer="9">\n'
+                   f'    <onMenuIdle><set duration=".2"><animate type="alpha" to="1"/></set></onMenuIdle>\n    {HIDE_ON_SCROLL}\n    {HIDE_ON_EXIT}\n  </reloadableText>\n')
+                # right: the story board
+                + x_image('images/dri_story.png', 1730, 400, 350, 600, 5)
+                + x_story(1572, 120, 316, 560, 23, 9, delay='.9', speed=14)
+                # the ticket row and the marquee sign
+                + (f'  <image src="images/dri_signglow.png" x="{W // 2}" y="{self.TY}" xOrigin="center" yOrigin="center" width="700" height="300" alpha=".55" layer="3">\n'
+                   '    <onMenuScroll><set duration=".05"><animate type="alpha" to="1"/></set></onMenuScroll>\n'
+                   '    <onMenuIdle><set duration=".6"><animate type="alpha" to=".55" algorithm="easeOutCubic"/></set></onMenuIdle>\n  </image>\n')
+                + (f'  <image src="images/dri_tickets.png" x="0" y="{self.TY - 95}" width="{W}" height="190" alpha="1" layer="4">\n'
+                   f'    <onEnter><set duration=".5"><animate type="alpha" from="0" to="1"/><animate type="y" from="{self.TY - 55}" to="{self.TY - 95}" algorithm="easeOutQuintic"/></set></onEnter>\n  </image>\n')
+                + x_image('images/dri_sign.png', W // 2, self.TY, 420, 190, 8)
+                + x_chaser('images/dri_bulbs_a.png', 'images/dri_bulbs_b.png', W // 2, self.TY, 420, 190, 9)
+                + self.menu()
+                + x_text('title', W // 2, 1030, 34, 'ffffff', 12)
+                + x_attract(label='NOW SHOWING  -  PRESS ANY BUTTON TO PLAY')
+                + x_launch()
+                + '</layout>\n')
+
+    def main_extras(self):
+        """main menu: the chosen collection sits in a wide marquee sign with chasing bulbs"""
+        P = '../../../'
+        return (x_image(f'{P}images/dri_msign.png', 960, 912, 760, 190, 11, alpha='.95')
+                + x_chaser(f'{P}images/dri_mbulbs_a.png', f'{P}images/dri_mbulbs_b.png', 960, 912, 760, 190, 13))
+
+    def preview(self, s):
+        c = s.base(self, backdrop_alpha=.62)
+        s.paste(c, self.img('dri_sky.png'), 0, 0, W, 150, origin=False)
+        s.paste(c, self.img('dri_ground.png'), 0, 660, W, 420, origin=False)
+        s.paste(c, self.img('dri_halo.png'), self.VX, self.VY, 1500, 900, alpha=.8)
+        s.fit(c, s.video, self.VX, self.VY, self.VW, self.VH)
+        s.paste(c, self.img('dri_screen.png'), self.FX, self.FY, self.FW, self.FH, origin=False)
+        s.paste(c, s.hint, self.VX, self.VY - self.VH // 2 + 70, 900, 85)
+        s.playlist(c, 230, 46, 400, 39)
+        s.text(c, s.index, 230, 88, 22, (154, 163, 178))
+        s.fit(c, s.logo(0), 195, 270, 320, 150)
+        s.text(c, s.year, 195, 420, 76, (255, 178, 40))
+        s.text(c, s.maker, 195, 490, 28, (70, 200, 255))
+        s.paste(c, self.img('dri_story.png'), 1730, 400, 350, 600)
+        s.story_box(c, 1572, 120, 316, 560, 23)
+        s.paste(c, self.img('dri_signglow.png'), W // 2, self.TY, 700, 300, alpha=.55)
+        s.paste(c, self.img('dri_tickets.png'), 0, self.TY - 95, W, 190, origin=False)
+        s.paste(c, self.img('dri_sign.png'), W // 2, self.TY, 420, 190)
+        s.paste(c, self.img('dri_bulbs_a.png'), W // 2, self.TY, 420, 190)
+        for j in range(-3, 4):
+            dx, w, mh, a = self.SLOTS[abs(j)]
+            s.fit(c, s.logo(j), W // 2 + dx * (-1 if j < 0 else 1), self.TY, w, mh, alpha=a)
+        s.text(c, s.title, W // 2, 1030, 34, (255, 255, 255))
+        return c
+
+
+class BigType(Theme):
+    name, p = 'BigType', 'bt'
+    label = 'Big Type'
+    ENTRANCE = 'glide'       # main menu: characters glide up a short way and settle
+    about = ("huge bold type over the game's own art: the list is giant words that glide, the chosen title towers over a "
+             "faint poster-size copy of itself, with the logo, year, maker, players and the controls card around it")
+    idea = 'a film poster set in type: the name is the picture'
+    accent, accent2, bg_dark = (46, 200, 255), (255, 178, 40), (4, 5, 9)
+    LX, LY = 100, 430                     # list: left edge, chosen row
+    FONT_B = 'fonts/DejaVuSans-Bold.ttf'
+    ROWS = {0: (0, 92, 1, 'ffffff'), 1: (118, 58, .62, 'd4dcec'), 2: (196, 42, .34, 'c4cde0'), 3: (258, 33, .15, 'b8c2d8'), 4: (306, 28, 0, 'b8c2d8')}
+
+    def art(self, img):
+        save_jpg(plain_bg((12, 14, 22), (2, 2, 5)), img / 'bt_bg.jpg')
+        g = Image.linear_gradient('L').rotate(90, expand=True).resize((1250, H))       # dark on the left -> clear
+        sh = Image.new('RGBA', (1250, H), (0, 0, 0, 0))
+        sh.putalpha(ImageChops.invert(g).point(lambda v: int(v * .86)))
+        save_png(sh, img / 'bt_shade.png')
+        save_png(vgrad(W, 300, (0, 0, 0, 0), (0, 0, 0, 200)), img / 'bt_floor.png')
+        save_png(glow_line_layer(320, 24, lambda d, s, f, w: d.line((10 * s, 12 * s, 310 * s, 12 * s), fill=f, width=w), self.accent, 6, 5, core=(220, 250, 255)), img / 'bt_bar.png')
+        sb = blank(520, 300)
+        ImageDraw.Draw(sb).rounded_rectangle((0, 0, 519, 299), radius=16, fill=(4, 6, 12, 160), outline=rgba(self.accent, 90), width=2)
+        save_png(sb, img / 'bt_story.png')
+        cb = blank(900, 260)
+        ImageDraw.Draw(cb).rounded_rectangle((0, 0, 899, 259), radius=20, fill=(0, 0, 0, 120))
+        save_png(cb, img / 'bt_card.png')
+        self.art_common(img)
+
+    def menu(self):
+        items = []
+        for j in range(-4, 5):
+            dy, size, a, col = self.ROWS[abs(j)]
+            sg = -1 if j < 0 else 1
+            sel = ' selected="true"' if j == 0 else ''
+            mw = 1180 if j == 0 else 1050
+            fx = x_item_fx(a, j == 0)
+            body = f'>\n{fx}    </item>' if fx else '/>'
+            items.append(f'    <item{sel} yOffset="{dy * sg}" fontSize="{size}" fontColor="{col}" maxWidth="{mw}" alpha="{a}"{body}')
+        return ('  <!-- imageType "am_text" has no pictures on purpose: textFallback draws each game\'s title as text, in the bold face -->\n'
+                '  <menu type="custom" imageType="am_text" textFallback="true" scrollTime=".2" scrollAcceleration=".04" minScrollTime=".06" orientation="vertical">\n'
+                f'    <itemDefaults x="{self.LX}" y="{self.LY}" xOrigin="left" yOrigin="center" width="1180" maxWidth="1050" alpha="0" layer="10" '
+                f'font="{self.FONT_B}" fontColor="d4dcec" fontSize="58" loadFontSize="92"/>\n'
+                + '\n'.join(items) + '\n  </menu>\n')
+
+    def btext(self, kind, x, y, size, color, layer, origin='right', delay='.1', rise=24, extra=''):
+        """bold reloadable text that rises into place when the list stops. No from= values: an element without onIdle
+        replays its onMenuIdle while idle, so the start state is the attribute and onMenuScroll puts it back there"""
+        return (f'  <reloadableText type="{kind}" menuScrollReload="true" font="{self.FONT_B}" textFormat="uppercase"{extra} x="{x}" y="{y + rise}" xOrigin="{origin}" yOrigin="center" '
+                f'fontSize="{size}" loadFontSize="{size}" fontColor="{color}" alpha="0" layer="{layer}">\n'
+                f'    <onMenuIdle><set duration=".45" delay="{delay}"><animate type="alpha" to="1" algorithm="easeOutCubic"/>'
+                f'<animate type="y" to="{y}" algorithm="easeOutQuintic"/></set></onMenuIdle>\n'
+                f'    <onMenuScroll><set duration=".05"><animate type="alpha" to="0"/><animate type="y" to="{y + rise}"/></set></onMenuScroll>\n'
+                f'    {HIDE_ON_EXIT}\n  </reloadableText>\n')
+
+    def game_xml(self):
+        LX, LY = self.LX, self.LY
+        return (x_head('  AM-BigType - GAME LIST (c) The Real Z Studios - art: tools/New-ArcadeThemes.py; bold face: DejaVu Sans Bold\n'
+                       '  (free licence, fonts/LICENSE_DEJAVU). Huge type over the game\'s own art: the list is the games\' names in big\n'
+                       '  bold words that glide, the chosen one towers over a faint poster-size copy of itself; logo, year, maker,\n'
+                       '  players and the controls card around it. UP / DOWN = games, LEFT / RIGHT = playlists.')
+                + x_sounds()
+                + x_image('images/bt_bg.jpg', 0, 0, W, H, 0, origin=False)
+                + x_backdrop(.85, 1)
+                + x_image('images/bt_shade.png', 0, 0, 1250, H, 2, origin=False)
+                + x_image('images/bt_floor.png', 0, 780, W, 300, 2, origin=False)
+                # the poster-size ghost of the chosen name, drifting slowly
+                + (f'  <reloadableText type="title" menuScrollReload="true" font="{self.FONT_B}" textFormat="uppercase" x="{LX + 60}" y="{LY + 20}" xOrigin="left" yOrigin="center" '
+                   'fontSize="300" loadFontSize="300" fontColor="ffffff" alpha="0" layer="3">\n'
+                   f'    <onMenuScroll><set duration=".05"><animate type="alpha" to="0"/><animate type="x" to="{LX + 60}"/></set></onMenuScroll>\n'
+                   f'    <onIdle><set duration=".8" delay=".1"><animate type="alpha" to=".11" algorithm="easeOutCubic"/><animate type="x" to="{LX - 40}" algorithm="easeOutQuintic"/></set>\n'
+                   f'<set duration="16"><animate type="x" to="{LX - 200}" algorithm="easeInOutSine"/></set><set duration="16"><animate type="x" to="{LX - 40}" algorithm="easeInOutSine"/></set></onIdle>\n'
+                   f'    {HIDE_ON_GAME}\n    {HIDE_ON_EXIT}\n  </reloadableText>\n')
+                + self.menu()
+                # the underline that slides in under the chosen name
+                + (f'  <image src="images/bt_bar.png" x="{LX + 40}" y="{LY + 72}" xOrigin="center" yOrigin="center" width="320" height="24" alpha="0" layer="9">\n'
+                   f'    <onMenuScroll><set duration=".05"><animate type="alpha" to="0"/><animate type="x" to="{LX + 40}"/></set></onMenuScroll>\n'
+                   f'    <onIdle><set duration=".45" delay=".05"><animate type="alpha" to="1" algorithm="easeOutCubic"/><animate type="x" to="{LX + 160}" algorithm="easeOutQuintic"/></set>\n'
+                   f'<set duration="1.4"><animate type="alpha" to=".55" algorithm="easeInOutSine"/></set><set duration="1.4"><animate type="alpha" to="1" algorithm="easeInOutSine"/></set></onIdle>\n'
+                   f'    {HIDE_ON_EXIT}\n  </image>\n')
+                + self.btext('manufacturer', LX, 772, 30, '2ec8ff', 9, origin='left', delay='.2', rise=16)
+                # top right: where you are in the list, big
+                + x_playlist(1650, 158, 420, 41, 11, 1866, 84, 64, icolor='ffffff', iorigin='right', crumb=(LX, 40, 22))
+                # right column: story, logo, year, players, genre
+                + x_image('images/bt_story.png', 1610, 372, 520, 300, 5)
+                + x_story(1370, 236, 480, 272, 23, 9, delay='.8', speed=13)
+                + ('  <reloadableImage type="logo" x="1700" y="640" xOrigin="center" yOrigin="center" width="520" maxHeight="190" alpha="0" layer="9">\n'
+                   '    <onMenuScroll><set duration=".05"><animate type="alpha" to="0"/><animate type="x" to="1700"/></set></onMenuScroll>\n'
+                   '    <onMenuIdle><set duration=".55" delay=".12"><animate type="alpha" to="1" algorithm="easeOutCubic"/><animate type="x" to="1610" algorithm="easeOutQuintic"/></set></onMenuIdle>\n'
+                   f'    {HIDE_ON_EXIT}\n  </reloadableImage>\n')
+                + self.btext('year', 1866, 812, 118, 'ffb228', 9, delay='.25', rise=40)
+                + self.btext('numberPlayers', 1866, 896, 30, '2ec8ff', 9, delay='.32', extra=' singlePostfix=" PLAYER" pluralPostfix=" PLAYERS"')
+                + self.btext('genre', 1866, 940, 24, 'c9ced8', 9, delay='.38')
+                # bottom left: the controls card on a soft dark plate, flies up into place
+                + ('  <image src="images/bt_card.png" x="510" y="934" xOrigin="center" yOrigin="center" width="900" height="260" alpha="0" layer="10">\n'
+                   f'    {HIDE_ON_SCROLL}\n    <onMenuIdle><set duration=".4" delay=".5"><animate type="alpha" to="1"/></set></onMenuIdle>\n    {HIDE_ON_GAME}\n    {HIDE_ON_EXIT}\n  </image>\n')
+                + ('  <reloadableImage type="am_controls" x="510" y="984" xOrigin="center" yOrigin="center" width="860" height="235" alpha="0" layer="12">\n'
+                   '    <onMenuScroll><set duration=".06"><animate type="alpha" to="0"/><animate type="y" to="984"/></set></onMenuScroll>\n'
+                   '    <onMenuIdle><set duration=".5" delay=".55"><animate type="alpha" to="1" algorithm="easeOutCubic"/><animate type="y" to="934" algorithm="easeOutQuintic"/></set></onMenuIdle>\n'
+                   f'    {HIDE_ON_GAME}\n    {HIDE_ON_EXIT}\n  </reloadableImage>\n')
+                + x_hint(1500, 1030, 700, 66, 17)
+                + x_attract()
+                + x_launch()
+                + '</layout>\n')
+
+    def main_extras(self):
+        """main menu: the chosen collection's name, poster-size and faint, behind the show"""
+        return (f'  <reloadableText type="title" font="{self.FONT_B}" textFormat="uppercase" x="160" y="590" xOrigin="left" yOrigin="center" fontSize="250" loadFontSize="250" fontColor="ffffff" alpha="0" layer="2">\n'
+                '    <onMenuScroll><set duration=".06"><animate type="alpha" to="0"/><animate type="x" to="160"/></set></onMenuScroll>\n'
+                '    <onMenuIdle><set duration=".7"><animate type="alpha" to=".09" algorithm="easeOutCubic"/><animate type="x" to="60" algorithm="easeOutQuintic"/></set></onMenuIdle>\n'
+                '  </reloadableText>\n')
+
+    def preview(self, s):
+        c = s.base(self, backdrop_alpha=.85)
+        s.paste(c, self.img('bt_shade.png'), 0, 0, 1250, H, origin=False)
+        s.paste(c, self.img('bt_floor.png'), 0, 780, W, 300, origin=False)
+        bf = str(self.root / self.folder / self.FONT_B)
+        lay = blank(W, H)
+        ImageDraw.Draw(lay).text((self.LX - 40, self.LY + 20), s.title.upper(), font=ImageFont.truetype(bf, 300), fill=(255, 255, 255, 28), anchor='lm')
+        c.alpha_composite(lay)
+        for j in range(-3, 4):
+            dy, size, a, col = self.ROWS[abs(j)]
+            lay = blank(W, H)
+            ImageDraw.Draw(lay).text((self.LX, self.LY + dy * (-1 if j < 0 else 1)), s.name_of(j), font=ImageFont.truetype(bf, size),
+                                     fill=tuple(int(col[i:i + 2], 16) for i in (0, 2, 4)) + (int(255 * a),), anchor='lm')
+            c.alpha_composite(lay)
+        s.paste(c, self.img('bt_bar.png'), self.LX + 160, self.LY + 72, 320, 24)
+        s.text(c, s.maker.upper(), self.LX, 772, 30, (46, 200, 255), anchor='lm')
+        s.playlist(c, 1650, 158, 420, 41)
+        s.text(c, s.index, 1866, 84, 64, (255, 255, 255), anchor='rm')
+        s.paste(c, self.img('bt_story.png'), 1610, 372, 520, 300)
+        s.story_box(c, 1370, 236, 480, 272, 23)
+        s.fit(c, s.logo(0), 1610, 640, 520, 190)
+        s.text(c, s.year, 1866, 812, 118, (255, 178, 40), anchor='rm')
+        s.paste(c, self.img('bt_card.png'), 510, 934, 900, 260)
+        s.paste(c, s.controls, 510, 934, 860, 235)
+        return c
+
+
+def breathe_menu(xml: str) -> str:
+    """give a game list's chosen slot its slow breathing (x_item_fx), where its items do not animate yet (one-line
+    <item .../> slots)"""
+    m = re.search(r'(<menu [^>]*>)(.*?)(</menu>)', xml, re.S)
+    if not m or 'onIdle' in m.group(2):
+        return xml
+    lines = m.group(2).split('\n')
+    slots = [i for i, ln in enumerate(lines) if ln.strip().startswith('<item') and ln.rstrip().endswith('/>')]
+    sel = next((i for i in slots if 'selected="true"' in lines[i]), None)
+    if sel is None:
+        return xml
+    for n, i in enumerate(slots):
+        a = re.search(r'\balpha="([\d.]+)"', lines[i])
+        if not a or float(a.group(1)) <= 0:
+            continue
+        k = n - slots.index(sel)
+        if k:
+            continue
+        ind = lines[i][:len(lines[i]) - len(lines[i].lstrip())]
+        lines[i] = lines[i].rstrip()[:-2].rstrip() + '>\n' + x_item_fx(a.group(1), k == 0) + ind + '</item>'
+    return xml[:m.start(2)] + '\n'.join(lines) + xml[m.end(2):]
+
+
+AM_NEW = [DriveIn(), BigType()]
+FONT_SRC = REPO / 'tools' / 'fonts'                  # DejaVu Sans Bold + its licence, for AM-BigType's bold face
+
+
+def build_extras(theme, out: Path):
+    """the Surface lane's additions to every built theme: the attract cinema bars on themes that do not draw them yet,
+    the supported easing names, the new main-menu entrances, AM-BigType's bold face"""
+    lay = out / 'layout.xml'
+    xml = lay.read_text(encoding='utf-8')
+    if 'onAttractEnter' not in xml:
+        xml = xml.replace('</layout>', x_attract() + '</layout>')
+    lay.write_text(fix_easing(breathe_menu(xml)), encoding='utf-8', newline='\n')
+    mm = out / 'collections' / 'Main' / 'layout' / 'layout.xml'
+    m = mm.read_text(encoding='utf-8')
+    style = getattr(theme, 'ENTRANCE', '')
+    if style in ('flicker', 'glide'):
+        a = 'x="2200" y="775"'
+        m = m.replace(a, 'x="1480" y="775"')
+        enter_in = re.compile(r'<animate type="x" from="2200" to="1480" algorithm="[A-Za-z]+"/><animate type="alpha" from="0" to="1" algorithm="easeOutCubic"/>')
+        enter_out = re.compile(r'<animate type="x" to="2200" algorithm="[A-Za-z]+"/><animate type="alpha" to="0" algorithm="easeInCubic"/>')
+        if style == 'flicker':      # a projector lamp warming up: on, dip, on, dip, full
+            m = enter_in.sub('<animate type="alpha" from="0" to="1" algorithm="easeOutQuintic"/>', m)
+            m = m.replace('<set duration=".6"><animate type="alpha" from="0" to="1" algorithm="easeOutQuintic"/></set>',
+                          '<set duration=".12"><animate type="alpha" from="0" to=".8"/></set><set duration=".08"><animate type="alpha" to=".2"/></set>'
+                          '<set duration=".1"><animate type="alpha" to=".9"/></set><set duration=".06"><animate type="alpha" to=".45"/></set>'
+                          '<set duration=".24"><animate type="alpha" to="1" algorithm="easeOutCubic"/></set>')
+            m = enter_out.sub('<animate type="alpha" to="0" algorithm="easeInCubic"/>', m)
+        else:                       # glide: up a short way, settle
+            m = enter_in.sub('<animate type="y" from="875" to="775" algorithm="easeOutQuintic"/><animate type="alpha" from="0" to="1" algorithm="easeOutCubic"/>', m)
+            m = enter_out.sub('<animate type="y" to="735" algorithm="easeInCubic"/><animate type="alpha" to="0" algorithm="easeInCubic"/>', m)
+    mm.write_text(fix_easing(m), encoding='utf-8', newline='\n')
+    if isinstance(theme, BigType):
+        (out / 'fonts').mkdir(exist_ok=True)
+        for f in ('DejaVuSans-Bold.ttf', 'LICENSE_DEJAVU'):
+            shutil.copy2(FONT_SRC / f, out / 'fonts' / f)
+    for x in out.rglob('*.xml'):
+        ET.parse(x)
+
+
 # Box Art (Poster) and Neon Lite are retired (James 2026-11-27: "I don't like" them); Showcase and Arcade Hall take
 # their place. Their classes stay above so an old install can still be rebuilt on purpose (--only Poster,Neon).
-THEMES = [Wall(), Marquee(), Wheel(), Showcase(), Hall()]
+THEMES = [Wall(), Marquee(), Wheel(), Showcase(), Hall()] + AM_NEW
 RETIRED = {'Poster': Poster(), 'Neon': Neon()}
 
 
@@ -1507,6 +1989,9 @@ def main_variant(xml: str, theme) -> str:
       spin - spin in on the spot, spin out
     and add its own layers (Showcase's light beams, Arcade Hall's sparks) via main_extras()."""
     style = getattr(theme, 'ENTRANCE', '')
+    # the shared menu may already carry the supported easing names (fix_easing): match it either way
+    xml = (xml.replace('to="1480" algorithm="easeOutQuintic"', 'to="1480" algorithm="easeOutBack"')
+           .replace('to="2200" algorithm="easeInCubic"', 'to="2200" algorithm="easeInBack"'))
     if style in ('drop', 'rise'):
         start = '-420' if style == 'drop' else '1560'
         easing = 'easeOutBounce' if style == 'drop' else 'easeOutBack'
@@ -1572,6 +2057,7 @@ def build(theme: Theme, root: Path):
     mm = out / 'collections' / 'Main' / 'layout' / 'layout.xml'
     mm.write_text(main_variant(mm.read_text(encoding='utf-8'), theme), encoding='utf-8', newline='\n')
     ET.parse(mm)
+    build_extras(theme, out)                         # attract bars, easings, new entrances, bold face
     for f in ('touch_hit.png', 'black.png'):
         if (SRC / 'images' / f).exists():
             shutil.copy2(SRC / 'images' / f, img / f)
