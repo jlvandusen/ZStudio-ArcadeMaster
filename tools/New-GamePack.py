@@ -36,6 +36,9 @@ import sys
 
 SKIP = re.compile(r"\.am-bak|\.am-backup|^Thumbs\.db$|^desktop\.ini$", re.I)
 HOOK_KEYS = ("preexecutable", "prearguments", "postexecutable", "postarguments")
+# "<list>/<art type>" left out: a folder on a failing drive whose reads hang on bad blocks (the 2P's
+# Sega System 16/cover on D:, 2026-11-30) - the list keeps reading it where it is, the pack gets it fetched anew
+SKIP_ART = set()
 
 
 def say(*a):
@@ -74,7 +77,7 @@ def kind_of(name, exe):
         return "pc-arcade"
     if re.search(r"mame|naomi|atomiswave|model [123]|neo ?geo|capcom play|cps|arcade|triforce|chihiro|lindbergh|"
                  r"system 1[68]|x board|y board|cave|toaplan|seibu|kaneko|daphne|nesica|examu|taito|namco|konami|"
-                 r"aae|american laser", n):
+                 r"aae|american laser|video system|technos|irem|data east|jaleco|psikyo", n):
         return "arcade"
     return "system"
 
@@ -168,6 +171,9 @@ def make_pack(retrofe, name, packs, apply, with_emulator, done_emus):
     media = os.path.join(col, "medium_artwork")
     if os.path.isdir(media):
         for t in sorted(os.listdir(media)):
+            if (name + "/" + t).lower() in SKIP_ART:
+                say("  %s: left out (--skip-art)" % t)
+                continue
             if not SKIP.search(t) and os.path.isdir(os.path.join(media, t)):
                 plan.tree(os.path.join(media, t), os.path.join(dest, "media", t))
     for sub in ("system_artwork", "launchers", "playlists"):
@@ -247,8 +253,11 @@ def main():
     g.add_argument("--list", action="append", help="a list name (collections\\<name>); more than one allowed")
     g.add_argument("--all", action="store_true", help="every list with a roms folder")
     ap.add_argument("--no-emulator", action="store_true")
+    ap.add_argument("--skip-art", action="append", default=[], metavar="LIST/TYPE",
+                    help='an art folder to leave out, e.g. "Sega System 16/cover" (more than one allowed)')
     ap.add_argument("--apply", action="store_true")
     a = ap.parse_args()
+    SKIP_ART.update(s.replace("\\", "/").lower() for s in a.skip_art)
     cols = os.path.join(a.retrofe, "collections")
     names = a.list or sorted(d for d in os.listdir(cols) if os.path.isdir(os.path.join(cols, d, "roms")) and not d.startswith("_"))
     say("%s %d pack(s) into %s" % ("making" if a.apply else "dry run:", len(names), a.packs))

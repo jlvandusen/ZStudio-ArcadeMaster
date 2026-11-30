@@ -29,6 +29,7 @@ import argparse
 import datetime
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -135,7 +136,20 @@ def import_pack(pack, retrofe, repoint, apply, log):
     if os.path.isdir(os.path.join(pack, "launchers")):
         res["launchers"] = point(os.path.join(col, "launchers"), os.path.join(pack, "launchers"), apply, changes)
     if os.path.isdir(os.path.join(pack, "roms")):
-        res["roms"] = point(os.path.join(col, "roms"), os.path.join(pack, "roms"), apply, changes)
+        # a list that names its games folder (list.path - the 2P's Kaneko, Sega System 16 ... read
+        # F:\ArcadeMaster\library\roms\<x>, a link to G:): that link is the one pointed at the pack
+        lp = None
+        if have:
+            for line in open(os.path.join(col, "settings.conf"), encoding="utf-8-sig", errors="replace"):
+                m = re.match(r"\s*list\.path\s*=\s*(.+?)\s*$", line)
+                if m and not line.lstrip().startswith("#"):
+                    lp = m.group(1) if os.path.isabs(m.group(1)) else os.path.join(retrofe, m.group(1))
+        if lp and is_link(lp):
+            res["roms (list.path " + lp + ")"] = point(lp, os.path.join(pack, "roms"), apply, changes)
+        elif lp:
+            res["roms"] = "NOT re-pointed: list.path %s is a real folder" % lp
+        else:
+            res["roms"] = point(os.path.join(col, "roms"), os.path.join(pack, "roms"), apply, changes)
     if os.path.isdir(os.path.join(pack, "system_artwork")):
         res["system_artwork"] = point(os.path.join(col, "system_artwork"), os.path.join(pack, "system_artwork"), apply, changes)
     media = os.path.join(pack, "media")
