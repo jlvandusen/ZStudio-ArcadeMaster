@@ -4,7 +4,9 @@
   (github.com/nefarius) at their latest release, silently, with no admin prompt after this one:
     ViGEmBus  - the virtual Xbox pads (always kept installed)
     DsHidMini - PS3 pads (always kept installed; 3.28+ needs the .NET 10 Desktop Runtime, installed with it)
-    HidHide   - kept current when it is installed
+    HidHide   - hides a plain USB pad from games so they see only AmPads' Xbox pad (always kept installed); the task
+                also keeps AmPads, AmPanel and PowerShell on HidHide's allowed list and cloaking on. Which pads are
+                hidden is AmPanel's job (src\panel\PadKeeper.cs: the pads in pad-profiles.json, on whatever port)
   The task runs as SYSTEM at every start-up and every Sunday 04:30, and any signed-in user may start it
   (schtasks /run /tn "ArcadeMaster Driver Updates"). Each download must be signed by Nefarius Software Solutions
   (Microsoft Corporation for .NET) or it is not installed. Nothing is installed while a game is running.
@@ -13,6 +15,9 @@
   are silent (/qn), but a driver install always needs admin rights; a SYSTEM task is the one way past the prompt.
   The update code is stored inside the task itself, not read from the clone, so nobody can change what SYSTEM runs
   by editing a file in the user's folders.
+  Part of the installer's one admin prompt (Install-SystemTasks.ps1 item "drivers"), so a new cabinet - and an old one
+  at its next "Set up this PC" - gets the drivers without anyone asking (James 2026-11-30: "when installing the
+  frontend suite shouldn't it have installed it"). Registering starts the task once at once; -RunNow also waits for it.
 .EXAMPLE
   Start-Process powershell -Verb RunAs -ArgumentList '-NoProfile -ExecutionPolicy Bypass -File "<your clone>\tools\Install-DriverUpdates.ps1" -ManifestDir "<manifest>" -RunNow'
   Give -File a full path: an elevated PowerShell ignores -WorkingDirectory and starts in C:\Windows\System32.
@@ -43,7 +48,7 @@ $apps = @(Get-ItemProperty $keys -ErrorAction SilentlyContinue)
 $want = @(
     @{ Name = 'ViGEmBus';  Repo = 'nefarius/ViGEmBus';  Match = 'ViGEm Bus';  Asset = '\.exe$'; Always = $true },
     @{ Name = 'DsHidMini'; Repo = 'nefarius/DsHidMini'; Match = 'DsHidMini';  Asset = '\.msi$'; Always = $true },
-    @{ Name = 'HidHide';   Repo = 'nefarius/HidHide';   Match = 'HidHide';    Asset = 'x64.*\.exe$|\.exe$'; Always = $false }
+    @{ Name = 'HidHide';   Repo = 'nefarius/HidHide';   Match = 'HidHide';    Asset = 'x64.*\.exe$|\.exe$'; Always = $true }
 )
 foreach ($c in $want) {
     $have = $apps | Where-Object { "$($_.DisplayName)" -match $c.Match } | Select-Object -First 1
@@ -73,8 +78,18 @@ foreach ($c in $want) {
     Write-Log "$($c.Name) $old -> $new$(if ($have) { '' } else { ' installed' }): exit $($p.ExitCode)$note"
     Remove-Item $f -Force -ErrorAction SilentlyContinue
 }
+# HidHide: the programs that still see hidden pads (AmPads reads them; AmPanel and PowerShell count them), cloaking on
+$cli = Join-Path $env:ProgramFiles 'Nefarius Software Solutions\HidHide\x64\HidHideCLI.exe'
+if (Test-Path $cli) {
+    $reg = (& $cli --app-list 2>&1 | Out-String)
+    foreach ($a in @((Join-Path '__AMROOT__' 'AmPads.exe'), (Join-Path '__AMROOT__' 'AmPanel.exe'), (Join-Path $env:windir 'System32\WindowsPowerShell\v1.0\powershell.exe'))) {
+        if ((Test-Path $a) -and $reg.IndexOf("`"$a`"", [StringComparison]::OrdinalIgnoreCase) -lt 0) { & $cli --app-reg "$a" | Out-Null; Write-Log "HidHide: $a may see hidden pads" }
+    }
+    & $cli --cloak-on | Out-Null
+}
 '@
-$cmd = $body.Replace('__LOG__', $log.Replace("'", "''"))
+$amRoot = Split-Path $ManifestDir
+$cmd = $body.Replace('__LOG__', $log.Replace("'", "''")).Replace('__AMROOT__', $amRoot.Replace("'", "''"))
 $enc = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($cmd))
 $def = $svc.NewTask(0)
 $def.RegistrationInfo.Description = 'Keeps the Nefarius pad drivers (ViGEmBus, DsHidMini, HidHide) at their latest signed release (ArcadeMaster).'
@@ -87,8 +102,8 @@ $act = $def.Actions.Create(0); $act.Path = 'powershell.exe'; $act.Arguments = "-
 # SDDL: SYSTEM and Administrators full; Authenticated Users read + run (Update-Cabinet, not elevated, may start it)
 [void]$folder.RegisterTaskDefinition($name, $def, 6, 'SYSTEM', $null, 5, 'D:(A;;FA;;;SY)(A;;FA;;;BA)(A;;GRGX;;;AU)')
 Write-Host "task '$name' registered (SYSTEM: at start-up and Sundays 04:30; any signed-in user may start it)"
+& schtasks.exe /run /tn $name | Out-Null   # the drivers now, not at the next start-up
 if ($RunNow) {
-    & schtasks.exe /run /tn $name | Out-Null
     $t0 = Get-Date
     do { Start-Sleep 3; $st = (Get-ScheduledTask -TaskName $name).State } while ($st -eq 'Running' -and ((Get-Date) - $t0).TotalMinutes -lt 20)
     if (Test-Path $log) { Get-Content $log -Tail 5 }

@@ -6,6 +6,8 @@
   copy of ArcadeMaster, and records what it did in <manifest>\system-tasks.json.
     gpureset  Install-GpuReset.ps1  "ArcadeMaster GPU Reset": the frontend watchdog resets a stuck graphics driver
     usbheal   Install-UsbHeal.ps1   "ArcadeMaster USB Heal": failed USB devices removed + hardware scanned (touch, lights)
+    drivers   Install-DriverUpdates.ps1 "ArcadeMaster Driver Updates": the Nefarius pad drivers (ViGEmBus, DsHidMini,
+              HidHide) installed now and kept at their latest signed release
   A new system-level item: write its Install-*.ps1 (SYSTEM task, the command stored in the task, any signed-in user may
   start it), add a line to $items, raise its version when its task changes. Install.ps1, "Set up this PC" and the
   health check (Repair-ArcadeHealth: "System helpers") then bring it to every PC - an update lands the new item, the
@@ -20,6 +22,8 @@ $ErrorActionPreference = 'Stop'
 $items = @(
   @{ id = 'gpureset'; task = 'ArcadeMaster GPU Reset'; script = 'Install-GpuReset.ps1'; version = 1 }
   @{ id = 'usbheal'; task = 'ArcadeMaster USB Heal'; script = 'Install-UsbHeal.ps1'; version = 1 }
+  # version 2: HidHide always installed and its allowed list kept (a task from before counts as 1, so it is replaced)
+  @{ id = 'drivers'; task = 'ArcadeMaster Driver Updates'; script = 'Install-DriverUpdates.ps1'; version = 2 }
 )
 $state = Join-Path $ManifestDir 'system-tasks.json'
 $done = @{}; if (Test-Path $state) { try { (Get-Content $state -Raw | ConvertFrom-Json).PSObject.Properties | ForEach-Object { $done[$_.Name] = [int]$_.Value } } catch { } }
