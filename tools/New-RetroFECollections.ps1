@@ -163,6 +163,49 @@ foreach ($g in $m.games) {
   }
 }
 
+# --- genre and device menus (James 2026-11-29: games in every menu they belong to - "a bowling game goes under
+# Rollerball + Arcade + Sports"; a device menu only on a cabinet that has the device). Views over the game's own list
+# and item, like the categories above, over EVERY system (an NES platformer is in Platform). Genres come from the
+# catalog's genre text (MAME, LaunchBox, TeknoParrot: "Shoot-'Em-Up", "Sports/Soccer", "Vs. Fighter" ...), matched by
+# words; the device from the game's controls (MAME's trackball / dial / paddle, TeknoParrot's bowling and golf).
+$genreViews = [ordered]@{
+  'Fighting'     = '(?i)fight|versus|\bvs\b'
+  "Beat 'em Up"  = '(?i)beat.?.?em|brawler|hack.?.?n.?.?slash'
+  'Shooters'     = '(?i)shoot|shmup|shooter'
+  'Sports'       = '(?i)sport|soccer|football|baseball|basketball|golf|bowling|tennis|hockey|boxing|wrestl|volley|bask|skat|ski\b|skiing|surf|fishing'
+  'Puzzle'       = '(?i)puzzle|tetris|match.?3|block'
+  'Platform'     = '(?i)platform'
+  'Maze'         = '(?i)\bmaze'
+  'Pinball'      = '(?i)pinball'
+  'Quiz & Board' = '(?i)quiz|trivia|board ?game|mahjong|card|casino|chess'
+  'Adventure'    = '(?i)adventure|rpg|role.?playing'
+}
+$minGenre = 10                                   # a genre with fewer games is not worth a menu
+$capNow = if (Test-Path $Cabinet) { (Get-Content $Cabinet -Raw | ConvertFrom-Json).capabilities } else { $null }
+$deviceViews = [ordered]@{}
+if ($capNow -and $capNow.trackball) { $deviceViews['Trackball'] = { param($g) $g.controls.trackball -or $g.controls.spinner -or "$($g.ctrltype)$($g.controls.ctrltype)" -match '(?i)trackball|spinner|dial|paddle' } }
+$views = @{}                                     # view -> sourceCollection -> [items]
+foreach ($g in $m.games) {
+  if ($g.hidden -or "$($g.id)" -match '^SETTINGS\b') { continue }
+  if ($g.fit -and $g.fit.level -eq 'unsupported' -and -not $IncludeUnsupported) { continue }
+  $want = @()
+  $gt = "$($g.genre)"
+  if ($gt) { foreach ($k in $genreViews.Keys) { if ($gt -match $genreViews[$k]) { $want += "genre:$k" } } }
+  foreach ($k in $deviceViews.Keys) { if (& $deviceViews[$k] $g) { $want += "device:$k" } }
+  if (-not $want) { continue }
+  # the list and item the game plays from: a variant's own list, else its frontend source (TeknoParrot-only installs
+  # and Windows-only games stay out of these views)
+  $pick = $null
+  foreach ($v in Get-VariantOrder $g) { if ($v.Value.retrofeCollection -and $v.Value.profile) { $pick = @($v.Value.retrofeCollection, $v.Value.profile); break } }
+  if (-not $pick) { $s0 = @($g.sources | Where-Object { $_.frontend -eq 'retrofe' -and $_.collection -and $_.item })[0]; if ($s0) { $pick = @($s0.collection, $s0.item) } }
+  if (-not $pick -or $pick[0] -match '\.am-bak|^zzzShutdown$|^SETTINGS\b' -or -not (Test-Path -LiteralPath (Join-Path $cols "$($pick[0])\settings.conf"))) { continue }
+  foreach ($vw in $want) {
+    if (-not $views.ContainsKey($vw)) { $views[$vw] = @{} }
+    if (-not $views[$vw].ContainsKey($pick[0])) { $views[$vw][$pick[0]] = New-Object System.Collections.Generic.List[string] }
+    if (-not $views[$vw][$pick[0]].Contains($pick[1])) { $views[$vw][$pick[0]].Add($pick[1]) }
+  }
+}
+
 # --- borrowed art: RetroFE finds art by the item's own name (medium_artwork\fanart\scudau.png). A clone whose art the
 # catalog borrowed from its family (Build-Manifest: scudau -> scud) gets a hard link under its own name - same file, no
 # extra space (a copy when linking fails). Only missing files are added, never replaced; every one is listed in
@@ -385,6 +428,36 @@ foreach ($cat in $Order) {
   }
   $menu.Add($name)
   Write-Host ("{0,-9} {1,3} entries from {2}" -f $name, $n, (($subs[$cat].Keys | Sort-Object) -join ', '))
+}
+# genre views inside one main-menu entry (Genres), device views (Trackball) on the main menu itself
+function Write-View([string]$name, $bySrc) {
+  $ranked = @($bySrc.Keys | Sort-Object { - (Get-LogoCount $_) })
+  $taken = New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::OrdinalIgnoreCase)
+  $dir = New-Collection $name "# merged view: $name (items come from the .sub files)`r`nlist.menuSort = yes`r`n"
+  $n = 0
+  foreach ($src in $ranked) {
+    $keep = @($bySrc[$src] | Where-Object { $taken.Add($_) }); if (-not $keep) { continue }
+    Set-Content -LiteralPath (Join-Path $dir "$src.sub") ($keep | Sort-Object) -Encoding ascii; $n += $keep.Count
+  }
+  $n
+}
+$genreMenu = New-Object System.Collections.Generic.List[string]
+foreach ($k in $genreViews.Keys) {
+  $vw = "genre:$k"; if (-not $views.ContainsKey($vw)) { continue }
+  $total = 0; foreach ($s in $views[$vw].Keys) { $total += $views[$vw][$s].Count }
+  if ($total -lt $minGenre) { continue }
+  $n = Write-View $k $views[$vw]
+  $genreMenu.Add($k); Write-Host ("genre    {0,-14} {1,5} games" -f $k, $n)
+}
+if ($genreMenu.Count) {
+  $gdir = New-Collection 'Genres' "# ArcadeMaster genre menu (New-RetroFECollections.ps1): its genres are in menu.txt`r`nlist.includeMissingItems = false`r`nlist.menuSort = yes`r`n"
+  Set-Content (Join-Path $gdir 'menu.txt') $genreMenu -Encoding ascii
+  $menu.Add('Genres')
+}
+foreach ($k in $deviceViews.Keys) {
+  $vw = "device:$k"; if (-not $views.ContainsKey($vw)) { continue }
+  $n = Write-View $k $views[$vw]
+  if ($n) { $menu.Add($k); Write-Host ("device   {0,-14} {1,5} games" -f $k, $n) }
 }
 foreach ($e in $ExtraMenu) { if (Test-Path (Join-Path $cols $e)) { $menu.Add($e) } }
 # entries other tools add (Import-RetroBatSystems.py: "Classic Systems"), one per line, kept across rebuilds
