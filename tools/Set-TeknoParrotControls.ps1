@@ -94,7 +94,13 @@ if ($cfg._autoGuns) {
         if ($m -match '^P([1-4])ButtonStart$') { $pl = $Matches[1]; if ($bn -match '(?i)start|credit') { $dn = 'panel'; $what = $auto.start[[int]$pl - 1] } }
         elseif ($m -match '^Coin([1-4])$') { $pl = $Matches[1]; if ($bn -match '(?i)coin|credit') { $dn = 'panel'; $what = $auto.coin[[int]$pl - 1] } }   # GoGoStrike's Setup sits on Coin1
         elseif ($m -match '^P([12])LightGun$') { $pl = $Matches[1]; if ($bn -match '(?i)gun') { $dn = "gun$pl"; $what = 'gun' } }
-        elseif ($m -match '^P([12])Button') { $pl = $Matches[1]; if ($bn -match '(?i)trigger' -and $bn -notmatch '(?i)sub') { $dn = "gun$pl"; $what = $(if ($bn -match '(?i)right') { 'RightButton' } else { 'LeftButton' }) } }   # Drakons: left / right trigger
+        elseif ($m -match '^P([12])Button') {
+          $pl = $Matches[1]
+          if ($bn -match '(?i)trigger' -and $bn -notmatch '(?i)sub') { $dn = "gun$pl"; $what = $(if ($bn -match '(?i)right') { 'RightButton' } else { 'LeftButton' }) }   # Drakons: left / right trigger
+          # reload on the gun's side button (Halo Fireteam Raven had none: "What is reload I have two buttons", 2P
+          # stand-up 2026-11-29); not in a game whose second trigger is already that button
+          elseif ($bn -match '(?i)reload' -and -not ($bs | Where-Object { "$($_.ButtonName)" -match '(?i)right.*trigger|trigger.*right' })) { $dn = "gun$pl"; $what = 'RightButton' }
+        }
         if (-not $dn -or -not $dev.ContainsKey($dn)) { continue }
         $label = Set-Binding $x $jb $dev[$dn] $dn $what; $n++
         Write-Host ("  {0,-22} {1,-26} = {2}" -f $f.BaseName, $jb.ButtonName, $label)
