@@ -165,7 +165,17 @@ if ($Apply) {
 } else { Say '--- content, lights: written with -Apply' }
 # 5b. the system helpers (GPU reset, USB self-heal ...): missing or older ones, with one admin prompt
 if ($Apply) { Step 'system helpers' 'powershell' @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $tools 'Install-SystemTasks.ps1'), '-ManifestDir', $ManifestDir) }
-else { Step 'system helpers' 'powershell' @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $tools 'Install-SystemTasks.ps1'), '-ManifestDir', $ManifestDir, '-Check') }
+else {
+  # step 1 only looks: one plain line, not the JSON -Check gives the health check (its exit 1 just means "some waiting")
+  Say '--- system helpers'
+  $sj = try { & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $tools 'Install-SystemTasks.ps1') -ManifestDir $ManifestDir -Check 2>$null | Out-String | ConvertFrom-Json } catch { $null }
+  if (-not $sj) { Say '    could not check (step 2 tries again)' }
+  elseif (-not @($sj.waiting).Count) { Say '    all in place' }
+  else {
+    $names = @($sj.items | Where-Object { @($sj.waiting) -contains $_.id } | ForEach-Object { $_.task + $(if ($_.installed) { ' (newer version)' } else { '' }) })
+    Say ('    to install in step 2, with one Windows admin prompt: ' + ($names -join ', '))
+  }
+}
 # 6. check
 Step 'check' 'powershell' @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $tools 'Test-ArcadeMaster.ps1'), '-Cabinet')
 Say "=== done. Log: $log"
