@@ -41,6 +41,19 @@ if ($Stop) {
 }
 
 $art = Join-Path $RetroFE "collections\$Collection\medium_artwork"
+# a video made from the game's pictures (New-MadeVideos.py, listed in art-generated.txt) is only there until real play
+# is: it makes way now, and ArcadeDB's video or the recording below takes its place. If neither comes, the next
+# made-videos run makes it again.
+$genFile = Join-Path $ManifestDir 'art-generated.txt'
+if (Test-Path -LiteralPath $genFile) {
+  $gen = @(Get-Content -LiteralPath $genFile -Encoding UTF8)
+  $mine = @('am_video', 'video' | ForEach-Object { "$_`t$Collection`t$Item" })
+  if (@($gen | Where-Object { $mine -contains $_ }).Count) {
+    foreach ($k in 'am_video', 'video') { Get-ChildItem -LiteralPath (Join-Path $art $k) -Filter "$Item.*" -File -ErrorAction SilentlyContinue | Where-Object { $_.BaseName -eq $Item } | Remove-Item -Force -ErrorAction SilentlyContinue }
+    [IO.File]::WriteAllLines($genFile, [string[]]@($gen | Where-Object { $mine -notcontains $_ }), (New-Object Text.UTF8Encoding $false))   # no BOM: Python tools read it too
+    Write-ClipLog "$Collection / $Item had a made video - it makes way for real play"
+  }
+}
 foreach ($k in 'am_video', 'video') {
   if (Get-ChildItem -LiteralPath (Join-Path $art $k) -Filter "$Item.*" -File -ErrorAction SilentlyContinue | Select-Object -First 1) { Write-ClipLog "$Collection / $Item has a video ($k) - not recorded"; return }
 }
