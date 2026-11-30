@@ -744,7 +744,27 @@ if ($did) { Add-Result 'logs' $checks.logs 'FIXED' (($did -join '; ') + $hitchNo
 # disk
 Emit @{ type = 'step'; id = 'disk'; label = $checks.disk; status = 'run' }
 $drv = (Get-Item $RetroFE).PSDrive; $free = [Math]::Round($drv.Free / 1GB, 1)
-if ($free -lt 5) { Add-Result 'disk' $checks.disk 'WARN' "only $free GB free on $($drv.Name):" } else { Add-Result 'disk' $checks.disk 'OK' "$free GB free on $($drv.Name):" }
+# ... and a drive that is failing: Windows logs a bad block (disk 7), a retried or failed read (disk 51 / 153) and file
+# system damage (Ntfs 55 / 98) to the System log. Read only: the drives that had any in the last 7 days, by letter.
+# (2P stand-up, 2026-11-30: the frontend's SSD logged 5 bad blocks in a day and one art folder became unreadable -
+# nobody knew until a sync stopped on it.)
+$diskBad = @()
+try {
+  $dev = @(Get-WinEvent -FilterHashtable @{ LogName = 'System'; ProviderName = 'disk', 'Ntfs'; Id = 7, 51, 153, 55, 98; StartTime = (Get-Date).AddDays(-7) } -ErrorAction Stop)
+  foreach ($g in $dev | Group-Object { if ($_.Message -match 'Harddisk(\d+)') { $Matches[1] } elseif ($_.Message -match '\b([A-Z]):') { $Matches[1] + ':' } else { '?' } }) {
+    $kinds = @($g.Group | ForEach-Object { switch ($_.Id) { 7 { 'bad block' } 51 { 'read retried' } 153 { 'read retried' } default { 'file system damage' } } } | Group-Object | ForEach-Object { "$($_.Name) x$($_.Count)" })
+    $what = $g.Name
+    if ($g.Name -match '^\d+$') {
+      $letters = @(Get-Partition -DiskNumber ([int]$g.Name) -ErrorAction SilentlyContinue | Where-Object { $_.DriveLetter } | ForEach-Object { "$($_.DriveLetter):" })
+      $model = (Get-Disk -Number ([int]$g.Name) -ErrorAction SilentlyContinue).FriendlyName
+      $what = "disk $($g.Name)$(if ($model) { " ($model)" })$(if ($letters) { ' = ' + ($letters -join ' ') })"
+    }
+    $diskBad += "$what - $($kinds -join ', '), last $(($g.Group | Sort-Object TimeCreated | Select-Object -Last 1).TimeCreated.ToString('MM-dd HH:mm'))"
+  }
+} catch { }   # no such event: the common case
+$spaceNote = "$free GB free on $($drv.Name):"
+if ($diskBad) { Add-Result 'disk' $checks.disk 'WARN' ("DRIVE ERRORS in the last 7 days - back it up and replace it soon: " + ($diskBad -join '; ') + "; $spaceNote") }
+elseif ($free -lt 5) { Add-Result 'disk' $checks.disk 'WARN' "only $spaceNote" } else { Add-Result 'disk' $checks.disk 'OK' $spaceNote }
 
 # devices: what AmPanel's hot-plug listener sees (manifest\devices-live.json, written within a second of a plug / pull),
 # the last change and the failed USB devices it healed today. A device still failed after its heals is a cable or port.
