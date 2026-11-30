@@ -324,8 +324,18 @@ def main():
     # 2's stick is player 1's C-stick (camera).
     p2pan = next((pp for pp in panel["players"] if pp.get("position") == "P2"), None)
     keyP2 = {pad: (p2pan or {}).get("keys", {}).get("P2" + btn) for pad, btn in PAD.items()}
-    dol = next((os.path.join(E, d) for d in ("dolphin-emu", "Dolphin") if os.path.exists(os.path.join(E, d, "User", "Config", "GCPadNew.ini"))), None)
-    if dol:
+    dols = [next((os.path.join(E, d) for d in ("dolphin-emu", "Dolphin") if os.path.exists(os.path.join(E, d, "User", "Config", "GCPadNew.ini"))), None)]
+    # Triforce (F-Zero AX, Mario Kart Arcade GP 1 / 2, Virtua Striker 2002): one Dolphin per game, both pads were on
+    # Xbox pads this cabinet does not have - the panel did nothing (2P stand-up audit 2026-11-29)
+    tri = os.path.join(E, "Dolphin Triforce")
+    if os.path.isdir(tri):
+        dols += sorted(os.path.join(tri, d) for d in os.listdir(tri) if os.path.exists(os.path.join(tri, d, "User", "Config", "GCPadNew.ini")))
+    # never on a wheel cabinet: WheelMap owns Dolphin / Triforce there (F-Zero AX and Mario Kart GP on the wheel)
+    try:
+        wheel = bool(json.load(open(os.path.join(a.manifest, "cabinet.json"), encoding="utf-8-sig")).get("capabilities", {}).get("wheel"))
+    except Exception:
+        wheel = False
+    for dol in ([] if wheel else [d for d in dols if d]):
         p = os.path.join(dol, "User", "Config", "GCPadNew.ini")
         m = {"Buttons/A": "b", "Buttons/B": "y", "Buttons/X": "a", "Buttons/Y": "x", "Buttons/Z": "r", "Triggers/L": "l2", "Triggers/R": "r2", "Buttons/Start": "start"}
         # RetroBat's analog-trigger and modifier keys sat on Home / End / Insert / Delete: off
