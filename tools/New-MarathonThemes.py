@@ -651,6 +651,7 @@ class Cinema(Marathon):
              'flares on every scroll and breathes when you stop.\n'
              '- Scene cuts: on a playlist change two shutters close to the middle and open again on the new list; on '
              'launch they close and the logo comes up.\n'
+             '- After 8 s on one game its story scrolls on a dark glass panel at the right.' + chr(10) +
              '- The title block and controls card slide in from the side when you stop; a shine passes over the lit '
              'marquee at the top.')
 
@@ -736,6 +737,7 @@ class Cinema(Marathon):
                 + x_label('manufacturer', TX + 96, 846, 34, 'ffffff', 15, origin='left', font=SANS, maxw=640)
                 + x_label('genre', TX + 4, 884, 24, 'c9c2b8', 15, origin='left', font=SANS, maxw=700)
                 + x_controls_card(1540, 800, 640, 175, 15, delay='.8', slide_from=1640)
+                + am.x_story_glass(1540, 452, 640, 400)
                 # the ticker strip
                 + x_fx('cin_strip.png', 0, SY - 84, W, 170, 11, origin=False)
                 + x_fx('cin_sel.png', 960, SY - 6, 360, 160, 12, alpha=.75, additive=True, inner=(

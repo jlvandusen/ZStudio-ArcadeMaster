@@ -11,6 +11,7 @@ Keys: UP / DOWN: previous / next game (the strip is sideways, the menu is vertic
 - The video fills the screen (one fixed size; only its alpha moves). Until it starts, the game's backdrop drifts behind it (Ken Burns).
 - Ticker strip: the logos slide along the strip; the chosen one sits on a glowing amber underline that flares on every scroll and breathes when you stop.
 - Scene cuts: on a playlist change two shutters close to the middle and open again on the new list; on launch they close and the logo comes up.
+- After 8 s on one game its story scrolls on a dark glass panel at the right.
 - The title block and controls card slide in from the side when you stop; a shine passes over the lit marquee at the top.
 
 ## Made by

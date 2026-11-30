@@ -73,6 +73,18 @@
     <onGameEnter><set duration=".15"><animate type="alpha" to="0"/></set></onGameEnter>
     <onMenuExit><set duration=".1"><animate type="alpha" to="0"/></set></onMenuExit>
   </reloadableImage>
+  <image src="images/black.png" x="1540" y="452" xOrigin="center" yOrigin="center" width="640" height="400" alpha="0" layer="8">
+    <onMenuScroll><set duration=".05"><animate type="alpha" to="0"/></set></onMenuScroll>
+    <onMenuIdle><set duration="8"><animate type="nop"/></set><set duration=".6"><animate type="alpha" to=".84" algorithm="easeOutCubic"/></set></onMenuIdle>
+    <onGameEnter><set duration=".15"><animate type="alpha" to="0"/></set></onGameEnter>
+    <onMenuExit><set duration=".1"><animate type="alpha" to="0"/></set></onMenuExit>
+  </image>
+  <reloadableScrollingText type="am_story" menuScrollReload="true" x="1260" y="282" width="560" height="340" fontSize="28" loadFontSize="28" fontColor="e6e9f0" alignment="left" direction="vertical" scrollingSpeed="16" startPosition="0" startTime="10" endTime="5" alpha="0" layer="9">
+    <onMenuScroll><set duration=".05"><animate type="alpha" to="0"/></set></onMenuScroll>
+    <onMenuIdle><set duration="8.2"><animate type="nop"/></set><set duration=".6"><animate type="alpha" to="1" algorithm="easeOutCubic"/></set></onMenuIdle>
+    <onGameEnter><set duration=".15"><animate type="alpha" to="0"/></set></onGameEnter>
+    <onMenuExit><set duration=".1"><animate type="alpha" to="0"/></set></onMenuExit>
+  </reloadableScrollingText>
   <image src="images/cin_strip.png" x="0" y="894" width="1920" height="170" alpha="1" layer="11"/>
   <image src="images/cin_sel.png" x="960" y="972" xOrigin="center" yOrigin="center" width="360" height="160" alpha="0.75" layer="12" additive="true">
     <onMenuScroll><set duration=".06"><animate type="alpha" to="1"/><animate type="width" to="420"/></set></onMenuScroll>
