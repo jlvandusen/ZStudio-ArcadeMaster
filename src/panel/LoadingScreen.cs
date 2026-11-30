@@ -310,7 +310,7 @@ class LoadingScreen : Form
     {
         const int GWL_STYLE = -16, WS_CAPTION = 0x00C00000, WS_FRAME = 0x00CF0000;   // caption, frame, system menu, min / max
         int st = GetWindowLong(h, GWL_STYLE);
-        if ((st & WS_CAPTION) != WS_CAPTION || !filled.Add(h)) return;
+        if ((st & WS_CAPTION) != WS_CAPTION) return;   // borderless already (a full-screen game)
         int pid; GetWindowThreadProcessId(h, out pid);
         string name = "?"; try { using (var p = Process.GetProcessById(pid)) name = p.ProcessName; } catch { }
         if (Intruders.Contains(name) || name.Equals("TeknoParrotUi", StringComparison.OrdinalIgnoreCase)) return;
@@ -343,10 +343,16 @@ class LoadingScreen : Form
                         // the game must be in front (James 2026-11-26: Star Wars Trilogy ran BEHIND the frontend's black
                         // screens and took no input): while the frontend or nothing else holds the foreground, bring the
                         // game's window up and give it the keyboard - every game, every emulator
+                        // a big window loses its border and fills the screen as soon as it is there, before anything else:
+                        // bringing it forward waits on the game while it loads (Halo: filled only 3.5 min after it opened,
+                        // 2P stand-up 2026-11-29), and the style change itself can wait too, so it runs on its own thread
+                        if (r.R - r.L >= main.Width * 0.6 && r.B - r.T >= main.Height * 0.6 && filled.Add(h))   // once per window
+                        {
+                            IntPtr fh = h; var fm = main;
+                            System.Threading.ThreadPool.QueueUserWorkItem(delegate { try { FillScreen(fh, fm, log); } catch { } });
+                        }
                         BringForward(h, log);
                         if (!seen.ContainsKey(h)) seen[h] = sw.ElapsedMilliseconds;
-                        else if (sw.ElapsedMilliseconds - seen[h] > 3000 && r.R - r.L >= main.Width * 0.6 && r.B - r.T >= main.Height * 0.6)
-                            FillScreen(h, main, log);   // a big window loses its border and fills the screen; the check below then shows it
                         if (seen.ContainsKey(h) && sw.ElapsedMilliseconds - seen[h] > 3000 && r.R - r.L >= main.Width * 0.9 && r.B - r.T >= main.Height * 0.9)
                         {
                             int gpid; GetWindowThreadProcessId(h, out gpid);
