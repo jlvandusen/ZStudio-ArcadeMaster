@@ -117,6 +117,22 @@ def set_xml(text, values):
     return text
 
 
+def set_yaml2(text, values):
+    """two-level YAML ('Player 1/Coin': value): the 'Coin:' line inside the top-level 'Player 1:' block"""
+    lines = text.splitlines(); nl = "\r\n" if "\r\n" in text else "\n"
+    for path, v in values.items():
+        top, key = path.split("/", 1)
+        inside = False
+        for i, l in enumerate(lines):
+            if l and not l[0].isspace():
+                inside = l.rstrip().rstrip(":").strip() == top
+                continue
+            m = re.match(r"^(\s+)%s:\s*(.*)$" % re.escape(key), l)
+            if inside and m:
+                lines[i] = "%s%s: %s" % (m.group(1), key, v)
+    return nl.join(lines) + (nl if text.endswith(("\n", "\r")) else "")
+
+
 def reset_mamecfg(text, ports):
     """drop <port type="X"> ... </port> overrides (MAME's defaults apply again)"""
     for t in ports:
@@ -158,6 +174,8 @@ def main():
                         new = set_cfg(text, e["set"])
                     elif f == "xml":
                         new = set_xml(text, e["set"])
+                    elif f == "yaml2":
+                        new = set_yaml2(text, e["set"])
                     elif f == "mamecfg-reset":
                         new = reset_mamecfg(text, e.get("reset", []))
                     else:

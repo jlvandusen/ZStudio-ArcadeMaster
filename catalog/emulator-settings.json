@@ -39,6 +39,13 @@
       "set": { "input_player2_select": "num6" }
     },
     {
+      "why": "2P stand-up audit 2026-11-29: RPCS3's arcade board (USIO: Dead Storm Pirates, Razing Storm) had Coin on the pad's L2, which nothing is bound to, and Test on Select - the panel's coin key (5). Coin goes to Select (the panel's coin), Test to L3 (not on the panel), so coin no longer opens the test menu.",
+      "emulators": ["rpcs3"],
+      "files": ["config/usio.yml"],
+      "format": "yaml2",
+      "set": { "Player 1/Coin": "Select", "Player 1/Test": "L3", "Player 2/Coin": "Select", "Player 2/Test": "L3" }
+    },
+    {
       "why": "2P stand-up audit 2026-11-29: MAME 0.220 (Street Fighter III, AM_DL_cps3) had player 1's buttons on Y / U / H, keys the panel never sends. Dropping the overrides gives MAME's defaults: LCtrl, LAlt, Space, LShift, Z, X - the panel.",
       "emulators": ["MAME 0.220", "MAME 0.218"],
       "files": ["cfg/default.cfg"],
