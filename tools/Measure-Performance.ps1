@@ -97,6 +97,26 @@ function Get-Rfe { Get-Process retrofe -ErrorAction SilentlyContinue | Where-Obj
 function Focus-Rfe { $p = Get-Rfe; if (-not $p) { throw 'the frontend is not running' }; [void][AmPerfInput]::Focus([AmPerfInput]::MainWindow($p.Id)) }
 function Tap([string]$k, [int]$holdMs = 60) { [AmPerfInput]::Key($VK[$k], $false); Start-Sleep -Milliseconds $holdMs; [AmPerfInput]::Key($VK[$k], $true) }
 function Send-Link([string]$cmd) { $u = New-Object Net.Sockets.UdpClient; try { $b = [Text.Encoding]::UTF8.GetBytes($cmd); [void]$u.Send($b, $b.Length, '127.0.0.1', 47802) } finally { $u.Close() } }
+# a menu action: through the link port ("press <controls.conf action>", fork e396759+, needs linkEvents = yes) when the
+# frontend has it - no keyboard focus needed - else the key. RetroFE drops a command while the menu is still moving, so
+# it is sent again until log.txt shows "[Link] press <action>". The lines read meanwhile are kept for the frame numbers.
+$KeyOf = @{ letterDown = 'Z'; letterUp = 'X'; nextPlaylist = 'Right'; prevPlaylist = 'Left'; favPlaylist = 'V'; select = 'Return'; back = 'Back'; up = 'Up'; down = 'Down' }
+$script:pressOk = $null; $script:kept = New-Object Collections.Generic.List[string]
+function Invoke-Action([string]$action) {
+  if ($script:pressOk -ne $false) {
+    for ($i = 0; $i -lt 8; $i++) {
+      Send-Link "press`t$action"
+      $until = (Get-Date).AddMilliseconds(250)
+      while ((Get-Date) -lt $until) {
+        foreach ($l in Read-NewLog) { $script:kept.Add($l); if ($l -match "\[Link\] press $([regex]::Escape($action))") { $script:pressOk = $true; return } }
+        Start-Sleep -Milliseconds 25
+      }
+    }
+    if ($null -eq $script:pressOk) { $script:pressOk = $false; Say 'this build has no link "press" command: keys are sent instead' }
+  }
+  Focus-Rfe; Tap $KeyOf[$action]
+}
+function Read-Kept { $a = @($script:kept) + @(Read-NewLog); $script:kept.Clear(); $a }
 
 # --- the disk the frontend lives on: % idle over a stretch of time (two samples of the same counter)
 $diskInst = $null
@@ -219,7 +239,7 @@ try {
       $res.lists += [ordered]@{ list = $ls; open = $i; kind = $(if ($i -eq 1 -and -not $NoBoot) { 'cold' } else { 'warm' }); ms = $ms; parts = $(if ($l -match ' ms = (.*)$') { $Matches[1] } else { 'no [Perf] open line (perfLog off, or the list did not open)' }); diskIdle = $idle }
       Say ("open {0} #{1}: {2} ms (disk idle {3}%)" -f $ls, $i, $ms, $idle)
       Start-Sleep -Seconds 3
-      if ($i -lt $Opens) { Tap 'Back'; Start-Sleep -Seconds 3 }
+      if ($i -lt $Opens) { Invoke-Action 'back'; Start-Sleep -Seconds 3 }
     }
   }
 
@@ -233,11 +253,11 @@ try {
   Start-Sleep -Milliseconds 1500
   $res.scroll = Get-Frames (Read-NewLog); $res.scroll.diskIdle = Stop-Disk
   Say ("scroll: p99 {0} ms, max {1} ms, windows with a frame over 25 ms: {2} (disk idle {3}%)" -f $res.scroll.p99, $res.scroll.max, $res.scroll.over25, $res.scroll.diskIdle)
-  foreach ($act in @(@{ name = 'letterJump'; keys = @('Z', 'Z', 'Z', 'Z', 'Z', 'Z', 'X', 'X', 'X', 'X') }, @{ name = 'filter'; keys = @('Right', 'Right', 'Right', 'Left', 'Left', 'Left') }, @{ name = 'favourites'; keys = @('V', 'V', 'V', 'V') })) {
-    Focus-Rfe; Start-Sleep -Seconds 2; [void](Read-NewLog); Start-Disk
-    foreach ($k in $act.keys) { Tap $k; Start-Sleep -Milliseconds 1500 }
+  foreach ($act in @(@{ name = 'letterJump'; keys = @('letterDown', 'letterDown', 'letterDown', 'letterDown', 'letterDown', 'letterDown', 'letterUp', 'letterUp', 'letterUp', 'letterUp') }, @{ name = 'filter'; keys = @('nextPlaylist', 'nextPlaylist', 'nextPlaylist', 'prevPlaylist', 'prevPlaylist', 'prevPlaylist') }, @{ name = 'favourites'; keys = @('favPlaylist', 'favPlaylist', 'favPlaylist', 'favPlaylist') })) {
+    Focus-Rfe; Start-Sleep -Seconds 2; [void](Read-NewLog); $script:kept.Clear(); Start-Disk
+    foreach ($k in $act.keys) { Invoke-Action $k; Start-Sleep -Milliseconds 1500 }
     Start-Sleep -Milliseconds 1200
-    $f = Get-Frames (Read-NewLog); $f.diskIdle = Stop-Disk; $f.presses = $act.keys.Count; $res[$act.name] = $f
+    $f = Get-Frames (Read-Kept); $f.diskIdle = Stop-Disk; $f.presses = $act.keys.Count; $f.via = $(if ($script:pressOk) { 'link press' } else { 'keys' }); $res[$act.name] = $f
     Say ("{0}: slowest frame {1} ms over {2} presses, p99 {3} ms (disk idle {4}%)" -f $act.name, $f.max, $f.presses, $f.p99, $f.diskIdle)
   }
 
@@ -265,7 +285,7 @@ try {
     for ($i = 0; $i -lt 4; $i++) { Send-Link "goto`t$Game"; Start-Sleep -Milliseconds 400 }
     Start-Sleep -Seconds 2
     $before = @(Get-Process | Select-Object -ExpandProperty Id)
-    Focus-Rfe; [void](Read-NewLog); Tap 'Return'
+    Focus-Rfe; [void](Read-NewLog); Invoke-Action 'select'
     $emu = $null; $until = (Get-Date).AddSeconds(40)
     while (-not $emu -and (Get-Date) -lt $until) { Start-Sleep -Milliseconds 250; $emu = Get-Process | Where-Object { $_.Id -notin $before -and $_.ProcessName -match '^mame' } | Select-Object -First 1 }
     if (-not $emu) { Say "back from game: $Game did not start (no mame process in 40 s) - skipped"; $res.backFromGame = [ordered]@{ error = 'game did not start' } }
