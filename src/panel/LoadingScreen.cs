@@ -299,6 +299,26 @@ class LoadingScreen : Form
                 }
     }
 
+    // ---- a game in a window fills the screen (James 2026-11-29, Halo Fireteam Raven: "it needs to be full screen and
+    // take over window it fought with start bar"). Some games must run windowed (Halo sat a long time on its loading step
+    // in TeknoParrot's full-screen mode), so a big game window with a title bar loses its border and covers the whole
+    // main screen, above the taskbar. A small window (a 640x480 game) and a borderless one are left as they are.
+    [DllImport("user32.dll")] static extern int GetWindowLong(IntPtr h, int i);
+    [DllImport("user32.dll")] static extern int SetWindowLong(IntPtr h, int i, int v);
+    static readonly HashSet<IntPtr> filled = new HashSet<IntPtr>();
+    static void FillScreen(IntPtr h, Rectangle main, Action<string> log)
+    {
+        const int GWL_STYLE = -16, WS_CAPTION = 0x00C00000, WS_FRAME = 0x00CF0000;   // caption, frame, system menu, min / max
+        int st = GetWindowLong(h, GWL_STYLE);
+        if ((st & WS_CAPTION) != WS_CAPTION || !filled.Add(h)) return;
+        int pid; GetWindowThreadProcessId(h, out pid);
+        string name = "?"; try { using (var p = Process.GetProcessById(pid)) name = p.ProcessName; } catch { }
+        if (Intruders.Contains(name) || name.Equals("TeknoParrotUi", StringComparison.OrdinalIgnoreCase)) return;
+        SetWindowLong(h, GWL_STYLE, st & ~WS_FRAME);
+        SetWindowPos(h, new IntPtr(-1) /* TOPMOST */, main.X, main.Y, main.Width, main.Height, 0x4000 | 0x0020 | 0x0040 /* ASYNC FRAMECHANGED SHOWWINDOW */);
+        log("game window " + name + " was a window - border taken off, full screen above the taskbar");
+    }
+
     public static void KeepGameOnMainScreen(HashSet<IntPtr> baseline, Func<bool> stillPlaying, Action<string> log)
     {
         stillRunning = stillPlaying;
@@ -325,7 +345,9 @@ class LoadingScreen : Form
                         // game's window up and give it the keyboard - every game, every emulator
                         BringForward(h, log);
                         if (!seen.ContainsKey(h)) seen[h] = sw.ElapsedMilliseconds;
-                        else if (sw.ElapsedMilliseconds - seen[h] > 3000 && r.R - r.L >= main.Width * 0.9 && r.B - r.T >= main.Height * 0.9)
+                        else if (sw.ElapsedMilliseconds - seen[h] > 3000 && r.R - r.L >= main.Width * 0.6 && r.B - r.T >= main.Height * 0.6)
+                            FillScreen(h, main, log);   // a big window loses its border and fills the screen; the check below then shows it
+                        if (seen.ContainsKey(h) && sw.ElapsedMilliseconds - seen[h] > 3000 && r.R - r.L >= main.Width * 0.9 && r.B - r.T >= main.Height * 0.9)
                         {
                             int gpid; GetWindowThreadProcessId(h, out gpid);
                             if (shownPids.Add(gpid)) ShowGame(h, log);   // once per game, whatever windows it makes
