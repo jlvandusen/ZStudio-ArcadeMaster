@@ -37,7 +37,11 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 if (-not $Share) { $Share = @('\\ds-mce\downloads\ArcadeMaster\link', 'Z:\ArcadeMaster\link') | Where-Object { Test-Path (Split-Path $_) } | Select-Object -First 1 }
-if (-not $Share) { Write-Host 'cabinet link: the NAS share is not reachable - not started'; return }
+# No NAS (a release install on someone else's PC, or our NAS is down): run SOLO on a local folder. This helper also takes
+# an idle main menu into the game list (attract mode) and relays the frontend's events, so quitting here left a
+# cabinet idle on the main menu for good. Solo, there is simply no other cabinet to follow.
+$solo = $false
+if (-not $Share) { $Share = Join-Path $ManifestDir 'link-solo'; $solo = $true; Write-Host "cabinet link: the NAS share is not reachable - running solo ($Share): attract mode works, no other cabinet to follow" }
 New-Item -ItemType Directory -Force $Share | Out-Null
 $created = $false; $mutex = New-Object Threading.Mutex($true, "ArcadeMasterAmLink-$HostName", [ref]$created)
 if (-not $created) { Write-Host 'cabinet link: already running'; return }
