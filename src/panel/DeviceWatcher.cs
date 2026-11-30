@@ -234,6 +234,13 @@ class DeviceWatcher : NativeWindow
             .Distinct().OrderBy(s => s).ToList();
     }
 
+    static Dictionary<string, int> Counts(List<string> phys)
+    {
+        var d = new Dictionary<string, int>();
+        foreach (var p in phys) { var m = Regex.Match(p, @"^(.*) x(\d+)$"); string k = m.Success ? m.Groups[1].Value : p; int n = m.Success ? int.Parse(m.Groups[2].Value) : 1; int o; d.TryGetValue(k, out o); d[k] = o + n; }
+        return d;
+    }
+
     // ---------------------------------------------------------------- settle: compare, heal, name, refresh
     DateTime lastHeal = DateTime.MinValue, healHour = DateTime.Now;
     readonly Dictionary<string, int> healTries = new Dictionary<string, int>();
@@ -252,8 +259,16 @@ class DeviceWatcher : NativeWindow
                 var added = now.Values.Where(d => !was.ContainsKey(d.Id)).ToList();
                 var removed = was.Values.Where(d => !now.ContainsKey(d.Id)).ToList();
                 var physBefore = Physical(was.Values); var physNow = Physical(now.Values);
-                var addedP = before == null ? new List<string>() : physNow.Where(p => !physBefore.Contains(p)).ToList();
-                var removedP = before == null ? new List<string>() : physBefore.Where(p => !physNow.Contains(p)).ToList();
+                // by device and count: pulling one of two UltraStiks reads "removed: UltraStik ... (1 left)"
+                var cb = Counts(physBefore); var cn = Counts(physNow);
+                var addedP = new List<string>(); var removedP = new List<string>();
+                if (before != null)
+                    foreach (var k in cb.Keys.Union(cn.Keys))
+                    {
+                        int a, b; cb.TryGetValue(k, out a); cn.TryGetValue(k, out b);
+                        if (b > a) addedP.Add(k + (a > 0 ? " (" + b + " now)" : b > 1 ? " x" + b : ""));
+                        else if (a > b) removedP.Add(k + (b > 0 ? " (" + b + " left)" : a > 1 ? " x" + a : ""));
+                    }
                 string heal = Heal(now.Values.Where(Failed).ToList(), removed);
                 bool matters = force || added.Any(Matters) || removed.Any(Matters);
                 var words = new List<string>();
