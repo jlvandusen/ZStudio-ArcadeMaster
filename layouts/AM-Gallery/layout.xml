@@ -120,7 +120,7 @@
     <onMenuScroll><set duration=".06"><animate type="alpha" to="1"/></set></onMenuScroll>
     <onIdle><set duration="1.8"><animate type="alpha" to="0.45" algorithm="easeInOutSine"/></set><set duration="1.8"><animate type="alpha" to="0.8" algorithm="easeInOutSine"/></set></onIdle>
   </image>
-  <menu type="custom" imageType="cover" useTextureCache="true" scrollTime=".2" scrollAcceleration=".04" minScrollTime=".06" orientation="vertical">
+  <menu type="custom" imageType="cover" scrollTime=".2" scrollAcceleration=".04" minScrollTime=".06" orientation="vertical">
     <itemDefaults x="960" y="940" xOrigin="center" yOrigin="bottom" width="150" maxHeight="190" alpha="0" layer="10" reflection="bottom" reflectionDistance="6" reflectionScale=".42" reflectionAlpha=".3" fontColor="f0e4cc" fontSize="24" loadFontSize="24" font="fonts/Rajdhani-Bold.ttf"/>
     <item xOffset="-1000" width="92" maxHeight="120" alpha="0" layer="9"/>
     <item xOffset="-860" width="100" maxHeight="130" alpha="0.12" layer="10"/>

@@ -91,7 +91,7 @@
     <onMenuIdle><set duration=".4"><animate type="alpha" to=".75" algorithm="easeOutCubic"/><animate type="width" to="360" algorithm="easeOutQuintic"/></set></onMenuIdle>
     <onIdle><set duration="1.6"><animate type="alpha" to="0.5" algorithm="easeInOutSine"/></set><set duration="1.6"><animate type="alpha" to="0.85" algorithm="easeInOutSine"/></set></onIdle>
   </image>
-  <menu type="custom" imageType="logo" useTextureCache="true" scrollTime=".18" scrollAcceleration=".04" minScrollTime=".05" orientation="vertical">
+  <menu type="custom" imageType="logo" scrollTime=".18" scrollAcceleration=".04" minScrollTime=".05" orientation="vertical">
     <itemDefaults x="960" y="978" xOrigin="center" yOrigin="center" width="210" maxHeight="78" alpha="0" layer="10" fontColor="ffffff" fontSize="30" loadFontSize="30" font="fonts/Rajdhani-Bold.ttf"/>
     <item xOffset="-1072" width="160" maxHeight="58" alpha="0" layer="10"/>
     <item xOffset="-804" width="176" maxHeight="64" alpha="0.26" layer="11"/>

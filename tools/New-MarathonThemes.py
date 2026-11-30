@@ -367,7 +367,7 @@ class Orbit(Marathon):
         for k, x, y, w, mh, a, lay in self.slots():
             sel = ' selected="true"' if k == 0 else ''
             items.append(f'    <item{sel} xOffset="{x - self.RCX:.0f}" yOffset="{y - self.RCY:.0f}" width="{w}" maxHeight="{mh}" alpha="{a}" layer="{lay}"/>')
-        menu = ('  <menu type="custom" imageType="logo" useTextureCache="true" scrollTime=".2" scrollAcceleration=".04" minScrollTime=".06" orientation="vertical">\n'
+        menu = ('  <menu type="custom" imageType="logo" scrollTime=".2" scrollAcceleration=".04" minScrollTime=".06" orientation="vertical">\n'
                 f'    <itemDefaults x="{self.RCX}" y="{self.RCY}" xOrigin="center" yOrigin="center" width="300" maxHeight="110" alpha="0" layer="12" fontColor="ffffff" fontSize="30" loadFontSize="30" font="{FT}"/>\n'
                 + '\n'.join(items) + '\n  </menu>\n')
         # the light that runs round the ring (behind the logos)
@@ -558,7 +558,7 @@ class Gallery(Marathon):
             sg = -1 if j < 0 else 1
             sel = ' selected="true"' if j == 0 else ''
             items.append(f'    <item{sel} xOffset="{dx * sg}" width="{w}" maxHeight="{mh}" alpha="{a}" layer="{14 - abs(j)}"/>')
-        menu = ('  <menu type="custom" imageType="cover" useTextureCache="true" scrollTime=".2" scrollAcceleration=".04" minScrollTime=".06" orientation="vertical">\n'
+        menu = ('  <menu type="custom" imageType="cover" scrollTime=".2" scrollAcceleration=".04" minScrollTime=".06" orientation="vertical">\n'
                 f'    <itemDefaults x="{PX}" y="{FY - 4}" xOrigin="center" yOrigin="bottom" width="150" maxHeight="190" alpha="0" layer="10" '
                 'reflection="bottom" reflectionDistance="6" reflectionScale=".42" reflectionAlpha=".3" '
                 f'fontColor="f0e4cc" fontSize="24" loadFontSize="24" font="{self.SANS}"/>\n'
@@ -709,7 +709,7 @@ class Cinema(Marathon):
             w, mh, a = rows[abs(j)]
             sel = ' selected="true"' if j == 0 else ''
             items.append(f'    <item{sel} xOffset="{j * STEP}" width="{w}" maxHeight="{mh}" alpha="{a}" layer="{14 - abs(j)}"/>')
-        menu = ('  <menu type="custom" imageType="logo" useTextureCache="true" scrollTime=".18" scrollAcceleration=".04" minScrollTime=".05" orientation="vertical">\n'
+        menu = ('  <menu type="custom" imageType="logo" scrollTime=".18" scrollAcceleration=".04" minScrollTime=".05" orientation="vertical">\n'
                 f'    <itemDefaults x="960" y="{SY}" xOrigin="center" yOrigin="center" width="210" maxHeight="78" alpha="0" layer="10" fontColor="ffffff" fontSize="30" loadFontSize="30" font="{SANS}"/>\n'
                 + '\n'.join(items) + '\n  </menu>\n')
         TX = 64

@@ -32,7 +32,7 @@
     <onMenuIdle><set duration=".5"><animate type="alpha" to=".6" algorithm="easeOutCubic"/><animate type="width" to="820" algorithm="easeOutQuintic"/></set></onMenuIdle>
     <onIdle><set duration="1.5"><animate type="alpha" to="0.42" algorithm="easeInOutSine"/></set><set duration="1.5"><animate type="alpha" to="0.78" algorithm="easeInOutSine"/></set></onIdle>
   </image>
-  <menu type="custom" imageType="logo" useTextureCache="true" scrollTime=".2" scrollAcceleration=".04" minScrollTime=".06" orientation="vertical">
+  <menu type="custom" imageType="logo" scrollTime=".2" scrollAcceleration=".04" minScrollTime=".06" orientation="vertical">
     <itemDefaults x="960" y="826" xOrigin="center" yOrigin="center" width="300" maxHeight="110" alpha="0" layer="12" fontColor="ffffff" fontSize="30" loadFontSize="30" font="fonts/Rajdhani-Bold.ttf"/>
     <item xOffset="-0" yOffset="-150" width="120" maxHeight="42" alpha="0" layer="11"/>
     <item xOffset="-390" yOffset="-130" width="127" maxHeight="44" alpha="0.11" layer="11"/>
