@@ -35,6 +35,7 @@
   -RestoreLkg put the newest last-known-good configs back (used by the watchdog after a crash loop)
   Writes manifest\health.json; with AM_VISUAL=1 it emits @AM step events for the visual tool page.
   Boot: Start-ArcadeMaster calls  Repair-ArcadeHealth.ps1 -RetroFE <root> -ManifestDir <manifest> -Fast
+        and, stable for 3 minutes,  ... -Snapshot -NoFix -Fast   (the copy only, no slow checks, no second background run)
 #>
 param(
   [string]$RetroFE = 'D:\ArcadeMaster\frontend\DRIVE-coinops',
@@ -99,6 +100,21 @@ $cab = $null; $cf = Join-Path $ManifestDir 'cabinet.json'; if (Test-Path $cf) { 
 $checks = [ordered]@{ runtime = 'RetroFE runtime'; settings = 'Settings'; controls = 'Controls file'; screens = 'Second-screen layouts'; menu = 'Main menu'; launchers = 'Launchers'; games = 'Games that can start'; pedals = 'Pedals in TeknoParrot games'; wheel = 'Wheel bindings in TeknoParrot games'; updates = 'Automatic updates'; system = 'System helpers'; tactile = 'Bass shakers'; crashes = 'Games that crashed'; ffbdriver = 'Wheel force feedback driver'; ghub = 'Logitech G HUB'; gpu = 'Graphics driver'; emulators = 'Emulator versions'; previews = 'Game preview videos'; panel = 'Control panel keys'; logs = 'Logs'; disk = 'Disk space'; art = 'Intro + Tools art'; devices = 'Controllers and devices'; storage = 'Storage links' }
 foreach ($k in $checks.Keys) { if (Want $k) { Emit @{ type = 'step'; id = $k; label = $checks[$k]; status = 'pending' } } }
 
+# every theme's 'layout - N.xml' (the screens check), found by walking the layouts tree (thousands of pictures: 73 s on
+# the pedestal's busy disk for one theme) - kept in manifest\screens-layouts.txt. -Fast (boot) checks only the listed
+# files of the theme in use plus its top folder; the full check and the deferred half walk the tree and refresh the list.
+$u8 = New-Object Text.UTF8Encoding $false
+$screensList = Join-Path $ManifestDir 'screens-layouts.txt'
+$fixScreens = { param([string[]]$files)
+  foreach ($p in $files) {
+    if (-not $p -or -not (Test-Path -LiteralPath $p)) { continue }
+    if ([IO.Path]::GetFileNameWithoutExtension($p) -notmatch 'layout - (\d+)$') { continue }; $mon = $Matches[1]
+    $t = [IO.File]::ReadAllText($p); $m = [regex]::Match($t, '<layout\b[^>]*>')
+    if ($m.Success -and $m.Value -notmatch '\bmonitor=' -and $fix) { Copy-Item -LiteralPath $p "$p.bak" -Force; $t = $t.Substring(0, $m.Index) + $m.Value.Replace('<layout', "<layout monitor=`"$mon`"") + $t.Substring($m.Index + $m.Length); [IO.File]::WriteAllText($p, $t, $u8); $script:fixedL++ }
+  }
+}
+$walkScreens = { $l = @(Get-ChildItem (Join-Path $RetroFE 'layouts') -Recurse -Filter 'layout - *.xml' -File -ErrorAction SilentlyContinue | ForEach-Object FullName); try { Set-Content -LiteralPath $screensList $l -Encoding UTF8 } catch { }; $l }
+
 if (-not $Deferred) {
 # runtime
 Emit @{ type = 'step'; id = 'runtime'; label = $checks.runtime; status = 'run' }
@@ -119,7 +135,7 @@ if ($rexe -and (Test-Path $rexe)) {
   if ($known.EndsWith('=0')) { $stock = "stock RetroFE without the ArcadeMaster patches ($rexe): wheel, pedal and button overlays will not work - copy a package from Z:\ArcadeMaster\builds\retrofe-*\retrofe to $(Join-Path $RetroFE 'retrofe')" }
 }
 if (-not $miss -and $stock) { Add-Result 'runtime' $checks.runtime 'WARN' $stock }
-elseif (-not $miss) { Add-Result 'runtime' $checks.runtime 'OK' "$((Get-ChildItem $rt -File -ErrorAction SilentlyContinue).Count) files, ArcadeMaster patches in" }
+elseif (-not $miss) { Add-Result 'runtime' $checks.runtime 'OK' "$(if ($Fast) { 'core files present' } else { "$((Get-ChildItem $rt -File -ErrorAction SilentlyContinue).Count) files" }), ArcadeMaster patches in" }   # -Fast: no listing of 400 files
 else {
   $src = Get-ChildItem (Join-Path $lkgRoot 'runtime') -File -ErrorAction SilentlyContinue
   if ($fix -and $src) { foreach ($m in $miss) { $s = Join-Path $lkgRoot "runtime\$m"; if (Test-Path $s) { Copy-Item $s (Join-Path $rt $m) } }; $still = @($need | Where-Object { -not (Test-Path (Join-Path $rt $_)) }) }
@@ -231,14 +247,13 @@ else {
 
 # screens: layout - N.xml must declare monitor
 Emit @{ type = 'step'; id = 'screens'; label = $checks.screens; status = 'run' }
-$fixedL = 0; $u8 = New-Object Text.UTF8Encoding $false
-# -Fast (boot): the theme in use only - every theme's folders on a busy disk took seconds; the full check does them all
-$layScan = if ($Fast -and (Get-Setting 'layout') -and (Test-Path -LiteralPath (Join-Path $RetroFE "layouts\$(Get-Setting 'layout')"))) { Join-Path $RetroFE "layouts\$(Get-Setting 'layout')" } else { Join-Path $RetroFE 'layouts' }
-foreach ($lf in Get-ChildItem $layScan -Recurse -Filter 'layout - *.xml' -File -ErrorAction SilentlyContinue) {
-  if ($lf.BaseName -notmatch 'layout - (\d+)$') { continue }; $mon = $Matches[1]
-  $t = [IO.File]::ReadAllText($lf.FullName); $m = [regex]::Match($t, '<layout\b[^>]*>')
-  if ($m.Success -and $m.Value -notmatch '\bmonitor=' -and $fix) { Copy-Item $lf.FullName "$($lf.FullName).bak" -Force; $t = $t.Substring(0, $m.Index) + $m.Value.Replace('<layout', "<layout monitor=`"$mon`"") + $t.Substring($m.Index + $m.Length); [IO.File]::WriteAllText($lf.FullName, $t, $u8); $fixedL++ }
-}
+$fixedL = 0
+if ($Fast -and (Test-Path -LiteralPath $screensList)) {
+  $lay0 = Join-Path $RetroFE "layouts\$(Get-Setting 'layout')"
+  $files = @(Get-Content -LiteralPath $screensList | Where-Object { $_.StartsWith($lay0 + '\', [StringComparison]::OrdinalIgnoreCase) }) + @(Get-ChildItem -LiteralPath $lay0 -Filter 'layout - *.xml' -File -ErrorAction SilentlyContinue | ForEach-Object FullName) | Select-Object -Unique
+} elseif ($Fast) { $files = @(Get-ChildItem -LiteralPath (Join-Path $RetroFE "layouts\$(Get-Setting 'layout')") -Recurse -Filter 'layout - *.xml' -File -ErrorAction SilentlyContinue | ForEach-Object FullName) }   # no list yet: the theme in use; the deferred half writes the list
+else { $files = & $walkScreens }
+& $fixScreens $files
 # a mouse-type touch board plugged in / pulled since last boot: re-apply controls.conf mouseTouchScreens (patch 0006)
 $touchMsg = $null
 $ccFile = Join-Path $RetroFE 'controls.conf'
@@ -722,6 +737,11 @@ try {
   $sst = if ($sl -match 'folder missing') { 'WARN' } elseif ($sl -match 'pointed again|linked from a new drive|hidden until|back on the menus') { 'FIXED' } else { 'OK' }
   Add-Result 'storage' $checks.storage $sst $(if ($sl) { $sl } else { 'no answer from Update-Storage.ps1' })
 } catch { Add-Result 'storage' $checks.storage 'WARN' "not checked: $($_.Exception.Message)" }
+# every theme's second-screen layouts (the boot checks only the theme in use, from the list this walk refreshes)
+if ($Deferred) {
+  $fixedL = 0; $allLayouts = & $walkScreens; & $fixScreens $allLayouts
+  Add-Result 'screens-all' 'Second-screen layouts (every theme)' $(if ($fixedL) { 'FIXED' } else { 'OK' }) $(if ($fixedL) { "$fixedL layout(s) given monitor= (they drew over the main screen)" } else { "$(@($allLayouts).Count) layout files, all declare their monitor" })
+}
 }   # end of the -Deferred part (launchers ... storage)
 
 if (-not $Deferred) {
@@ -791,13 +811,28 @@ if (Test-Path -LiteralPath $evExe) {
 # -Fast / -Deferred: this run's lines go into health.json next to the other half's last ones (and the lines the
 # on-the-fly heals wrote); the boot then starts the deferred half in the background, at low priority, once the
 # frontend is up. Start-ArcadeMaster needs nothing else.
+# the last-known-good copy of the configs (-Snapshot): returns the folder it made
+$saveLkg = {
+  $dir = Join-Path $lkgRoot (Get-Date -f 'yyyyMMdd-HHmmss'); New-Item -ItemType Directory -Force $dir | Out-Null
+  foreach ($f in $lkgFiles) { $s = Join-Path $RetroFE $f; if (Test-Path $s) { $d = Join-Path $dir $f; New-Item -ItemType Directory -Force (Split-Path $d) | Out-Null; Copy-Item $s $d } }
+  New-Item -ItemType Directory -Force (Join-Path $dir 'launchers.windows') | Out-Null; Copy-Item (Join-Path $RetroFE 'launchers.windows\*.conf') (Join-Path $dir 'launchers.windows') -ErrorAction SilentlyContinue
+  # runtime: core files only (the full runtime is 400+ MB); kept once, refreshed when retrofe.exe changes
+  if ($rt -and $need) {
+    $rtDst = Join-Path $lkgRoot 'runtime'; New-Item -ItemType Directory -Force $rtDst | Out-Null
+    foreach ($n in $need) { $s = Join-Path $rt $n; $d = Join-Path $rtDst $n; if ((Test-Path $s) -and (-not (Test-Path $d) -or (Get-Item $s).LastWriteTime -gt (Get-Item $d).LastWriteTime)) { Copy-Item $s $d -Force } }
+  }
+  Get-ChildItem $lkgRoot -Directory | Where-Object { $_.Name -ne 'runtime' } | Sort-Object Name -Descending | Select-Object -Skip 3 | ForEach-Object { Remove-AmTree $_.FullName }
+  $dir
+}
 if ($Fast -or $Deferred) {
   New-Item -ItemType Directory -Force $ManifestDir | Out-Null
+  # -Fast -Snapshot (the boot's "stable for 3 minutes" call): the copy of what the menu runs on, without the slow checks
+  if ($Snapshot -and $Fast -and (Test-Path $sc)) { $lk = & $saveLkg; Write-Host "last-known-good saved: $lk" }
   Merge-AmHealthResults -ManifestDir $ManifestDir -Results $results -Part $(if ($Fast) { 'fast' } else { 'deferred' })
   $warn = @($results | Where-Object { $_.state -eq 'WARN' }).Count; $fixed = @($results | Where-Object { $_.state -eq 'FIXED' }).Count
   Emit @{ type = 'tiles'; tiles = @(@{ label = 'OK'; value = "$(@($results | Where-Object { $_.state -eq 'OK' }).Count)"; icon = 'rebuild' }, @{ label = 'FIXED'; value = "$fixed"; icon = 'repair' }, @{ label = 'NEEDS A LOOK'; value = "$warn"; icon = 'detect' }) }
   $bg = ''
-  if ($Fast -and -not $env:AM_HEALTH_NO_DEFERRED) {
+  if ($Fast -and -not $Snapshot -and -not $env:AM_HEALTH_NO_DEFERRED) {
     try {
       $a = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-File', "`"$PSCommandPath`"", '-RetroFE', "`"$RetroFE`"", '-ManifestDir', "`"$ManifestDir`"", '-Deferred', '-WaitFrontend', '180') + @(if ($NoFix) { '-NoFix' })
       $dp = Start-Process powershell -ArgumentList $a -WindowStyle Hidden -PassThru
@@ -817,16 +852,7 @@ foreach ($c in @($oldH.checks)) { if ($mine -notcontains $c.id) { $results.Add($
 # summary + last-known-good snapshot
 $warn = @($results | Where-Object { $_.state -eq 'WARN' }).Count; $fixed = @($results | Where-Object { $_.state -eq 'FIXED' }).Count
 $summary = [ordered]@{ at = (Get-Date).ToString('s'); ok = @($results | Where-Object { $_.state -eq 'OK' }).Count; fixed = $fixed; warn = $warn; checks = $results; lkg = $null }
-if ($Snapshot -and (Test-Path $sc)) {
-  $dir = Join-Path $lkgRoot (Get-Date -f 'yyyyMMdd-HHmmss'); New-Item -ItemType Directory -Force $dir | Out-Null
-  foreach ($f in $lkgFiles) { $s = Join-Path $RetroFE $f; if (Test-Path $s) { $d = Join-Path $dir $f; New-Item -ItemType Directory -Force (Split-Path $d) | Out-Null; Copy-Item $s $d } }
-  New-Item -ItemType Directory -Force (Join-Path $dir 'launchers.windows') | Out-Null; Copy-Item (Join-Path $RetroFE 'launchers.windows\*.conf') (Join-Path $dir 'launchers.windows') -ErrorAction SilentlyContinue
-  # runtime: core files only (the full runtime is 400+ MB); kept once, refreshed when retrofe.exe changes
-  $rtDst = Join-Path $lkgRoot 'runtime'; New-Item -ItemType Directory -Force $rtDst | Out-Null
-  foreach ($n in $need) { $s = Join-Path $rt $n; $d = Join-Path $rtDst $n; if ((Test-Path $s) -and (-not (Test-Path $d) -or (Get-Item $s).LastWriteTime -gt (Get-Item $d).LastWriteTime)) { Copy-Item $s $d -Force } }
-  Get-ChildItem $lkgRoot -Directory | Where-Object { $_.Name -ne 'runtime' } | Sort-Object Name -Descending | Select-Object -Skip 3 | ForEach-Object { Remove-AmTree $_.FullName }
-  $summary.lkg = $dir
-}
+if ($Snapshot -and (Test-Path $sc)) { $summary.lkg = & $saveLkg }
 New-Item -ItemType Directory -Force $ManifestDir | Out-Null
 $summary | ConvertTo-Json -Depth 5 | Set-Content (Join-Path $ManifestDir 'health.json') -Encoding UTF8
 Emit @{ type = 'tiles'; tiles = @(@{ label = 'OK'; value = "$($summary.ok)"; icon = 'rebuild' }, @{ label = 'FIXED'; value = "$fixed"; icon = 'repair' }, @{ label = 'NEEDS A LOOK'; value = "$warn"; icon = 'detect' }) }
