@@ -610,7 +610,11 @@ Write-Log ('boot prep {0:N1}s: {1}' -f $bootClock.Elapsed.TotalSeconds, ($script
 # what the menu does not need, after it is up (see the synopsis): a second copy of this script, low priority
 $afterSteps = @($(if ($deferShuffle) { 'shuffle' }), $healthDeferred, $(if ($meta -and -not $meta.lock) { "metastamp:$($meta.newest)" })) | Where-Object { $_ }
 $deferredStarted = $false
+$runNo = 0
 while ($true) {
+  # the intro (studio logo + this cabinet's title card) plays on the first start only: a restart after a crash, a theme
+  # change or a reload goes straight to the menu (fork 2bbc2a0+: AM_SKIP_INTRO=1 ends the intro once the menu is loaded)
+  if ($runNo++ -gt 0) { $env:AM_SKIP_INTRO = '1' }
   Write-Log "starting RetroFE ($($env:RETROFE_THREADPOOL_SIZE) picture threads)"
   $p = Start-Process $exe -WorkingDirectory $exeDir -PassThru; [void]$p.Handle
   $startedAt = Get-Date; $quietSince = $startedAt; $confirm = $null
