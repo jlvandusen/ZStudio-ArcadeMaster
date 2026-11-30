@@ -904,3 +904,6 @@ makes them Xbox pads.
 - **Pad count:** the cabinet's device check (Get-CabinetDevices) leaves the virtual pads out, so each pad counts once.
 - **Still open:** DirectInput games see both the pad itself and its Xbox pad. Nefarius' HidHide can hide the pad itself
   from everything except AmPads.
+- **Controller cards with several pads:** each console list shows the plugged-in pad made for that console (the N64 pad
+  on the N64 list, the Genesis pad on the Sega lists, the PS3 pad on the PlayStation lists). Every other list shows player
+  1's pad. Set-PadCards does this at start and when a pad is plugged in or pulled out.

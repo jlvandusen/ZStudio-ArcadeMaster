@@ -145,10 +145,24 @@ def console_lists(retrofe: Path):
     return out
 
 
-def place(retrofe: Path, family: str | None, cat: dict, art: Path) -> int:
-    """put a controller's card on every console list (family), or the panel's cards back (family None)"""
+# the consoles each kind of pad was made for: with several pads plugged in, a console's list shows its own kind of pad
+# (James's N64 clone on the N64 list, the Genesis pad on the Sega lists, the PS3 pad on the PlayStation lists), and
+# every other list shows player 1's pad (the first one)
+HOME = {
+    'n64': {'n64'}, 'genesis': {'megadrive', 'sega32x', 'segacd', 'mastersystem', 'sg-1000', 'gamegear'},
+    'snes': {'snes'}, 'snespro': {'snes'}, 'nes': {'nes', 'famicom'}, 'gamecube': {'gamecube'}, 'dreamcast': {'dreamcast'},
+    'pcengine': {'pcengine', 'pcenginecd'}, 'switch': {'switch'}, 'xbox': {'xbox', 'xbox360'},
+    'psx': {'psx'}, 'ps3': {'psx', 'ps2', 'ps3', 'psp'}, 'ps4': {'psx', 'ps2', 'ps3', 'psp'}, 'ps5': {'psx', 'ps2', 'ps3', 'psp'},
+}
+
+
+def place(retrofe: Path, families: list | None, cat: dict, art: Path) -> int:
+    """put the controllers' cards on every console list (families: the plugged-in pads, player 1 first), or the panel's
+    cards back (None)"""
     n = kept = 0
+    shown: dict[str, int] = {}
     for coll, system in console_lists(retrofe):
+        family = None if families is None else next((f for f in families if system in HOME.get(f, ())), families[0])
         d = retrofe / 'collections' / coll / 'medium_artwork' / 'am_controls'
         cur, panel, none = d / 'default.png', d / 'default.panel.png', d / 'default.no-panel-card'
         if family is None:
@@ -167,10 +181,12 @@ def place(retrofe: Path, family: str | None, cat: dict, art: Path) -> int:
         elif not cur.is_file() and not panel.is_file():
             none.write_text('this list had no card of its own before a controller card was shown', encoding='utf-8')
         im.save(cur, compress_level=3); n += 1
-    if family is None:
+        shown[family] = shown.get(family, 0) + 1
+    if families is None:
         print(f'pad cards: the panel cards are back on {n} console list(s)')
     else:
-        print(f'pad cards: {cat["families"][family]["label"]} shown on {n} console list(s)' + (f', {kept} left on the panel card' if kept else ''))
+        what = ', '.join(f'{cat["families"][f]["label"]} on {k}' for f, k in sorted(shown.items(), key=lambda x: -x[1]))
+        print(f'pad cards: shown on {n} console list(s): {what}' + (f'; {kept} left on the panel card' if kept else ''))
     return 0
 
 
@@ -187,10 +203,11 @@ def main(argv=None) -> int:
     a = ap.parse_args(argv)
     cat = json.loads((HERE / 'pads.json').read_text(encoding='utf-8'))
     if a.retrofe:
-        if not (a.panel or a.family in cat['families']):
-            print('with --retrofe give --family <one of: ' + ', '.join(cat['families']) + '> or --panel')
+        fams = [f.strip() for f in (a.family or '').split(',') if f.strip()]
+        if not (a.panel or (fams and all(f in cat['families'] for f in fams))):
+            print('with --retrofe give --family <one or more of: ' + ', '.join(cat['families']) + '> or --panel')
             return 1
-        return place(a.retrofe, None if a.panel else a.family, cat, a.art)
+        return place(a.retrofe, None if a.panel else fams, cat, a.art)
     if not a.out:
         print('give --out <folder>, or --retrofe <frontend>')
         return 1
