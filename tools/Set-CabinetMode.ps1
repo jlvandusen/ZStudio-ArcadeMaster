@@ -50,6 +50,15 @@ if (Test-Path $mt0) {
   # lists on the main menu; an old CONSOLES kept in the saved list came back at every start (2P stand-up, 2026-11-28)
   $makers = @(Get-ChildItem (Join-Path $RetroFE 'collections') -Directory -ErrorAction SilentlyContinue | Where-Object { Test-Path (Join-Path $_.FullName 'am-retrobat.txt') })
   if ($makers) { $full = @($full | Where-Object { $_ -notin 'CONSOLES', 'HANDHELDS', 'COMPUTERS' }) }
+  # the genre and device menus (New-RetroFECollections, 2026-11-29) go with the game menus, not after the system makers
+  # where new entries land: they go just before the first system menu (Nintendo, Sega ..., Classic Systems)
+  $gameMenus = @(@('Trackball', 'Genres') | Where-Object { $full -contains $_ })
+  if ($gameMenus) {
+    $sysNames = @($makers | ForEach-Object { $_.Name }) + @('Classic Systems', 'Arcade Boards', 'Other Systems')
+    $rest = @($full | Where-Object { $gameMenus -notcontains $_ })
+    $at = -1; for ($i = 0; $i -lt $rest.Count; $i++) { if ($sysNames -contains $rest[$i]) { $at = $i; break } }
+    if ($at -ge 0) { $full = @(if ($at -gt 0) { $rest[0..($at - 1)] }) + $gameMenus + @($rest[$at..($rest.Count - 1)]) }
+  }
   if ($full -contains 'Tools') { $full = @($full | Where-Object { $_ -ne 'Tools' }) + @('Tools') }   # Tools stays last
   Set-Content $fullFile $full -Encoding ascii
   $showAll = (Get-Setting 'cabinetShowAllModes') -match '^(yes|true|1)$'
@@ -60,6 +69,10 @@ if (Test-Path $mt0) {
   $noEmu = @(); $hsf = Join-Path $ManifestDir 'hidden-systems.json'
   if (Test-Path $hsf) { try { $noEmu = @((Get-Content $hsf -Raw | ConvertFrom-Json).hidden | Where-Object { $_.menu -eq 'Main' } | ForEach-Object { $_.collection }) } catch { } }
   $visible = @($full | Where-Object { ($showAll -or $modeCols -notcontains $_ -or $want -contains $_) -and $noDevice -notcontains $_ -and $noEmu -notcontains $_ })
+  # the entry the cabinet opens on goes first here too (see below): written in one go, the menu is not rewritten (and
+  # reloaded in a running frontend) at every start
+  $opensOn = Get-AmTypeCollection $eff.id
+  if ($opensOn -and $visible -contains $opensOn) { $visible = @($opensOn) + @($visible | Where-Object { $_ -ne $opensOn }) }
   if (($visible -join '|') -ne ($cur -join '|')) {
     Set-Content $mt0 $visible -Encoding ascii
     $hidden = @($full | Where-Object { $visible -notcontains $_ })
