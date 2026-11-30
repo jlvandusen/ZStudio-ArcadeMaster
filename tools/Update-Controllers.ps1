@@ -24,7 +24,7 @@
   tools\Update-Controllers.ps1 -RetroFE R:\ArcadeMaster\frontend\LEGENDS-am -ManifestDir R:\ArcadeMaster\manifest
   tools\Update-Controllers.ps1 ... -Full      every step, whatever changed
 #>
-param([Parameter(Mandatory)][string]$RetroFE, [Parameter(Mandatory)][string]$ManifestDir, [string]$Why = '', [switch]$Full)
+param([Parameter(Mandatory)][string]$RetroFE, [Parameter(Mandatory)][string]$ManifestDir, [string]$Why = $env:AM_WHY, [switch]$Full)
 $ErrorActionPreference = 'Continue'
 $t = $PSScriptRoot
 . (Join-Path $t 'lib\AmHealth.ps1')

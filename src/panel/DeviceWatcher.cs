@@ -366,8 +366,9 @@ class DeviceWatcher : NativeWindow
         ThreadPool.QueueUserWorkItem(delegate {
             try
             {
-                var psi = new ProcessStartInfo(PowerShell(), "-NoProfile -ExecutionPolicy Bypass -File " + Arg(script) + " -RetroFE " + Arg(retroFE) + " -ManifestDir " + Arg(manifestDir) + " -Why " + Arg(why))
+                var psi = new ProcessStartInfo(PowerShell(), "-NoProfile -ExecutionPolicy Bypass -File " + Arg(script) + " -RetroFE " + Arg(retroFE) + " -ManifestDir " + Arg(manifestDir))
                     { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true };
+                psi.EnvironmentVariables["AM_WHY"] = why;   // not -Why: an older Update-Controllers.ps1 (a clone not updated yet) has no such parameter
                 var sw = Stopwatch.StartNew();
                 using (var p = Process.Start(psi))
                 {
@@ -402,8 +403,9 @@ class DeviceWatcher : NativeWindow
         ThreadPool.QueueUserWorkItem(delegate {
             try
             {
-                var psi = new ProcessStartInfo(PowerShell(), "-NoProfile -ExecutionPolicy Bypass -File " + Arg(storageScript) + " -RetroFE " + Arg(retroFE) + " -ManifestDir " + Arg(manifestDir) + " -Why " + Arg(seen))
+                var psi = new ProcessStartInfo(PowerShell(), "-NoProfile -ExecutionPolicy Bypass -File " + Arg(storageScript) + " -RetroFE " + Arg(retroFE) + " -ManifestDir " + Arg(manifestDir))
                     { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true };
+                psi.EnvironmentVariables["AM_WHY"] = seen;
                 var sw = Stopwatch.StartNew();
                 using (var p = Process.Start(psi))
                 {

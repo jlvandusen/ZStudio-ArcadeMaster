@@ -19,7 +19,7 @@
   tools\Update-Storage.ps1 -RetroFE R:\ArcadeMaster\frontend\LEGENDS-am -ManifestDir R:\ArcadeMaster\manifest
   tools\Update-Storage.ps1 ... -NoFix      only report
 #>
-param([Parameter(Mandatory)][string]$RetroFE, [Parameter(Mandatory)][string]$ManifestDir, [string]$Why = '', [switch]$NoFix)
+param([Parameter(Mandatory)][string]$RetroFE, [Parameter(Mandatory)][string]$ManifestDir, [string]$Why = $env:AM_WHY, [switch]$NoFix)
 $ErrorActionPreference = 'Continue'
 . (Join-Path $PSScriptRoot 'lib\AmHealth.ps1')
 . (Join-Path $PSScriptRoot 'lib\AmSystems.ps1')
