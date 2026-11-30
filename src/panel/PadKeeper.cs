@@ -34,7 +34,7 @@ static class PadKeeper
         gaveUp = false; starts.Add(DateTime.Now);
         try
         {
-            string args = string.IsNullOrEmpty(manifestDir) ? "" : "--log \"" + Path.Combine(manifestDir, "ampads.log") + "\"";
+            string args = string.IsNullOrEmpty(manifestDir) ? "" : "--log \"" + Path.Combine(manifestDir, "ampads.log") + "\" --panel \"" + Path.Combine(manifestDir, "panel.json") + "\"";
             Process.Start(new ProcessStartInfo(exe, args) { WorkingDirectory = installDir, UseShellExecute = false, CreateNoWindow = true });
             log("pads: AmPads started (plain USB pads as Xbox pads)");
         }

@@ -6,7 +6,7 @@
 //   - each pad's buttons, stick and D-pad are mapped as its profile says; "analog": false never moves a stick
 //   - pads plugged in or pulled out are seen within 2 s; their Xbox pad comes and goes with them
 //   - started and kept running by AmPanel (PadKeeper.cs); one copy only; log: <manifest>\ampads.log
-//   AmPads.exe [--profiles <pad-profiles.json>] [--log <file>]
+//   AmPads.exe [--profiles <pad-profiles.json>] [--log <file>] [--panel <manifest>\panel.json]
 //   AmPads.exe --list --log pads.txt     every joystick Windows sees, with its VID:PID (for a new profile)
 //   AMPADS_DEBUG=1: every report sent is logged
 using System;
@@ -57,11 +57,12 @@ static class AmPads
     static int Main(string[] args)
     {
         string dir = AppDomain.CurrentDomain.BaseDirectory, profiles = Path.Combine(dir, "pad-profiles.json");
-        bool list = false;
+        bool list = false; string panelFile = null;
         for (int i = 0; i < args.Length; i++)
         {
             if (args[i] == "--profiles" && i + 1 < args.Length) profiles = args[++i];
             else if (args[i] == "--log" && i + 1 < args.Length) logFile = args[++i];
+            else if (args[i] == "--panel" && i + 1 < args.Length) panelFile = args[++i];
             else if (args[i] == "--list") list = true;
         }
         if (list) { AttachConsole(-1); ListDevices(); return 0; }   // a windowless exe: give --log to get the list in a file
@@ -75,6 +76,14 @@ static class AmPads
             ViGEmClient client;
             try { client = new ViGEmClient(); }
             catch (Exception e) { Log("ViGEmBus is not there (" + e.GetType().Name + ") - run tools\\Install-DriverUpdates.ps1 once as admin"); return 3; }
+            // a USB id the control panel uses (panel.json, AmPanel's panel test) is the panel's encoder, not a pad: cheap
+            // DragonRise "zero delay" encoders share 0079:0006 with the N64 pad
+            if (panelFile != null && File.Exists(panelFile))
+            {
+                string panel = File.ReadAllText(panelFile).ToUpperInvariant();
+                foreach (var p in known.FindAll(k => panel.Contains(k.Usb)))
+                { Log(p.Name + " (" + p.Usb + ") left alone: the control panel uses that USB id (" + panelFile + ")"); known.Remove(p); }
+            }
             Log("AmPads started: " + known.Count + " pad profiles");
             timeBeginPeriod(1);
             Run(client, known);

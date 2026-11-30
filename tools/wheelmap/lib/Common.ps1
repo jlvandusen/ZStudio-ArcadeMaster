@@ -130,6 +130,16 @@ function Get-WMPad($d, [string]$Role) {
     return [pscustomobject]@{ family = $fam; model = $model; label = $F.label; buttons = @($F.buttons); sticks = $F.sticks; like = @($F.like) }
 }
 
+function Get-WMVirtualPadCount {
+    <# How many Xbox 360 pads hang off Nefarius' ViGEm bus (made by AmPads.exe, src\pads) - 0 when there is no bus. #>
+    try {
+        $bus = @(Get-PnpDevice -PresentOnly -ErrorAction Stop | Where-Object { $_.FriendlyName -match 'Virtual Gamepad Emulation Bus' } | ForEach-Object { $_.InstanceId })
+        if (-not $bus) { return 0 }
+        return @(Get-PnpDevice -PresentOnly -ErrorAction Stop | Where-Object { $_.InstanceId -match '^USB\\VID_045E&PID_028E\\' } | Where-Object {
+            $bus -contains [string](Get-PnpDeviceProperty -InstanceId $_.InstanceId -KeyName DEVPKEY_Device_Parent -ErrorAction SilentlyContinue).Data }).Count
+    } catch { return 0 }
+}
+
 function Get-WMDevices {
     <# Enumerates DirectInput game controllers (+objects), XInput slots and registry GUIDs. #>
     Import-WMInput
@@ -165,6 +175,12 @@ function Get-WMDevices {
                                 [pscustomobject][ordered]@{ kind = $_.Kind; offset = $_.Offset; offsetName = $_.OffsetName; name = $_.Name } })
             error          = $d.Error
         }
+    }
+    # the Xbox pads AmPads.exe makes for plain USB pads (on Nefarius' ViGEm bus) are those pads again: no pad family of
+    # their own (else "a PS3 is plugged in, so this Xbox pad is the PS3" named them PS3 pads), marked virtual
+    $virtual = Get-WMVirtualPadCount
+    for ($i = $devices.Count - 1; $i -ge 0 -and $virtual -gt 0; $i--) {
+        if ("$($devices[$i].vid):$($devices[$i].pid)" -eq '045E:028E') { $devices[$i].pad = $null; $devices[$i] | Add-Member virtual $true -Force; $virtual-- }
     }
     $raw = @()
     try {
