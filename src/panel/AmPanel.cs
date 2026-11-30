@@ -1183,6 +1183,7 @@ static class AmPanel
         watchdog.Tick += delegate {
             bool playing; lock (Gate) playing = State.ContainsKey("playing") && State["playing"] is bool && (bool)State["playing"];
             FrontendWatchdog.Tick(playing, AppDomain.CurrentDomain.BaseDirectory, Log);
+            PadKeeper.Tick(AppDomain.CurrentDomain.BaseDirectory, manifestDir, Log);   // AmPads.exe: plain USB pads as Xbox pads
         };
         watchdog.Start();
         try { var ico = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "AmPanel.ico"); if (File.Exists(ico)) tray.Icon = new Icon(ico); } catch { }

@@ -29,7 +29,8 @@ $stamp = Join-Path $amRoot 'AmPanel.build.txt'
 if (-not (Test-Path $amExe)) { if ($Show) { Write-Host "AmPanel is not installed in $amRoot" }; return }
 
 $parts = @(Get-ChildItem (Join-Path $repo 'src\panel') -Filter *.cs -File | Sort-Object Name) +
-         @(Get-Item (Join-Path $PSScriptRoot 'Build-AmPanel.ps1'), (Join-Path $PSScriptRoot 'panel-rules.json'), (Join-Path $PSScriptRoot 'exit-rules.json'))
+         @(Get-ChildItem (Join-Path $repo 'src\pads') -Filter *.cs -File -ErrorAction SilentlyContinue | Sort-Object Name) +   # AmPads.exe is built and installed with it
+         @(Get-Item (Join-Path $PSScriptRoot 'Build-AmPanel.ps1'), (Join-Path $PSScriptRoot 'panel-rules.json'), (Join-Path $PSScriptRoot 'exit-rules.json'), (Join-Path $PSScriptRoot 'pad-profiles.json'))
 $sha = [Security.Cryptography.SHA1]::Create(); $all = New-Object IO.MemoryStream
 foreach ($p in $parts) {
   $b = [Text.Encoding]::UTF8.GetBytes($p.Name + "`n"); $all.Write($b, 0, $b.Length)

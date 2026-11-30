@@ -53,6 +53,19 @@ foreach ($b in $blocks) {
 }
 $mice = @([regex]::Matches($text, 'HID#VID_([0-9A-F]{4})&PID_([0-9A-F]{4})') | ForEach-Object { "$($_.Groups[1].Value):$($_.Groups[2].Value)" } | Sort-Object -Unique)
 $xinput = if ($text -match 'XInput pads connected:\s*none') { 0 } else { ([regex]::Matches($text, '(?m)^\s+XInput\s*\d')).Count }
+# the Xbox pads AmPads.exe makes for plain USB pads (on Nefarius' ViGEm bus) are the same pads again: not counted twice
+$virtualPads = 0
+try {
+  $bus = @(Get-PnpDevice -PresentOnly -ErrorAction Stop | Where-Object { $_.FriendlyName -match 'Virtual Gamepad Emulation Bus' } | ForEach-Object { $_.InstanceId })
+  if ($bus) {
+    $virtualPads = @(Get-PnpDevice -PresentOnly -ErrorAction Stop | Where-Object { $_.InstanceId -match '^USB\\VID_(045E&PID_028E|054C&PID_05C4)\\' } | Where-Object {
+      $bus -contains [string](Get-PnpDeviceProperty -InstanceId $_.InstanceId -KeyName DEVPKEY_Device_Parent -ErrorAction SilentlyContinue).Data }).Count
+  }
+} catch { }
+$xinput = [Math]::Max(0, $xinput - $virtualPads)
+# ... and in DirectInput they are "Controller (XBOX 360 For Windows)": as many of those are left out as AmPads made
+$skipVirtual = $virtualPads
+for ($i = $devices.Count - 1; $i -ge 0 -and $skipVirtual -gt 0; $i--) { if ($devices[$i].id -match 'VID_045E&PID_028E') { $devices.RemoveAt($i); $skipVirtual-- } }   # stays a List: Wii devices are added below
 
 # hand-held pads, never flight sticks, whatever they report: DragonRise (0079: N64 / SNES-style clones, "Generic USB
 # Joystick" with 5 axes made the 2P stand-up a flight cabinet, 2026-11-29), Sony, Microsoft, Nintendo, 8BitDo, PDP,
