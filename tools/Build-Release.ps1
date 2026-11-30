@@ -63,6 +63,13 @@ foreach ($f in 'ArcadeMaster.exe', 'AmPanel.exe', 'ArcadeMaster.ico', 'panel-rul
 }
 New-Item -ItemType Directory -Force (Join-Path $stage 'ampanel-shim') | Out-Null
 Copy-Item (Join-Path $dist 'AmPanel.exe') (Join-Path $stage 'ampanel-shim\LEDBlinky.exe')   # RetroFE's LEDBlinky calls land in AmPanel
+# the build stamps of the two programs above: without them the first boot (Update-AmPanel / Update-Launcher) compiled
+# both again from repo\ on the user's PC, which needs a C# compiler and closes AmPanel while it starts
+foreach ($u in @(@('Update-AmPanel.ps1', 'AmPanel.build.txt'), @('Update-Launcher.ps1', 'ArcadeMaster.build.txt'))) {
+  $o = & (Join-Path $PSScriptRoot $u[0]) -ManifestDir (Join-Path $stage 'manifest') -Show 6>&1 | Out-String
+  if ($o -match 'repo wants (\w+)') { "key=$($Matches[1])`r`ninstalled=$(Get-Date -Format s)`r`ncommit=$commit" | Set-Content (Join-Path $stage $u[1]) -Encoding ASCII }
+  else { Write-Warning "$($u[1]) not written: $($o.Trim())" }
+}
 
 # the repository at this commit (tracked files only)
 $tar = Join-Path $Out "$name-repo.zip"

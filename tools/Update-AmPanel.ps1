@@ -50,5 +50,8 @@ catch { Write-Host "AmPanel $key not built ($($_.Exception.Message)) - the insta
 if ($running) { $running | Stop-Process -Force; Start-Sleep -Milliseconds 700 }
 $o = (& (Join-Path $PSScriptRoot 'Build-AmPanel.ps1') -InstallTo $amRoot 6>&1 3>&1 2>&1 | Out-String)
 if ($o -notmatch 'installed ->') { Write-Host "AmPanel $key built but not installed: $($o.Trim())"; return }
-Set-Content $stamp "key=$key`r`ninstalled=$(Get-Date -Format s)`r`ncommit=$(& git -C $repo rev-parse --short HEAD 2>$null)" -Encoding ascii
+# a release install has no git: '& git' would throw here, the stamp was never written and every boot closed AmPanel and
+# built it again
+$commit = if (Get-Command git -ErrorAction SilentlyContinue) { "$(& git -C $repo rev-parse --short HEAD 2>$null)".Trim() } else { '' }
+Set-Content $stamp "key=$key`r`ninstalled=$(Get-Date -Format s)`r`ncommit=$commit" -Encoding ascii
 Write-Host "installed AmPanel $key (was $(if ($have) { $have } else { 'unknown' }))$(if ($running) { '; the old one was closed and starts again now' })"
