@@ -147,7 +147,7 @@ def main():
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
     cat = json.load(open(a.catalog, encoding="utf-8-sig"))
-    runs = running_programs()
+    runs = None   # asked for only when a file has to change (a normal start changes nothing: no 1-2 s process list)
     written, skipped = [], []
     for e in cat.get("settings", []):
         roots = set()
@@ -158,8 +158,6 @@ def main():
                 continue
             roots.add(os.path.normcase(os.path.realpath(root)))
             real = os.path.realpath(root).lower()
-            if any(r.startswith(real + os.sep) or r.startswith(root.lower() + os.sep) for r in runs):
-                skipped.append("%s is running - left for the next start" % root); continue
             for pat in e.get("files", []):
                 for p in glob.glob(os.path.join(root, pat)):
                     if not os.path.isfile(p):
@@ -182,6 +180,10 @@ def main():
                         skipped.append("%s: unknown format %s" % (p, f)); continue
                     if new == text:
                         continue
+                    if runs is None:
+                        runs = running_programs()
+                    if any(r.startswith(real + os.sep) or r.startswith(root.lower() + os.sep) for r in runs):
+                        skipped.append("%s is running - left for the next start" % p); continue
                     if a.dry_run:
                         written.append("would set " + p); continue
                     if not os.path.exists(p + ".am-settings-bak"):
