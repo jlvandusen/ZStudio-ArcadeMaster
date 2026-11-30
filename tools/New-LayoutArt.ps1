@@ -406,6 +406,21 @@ $c = New-Canvas 1920 1080; $g = $c.G                                            
 $mb = New-Object Drawing.Drawing2D.LinearGradientBrush ([Drawing.Point]::new(0, 0)), ([Drawing.Point]::new(0, 1081)), (C '000000' 0), (C '000000' 0)
 $cb = New-Object Drawing.Drawing2D.ColorBlend 5; $cb.Colors = @((C '000000' 90), (C '000000' 185), (C '000000' 185), (C '000000' 60), (C '000000' 215)); $cb.Positions = [float[]]@(0, 0.22, 0.62, 0.74, 1); $mb.InterpolationColors = $cb
 $g.FillRectangle($mb, 0, 0, 1920, 1080); Save-Canvas $c 'fx_scrim_main.png'
+# The two scrims are smooth gradients the layouts stretch to 1920x1080: saved at 1/8 size (240x135) they look the same
+# (stretched back: at most 4 of 255 levels off, 0.05 on average) and load 64x fewer pixels. Full size, the game list's
+# scrim alone took 24-36 ms of the first frame to become a texture on the main thread (the pedestal, 2026-11-30).
+foreach ($n in 'fx_scrim_gamelist.png', 'fx_scrim_main.png') {
+  $p = Join-Path $OutDir $n
+  $src = [Drawing.Bitmap]::new([IO.MemoryStream]::new([IO.File]::ReadAllBytes($p)))
+  $dst = New-Object Drawing.Bitmap 240, 135, ([Drawing.Imaging.PixelFormat]::Format32bppArgb)
+  $dg = [Drawing.Graphics]::FromImage($dst); $dg.InterpolationMode = 'HighQualityBicubic'; $dg.PixelOffsetMode = 'HighQuality'; $dg.CompositingMode = 'SourceCopy'
+  # TileFlipXY: GDI+ otherwise blends the border pixels with the transparent outside (the edges came out ~30 levels off)
+  $ia = New-Object Drawing.Imaging.ImageAttributes; $ia.SetWrapMode([Drawing.Drawing2D.WrapMode]::TileFlipXY)
+  $dg.DrawImage($src, [Drawing.Rectangle]::new(0, 0, 240, 135), 0, 0, $src.Width, $src.Height, [Drawing.GraphicsUnit]::Pixel, $ia)
+  $ia.Dispose(); $dg.Dispose(); $src.Dispose()
+  $dst.Save($p, [Drawing.Imaging.ImageFormat]::Png); $dst.Dispose()
+  Write-Host ("{0,-28} {1,8:N0} bytes (240x135, stretched by the layout)" -f $n, (Get-Item $p).Length)
+}
 # touch button bar for the second (pedestal/marquee) screen: 5 equal cells = touch1Column1..5of5Row3of3
 $labels = @(@('BACK', '9aa3b2', 'back'), @('PREV', '2ec8ff', 'left'), @('START', 'ff2fa0', 'play'), @('NEXT', '2ec8ff', 'right'), @('RANDOM', 'ffb000', 'dice'))
 $c = New-Canvas 1920 360; $g = $c.G; $cw = 384
