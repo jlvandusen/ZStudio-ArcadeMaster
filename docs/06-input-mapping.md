@@ -885,15 +885,16 @@ already shrinks the steering in the emulator, so it needs its saturation taken o
 
 ## Plain USB pads as Xbox pads: AmPads (2026-11-30)
 
-Cheap USB pads (the DragonRise SNES-style pad 0079:0011 and the N64 pad 0079:0006) are shown to games as Xbox 360
+Cheap USB pads (the DragonRise Genesis-style pad 0079:0011 and the N64 pad 0079:0006) are shown to games as Xbox 360
 pads, so every emulator and PC game sees the same kind of pad. PS3 pads don't need this: the DsHidMini driver already
 makes them Xbox pads.
 
 - **AmPads.exe** (src\pads) reads each pad listed in `tools\pad-profiles.json` and feeds a virtual Xbox pad through
   Nefarius' ViGEmBus driver. AmPanel starts it and keeps it running. Its log is `<manifest>\ampads.log`.
 - Pads plugged in or pulled out are seen within 2 s; their Xbox pad comes and goes with them.
-- **SNES-style pad:** D-pad only, no analog (James). Buttons go by position: B is Xbox A, A is Xbox B, Y is Xbox X and
-  X is Xbox Y. L and R are the bumpers, Select is Back.
+- **Genesis-style pad:** D-pad only, no analog (James). Mapped the way RetroArch's Genesis core wants it: A is Xbox X,
+  B is Xbox A, C is Xbox B; X, Y and Z are LB, Xbox Y and RB; L and R are the triggers, Mode is Back. Not yet checked
+  button by button on the pad itself.
 - **N64 pad:** the stick is the left stick and the D-pad is the D-pad. A is Xbox A, B is Xbox X, the C buttons push
   the right stick, Z is the left trigger, and L and R are the bumpers.
 - **Adding a pad:** add a profile with its VID:PID (the `_about` line in the file lists what each part means). Button

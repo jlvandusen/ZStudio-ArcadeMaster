@@ -2,11 +2,11 @@
   "_about": "Plain USB pads that AmPads.exe (src/pads) shows to games as Xbox pads. usb = VID:PID. buttons[n] = what the pad's button n+1 becomes: A B X Y LB RB LT RT Back Start LS RS Guide Up Down Left Right, or RSUp/RSDown/RSLeft/RSRight (LS...) to push a stick all the way. x y z r = the pad's axes: LX LY RX RY (a trailing - turns it round) or dpad. pov dpad = the hat is the D-pad. analog false = the sticks never move. Button maps from RetroArch's autoconfig for the same pads.",
   "pads": [
     {
-      "name": "SNES-style USB pad",
+      "name": "Genesis-style USB pad",
       "usb": "0079:0011",
       "analog": false,
-      "_layout": "SNES positions: X top, A right, B bottom, Y left -> Xbox Y, B, A, X",
-      "buttons": ["Y", "B", "A", "X", "LB", "RB", "LT", "RT", "Back", "Start"],
+      "_layout": "buttons in order X A B Y C Z L R Mode Start (RetroArch's Retro-Bit Genesis pad, same id). As RetroArch's Genesis core wants them: A -> Xbox X, B -> Xbox A, C -> Xbox B, X -> LB, Y -> Xbox Y, Z -> RB, L/R -> the triggers, Mode -> Back",
+      "buttons": ["LB", "X", "A", "Y", "B", "RB", "LT", "RT", "Back", "Start"],
       "x": "dpad",
       "y": "dpad"
     },
