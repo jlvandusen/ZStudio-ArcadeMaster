@@ -303,6 +303,11 @@ switch ($Tool) {
       Step 'search' 'Search index' 'run'
       & $py (Join-Path $t 'New-SearchIndex.py') --retrofe $RetroFE --manifest $ManifestDir 2>&1 | ForEach-Object { [Console]::Out.WriteLine("$_") }
       Step 'search' 'Search index' $(if ($LASTEXITCODE -eq 0) { 'ok' } else { 'fail' })
+      # covers and a title card for every game without a logo (a blank tile in the list otherwise - James 2026-11-29,
+      # HALO Fireteam Raven after an import): it too used to wait for the once-a-day content refresh
+      Step 'names' 'Names and covers for games without art' 'run'
+      & $py (Join-Path $t 'Get-GameArt.py') --retrofe $RetroFE --manifest $ManifestDir 2>&1 | ForEach-Object { [Console]::Out.WriteLine("$_") }
+      Step 'names' 'Names and covers for games without art' $(if ($LASTEXITCODE -eq 0) { 'ok' } else { 'fail' })
       # light preview videos + video backdrops for games added since the last run (skips everything up to date)
       # first run on a cabinet with hundreds of videos takes hours: 10 minutes per run, the next run continues
       # (every game still plays its original video meanwhile)
