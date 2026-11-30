@@ -371,7 +371,7 @@ Music), content refresh on every cabinet after boot.
       device at once (the USB Heal task), and runs the controller refresh only when a controller really changed; each
       refresh step is skipped while its inputs are unchanged. Drives: Update-Storage re-points links after a letter
       change and links a new drive's games and emulators (docs/23). After every game: Repair-AfterGame.
-- [ ] RetroFE fork: re-read `Main\menu.txt` (and the menus it lists) on the link's `reload` command, so a device
+- [x] (fork PR 31 `reloadmenu`; Set-CabinetMode sends it) RetroFE fork: re-read `Main\menu.txt` (and the menus it lists) on the link's `reload` command, so a device
       menu shown or hidden by a plug-in appears without restarting the frontend (today: from the next start).
 - [ ] Device menus' own collections (Rollerball, Spinner, Twin Stick, Flight Stick, Wheel, Light Gun): the menu
       builder must make them (requirement C). Showing and hiding them by device is done (`$AmDeviceMenus`).

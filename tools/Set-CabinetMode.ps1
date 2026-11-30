@@ -90,6 +90,13 @@ if ($col -and (Test-Path $mt) -and (Test-Path (Join-Path $RetroFE "collections\$
   if ($menu -contains $col -and $menu[0] -ne $col) { Set-Content $mt (@($col) + @($menu | Where-Object { $_ -ne $col })) -Encoding ascii; $actions += "main menu opens on $col" }
 }
 
+# a running frontend shows the new menus at once (fork 'reloadmenu' link command: reads the menu collection again,
+# keeps the selected entry, waits until the player is back on the main menu). One datagram is enough; an older
+# frontend ignores it and shows them at its next start.
+if (@($actions | Where-Object { $_ -like 'main menu*' }).Count -and (Get-Process retrofe -ErrorAction SilentlyContinue)) {
+  try { $udp = New-Object Net.Sockets.UdpClient; $b = [Text.Encoding]::UTF8.GetBytes('reloadmenu'); [void]$udp.Send($b, $b.Length, '127.0.0.1', 47802); $udp.Close(); $actions += 'menu reloaded in the running frontend' } catch { }
+}
+
 # the frontend's settings for this kind of cabinet (docs/21 phase 3): catalog\frontend-settings\common.conf, then one
 # file per part of the type (racing+flight -> racing.conf, flight.conf), written to <RetroFE>\settings8.conf. RetroFE
 # reads settings1-15.conf on top of settings.conf. A key the cabinet's own settings files set is left out, so a choice
