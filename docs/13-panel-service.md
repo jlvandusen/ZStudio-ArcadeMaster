@@ -297,6 +297,43 @@ and a cabinet without AmPanel installed is left alone. Before this, fixes reache
       (TeknoParrot x2, Dolphin, MAME); the junctions to E: are left out on purpose.
       - With the remote in slot 1, Set-DolphinControllers set **Wiimote1 = Real (Source 2)** and left 2-4 emulated
         (Source 1), with continuous scanning on. E:'s Dolphin was not touched.
+18. **Devices and drives in real time (2026-11-29, James: "Self heal everything. Auto detect on the fly. Real time"):**
+    `src/panel/DeviceWatcher.cs`.
+    - **Listening:** `RegisterDeviceNotification` for every device-interface class, on a hidden top-level window that
+      also gets Windows' drive broadcasts. A burst (one USB device brings several interfaces) is settled for 1 s.
+    - **Snapshot:** every present USB / HID device through the Setup API, with its problem code and the name the
+      device itself reports. About 45 ms on the pedestal (65 devices); no disk.
+    - **Named at once:** what came and went, by kind (light gun, wheel, pad, UltraStik, I-PAC, touch screen, flight
+      stick, mouse device ...). It goes to the tray, `<manifest>\device-events.log`, `<manifest>\devices-live.json`
+      (what is plugged in now, what failed, the last change, today's heals) and the status line (`devicesLive`).
+    - **Failed USB device healed at once:** a device with a problem code ("Unknown USB Device (Port Reset Failed)",
+      code 43 ...) starts the SYSTEM task "ArcadeMaster USB Heal" (`schtasks /run`, any user may) instead of waiting for
+      its 2-minute tick. A touch screen that went away gets the same hardware scan. Each device at most 3 times an hour,
+      the task at most every 20 s; 9 s later the devices are looked at again.
+    - **The refresh only when a controller changed:** `tools\Update-Controllers.ps1` runs only when a device that
+      matters came or went. Hubs, USB sticks, the Stream Deck and the heal task's hardware scans no longer start it.
+      Before, it ran every 1-2 minutes on the pedestal ("CHANGED: nothing", 15-20 s of disk each time), and a change
+      during a refresh retried every 2.5 s (160 log lines in one evening).
+    - **Update-Controllers:** every step in one PowerShell, each skipped while its inputs are unchanged
+      (`<manifest>\controllers-keys.json`). The main menu goes first (modes and device menus shown or hidden), the
+      TeknoParrot profile re-pin last. It prints `MENUS:` / `TIMES:` / `CHANGED:` lines and writes System Health's
+      "Controllers and devices" line. A touch board plugged in or pulled re-applies `mouseTouchScreens`. The menus
+      are rebuilt only for a mode the cabinet never had (or whose list is missing): a mode that leaves is only hidden.
+      Before, pulling a pad that counted as a flight stick rebuilt every menu (45+ minutes on the pedestal's busy
+      disk, with the Arcade list gone from the running frontend meanwhile).
+    - **Drives:** a drive that arrives, leaves or changes letter runs `tools\Update-Storage.ps1` 4 s later (docs/23).
+    - **During a game** only the snapshot, the naming and the USB heal happen; the PowerShell refreshes wait for the
+      game to end.
+    - **Pipe:** `devicechange` (refresh now, even with no change), `drivechange` (storage now).
+    - **Device menus:** `tools\lib\CabinetTypes.ps1` `$AmDeviceMenus` names them (Rollerball / Trackball, Spinner /
+      Dial, Twin Stick, Flight Stick, Wheel, Light Gun). `Set-CabinetMode` hides each one, on the main menu and on any
+      menu the main menu lists, while its device is not plugged in. The full lists are kept in
+      `<manifest>\main-menu-full.txt` and `<manifest>\menu-full\`. The frontend reads its menus at start, so a change
+      shows from the next frontend start.
+19. **After every game (2026-11-29):** `tools\Repair-AfterGame.ps1`, started hidden and at low priority 5 s after
+    the menu is back (skipped when the next game has started). It re-points broken library links (Update-Storage),
+    hides a system whose emulator is missing, finds a moved TeknoParrot game again, draws a missing controls card and
+    notes missing art in `<manifest>\art-missing.txt` for the idle art fill. System Health: "After the last game".
 
 ## Safety
 

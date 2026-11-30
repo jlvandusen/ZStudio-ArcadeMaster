@@ -537,6 +537,40 @@ static class AmPanel
             catch (Exception e) { Log("roms: repair failed for " + item + " - " + e.Message); }
         });
     }
+    // self-heal after every game (James 2026-11-29: "Self heal everything"): tools\Repair-AfterGame.ps1 - broken library
+    // links, a system whose emulator is missing hidden, a moved TeknoParrot game found again, a missing controls card
+    // drawn, missing art noted. Hidden, low priority, 5 s after the menu is back; skipped when the next game started.
+    static int afterGameSeq;
+    static void HealAfterGame(string item, string collection, string emulator, double ran)
+    {
+        if (toolsDir == null || retroFERoot == null) return;
+        string script = Path.Combine(toolsDir, "Repair-AfterGame.ps1");
+        if (!File.Exists(script)) return;
+        int seq = System.Threading.Interlocked.Increment(ref afterGameSeq);
+        System.Threading.ThreadPool.QueueUserWorkItem(delegate {
+            try
+            {
+                System.Threading.Thread.Sleep(5000);
+                bool playing; lock (Gate) playing = State.ContainsKey("playing") && State["playing"] is bool && (bool)State["playing"];
+                if (playing || seq != afterGameSeq) return;
+                string ps = Path.Combine(Environment.GetEnvironmentVariable("WINDIR") ?? @"C:\Windows", Environment.Is64BitProcess ? @"System32\WindowsPowerShell\v1.0\powershell.exe" : @"Sysnative\WindowsPowerShell\v1.0\powershell.exe");
+                Func<string, string> q = s => "\"" + (s ?? "").Replace("\"", "'") + "\"";
+                var psi = new System.Diagnostics.ProcessStartInfo(ps, "-NoProfile -ExecutionPolicy Bypass -File " + q(script) + " -RetroFE " + q(retroFERoot) + " -ManifestDir " + q(manifestDir) +
+                    " -Item " + q(item) + " -Collection " + q(collection) + " -Emulator " + q(emulator) + " -Ran " + ((int)ran).ToString())
+                    { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true };
+                using (var p = System.Diagnostics.Process.Start(psi))
+                {
+                    try { p.PriorityClass = System.Diagnostics.ProcessPriorityClass.BelowNormal; } catch { }
+                    p.ErrorDataReceived += delegate { }; p.BeginErrorReadLine();
+                    string line = null, l;
+                    while ((l = p.StandardOutput.ReadLine()) != null) if (l.StartsWith("AFTERGAME:")) line = l.Trim();
+                    p.WaitForExit(600000);
+                    Log("after game: " + (line ?? "no answer from Repair-AfterGame.ps1"));
+                }
+            }
+            catch (Exception e) { Log("after game: heal failed for " + item + " - " + e.Message); }
+        });
+    }
     static void CloseLoading()
     {
         System.Threading.Interlocked.Increment(ref loadingSeq);
@@ -707,6 +741,7 @@ static class AmPanel
                 CloseLoading();
                 LoadingScreen.RestoreFrontend();
                 // with gameHandOff = true the frontend's end hook (Record-GamePlay.ps1) runs the self-heal instead
+                if (what == "game stop" && healGame != null) HealAfterGame(healGame, healCollection, healEmulator, (DateTime.Now - healStarted).TotalSeconds);
                 if (what == "game stop" && healGame != null && FrontendHandsOff()) healGame = null;
                 if (what == "game stop" && healGame != null) { RepairRoms(healGame, healCollection, healEmulator, (DateTime.Now - healStarted).TotalSeconds); healGame = null; }
             }
@@ -926,6 +961,7 @@ static class AmPanel
                 else { rep["ok"] = false; rep["error"] = "attract: chase, breathe or audio"; }
             }
             else if (cmd == "devicechange") { if (devices != null) devices.Poke(); rep["ok"] = devices != null; }   // as if a controller was plugged in
+            else if (cmd == "drivechange") { if (devices != null) devices.PokeDrives(); rep["ok"] = devices != null; }   // as if a drive arrived (Update-Storage)
             else if (cmd == "sticks")   // {"cmd":"sticks"} status + maps; {"cmd":"sticks","map":"Joy4Way"} or {"rom":"pacman"} loads now
             {
                 if (sticks == null) { rep["ok"] = false; rep["error"] = sticksOwn ? "no UltraStik found" : "sticks are not AmPanel's (AmPanel.json Sticks = own)"; }
@@ -1126,6 +1162,18 @@ static class AmPanel
                     if (!line.StartsWith("CHANGED: nothing"))
                         try { tray.ShowBalloonTip(6000, "Controllers changed", line.Substring(9), ToolTipIcon.Info); } catch { }
                 }, Log);
+                // what was plugged in / pulled / healed, within a second (before the refresh above has run)
+                devices.Live = delegate (string line) {
+                    lock (Gate) { State["devicesLive"] = line; State["devicesLiveAt"] = DateTime.Now.ToString("s"); }
+                    SaveState();
+                    try { tray.ShowBalloonTip(4000, "Devices", line, ToolTipIcon.Info); } catch { }
+                };
+                devices.StorageDone = delegate (string line) {
+                    lock (Gate) { State["storageChanged"] = line; State["storageChangedAt"] = DateTime.Now.ToString("s"); }
+                    SaveState();
+                    if (line.Contains("pointed again") || line.Contains("linked from a new drive") || line.Contains("folder missing"))
+                        try { tray.ShowBalloonTip(6000, "Drives changed", line.Substring(9), ToolTipIcon.Info); } catch { }
+                };
             }
             catch (Exception e) { Log("devices: listener not started - " + e.Message); }
         }

@@ -82,6 +82,28 @@ function Get-AmTypeCollection([string]$id) { @{ racing = 'Racing'; simulation = 
 $script:AmModeCollections = @{ racing = @('Racing'); simulation = @('Racing', 'Flight'); flight = @('Flight'); lightgun = @('Lightgun'); standup = @('Arcade'); pedestal = @('Arcade'); multicade = @('Racing', 'Flight', 'Lightgun', 'Arcade') }
 function Get-AmModeCollectionsFor([string]$id) { @($id -split '\+' | ForEach-Object { $script:AmModeCollections[$_] } | Select-Object -Unique) }
 function Get-AmAllModeCollections { @($script:AmModeCollections.Values | ForEach-Object { $_ } | Select-Object -Unique) }
+# The device menus (docs/RELEASE-CHECKLIST requirement C): a menu that shows only while its device is plugged in. The
+# menu builder names them; any of these names (a collection on a main menu or a maker menu) is shown or hidden by the
+# capability (cabinet.json, Get-CabinetDevices) - at boot and the moment the device is plugged in or pulled
+# (Update-Controllers -> Set-CabinetMode).
+$script:AmDeviceMenus = [ordered]@{
+  trackball   = @('Rollerball', 'Trackball', 'Rollerball Games', 'Trackball Games')
+  spinner     = @('Spinner', 'Dial', 'Spinner Games', 'Dial Games')
+  twinStick   = @('Twin Stick', 'Twin Sticks', 'Twin Stick Games', 'Twinstick')
+  flightStick = @('Flight Stick', 'Flight Sticks', 'Flight Stick Games')
+  wheel       = @('Wheel', 'Wheel Games', 'Driving Wheel')
+  lightguns   = @('Light Gun', 'Light Guns', 'Light Gun Games', 'Gun Games')
+}
+function Get-AmDeviceMenus { $script:AmDeviceMenus }
+# the device menu names whose device is NOT there now (cabinet.json capabilities)
+function Get-AmHiddenDeviceMenus($cap) {
+  @(foreach ($k in $script:AmDeviceMenus.Keys) {
+    $v = if ($cap) { $cap.$k } else { $null }
+    if ($k -eq 'flightStick' -and $cap -and $cap.panelFlightStick) { $v = $true }   # flight-stick handles on the panel
+    $have = if ($v -is [bool]) { $v } elseif ($null -eq $v) { $false } else { [double]"0$v" -gt 0 }
+    if (-not $have) { $script:AmDeviceMenus[$k] }
+  })
+}
 # The boot intro card (New-CabinetIntro.ps1) for a frontend: which cabinet type, title, tagline, icons and colours, plus
 # a key that changes whenever anything that shapes the card changes (the settings, the hardware, the drawing scripts).
 # Start-ArcadeMaster compares the key with the one the last render wrote into intro.txt and skips the render (a whole
