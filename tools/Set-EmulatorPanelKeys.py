@@ -244,25 +244,37 @@ def main():
     p = os.path.join(E, "pcsx2", "inis", "PCSX2.ini")
     if os.path.exists(p):
         m = {"Cross": "b", "Circle": "a", "Square": "y", "Triangle": "x", "L1": "l", "R1": "r", "L2": "l2", "R2": "r2", "Start": "start", "Select": "select"}
-        kb = {n: pcsx2(key[pad]) for n, pad in m.items() if key.get(pad)}
-        for d, k in DIRS1.items():
-            kb[d.capitalize()] = pcsx2(k); kb["L" + d.capitalize()] = pcsx2(k)
-        for d, k in DIRS2.items():
-            kb["R" + d.capitalize()] = pcsx2(k)
-        # PCSX2 keeps each binding of a button as its own line: our keyboard line + the pad line (XInput-0/...)
+        # player 2 on the panel's P2 keys (2P stand-up audit 2026-11-29: PCSX2 had no Pad2); with a player 2, player 1's
+        # right stick no longer sits on P2's stick keys (R F D G moved both)
+        p2pcsx = next((pp for pp in panel["players"] if pp.get("position") == "P2"), None)
+        keyP2x = {pad: (p2pcsx or {}).get("keys", {}).get("P2" + btn) for pad, btn in PAD.items()}
+        pads = {}
+        for sec_name, keys, dirs, rstick in (("Pad1", key, DIRS1, None if p2pcsx else DIRS2), ("Pad2", keyP2x, DIRS2, None)):
+            if sec_name == "Pad2" and not p2pcsx:
+                continue
+            kb = {n: pcsx2(keys[pad]) for n, pad in m.items() if keys.get(pad)}
+            for d, k in dirs.items():
+                kb[d.capitalize()] = pcsx2(k); kb["L" + d.capitalize()] = pcsx2(k)
+            for d, k in (rstick or {}).items():
+                kb["R" + d.capitalize()] = pcsx2(k)
+            pads[sec_name] = kb
+        # PCSX2 keeps each binding of a button as its own line: our keyboard lines + the pad lines (XInput-0/...) stay
         lines = open(p, encoding="utf-8-sig").read().splitlines()
-        out, sec = [], None
+        out, sec, seen = [], None, set()
         for l in lines:
             s = l.strip()
             if s.startswith("["):
-                if sec == "Pad1":
-                    out += ["%s = %s" % kv for kv in kb.items()]
-                sec = s[1:-1]
-            elif sec == "Pad1" and "Keyboard/" in l:
+                if sec in pads:
+                    out += ["%s = %s" % kv for kv in pads[sec].items()]
+                sec = s[1:-1]; seen.add(sec)
+            elif sec in pads and "Keyboard/" in l:
                 continue
             out.append(l)
-        if sec == "Pad1":
-            out += ["%s = %s" % kv for kv in kb.items()]
+        if sec in pads:
+            out += ["%s = %s" % kv for kv in pads[sec].items()]
+        for sec_name, kb in pads.items():
+            if sec_name not in seen:
+                out += ["", "[%s]" % sec_name, "Type = DualShock2"] + ["%s = %s" % kv for kv in kb.items()]
         write(p, "\n".join(out) + "\n")
     # ---- Xbox: xemu (SDL scancodes)
     p = os.path.join(E, "xemu", "xemu.toml")
