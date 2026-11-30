@@ -38,7 +38,16 @@ namespace ArcadeMaster
         public static Config Load()
         {
             try { if (File.Exists(FilePath)) return new JavaScriptSerializer().Deserialize<Config>(File.ReadAllText(FilePath)); } catch { }
-            return new Config();
+            // no config yet next to an unpacked RELEASE (repo\tools beside this exe, before Install.ps1 ran): setup opens
+            // on this folder instead of our cabinets' D:\ paths, which a stranger's PC does not have
+            var c = new Config();
+            string here = AppDomain.CurrentDomain.BaseDirectory.TrimEnd('\\');
+            if (Directory.Exists(Path.Combine(here, @"repo\tools")) && !Directory.Exists(Path.Combine(here, @"repo\.git")))
+            {
+                c.RepoPath = Path.Combine(here, "repo"); c.ManifestDir = Path.Combine(here, "manifest"); c.AutoUpdate = false;
+                if (Directory.Exists(Path.Combine(here, @"frontend\ArcadeMaster"))) c.RetroFERoot = Path.Combine(here, @"frontend\ArcadeMaster");
+            }
+            return c;
         }
         public void Save()
         {
