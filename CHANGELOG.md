@@ -11,8 +11,9 @@ BIOS files, emulators or game art.
 Merged after v0.1.20261129.2.
 
 ### Games and controls
-- Opening a big game list is about 6 times faster: 11,000 games open in about 90 ms instead of 530 ms on a fast
-  disk (the frontend no longer checks each game against every other one, and sorts without copying titles).
+- Opening a big game list is much faster: 11,000 games open from the menu in about 0.3 s instead of 1-2.5 s. The
+  frontend no longer checks each game against every other one, sorts without copying titles, skips needless database
+  work, and only looks up artwork for the games on screen.
 - On a panel cabinet, player 2 pulling the stick down no longer opens the Favourites list (#496).
 - Attract mode starts after 60 seconds on every cabinet, the race cabinets too. Cabinet Settings > ATTRACT MODE can
   change it for one cabinet, and shows "(this cabinet)" or "(shared)" (#499).
