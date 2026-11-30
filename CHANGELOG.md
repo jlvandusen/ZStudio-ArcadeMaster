@@ -10,6 +10,10 @@ BIOS files, emulators or game art.
 
 Merged after v0.1.20261129.2.
 
+### Faster lists with playlists
+- A list with many playlists (genres, player counts, controls) opens about ten times faster: 11,000 games with 38 playlists went from about 1 s to 0.14 s on the test PC. Every playlist line used to search the whole game list; now the games are looked up in one table.
+- The performance log names the playlist time of each list, and any part of a merged list (Arcade's sub-lists) that takes 0.1 s or more, with its folder, so a slow or sleeping drive shows up.
+
 ### Game start in every theme
 - Every theme now shows the full game-start screen the ArcadeMaster theme has: a sweep down the screen, the game's art full screen, its logo, how to play it on this cabinet (with the live wheel on a racing cabinet), and LOADING pulsing until the game is up. Seven themes showed only the logo on black for a moment, then nothing while a slow game loaded.
 - Orbit, Gallery and Cinema gain their missing main-menu logos (Genres, Home Computers, Trackball), and every generated theme uses the small dark overlay that makes the first frame faster.
