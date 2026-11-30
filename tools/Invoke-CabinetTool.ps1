@@ -317,6 +317,9 @@ switch ($Tool) {
       # per-game bezels for the arcade games RetroArch plays (Final Burn: 1941, 19XX ... had none - James 2026-11-29)
       Step 'bezels' 'Bezels for arcade games' 'run'
       & $py (Join-Path $t 'Set-ArcadeBezels.py') --retrofe $RetroFE --manifest $ManifestDir --apply 2>&1 | ForEach-Object { [Console]::Out.WriteLine("$_") }
+      # every other 4:3 arcade game: the bezel pack's own art for that game, else the ArcadeMaster frame (horizontal /
+      # vertical by the game's screen) - no plain black bars (James 2026-11-29: "add bezels to the 4:3 games")
+      & $py (Join-Path $t 'Set-GenericBezels.py') --retrofe $RetroFE --manifest $ManifestDir --apply 2>&1 | ForEach-Object { [Console]::Out.WriteLine("$_") }
       Step 'bezels' 'Bezels for arcade games' $(if ($LASTEXITCODE -eq 0) { 'ok' } else { 'fail' })
       # covers and a title card for every game without a logo (a blank tile in the list otherwise - James 2026-11-29,
       # HALO Fireteam Raven after an import): it too used to wait for the once-a-day content refresh
