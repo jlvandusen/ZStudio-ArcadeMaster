@@ -81,6 +81,26 @@ def supermodel_key(k):
     return SUPERMODEL.get(k, "KEY_" + k)
 
 
+# DirectInput scan codes (Model 2's .input files)
+DIK = {"ESCAPE": 0x01, "1": 0x02, "2": 0x03, "3": 0x04, "4": 0x05, "5": 0x06, "6": 0x07, "7": 0x08, "8": 0x09, "9": 0x0A,
+       "0": 0x0B, "Q": 0x10, "W": 0x11, "E": 0x12, "R": 0x13, "T": 0x14, "Y": 0x15, "U": 0x16, "I": 0x17, "O": 0x18,
+       "P": 0x19, "LCONTROL": 0x1D, "A": 0x1E, "S": 0x1F, "D": 0x20, "F": 0x21, "G": 0x22, "H": 0x23, "J": 0x24,
+       "K": 0x25, "L": 0x26, "LSHIFT": 0x2A, "Z": 0x2C, "X": 0x2D, "C": 0x2E, "V": 0x2F, "B": 0x30, "N": 0x31, "M": 0x32,
+       "LALT": 0x38, "SPACE": 0x39, "UP": 0xC8, "DOWN": 0xD0, "LEFT": 0xCB, "RIGHT": 0xCD, "ENTER": 0x1C, "TAB": 0x0F}
+def dik(k):
+    return DIK.get(k.upper())
+
+
+def emulator_running(*names):
+    """True when one of these programs runs (an emulator writes its control file back when it closes)"""
+    try:
+        import subprocess
+        o = subprocess.run(["tasklist", "/FO", "CSV", "/NH"], capture_output=True, text=True, timeout=30).stdout.lower()
+        return any('"%s.exe"' % n.lower() in o for n in names)
+    except Exception:
+        return False
+
+
 def real_wiimote():
     """a real Wii Remote is paired with this PC (Bluetooth name RVL-CNT-01 / Nintendo RVL-...)"""
     try:
@@ -152,6 +172,15 @@ def main():
         backup(path)
         os.makedirs(os.path.dirname(path), exist_ok=True)
         open(path, "w", encoding="utf-8").write(text)
+        done.append(path)
+
+    def write_bytes(path, data):
+        if os.path.exists(path) and open(path, "rb").read() == data:
+            return
+        if a.dry_run:
+            done.append("would write " + path); return
+        backup(path)
+        open(path, "wb").write(data)
         done.append(path)
 
     E = a.emulators
@@ -306,6 +335,34 @@ def main():
             else:
                 text = set_ini(p, section, v, drop)
         write(p, text)
+    # ---- Model 2: m2emulator CFG\<rom>.input. One little-endian DWORD per control slot, then a 2-DWORD trailer
+    # (tools/wheelmap/templates/m2emulator.json). The fighting / action / gun games share one 25-slot table: per player
+    # Up, Down, Left, Right, Button 1-4, Start, Coin (P1 slots 0-9, P2 10-19), then Service, Test and 3 debug keys.
+    # 2P stand-up audit 2026-11-29: 18 of these games were bound to a joystick only (start = joy button), so the panel
+    # did nothing; only vf2 / vstriker had keys. Keyboard codes are DirectInput scan codes. Other layouts (driving =
+    # WheelMap's; sports, twin-stick) are left alone, and so is everything while the emulator runs (it writes the file
+    # back when it closes).
+    m2 = os.path.join(E, "m2emulator", "CFG")
+    if os.path.isdir(m2) and not emulator_running("emulator", "emulator_multicpu"):
+        p2pan2 = next((pp for pp in panel["players"] if pp.get("position") == "P2"), None)
+        k1 = p1["keys"]; k2 = (p2pan2 or {}).get("keys", {})
+        plan = []
+        for pl, keys, dirs in (("P1", k1, DIRS1), ("P2", k2, DIRS2)):
+            seq = [dirs["up"], dirs["down"], dirs["left"], dirs["right"]] + [keys.get(pl + "B%d" % n) for n in (1, 2, 3, 4)] \
+                + [keys.get(pl + "START"), keys.get(pl + "COIN")]
+            plan += [dik(k) if k else None for k in seq]
+        if all(c is not None for c in plan[:10]):
+            for f in sorted(os.listdir(m2)):
+                if not f.lower().endswith(".input"):
+                    continue
+                fp = os.path.join(m2, f)
+                b = bytearray(open(fp, "rb").read())
+                if len(b) != 108:
+                    continue
+                for i, code in enumerate(plan):
+                    if code is not None:
+                        b[i * 4:i * 4 + 4] = int(code).to_bytes(4, "little")
+                write_bytes(fp, bytes(b))
     # ---- Model 3: Supermodel (Config\Supermodel.ini). Each panel button carries its roles across Model 3's game types
     # (system_buttons.NATIVE["model3"]); player 2's for the two-player fighters. Only the keyboard part of a line changes:
     # a JOY / MOUSE binding on the same line (WheelMap's, a gun's) stays.
