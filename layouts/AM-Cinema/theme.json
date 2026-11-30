@@ -1,0 +1,10 @@
+{
+  "name": "AM-Cinema",
+  "label": "Cinema",
+  "about": "the video fills the whole screen; the logos run along a ticker strip at the bottom; shutters cut between playlists and close on launch; the marquee is lit up top like a cinema front",
+  "idea": "the big screen: every game plays full size, the list is the programme along the bottom",
+  "keys": "UP / DOWN: previous / next game (the strip is sideways, the menu is vertical)   LEFT / RIGHT: playlists",
+  "madeBy": "tools/New-ArcadeThemes.py",
+  "resolution": "1920x1080",
+  "monitors": 2
+}

@@ -181,3 +181,61 @@ away again. With the frontend open the page is rebuilt at once.
 **A logo in a white box with grey squares.** Some logos were saved from a picture site's preview, with the
 "see-through" squares painted in. `python tools\Repair-CheckerLogos.py --retrofe <frontend>` lists them; add `--apply`
 to take the squares out. The original is kept in `medium_artwork\logo_before_squares`.
+## Three more themes: Orbit, Gallery, Cinema (2026-11-29)
+
+James, 2026-11-29: "Beauty of themes and graphics. Surprise me with more themes and animations." Three more complete
+layouts, made by `tools\New-MarathonThemes.py`. It loads `New-ArcadeThemes.py` read-only for the drawing kit, the
+shared parts (hero main menu, touch second screen, Tools, intro, sounds) and the install / registry steps.
+
+| Layout | Idea | What moves |
+|---|---|---|
+| **AM-Orbit** | The logos ride a glowing ring in perspective along the bottom, with the chosen game at the front. The video floats above the ring in a glass frame. The marquee, year and maker are on the left; the controls card and story on the right. | 13 slots on an ellipse whose size, brightness and layer follow depth, so turning the ring is the menu's own motion. A light runs round the ring every 9 s. The front glow breathes and flares on each scroll, the frame edge pulses, and a shine crosses the marquee. On a playlist change every layer slides at its own distance (parallax), with a light wipe across the screen. |
+| **AM-Gallery** | A gallery wall: the video hangs as a framed painting (ivory mat, black and brass frame) under a spotlight. The details are on a museum label, and the box art stands on a glossy floor. | Box row: the chosen box stands tall and its neighbours step down and dim. Each box has a real mirror reflection (`reflection="bottom"`) that the floor fades out. A shine crosses the chosen box, the spotlight breathes, and the painting and label slide on playlist changes. |
+| **AM-Cinema** | The video fills the whole screen, and the logos run along a ticker strip at the bottom. A big title block sits bottom left. The marquee is lit up top. | Shutters close to the middle and reopen on a playlist change (a scene cut) and close on launch. The title and controls card slide in when you stop, the underline under the chosen logo breathes and flares, a shine crosses the marquee, and the backdrop drifts until the video starts. After 8 s the story scrolls on a glass panel at the right. |
+
+- **Fonts** (SIL Open Font License, files and licences in `tools\theme-fonts\`, copied into each theme's `fonts\`):
+  Rajdhani (Orbit, plus the small text in Gallery and Cinema), DM Serif Display (the Gallery label), Bebas Neue (the
+  Cinema title). Each theme's `README.md` has a CREDITS section.
+- **Ideas only** came from open-source frontends: the Attract-Mode "Orbit" layout (slot size and brightness follow
+  depth), ES-DE "Art Book Next" (focus pop with dimmed neighbours), Pegasus "gameOS" (short out-quart moves) and
+  Attract-Mode pan-and-scan (the slow drift). They are GPL-3.0 or CC-BY-NC-SA, so none of their code or art is in here.
+- **Long titles** use `reloadableScrollingText type="title" direction="horizontal"`. It stands still when the title
+  fits and scrolls slowly when it does not. `showParenthesis = yes` keeps "(Data East set 1)" in titles, and a plain
+  `reloadableText` would cut it off part-way, because `maxWidth` cuts text rather than shrinking it.
+
+**Fork facts learned while building them** (worth knowing for any layout):
+- **Layers are 0 to 19.** A component with `layer="20"` or higher is not drawn; the log says "Component layer too large".
+- **Only these easings exist** (`Tween.cpp`): linear, and easeIn / easeOut / easeInOut of Quadratic, Cubic, Quartic,
+  Quintic, Sine, Exponential and Circular. `easeOutBack` and `easeOutBounce` are *not* in the fork: they silently
+  run as linear. The shared hero main menu uses them 60 times, so they are linear everywhere today. The new themes
+  replace them with real easings in their own copies. ArcadeMaster's own copy is left to its owner.
+- **`additive="true"`** on an `<image>` draws it as light (SDL add blending). That is right for glows, shines and wipes,
+  and costs nothing extra.
+- **`reflection="bottom"`** (with `reflectionDistance`, `reflectionScale`, `reflectionAlpha`) mirrors any picture, menu
+  items included, at the cost of one more draw of the same texture.
+- **Playlist events have a direction:** `onPlaylistNextEnter` / `onPlaylistPrevEnter` run *before* the switch,
+  `onPlaylistNextExit` / `onPlaylistPrevExit` after it, then `onPlaylistEnter`. The fork waits for each step to end
+  (`pageIdle`), so keep them short (0.12 s out, 0.34 s in), or the playlist key feels slow.
+- **`useTextureCache="true"` on the `<menu>`** keeps the item pictures. In Gallery it took a playlist switch from 87 to
+  135 ms of cover loading down to 0 ms.
+- Soft pictures (gradients, glows, the spotlight) are drawn small (for example 480x270) and stretched to full screen
+  by the GPU. They look the same and load in a fraction of the time. Each theme's own art is 0.06 to 0.19 MB.
+
+**Tested** (2026-11-29, pedestal, in a test copy at `C:\am-work\themes-test` with 22 Arcades games, the cabinet's own
+RetroFE build, 4K output). Scrolling 70 games fast, switching playlists both ways, a launch and a return were each run
+with `perfLog = 2`. The ArcadeMaster layout in the same test copy is the baseline:
+
+| Layout | Frames | Worst frame | Frames over 33 ms | 2 s windows with a frame over 25 ms |
+|---|---|---|---|---|
+| ArcadeMaster (baseline) | 2540 | 237 ms (list start) | 14 | 19 / 22 |
+| AM-Orbit | 2580 | 62 ms (playlist switch, video restart) | 6 | 2 / 22 |
+| AM-Gallery (texture cache) | 2570 | 31 ms | 0 | 2 / 22 |
+| AM-Cinema | 2594 | 29 ms | 0 | 6 / 22 |
+
+Orbit's first run had a single 420 ms step while the logos were first read from disk; it did not come back when the
+run was repeated. The remaining 25 to 30 ms frames come with a new preview video starting and appear in every layout.
+
+**Install** (does not touch `settings.conf`):
+`python tools\New-MarathonThemes.py --install <RetroFE root> --manifest <manifest dir>`. It copies each theme, adds
+the cabinet's playlist banners and intro, links the hero main-menu art (junctions, like `New-MenuHeroArt.py`) and
+registers the theme in `themes.json`, so Tools > Themes lists it.
