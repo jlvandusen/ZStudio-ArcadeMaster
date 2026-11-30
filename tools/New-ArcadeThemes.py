@@ -321,15 +321,10 @@ def x_loading(prefix=''):
 
 
 def x_launch(prefix=''):
-    """game launch: blackout, the logo punches in (small, cheap)"""
-    return (f'  <image src="{prefix}images/black.png" x="0" y="0" width="{W}" height="{H}" alpha="0" layer="18">\n'
-            f'    <onGameEnter><set duration=".2"><animate type="nop"/></set><set duration=".45"><animate type="alpha" to="1"/></set></onGameEnter>\n'
-            f'    <onGameExit><set duration=".6"><animate type="alpha" to="0"/></set></onGameExit>\n  </image>\n'
-            f'  <reloadableImage type="logo" x="center" y="center" xOrigin="center" yOrigin="center" width="700" maxHeight="360" alpha="0" layer="19">\n'
-            f'    <onGameEnter><set duration=".35"><animate type="alpha" to="1" algorithm="easeOutCubic"/></set>'
-            f'<set duration="1"><animate type="nop"/></set><set duration=".3"><animate type="alpha" to="0"/></set></onGameEnter>\n'
-            f'    <onGameExit><set duration=".01"><animate type="alpha" to="0"/></set></onGameExit>\n  </reloadableImage>\n'
-            + x_loading(prefix))
+    """game launch: every theme gets the default's full launch screen (x_launch_rich: sweep, blackout, the game's art,
+    logo and controls card, LOADING pulsing until the game is up). This used to be a logo on black for 1.6 s and then
+    nothing while a slow game loaded (James 2026-11-30: "no loading game screen with animations")"""
+    return x_launch_rich()
 
 
 def x_attract(prefix='', label='PRESS ANY BUTTON TO PLAY', color='ffe259'):
@@ -1087,6 +1082,16 @@ def x_launch_rich():
             '  <reloadableImage type="am_controls" x="960" y="840" xOrigin="center" yOrigin="center" width="1100" height="300" alpha="0" layer="19">\n'
             '    <onGameEnter><set duration=".8"><animate type="nop"/></set><set duration=".35"><animate type="alpha" to="1" algorithm="easeOutCubic"/><animate type="y" from="880" to="840" algorithm="easeOutCubic"/></set></onGameEnter>\n'
             '    <onGameExit><set duration=".01"><animate type="alpha" to="0"/></set></onGameExit>\n  </reloadableImage>\n'
+            # a wheel cabinet: the live wheel picture beside the card (it turns with the real wheel)
+            '  <reloadableImage type="am_controls_wheel" x="570" y="840" xOrigin="center" yOrigin="center" width="300" height="300" alpha="0" layer="19" liveDevice="wheel" liveSteer="450">\n'
+            '    <onGameEnter><set duration=".8"><animate type="nop"/></set><set duration=".35"><animate type="alpha" to="1" algorithm="easeOutCubic"/><animate type="y" from="880" to="840" algorithm="easeOutCubic"/></set></onGameEnter>\n'
+            '    <onGameExit><set duration=".01"><animate type="alpha" to="0"/></set></onGameExit>\n  </reloadableImage>\n'
+            # under the card once it is in: LOADING, pulsing slowly until the game's own picture covers it
+            '  <text value="LOADING - PLEASE WAIT" x="960" y="1035" xOrigin="center" yOrigin="center" fontSize="40" loadFontSize="40" fontColor="ffe259" alpha="0" layer="19">\n'
+            '    <onGameEnter><set duration="1.1"><animate type="nop"/></set><set duration=".3"><animate type="alpha" to="1" algorithm="easeOutCubic"/></set>'
+            + '<set duration=".7"><animate type="alpha" to=".45" algorithm="easeInOutSine"/></set><set duration=".7"><animate type="alpha" to="1" algorithm="easeInOutSine"/></set>' * 4
+            + '</onGameEnter>\n'
+            '    <onGameExit><set duration=".01"><animate type="alpha" to="0"/></set></onGameExit>\n  </text>\n'
             + x_loading())
 
 

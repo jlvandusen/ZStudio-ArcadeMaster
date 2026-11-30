@@ -13,7 +13,7 @@
 
   <image src="../../../images/bg_neutral.png" x="0" y="0" width="1920" height="1080" layer="0"/>
   <!-- BACKDROP: random fanart of the games in the HIGHLIGHTED collection (am_bg1..6, mode="layout", reshuffled every boot by Set-LayoutThemes -Shuffle); 20 s each, cross-fade + Ken Burns; restarts on highlight change -->
-  <reloadableImage type="am_bg1" liveDevice="wheel" liveShiftX="-50" liveSteer="-1.2" liveZoomAxis="1" liveZoom="0.06" liveCover="1" mode="layout" x="960" y="540" xOrigin="center" yOrigin="center" width="1920" height="1080" alpha="0" layer="0">
+  <reloadableImage useTextureCache="true" type="am_bg1" liveDevice="wheel" liveShiftX="-50" liveSteer="-1.2" liveZoomAxis="1" liveZoom="0.06" liveCover="1" mode="layout" x="960" y="540" xOrigin="center" yOrigin="center" width="1920" height="1080" alpha="0" layer="0">
     <onMenuScroll><set duration=".12"><animate type="alpha" to="0"/></set></onMenuScroll>
     <onIdle>
       <set duration=".6"><animate type="alpha" from="0" to="1" algorithm="easeOutCubic"/><animate type="width" from="1920" to="1928"/><animate type="height" from="1080" to="1085"/><animate type="x" from="960" to="958"/></set>
@@ -22,7 +22,7 @@
       <set duration="100"><animate type="nop"/></set>
     </onIdle>
   </reloadableImage>
-  <reloadableImage type="am_bg2" liveDevice="wheel" liveShiftX="-50" liveSteer="-1.2" liveZoomAxis="1" liveZoom="0.06" liveCover="1" mode="layout" x="960" y="540" xOrigin="center" yOrigin="center" width="1920" height="1080" alpha="0" layer="0">
+  <reloadableImage useTextureCache="true" type="am_bg2" liveDevice="wheel" liveShiftX="-50" liveSteer="-1.2" liveZoomAxis="1" liveZoom="0.06" liveCover="1" mode="layout" x="960" y="540" xOrigin="center" yOrigin="center" width="1920" height="1080" alpha="0" layer="0">
     <onMenuScroll><set duration=".12"><animate type="alpha" to="0"/></set></onMenuScroll>
     <onIdle>
       <set duration="18"><animate type="nop"/></set>
@@ -32,7 +32,7 @@
       <set duration="80"><animate type="nop"/></set>
     </onIdle>
   </reloadableImage>
-  <reloadableImage type="am_bg3" liveDevice="wheel" liveShiftX="-50" liveSteer="-1.2" liveZoomAxis="1" liveZoom="0.06" liveCover="1" mode="layout" x="960" y="540" xOrigin="center" yOrigin="center" width="1920" height="1080" alpha="0" layer="0">
+  <reloadableImage useTextureCache="true" type="am_bg3" liveDevice="wheel" liveShiftX="-50" liveSteer="-1.2" liveZoomAxis="1" liveZoom="0.06" liveCover="1" mode="layout" x="960" y="540" xOrigin="center" yOrigin="center" width="1920" height="1080" alpha="0" layer="0">
     <onMenuScroll><set duration=".12"><animate type="alpha" to="0"/></set></onMenuScroll>
     <onIdle>
       <set duration="38"><animate type="nop"/></set>
@@ -42,7 +42,7 @@
       <set duration="60"><animate type="nop"/></set>
     </onIdle>
   </reloadableImage>
-  <reloadableImage type="am_bg4" liveDevice="wheel" liveShiftX="-50" liveSteer="-1.2" liveZoomAxis="1" liveZoom="0.06" liveCover="1" mode="layout" x="960" y="540" xOrigin="center" yOrigin="center" width="1920" height="1080" alpha="0" layer="0">
+  <reloadableImage useTextureCache="true" type="am_bg4" liveDevice="wheel" liveShiftX="-50" liveSteer="-1.2" liveZoomAxis="1" liveZoom="0.06" liveCover="1" mode="layout" x="960" y="540" xOrigin="center" yOrigin="center" width="1920" height="1080" alpha="0" layer="0">
     <onMenuScroll><set duration=".12"><animate type="alpha" to="0"/></set></onMenuScroll>
     <onIdle>
       <set duration="58"><animate type="nop"/></set>
@@ -52,7 +52,7 @@
       <set duration="40"><animate type="nop"/></set>
     </onIdle>
   </reloadableImage>
-  <reloadableImage type="am_bg5" liveDevice="wheel" liveShiftX="-50" liveSteer="-1.2" liveZoomAxis="1" liveZoom="0.06" liveCover="1" mode="layout" x="960" y="540" xOrigin="center" yOrigin="center" width="1920" height="1080" alpha="0" layer="0">
+  <reloadableImage useTextureCache="true" type="am_bg5" liveDevice="wheel" liveShiftX="-50" liveSteer="-1.2" liveZoomAxis="1" liveZoom="0.06" liveCover="1" mode="layout" x="960" y="540" xOrigin="center" yOrigin="center" width="1920" height="1080" alpha="0" layer="0">
     <onMenuScroll><set duration=".12"><animate type="alpha" to="0"/></set></onMenuScroll>
     <onIdle>
       <set duration="78"><animate type="nop"/></set>
@@ -62,7 +62,7 @@
       <set duration="20"><animate type="nop"/></set>
     </onIdle>
   </reloadableImage>
-  <reloadableImage type="am_bg6" liveDevice="wheel" liveShiftX="-50" liveSteer="-1.2" liveZoomAxis="1" liveZoom="0.06" liveCover="1" mode="layout" x="960" y="540" xOrigin="center" yOrigin="center" width="1920" height="1080" alpha="0" layer="0">
+  <reloadableImage useTextureCache="true" type="am_bg6" liveDevice="wheel" liveShiftX="-50" liveSteer="-1.2" liveZoomAxis="1" liveZoom="0.06" liveCover="1" mode="layout" x="960" y="540" xOrigin="center" yOrigin="center" width="1920" height="1080" alpha="0" layer="0">
     <onMenuScroll><set duration=".12"><animate type="alpha" to="0"/></set></onMenuScroll>
     <onIdle>
       <set duration="98"><animate type="nop"/></set>
@@ -74,7 +74,7 @@
   <!-- ================= HERO ART (James 2026-11-27: "something better than that ugly dial ... awesome graphics and
        backdrops"). tools/New-MenuHeroArt.py: per entry a sharp themed backdrop, a character and up to three consoles
        from the cabinet's RELOAD theme. An entry without hero art shows nothing here and keeps the old look. ========== -->
-  <reloadableImage menuScrollReload="true" type="am_hero_bg" mode="layout" x="960" y="540" xOrigin="center" yOrigin="center" width="1920" height="1080" alpha="0" layer="1">
+  <reloadableImage useTextureCache="true" menuScrollReload="true" type="am_hero_bg" mode="layout" x="960" y="540" xOrigin="center" yOrigin="center" width="1920" height="1080" alpha="0" layer="1">
     <onMenuScroll><set duration=".12"><animate type="alpha" to=".45"/></set></onMenuScroll>
     <onMenuIdle>
       <set duration=".7"><animate type="alpha" from="0" to="1" algorithm="easeOutCubic"/><animate type="width" from="2000" to="1960" algorithm="easeOutCubic"/><animate type="height" from="1125" to="1103" algorithm="easeOutCubic"/></set>
@@ -83,7 +83,7 @@
   </reloadableImage>
   <image src="../../../images/fx_scrim_main.png" x="0" y="0" width="1920" height="1080" alpha=".75" layer="1"/>
   <!-- the consoles, left: one after another, 5 s each (a maker's line-up), looping while the menu is idle -->
-  <reloadableImage menuScrollReload="true" type="am_hero_console1" mode="layout" x="520" y="455" xOrigin="center" yOrigin="center" maxWidth="980" maxHeight="450" alpha="0" layer="12">
+  <reloadableImage useTextureCache="true" menuScrollReload="true" type="am_hero_console1" mode="layout" x="520" y="455" xOrigin="center" yOrigin="center" maxWidth="980" maxHeight="450" alpha="0" layer="12">
     <onMenuScroll><set duration=".1"><animate type="alpha" to="0"/></set></onMenuScroll>
     <onIdle>
       <set duration=".7"><animate type="alpha" from="0" to="1" algorithm="easeOutCubic"/><animate type="y" from="490" to="455" algorithm="easeOutCubic"/></set>
@@ -92,7 +92,7 @@
       <set duration="10"><animate type="nop"/></set>
     </onIdle>
   </reloadableImage>
-  <reloadableImage menuScrollReload="true" type="am_hero_console2" mode="layout" x="520" y="455" xOrigin="center" yOrigin="center" maxWidth="980" maxHeight="450" alpha="0" layer="12">
+  <reloadableImage useTextureCache="true" menuScrollReload="true" type="am_hero_console2" mode="layout" x="520" y="455" xOrigin="center" yOrigin="center" maxWidth="980" maxHeight="450" alpha="0" layer="12">
     <onMenuScroll><set duration=".1"><animate type="alpha" to="0"/></set></onMenuScroll>
     <onIdle>
       <set duration="5"><animate type="nop"/></set>
@@ -102,7 +102,7 @@
       <set duration="5"><animate type="nop"/></set>
     </onIdle>
   </reloadableImage>
-  <reloadableImage menuScrollReload="true" type="am_hero_console3" mode="layout" x="520" y="455" xOrigin="center" yOrigin="center" maxWidth="980" maxHeight="450" alpha="0" layer="12">
+  <reloadableImage useTextureCache="true" menuScrollReload="true" type="am_hero_console3" mode="layout" x="520" y="455" xOrigin="center" yOrigin="center" maxWidth="980" maxHeight="450" alpha="0" layer="12">
     <onMenuScroll><set duration=".1"><animate type="alpha" to="0"/></set></onMenuScroll>
     <onIdle>
       <set duration="10"><animate type="nop"/></set>
@@ -113,7 +113,7 @@
   </reloadableImage>
   <!-- the character show, right: 24 slots, one every 5 s (New-MenuHeroArt.py writes am_hero_char1..24 per entry).
        Each slides in, stops, waves (a hop and a tilt), slides off - then the next arrives. Loops while the menu is idle. -->
-  <reloadableImage menuScrollReload="true" type="am_hero_char1" mode="layout" x="1480" y="775" xOrigin="center" yOrigin="bottom" maxWidth="860" maxHeight="760" alpha="0" layer="12">
+  <reloadableImage useTextureCache="true" menuScrollReload="true" type="am_hero_char1" mode="layout" x="1480" y="775" xOrigin="center" yOrigin="bottom" maxWidth="860" maxHeight="760" alpha="0" layer="12">
     <onMenuScroll><set duration=".1"><animate type="alpha" to="0"/></set></onMenuScroll>
     <onIdle>
       <set duration=".6"><animate type="angle" from="-200" to="0" algorithm="easeOutQuintic"/><animate type="alpha" from="0" to="1" algorithm="easeOutCubic"/></set>
@@ -127,7 +127,7 @@
       <set duration="115"><animate type="nop"/></set>
     </onIdle>
   </reloadableImage>
-  <reloadableImage menuScrollReload="true" type="am_hero_char2" mode="layout" x="1480" y="775" xOrigin="center" yOrigin="bottom" maxWidth="860" maxHeight="760" alpha="0" layer="12">
+  <reloadableImage useTextureCache="true" menuScrollReload="true" type="am_hero_char2" mode="layout" x="1480" y="775" xOrigin="center" yOrigin="bottom" maxWidth="860" maxHeight="760" alpha="0" layer="12">
     <onMenuScroll><set duration=".1"><animate type="alpha" to="0"/></set></onMenuScroll>
     <onIdle>
       <set duration="5"><animate type="nop"/></set>
@@ -142,7 +142,7 @@
       <set duration="110"><animate type="nop"/></set>
     </onIdle>
   </reloadableImage>
-  <reloadableImage menuScrollReload="true" type="am_hero_char3" mode="layout" x="1480" y="775" xOrigin="center" yOrigin="bottom" maxWidth="860" maxHeight="760" alpha="0" layer="12">
+  <reloadableImage useTextureCache="true" menuScrollReload="true" type="am_hero_char3" mode="layout" x="1480" y="775" xOrigin="center" yOrigin="bottom" maxWidth="860" maxHeight="760" alpha="0" layer="12">
     <onMenuScroll><set duration=".1"><animate type="alpha" to="0"/></set></onMenuScroll>
     <onIdle>
       <set duration="10"><animate type="nop"/></set>
@@ -157,7 +157,7 @@
       <set duration="105"><animate type="nop"/></set>
     </onIdle>
   </reloadableImage>
-  <reloadableImage menuScrollReload="true" type="am_hero_char4" mode="layout" x="1480" y="775" xOrigin="center" yOrigin="bottom" maxWidth="860" maxHeight="760" alpha="0" layer="12">
+  <reloadableImage useTextureCache="true" menuScrollReload="true" type="am_hero_char4" mode="layout" x="1480" y="775" xOrigin="center" yOrigin="bottom" maxWidth="860" maxHeight="760" alpha="0" layer="12">
     <onMenuScroll><set duration=".1"><animate type="alpha" to="0"/></set></onMenuScroll>
     <onIdle>
       <set duration="15"><animate type="nop"/></set>
@@ -172,7 +172,7 @@
       <set duration="100"><animate type="nop"/></set>
     </onIdle>
   </reloadableImage>
-  <reloadableImage menuScrollReload="true" type="am_hero_char5" mode="layout" x="1480" y="775" xOrigin="center" yOrigin="bottom" maxWidth="860" maxHeight="760" alpha="0" layer="12">
+  <reloadableImage useTextureCache="true" menuScrollReload="true" type="am_hero_char5" mode="layout" x="1480" y="775" xOrigin="center" yOrigin="bottom" maxWidth="860" maxHeight="760" alpha="0" layer="12">
     <onMenuScroll><set duration=".1"><animate type="alpha" to="0"/></set></onMenuScroll>
     <onIdle>
       <set duration="20"><animate type="nop"/></set>
@@ -187,7 +187,7 @@
       <set duration="95"><animate type="nop"/></set>
     </onIdle>
   </reloadableImage>
-  <reloadableImage menuScrollReload="true" type="am_hero_char6" mode="layout" x="1480" y="775" xOrigin="center" yOrigin="bottom" maxWidth="860" maxHeight="760" alpha="0" layer="12">
+  <reloadableImage useTextureCache="true" menuScrollReload="true" type="am_hero_char6" mode="layout" x="1480" y="775" xOrigin="center" yOrigin="bottom" maxWidth="860" maxHeight="760" alpha="0" layer="12">
     <onMenuScroll><set duration=".1"><animate type="alpha" to="0"/></set></onMenuScroll>
     <onIdle>
       <set duration="25"><animate type="nop"/></set>
@@ -202,7 +202,7 @@
       <set duration="90"><animate type="nop"/></set>
     </onIdle>
   </reloadableImage>
-  <reloadableImage menuScrollReload="true" type="am_hero_char7" mode="layout" x="1480" y="775" xOrigin="center" yOrigin="bottom" maxWidth="860" maxHeight="760" alpha="0" layer="12">
+  <reloadableImage useTextureCache="true" menuScrollReload="true" type="am_hero_char7" mode="layout" x="1480" y="775" xOrigin="center" yOrigin="bottom" maxWidth="860" maxHeight="760" alpha="0" layer="12">
     <onMenuScroll><set duration=".1"><animate type="alpha" to="0"/></set></onMenuScroll>
     <onIdle>
       <set duration="30"><animate type="nop"/></set>
@@ -217,7 +217,7 @@
       <set duration="85"><animate type="nop"/></set>
     </onIdle>
   </reloadableImage>
-  <reloadableImage menuScrollReload="true" type="am_hero_char8" mode="layout" x="1480" y="775" xOrigin="center" yOrigin="bottom" maxWidth="860" maxHeight="760" alpha="0" layer="12">
+  <reloadableImage useTextureCache="true" menuScrollReload="true" type="am_hero_char8" mode="layout" x="1480" y="775" xOrigin="center" yOrigin="bottom" maxWidth="860" maxHeight="760" alpha="0" layer="12">
     <onMenuScroll><set duration=".1"><animate type="alpha" to="0"/></set></onMenuScroll>
     <onIdle>
       <set duration="35"><animate type="nop"/></set>
@@ -232,7 +232,7 @@
       <set duration="80"><animate type="nop"/></set>
     </onIdle>
   </reloadableImage>
-  <reloadableImage menuScrollReload="true" type="am_hero_char9" mode="layout" x="1480" y="775" xOrigin="center" yOrigin="bottom" maxWidth="860" maxHeight="760" alpha="0" layer="12">
+  <reloadableImage useTextureCache="true" menuScrollReload="true" type="am_hero_char9" mode="layout" x="1480" y="775" xOrigin="center" yOrigin="bottom" maxWidth="860" maxHeight="760" alpha="0" layer="12">
     <onMenuScroll><set duration=".1"><animate type="alpha" to="0"/></set></onMenuScroll>
     <onIdle>
       <set duration="40"><animate type="nop"/></set>
@@ -247,7 +247,7 @@
       <set duration="75"><animate type="nop"/></set>
     </onIdle>
   </reloadableImage>
-  <reloadableImage menuScrollReload="true" type="am_hero_char10" mode="layout" x="1480" y="775" xOrigin="center" yOrigin="bottom" maxWidth="860" maxHeight="760" alpha="0" layer="12">
+  <reloadableImage useTextureCache="true" menuScrollReload="true" type="am_hero_char10" mode="layout" x="1480" y="775" xOrigin="center" yOrigin="bottom" maxWidth="860" maxHeight="760" alpha="0" layer="12">
     <onMenuScroll><set duration=".1"><animate type="alpha" to="0"/></set></onMenuScroll>
     <onIdle>
       <set duration="45"><animate type="nop"/></set>
@@ -262,7 +262,7 @@
       <set duration="70"><animate type="nop"/></set>
     </onIdle>
   </reloadableImage>
-  <reloadableImage menuScrollReload="true" type="am_hero_char11" mode="layout" x="1480" y="775" xOrigin="center" yOrigin="bottom" maxWidth="860" maxHeight="760" alpha="0" layer="12">
+  <reloadableImage useTextureCache="true" menuScrollReload="true" type="am_hero_char11" mode="layout" x="1480" y="775" xOrigin="center" yOrigin="bottom" maxWidth="860" maxHeight="760" alpha="0" layer="12">
     <onMenuScroll><set duration=".1"><animate type="alpha" to="0"/></set></onMenuScroll>
     <onIdle>
       <set duration="50"><animate type="nop"/></set>
@@ -277,7 +277,7 @@
       <set duration="65"><animate type="nop"/></set>
     </onIdle>
   </reloadableImage>
-  <reloadableImage menuScrollReload="true" type="am_hero_char12" mode="layout" x="1480" y="775" xOrigin="center" yOrigin="bottom" maxWidth="860" maxHeight="760" alpha="0" layer="12">
+  <reloadableImage useTextureCache="true" menuScrollReload="true" type="am_hero_char12" mode="layout" x="1480" y="775" xOrigin="center" yOrigin="bottom" maxWidth="860" maxHeight="760" alpha="0" layer="12">
     <onMenuScroll><set duration=".1"><animate type="alpha" to="0"/></set></onMenuScroll>
     <onIdle>
       <set duration="55"><animate type="nop"/></set>
@@ -292,7 +292,7 @@
       <set duration="60"><animate type="nop"/></set>
     </onIdle>
   </reloadableImage>
-  <reloadableImage menuScrollReload="true" type="am_hero_char13" mode="layout" x="1480" y="775" xOrigin="center" yOrigin="bottom" maxWidth="860" maxHeight="760" alpha="0" layer="12">
+  <reloadableImage useTextureCache="true" menuScrollReload="true" type="am_hero_char13" mode="layout" x="1480" y="775" xOrigin="center" yOrigin="bottom" maxWidth="860" maxHeight="760" alpha="0" layer="12">
     <onMenuScroll><set duration=".1"><animate type="alpha" to="0"/></set></onMenuScroll>
     <onIdle>
       <set duration="60"><animate type="nop"/></set>
@@ -307,7 +307,7 @@
       <set duration="55"><animate type="nop"/></set>
     </onIdle>
   </reloadableImage>
-  <reloadableImage menuScrollReload="true" type="am_hero_char14" mode="layout" x="1480" y="775" xOrigin="center" yOrigin="bottom" maxWidth="860" maxHeight="760" alpha="0" layer="12">
+  <reloadableImage useTextureCache="true" menuScrollReload="true" type="am_hero_char14" mode="layout" x="1480" y="775" xOrigin="center" yOrigin="bottom" maxWidth="860" maxHeight="760" alpha="0" layer="12">
     <onMenuScroll><set duration=".1"><animate type="alpha" to="0"/></set></onMenuScroll>
     <onIdle>
       <set duration="65"><animate type="nop"/></set>
@@ -322,7 +322,7 @@
       <set duration="50"><animate type="nop"/></set>
     </onIdle>
   </reloadableImage>
-  <reloadableImage menuScrollReload="true" type="am_hero_char15" mode="layout" x="1480" y="775" xOrigin="center" yOrigin="bottom" maxWidth="860" maxHeight="760" alpha="0" layer="12">
+  <reloadableImage useTextureCache="true" menuScrollReload="true" type="am_hero_char15" mode="layout" x="1480" y="775" xOrigin="center" yOrigin="bottom" maxWidth="860" maxHeight="760" alpha="0" layer="12">
     <onMenuScroll><set duration=".1"><animate type="alpha" to="0"/></set></onMenuScroll>
     <onIdle>
       <set duration="70"><animate type="nop"/></set>
@@ -337,7 +337,7 @@
       <set duration="45"><animate type="nop"/></set>
     </onIdle>
   </reloadableImage>
-  <reloadableImage menuScrollReload="true" type="am_hero_char16" mode="layout" x="1480" y="775" xOrigin="center" yOrigin="bottom" maxWidth="860" maxHeight="760" alpha="0" layer="12">
+  <reloadableImage useTextureCache="true" menuScrollReload="true" type="am_hero_char16" mode="layout" x="1480" y="775" xOrigin="center" yOrigin="bottom" maxWidth="860" maxHeight="760" alpha="0" layer="12">
     <onMenuScroll><set duration=".1"><animate type="alpha" to="0"/></set></onMenuScroll>
     <onIdle>
       <set duration="75"><animate type="nop"/></set>
@@ -352,7 +352,7 @@
       <set duration="40"><animate type="nop"/></set>
     </onIdle>
   </reloadableImage>
-  <reloadableImage menuScrollReload="true" type="am_hero_char17" mode="layout" x="1480" y="775" xOrigin="center" yOrigin="bottom" maxWidth="860" maxHeight="760" alpha="0" layer="12">
+  <reloadableImage useTextureCache="true" menuScrollReload="true" type="am_hero_char17" mode="layout" x="1480" y="775" xOrigin="center" yOrigin="bottom" maxWidth="860" maxHeight="760" alpha="0" layer="12">
     <onMenuScroll><set duration=".1"><animate type="alpha" to="0"/></set></onMenuScroll>
     <onIdle>
       <set duration="80"><animate type="nop"/></set>
@@ -367,7 +367,7 @@
       <set duration="35"><animate type="nop"/></set>
     </onIdle>
   </reloadableImage>
-  <reloadableImage menuScrollReload="true" type="am_hero_char18" mode="layout" x="1480" y="775" xOrigin="center" yOrigin="bottom" maxWidth="860" maxHeight="760" alpha="0" layer="12">
+  <reloadableImage useTextureCache="true" menuScrollReload="true" type="am_hero_char18" mode="layout" x="1480" y="775" xOrigin="center" yOrigin="bottom" maxWidth="860" maxHeight="760" alpha="0" layer="12">
     <onMenuScroll><set duration=".1"><animate type="alpha" to="0"/></set></onMenuScroll>
     <onIdle>
       <set duration="85"><animate type="nop"/></set>
@@ -382,7 +382,7 @@
       <set duration="30"><animate type="nop"/></set>
     </onIdle>
   </reloadableImage>
-  <reloadableImage menuScrollReload="true" type="am_hero_char19" mode="layout" x="1480" y="775" xOrigin="center" yOrigin="bottom" maxWidth="860" maxHeight="760" alpha="0" layer="12">
+  <reloadableImage useTextureCache="true" menuScrollReload="true" type="am_hero_char19" mode="layout" x="1480" y="775" xOrigin="center" yOrigin="bottom" maxWidth="860" maxHeight="760" alpha="0" layer="12">
     <onMenuScroll><set duration=".1"><animate type="alpha" to="0"/></set></onMenuScroll>
     <onIdle>
       <set duration="90"><animate type="nop"/></set>
@@ -397,7 +397,7 @@
       <set duration="25"><animate type="nop"/></set>
     </onIdle>
   </reloadableImage>
-  <reloadableImage menuScrollReload="true" type="am_hero_char20" mode="layout" x="1480" y="775" xOrigin="center" yOrigin="bottom" maxWidth="860" maxHeight="760" alpha="0" layer="12">
+  <reloadableImage useTextureCache="true" menuScrollReload="true" type="am_hero_char20" mode="layout" x="1480" y="775" xOrigin="center" yOrigin="bottom" maxWidth="860" maxHeight="760" alpha="0" layer="12">
     <onMenuScroll><set duration=".1"><animate type="alpha" to="0"/></set></onMenuScroll>
     <onIdle>
       <set duration="95"><animate type="nop"/></set>
@@ -412,7 +412,7 @@
       <set duration="20"><animate type="nop"/></set>
     </onIdle>
   </reloadableImage>
-  <reloadableImage menuScrollReload="true" type="am_hero_char21" mode="layout" x="1480" y="775" xOrigin="center" yOrigin="bottom" maxWidth="860" maxHeight="760" alpha="0" layer="12">
+  <reloadableImage useTextureCache="true" menuScrollReload="true" type="am_hero_char21" mode="layout" x="1480" y="775" xOrigin="center" yOrigin="bottom" maxWidth="860" maxHeight="760" alpha="0" layer="12">
     <onMenuScroll><set duration=".1"><animate type="alpha" to="0"/></set></onMenuScroll>
     <onIdle>
       <set duration="100"><animate type="nop"/></set>
@@ -427,7 +427,7 @@
       <set duration="15"><animate type="nop"/></set>
     </onIdle>
   </reloadableImage>
-  <reloadableImage menuScrollReload="true" type="am_hero_char22" mode="layout" x="1480" y="775" xOrigin="center" yOrigin="bottom" maxWidth="860" maxHeight="760" alpha="0" layer="12">
+  <reloadableImage useTextureCache="true" menuScrollReload="true" type="am_hero_char22" mode="layout" x="1480" y="775" xOrigin="center" yOrigin="bottom" maxWidth="860" maxHeight="760" alpha="0" layer="12">
     <onMenuScroll><set duration=".1"><animate type="alpha" to="0"/></set></onMenuScroll>
     <onIdle>
       <set duration="105"><animate type="nop"/></set>
@@ -442,7 +442,7 @@
       <set duration="10"><animate type="nop"/></set>
     </onIdle>
   </reloadableImage>
-  <reloadableImage menuScrollReload="true" type="am_hero_char23" mode="layout" x="1480" y="775" xOrigin="center" yOrigin="bottom" maxWidth="860" maxHeight="760" alpha="0" layer="12">
+  <reloadableImage useTextureCache="true" menuScrollReload="true" type="am_hero_char23" mode="layout" x="1480" y="775" xOrigin="center" yOrigin="bottom" maxWidth="860" maxHeight="760" alpha="0" layer="12">
     <onMenuScroll><set duration=".1"><animate type="alpha" to="0"/></set></onMenuScroll>
     <onIdle>
       <set duration="110"><animate type="nop"/></set>
@@ -457,7 +457,7 @@
       <set duration="5"><animate type="nop"/></set>
     </onIdle>
   </reloadableImage>
-  <reloadableImage menuScrollReload="true" type="am_hero_char24" mode="layout" x="1480" y="775" xOrigin="center" yOrigin="bottom" maxWidth="860" maxHeight="760" alpha="0" layer="12">
+  <reloadableImage useTextureCache="true" menuScrollReload="true" type="am_hero_char24" mode="layout" x="1480" y="775" xOrigin="center" yOrigin="bottom" maxWidth="860" maxHeight="760" alpha="0" layer="12">
     <onMenuScroll><set duration=".1"><animate type="alpha" to="0"/></set></onMenuScroll>
     <onIdle>
       <set duration="115"><animate type="nop"/></set>
@@ -474,12 +474,12 @@
 
   <!-- the info around the pictures (James 2026-11-27: "still feels empty, fill more info"): a strip of the entry's own
        game logos scrolling across the top, the stats line (systems / games), the console's name under it, the line-up -->
-  <reloadableImage menuScrollReload="true" type="am_hero_strip" mode="layout" x="1920" y="75" yOrigin="center" alpha=".85" layer="11">
+  <reloadableImage useTextureCache="true" menuScrollReload="true" type="am_hero_strip" mode="layout" x="1920" y="75" yOrigin="center" alpha=".85" layer="11">
     <onIdle><set duration="50"><animate type="x" from="1920" to="-4900" algorithm="linear"/></set></onIdle>
   </reloadableImage>
   <!-- facts under the logo strip (James 2026-11-27: "come down and stop then go back up and something else about it comes
        down"): 6 slots, one at a time - drops in, holds 4.5 s, rises out, the next comes down -->
-  <reloadableImage menuScrollReload="true" type="am_hero_fact1" mode="layout" x="960" y="-80" xOrigin="center" yOrigin="center" alpha="0" layer="13">
+  <reloadableImage useTextureCache="true" menuScrollReload="true" type="am_hero_fact1" mode="layout" x="960" y="-80" xOrigin="center" yOrigin="center" alpha="0" layer="13">
     <onMenuScroll><set duration=".1"><animate type="alpha" to="0"/><animate type="y" to="-80"/></set></onMenuScroll>
     <onIdle>
       <set duration=".5"><animate type="y" from="-80" to="190" algorithm="easeOutQuintic"/><animate type="alpha" from="0" to="1" algorithm="easeOutCubic"/></set>
@@ -489,7 +489,7 @@
       <set duration="30.5"><animate type="nop"/></set>
     </onIdle>
   </reloadableImage>
-  <reloadableImage menuScrollReload="true" type="am_hero_fact2" mode="layout" x="960" y="-80" xOrigin="center" yOrigin="center" alpha="0" layer="13">
+  <reloadableImage useTextureCache="true" menuScrollReload="true" type="am_hero_fact2" mode="layout" x="960" y="-80" xOrigin="center" yOrigin="center" alpha="0" layer="13">
     <onMenuScroll><set duration=".1"><animate type="alpha" to="0"/><animate type="y" to="-80"/></set></onMenuScroll>
     <onIdle>
       <set duration="6.1"><animate type="nop"/></set>
@@ -500,7 +500,7 @@
       <set duration="24.4"><animate type="nop"/></set>
     </onIdle>
   </reloadableImage>
-  <reloadableImage menuScrollReload="true" type="am_hero_fact3" mode="layout" x="960" y="-80" xOrigin="center" yOrigin="center" alpha="0" layer="13">
+  <reloadableImage useTextureCache="true" menuScrollReload="true" type="am_hero_fact3" mode="layout" x="960" y="-80" xOrigin="center" yOrigin="center" alpha="0" layer="13">
     <onMenuScroll><set duration=".1"><animate type="alpha" to="0"/><animate type="y" to="-80"/></set></onMenuScroll>
     <onIdle>
       <set duration="12.2"><animate type="nop"/></set>
@@ -511,7 +511,7 @@
       <set duration="18.3"><animate type="nop"/></set>
     </onIdle>
   </reloadableImage>
-  <reloadableImage menuScrollReload="true" type="am_hero_fact4" mode="layout" x="960" y="-80" xOrigin="center" yOrigin="center" alpha="0" layer="13">
+  <reloadableImage useTextureCache="true" menuScrollReload="true" type="am_hero_fact4" mode="layout" x="960" y="-80" xOrigin="center" yOrigin="center" alpha="0" layer="13">
     <onMenuScroll><set duration=".1"><animate type="alpha" to="0"/><animate type="y" to="-80"/></set></onMenuScroll>
     <onIdle>
       <set duration="18.3"><animate type="nop"/></set>
@@ -522,7 +522,7 @@
       <set duration="12.2"><animate type="nop"/></set>
     </onIdle>
   </reloadableImage>
-  <reloadableImage menuScrollReload="true" type="am_hero_fact5" mode="layout" x="960" y="-80" xOrigin="center" yOrigin="center" alpha="0" layer="13">
+  <reloadableImage useTextureCache="true" menuScrollReload="true" type="am_hero_fact5" mode="layout" x="960" y="-80" xOrigin="center" yOrigin="center" alpha="0" layer="13">
     <onMenuScroll><set duration=".1"><animate type="alpha" to="0"/><animate type="y" to="-80"/></set></onMenuScroll>
     <onIdle>
       <set duration="24.4"><animate type="nop"/></set>
@@ -533,7 +533,7 @@
       <set duration="6.1"><animate type="nop"/></set>
     </onIdle>
   </reloadableImage>
-  <reloadableImage menuScrollReload="true" type="am_hero_fact6" mode="layout" x="960" y="-80" xOrigin="center" yOrigin="center" alpha="0" layer="13">
+  <reloadableImage useTextureCache="true" menuScrollReload="true" type="am_hero_fact6" mode="layout" x="960" y="-80" xOrigin="center" yOrigin="center" alpha="0" layer="13">
     <onMenuScroll><set duration=".1"><animate type="alpha" to="0"/><animate type="y" to="-80"/></set></onMenuScroll>
     <onIdle>
       <set duration="30.5"><animate type="nop"/></set>
@@ -543,11 +543,11 @@
       <set duration=".6"><animate type="nop"/></set>
     </onIdle>
   </reloadableImage>
-  <reloadableImage menuScrollReload="true" type="am_hero_timeline" mode="layout" x="960" y="1040" xOrigin="center" yOrigin="center" alpha="0" layer="13">
+  <reloadableImage useTextureCache="true" menuScrollReload="true" type="am_hero_timeline" mode="layout" x="960" y="1040" xOrigin="center" yOrigin="center" alpha="0" layer="13">
     <onMenuScroll><set duration=".1"><animate type="alpha" to="0"/></set></onMenuScroll>
     <onMenuIdle><set duration=".3"><animate type="nop"/></set><set duration=".6"><animate type="alpha" from="0" to="1" algorithm="easeOutCubic"/></set></onMenuIdle>
   </reloadableImage>
-  <reloadableImage menuScrollReload="true" type="am_hero_caption1" mode="layout" x="520" y="660" xOrigin="center" yOrigin="center" alpha="0" layer="13">
+  <reloadableImage useTextureCache="true" menuScrollReload="true" type="am_hero_caption1" mode="layout" x="520" y="660" xOrigin="center" yOrigin="center" alpha="0" layer="13">
     <onMenuScroll><set duration=".1"><animate type="alpha" to="0"/></set></onMenuScroll>
     <onIdle>
       <set duration=".7"><animate type="alpha" from="0" to="1" algorithm="easeOutCubic"/></set>
@@ -556,7 +556,7 @@
       <set duration="10"><animate type="nop"/></set>
     </onIdle>
   </reloadableImage>
-  <reloadableImage menuScrollReload="true" type="am_hero_caption2" mode="layout" x="520" y="660" xOrigin="center" yOrigin="center" alpha="0" layer="13">
+  <reloadableImage useTextureCache="true" menuScrollReload="true" type="am_hero_caption2" mode="layout" x="520" y="660" xOrigin="center" yOrigin="center" alpha="0" layer="13">
     <onMenuScroll><set duration=".1"><animate type="alpha" to="0"/></set></onMenuScroll>
     <onIdle>
       <set duration="5"><animate type="nop"/></set>
@@ -566,7 +566,7 @@
       <set duration="5"><animate type="nop"/></set>
     </onIdle>
   </reloadableImage>
-  <reloadableImage menuScrollReload="true" type="am_hero_caption3" mode="layout" x="520" y="660" xOrigin="center" yOrigin="center" alpha="0" layer="13">
+  <reloadableImage useTextureCache="true" menuScrollReload="true" type="am_hero_caption3" mode="layout" x="520" y="660" xOrigin="center" yOrigin="center" alpha="0" layer="13">
     <onMenuScroll><set duration=".1"><animate type="alpha" to="0"/></set></onMenuScroll>
     <onIdle>
       <set duration="10"><animate type="nop"/></set>
@@ -610,7 +610,7 @@
     <item xOffset="1260" width="300" height="60" alpha="0"/>
   </menu>
   <!-- instrument cluster (theme slots of the highlighted collection: wheel+gauges / yoke+horizon / crosshair+targets) -->
-  <reloadableImage type="am_gauge_under" mode="layout" x="560" y="500" xOrigin="center" yOrigin="center" width="230" height="230" layer="13">
+  <reloadableImage useTextureCache="true" type="am_gauge_under" mode="layout" x="560" y="500" xOrigin="center" yOrigin="center" width="230" height="230" layer="13">
     <onMenuScroll><set duration=".35"><animate type="angle" to="28" algorithm="easeOutCubic"/></set></onMenuScroll>
     <onMenuIdle>
       <set duration="1.6"><animate type="angle" to="-14" algorithm="easeInOutSine"/><animate type="y" to="488" algorithm="easeInOutSine"/></set>
@@ -618,10 +618,10 @@
       <set duration="1.6"><animate type="angle" to="0" algorithm="easeInOutSine"/><animate type="y" to="500" algorithm="easeInOutSine"/></set>
     </onMenuIdle>
   </reloadableImage>
-  <reloadableImage type="am_gauge_face" mode="layout" x="560" y="500" xOrigin="center" yOrigin="center" width="250" height="250" layer="14"/>
+  <reloadableImage useTextureCache="true" type="am_gauge_face" mode="layout" x="560" y="500" xOrigin="center" yOrigin="center" width="250" height="250" layer="14"/>
   <!-- live dash: red glow that brightens with the brake pedal -->
   <image src="images/live/live_brake_glow.png" x="560" y="500" xOrigin="center" yOrigin="center" width="250" height="250" layer="14" liveDevice="wheel" liveAxis="2" liveFrom="32767" liveTo="-32768"/>
-  <reloadableImage type="am_gauge_over" liveNeedle="1" liveDevice="wheel" liveNeedleSpan="230" liveNeedleSmooth="0.92" mode="layout" x="560" y="500" xOrigin="center" yOrigin="center" width="250" height="250" angle="-135" layer="15">
+  <reloadableImage useTextureCache="true" type="am_gauge_over" liveNeedle="1" liveDevice="wheel" liveNeedleSpan="230" liveNeedleSmooth="0.92" mode="layout" x="560" y="500" xOrigin="center" yOrigin="center" width="250" height="250" angle="-135" layer="15">
     <onMenuScroll><set duration=".16"><animate type="angle" to="112" algorithm="easeOutQuadratic"/></set></onMenuScroll>
     <onMenuIdle>
       <set duration=".55"><animate type="angle" to="-70" algorithm="easeOutCubic"/></set>
@@ -630,7 +630,7 @@
       <set duration="1.6"><animate type="angle" to="-100" algorithm="easeInOutSine"/></set>
     </onMenuIdle>
   </reloadableImage>
-  <reloadableImage type="am_spinner" mode="layout" x="center" y="480" xOrigin="center" yOrigin="center" width="380" height="380" layer="15">
+  <reloadableImage useTextureCache="true" type="am_spinner" mode="layout" x="center" y="480" xOrigin="center" yOrigin="center" width="380" height="380" layer="15">
     <onMenuScroll><set duration=".12"><animate type="angle" to="42" algorithm="easeOutQuadratic"/></set></onMenuScroll>
     <onMenuIdle>
       <set duration=".45"><animate type="angle" to="-9" algorithm="easeOutCubic"/></set>
@@ -643,8 +643,8 @@
     </onMenuIdle>
   </reloadableImage>
   <!-- the cabinet's real wheel (New-RealWheelArt): straight up when the wheel is centred, turns only with the wheel - no decorative swing. Empty unless the cabinet has one; am_spinner is then empty instead -->
-  <reloadableImage type="am_realwheel" mode="layout" liveSteer="450" liveDevice="wheel" x="center" y="480" xOrigin="center" yOrigin="center" width="380" height="380" layer="15"></reloadableImage>
-  <reloadableImage type="am_gauge2_face" mode="layout" x="1360" y="500" xOrigin="center" yOrigin="center" width="250" height="250" layer="14"/>
+  <reloadableImage useTextureCache="true" type="am_realwheel" mode="layout" liveSteer="450" liveDevice="wheel" x="center" y="480" xOrigin="center" yOrigin="center" width="380" height="380" layer="15"></reloadableImage>
+  <reloadableImage useTextureCache="true" type="am_gauge2_face" mode="layout" x="1360" y="500" xOrigin="center" yOrigin="center" width="250" height="250" layer="14"/>
   <!-- live dash (New-LiveDashArt): the gear the shifter is in, and a flash while a shift paddle is pulled -->
   <image src="images/live/live_gear_1.png" x="1360" y="500" xOrigin="center" yOrigin="center" width="250" height="250" layer="14" liveDevice="wheel" liveButton="12"/>
   <image src="images/live/live_gear_2.png" x="1360" y="500" xOrigin="center" yOrigin="center" width="250" height="250" layer="14" liveDevice="wheel" liveButton="13"/>
@@ -655,7 +655,7 @@
   <image src="images/live/live_gear_R.png" x="1360" y="500" xOrigin="center" yOrigin="center" width="250" height="250" layer="14" liveDevice="wheel" liveButton="18"/>
   <image src="images/live/live_shift_up.png" x="1360" y="500" xOrigin="center" yOrigin="center" width="250" height="250" layer="14" liveDevice="wheel" liveButton="4"/>
   <image src="images/live/live_shift_down.png" x="1360" y="500" xOrigin="center" yOrigin="center" width="250" height="250" layer="14" liveDevice="wheel" liveButton="5"/>
-  <reloadableImage type="am_gauge2_over" liveNeedle="1" liveDevice="wheel" liveNeedleSpan="215" liveNeedleSmooth="0.7" mode="layout" x="1360" y="500" xOrigin="center" yOrigin="center" width="250" height="250" angle="-135" layer="15">
+  <reloadableImage useTextureCache="true" type="am_gauge2_over" liveNeedle="1" liveDevice="wheel" liveNeedleSpan="215" liveNeedleSmooth="0.7" mode="layout" x="1360" y="500" xOrigin="center" yOrigin="center" width="250" height="250" angle="-135" layer="15">
     <onMenuScroll><set duration=".1"><animate type="angle" to="128" algorithm="easeOutQuadratic"/></set></onMenuScroll>
     <onMenuIdle>
       <set duration=".3"><animate type="angle" to="-20" algorithm="easeOutCubic"/></set>
@@ -663,7 +663,7 @@
       <set duration="1.8"><animate type="angle" to="-86" algorithm="easeInOutSine"/></set>
     </onMenuIdle>
   </reloadableImage>
-  <reloadableImage type="am_burst" mode="layout" x="center" y="center" xOrigin="center" yOrigin="center" width="1920" height="1080" alpha="0" layer="16">
+  <reloadableImage useTextureCache="true" type="am_burst" mode="layout" x="center" y="center" xOrigin="center" yOrigin="center" width="1920" height="1080" alpha="0" layer="16">
     <onMenuScroll><set duration=".05"><animate type="alpha" to=".5"/><animate type="width" to="2200"/><animate type="height" to="1238"/></set></onMenuScroll>
     <onMenuIdle><set duration=".45"><animate type="alpha" to="0" algorithm="easeOutCubic"/><animate type="width" to="1920"/><animate type="height" to="1080"/></set></onMenuIdle>
   </reloadableImage>

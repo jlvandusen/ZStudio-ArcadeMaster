@@ -10,6 +10,10 @@ BIOS files, emulators or game art.
 
 Merged after v0.1.20261129.2.
 
+### Game start in every theme
+- Every theme now shows the full game-start screen the ArcadeMaster theme has: a sweep down the screen, the game's art full screen, its logo, how to play it on this cabinet (with the live wheel on a racing cabinet), and LOADING pulsing until the game is up. Seven themes showed only the logo on black for a moment, then nothing while a slow game loaded.
+- Orbit, Gallery and Cinema gain their missing main-menu logos (Genres, Home Computers, Trackball), and every generated theme uses the small dark overlay that makes the first frame faster.
+
 ### Faster restarts
 - After a crash, a theme change or a reload the frontend goes straight to the menu instead of replaying the 7-second intro (0.9 s on the test PC). The first start of the day still plays it.
 - Commands from our own tools (`press` on the link port) are no longer lost while attract mode or a scroll is moving the menu.
