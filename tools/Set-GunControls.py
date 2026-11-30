@@ -45,6 +45,11 @@ def raw_mice():
 
     class RAWINPUTDEVICELIST(ctypes.Structure):
         _fields_ = [("hDevice", wintypes.HANDLE), ("dwType", wintypes.DWORD)]
+    # a 64-bit handle can be above 2**31: without argtypes ctypes passes it as a C int and fails ("int too long to
+    # convert") - the 2P stand-up's start-up controller fixes stopped there (2026-11-30)
+    u.GetRawInputDeviceList.argtypes = [ctypes.c_void_p, ctypes.POINTER(wintypes.UINT), wintypes.UINT]
+    u.GetRawInputDeviceInfoW.argtypes = [wintypes.HANDLE, wintypes.UINT, ctypes.c_void_p, ctypes.POINTER(wintypes.UINT)]
+    u.GetRawInputDeviceInfoW.restype = wintypes.UINT
     n = wintypes.UINT(0)
     u.GetRawInputDeviceList(None, ctypes.byref(n), ctypes.sizeof(RAWINPUTDEVICELIST))
     arr = (RAWINPUTDEVICELIST * n.value)()
