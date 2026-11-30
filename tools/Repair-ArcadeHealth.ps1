@@ -490,8 +490,11 @@ else {
 # emulators and the frontend, by game title, with a plain reason where the module says something. Report only.
 Emit @{ type = 'step'; id = 'crashes'; label = $checks.crashes; status = 'run' }
 $names = @{}   # lower-case program file name -> what to call it
+# the crash events first (0.4 s): the game catalog is read only when there is a crash to put a name to. Reading
+# games.json at every start cost 20-75 s of boot on the 2P stand-up (measured 2026-11-29), with no crash to name.
+$crashEvents = @(Get-WinEvent -FilterHashtable @{ LogName = 'Application'; ProviderName = 'Application Error'; Id = 1000; StartTime = (Get-Date).AddHours(-$CrashHours) } -ErrorAction SilentlyContinue)
 $gj = Join-Path $ManifestDir 'games.json'
-if (Test-Path $gj) {
+if ($crashEvents.Count -and (Test-Path $gj)) {
   foreach ($g in @((Get-Content $gj -Raw | ConvertFrom-Json).games)) {
     foreach ($v in @($g.variants.PSObject.Properties | ForEach-Object { $_.Value })) {
       foreach ($pp in @($v.file, $v.gamePath)) { if ($pp -and $pp -match '(?i)\.exe$') { $k = [IO.Path]::GetFileName($pp).ToLower(); if (-not $names.ContainsKey($k)) { $names[$k] = $g.title } } }
@@ -518,7 +521,8 @@ $ffbExit = $false
 foreach ($lc in Get-ChildItem (Join-Path $RetroFE 'launchers.windows') -Filter *.conf -File -ErrorAction SilentlyContinue) {
   $m = Select-String -LiteralPath $lc.FullName -Pattern '^\s*executable\s*=\s*(.+Supermodel\.exe)\s*$' | Select-Object -First 1
   if ($m) { $sx = $m.Matches[0].Groups[1].Value.Trim().Trim('"'); if (-not [IO.Path]::IsPathRooted($sx)) { $sx = Join-Path $RetroFE $sx }; if (Test-Path -LiteralPath (Join-Path (Split-Path $sx) 'opengl32.dll')) { $ffbExit = $true } }
-}$crash = @(Get-WinEvent -FilterHashtable @{ LogName = 'Application'; ProviderName = 'Application Error'; Id = 1000; StartTime = (Get-Date).AddHours(-$CrashHours) } -ErrorAction SilentlyContinue |
+}
+$crash = @($crashEvents |
   ForEach-Object { $p = $_.Properties; $exe = ([string]$p[0].Value).ToLower(); if ($names.ContainsKey($exe)) { [pscustomobject]@{ who = $names[$exe]; when = $_.TimeCreated; why = (& $why ([string]$p[3].Value) ([string]$p[6].Value)); known = ($exe -eq 'supermodel.exe' -and $ffbExit) } } })
 if (-not $crash.Count) { Add-Result 'crashes' $checks.crashes 'OK' "no game, emulator or frontend crash in the last $CrashHours h ($($names.Count) programs watched)" }
 else {
