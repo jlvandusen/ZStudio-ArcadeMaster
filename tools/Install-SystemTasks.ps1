@@ -23,7 +23,8 @@ $items = @(
   @{ id = 'gpureset'; task = 'ArcadeMaster GPU Reset'; script = 'Install-GpuReset.ps1'; version = 1 }
   @{ id = 'usbheal'; task = 'ArcadeMaster USB Heal'; script = 'Install-UsbHeal.ps1'; version = 1 }
   # version 2: HidHide always installed and its allowed list kept (a task from before counts as 1, so it is replaced)
-  @{ id = 'drivers'; task = 'ArcadeMaster Driver Updates'; script = 'Install-DriverUpdates.ps1'; version = 2 }
+  # version 3: 1.5.230 and 1.5.230.0 compare as the same version (HidHide was downloaded again on every run)
+  @{ id = 'drivers'; task = 'ArcadeMaster Driver Updates'; script = 'Install-DriverUpdates.ps1'; version = 3 }
 )
 $state = Join-Path $ManifestDir 'system-tasks.json'
 $done = @{}; if (Test-Path $state) { try { (Get-Content $state -Raw | ConvertFrom-Json).PSObject.Properties | ForEach-Object { $done[$_.Name] = [int]$_.Value } } catch { } }
