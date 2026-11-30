@@ -494,18 +494,22 @@ $names = @{}   # lower-case program file name -> what to call it
 # games.json at every start cost 20-75 s of boot on the 2P stand-up (measured 2026-11-29), with no crash to name.
 $crashEvents = @(Get-WinEvent -FilterHashtable @{ LogName = 'Application'; ProviderName = 'Application Error'; Id = 1000; StartTime = (Get-Date).AddHours(-$CrashHours) } -ErrorAction SilentlyContinue)
 $gj = Join-Path $ManifestDir 'games.json'
-if ($crashEvents.Count -and (Test-Path $gj)) {
-  foreach ($g in @((Get-Content $gj -Raw | ConvertFrom-Json).games)) {
-    foreach ($v in @($g.variants.PSObject.Properties | ForEach-Object { $_.Value })) {
-      foreach ($pp in @($v.file, $v.gamePath)) { if ($pp -and $pp -match '(?i)\.exe$') { $k = [IO.Path]::GetFileName($pp).ToLower(); if (-not $names.ContainsKey($k)) { $names[$k] = $g.title } } }
-    }
-  }
-}
+# the frontend and the emulators the launchers run are named first (cheap); the game catalog only for a crashed program
+# nothing else names - a Windows game's own .exe. A frontend that was stopped counts as a crash too, and reading the
+# whole catalog for it cost 23 s of the next start (2P stand-up, 2026-11-29).
+$names['retrofe.exe'] = 'the frontend (RetroFE)'
 foreach ($lc in Get-ChildItem (Join-Path $RetroFE 'launchers.windows') -Filter *.conf -File -ErrorAction SilentlyContinue) {
   $m = Select-String -LiteralPath $lc.FullName -Pattern '^\s*executable\s*=\s*(.+\.exe)\s*$' | Select-Object -First 1
   if ($m) { $k = [IO.Path]::GetFileName($m.Matches[0].Groups[1].Value.Trim().Trim('"')).ToLower(); if (-not $names.ContainsKey($k)) { $names[$k] = "$($lc.BaseName) (emulator)" } }
 }
-$names['retrofe.exe'] = 'the frontend (RetroFE)'
+$unnamed = @($crashEvents | ForEach-Object { ([string]$_.Properties[0].Value).ToLower() } | Where-Object { -not $names.ContainsKey($_) } | Select-Object -Unique)
+if ($unnamed.Count -and (Test-Path $gj)) {
+  foreach ($g in @((Get-Content $gj -Raw | ConvertFrom-Json).games)) {
+    foreach ($v in @($g.variants.PSObject.Properties | ForEach-Object { $_.Value })) {
+      foreach ($pp in @($v.file, $v.gamePath)) { if ($pp -and $pp -match '(?i)\.exe$') { $k = [IO.Path]::GetFileName($pp).ToLower(); if ($unnamed -contains $k -and -not $names.ContainsKey($k)) { $names[$k] = $g.title } } }
+    }
+  }
+}
 $why = { param($mod, $code)
   switch -Regex ($mod) {
     '^(nvwgf2umx|nvoglv64|nvd3dumx|atiumd|amdxx|igd)' { 'in the graphics driver'; break }
