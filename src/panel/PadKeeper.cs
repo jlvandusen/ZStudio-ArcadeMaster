@@ -63,8 +63,45 @@ static class PadKeeper
         }
     }
 
+    // HidHide (Nefarius) hides a pad by its instance id, which changes with the USB port: a pad moved to another port
+    // would be seen twice by games (itself and AmPads' Xbox pad). Before each AmPads start, every present HID interface
+    // of a pad-profiles.json pad that is not hidden yet is added to HidHide's list. Only on a cabinet where AmPads is
+    // already on HidHide's allowed list (set up once by an admin) - otherwise HidHide is not ours and is left alone.
+    // The CLI works without admin rights (2P stand-up, 2026-11-30).
+    static void HideProfilePads(Action<string> log)
+    {
+        try
+        {
+            string cli = Path.Combine(Environment.GetEnvironmentVariable("ProgramW6432") ?? Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), @"Nefarius Software Solutions\HidHide\x64\HidHideCLI.exe");
+            if (!File.Exists(cli)) return;
+            string apps = Cli(cli, "--app-list");
+            if (apps == null || apps.IndexOf("AmPads.exe", StringComparison.OrdinalIgnoreCase) < 0) return;
+            string hidden = Cli(cli, "--dev-list") ?? "";
+            var usb = ProfileUsb();
+            foreach (var d in DeviceWatcher.Snapshot().Values)
+            {
+                if (!d.Id.StartsWith("HID\\", StringComparison.OrdinalIgnoreCase) || !usb.Contains(d.Usb)) continue;
+                if (hidden.IndexOf("\"" + d.Id + "\"", StringComparison.OrdinalIgnoreCase) >= 0) continue;
+                Cli(cli, "--dev-hide \"" + d.Id + "\"");
+                log("pads: " + d.Usb + " hidden from games with HidHide (" + d.Id + ") - they see AmPads' Xbox pad only");
+            }
+        }
+        catch (Exception e) { log("pads: HidHide not updated - " + e.Message); }
+    }
+    static string Cli(string exe, string args)
+    {
+        var psi = new ProcessStartInfo(exe, args) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true };
+        using (var p = Process.Start(psi))
+        {
+            string o = p.StandardOutput.ReadToEnd() + p.StandardError.ReadToEnd();
+            p.WaitForExit(10000);
+            return p.ExitCode == 0 ? o : null;
+        }
+    }
+
     static void Start(string exe, string what, Action<string> log)
     {
+        HideProfilePads(log);
         try
         {
             string args = string.IsNullOrEmpty(manifest) ? "" : "--log \"" + Path.Combine(manifest, "ampads.log") + "\" --panel \"" + Path.Combine(manifest, "panel.json") + "\"";
