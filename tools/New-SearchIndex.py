@@ -66,6 +66,42 @@ def fix_text(s):
     return s
 
 
+def installed_items(retrofe):
+    """{collection: set of lower-case item names whose file is there, or None = every item (includeMissingItems)}.
+    meta.db knows every game of a system, installed or not: M.A.C.H. 3 (a MAME set with no ROM on the 2P stand-up) was
+    found by SEARCH and could not be started (James 2026-11-29). A game counts when <list.path>\\<item>.<ext> exists for
+    one of the list's extensions - what RetroFE itself shows with list.includeMissingItems = false."""
+    out = {}
+    base = os.path.join(retrofe, "collections")
+    for coll in os.listdir(base):
+        sc = os.path.join(base, coll, "settings.conf")
+        if not os.path.isfile(sc):
+            continue
+        conf = {}
+        for line in open(sc, encoding="utf-8", errors="replace"):
+            m = re.match(r"^\s*(list\.(?:path|extensions|includeMissingItems))\s*=\s*(.*?)\s*$", line)
+            if m:
+                conf[m.group(1)] = m.group(2)
+        if conf.get("list.includeMissingItems", "").lower() in ("true", "yes", "1"):
+            out[coll] = None
+            continue
+        path = conf.get("list.path") or r"%BASE_ITEM_PATH%\%ITEM_COLLECTION_NAME%\roms"
+        path = path.replace("%BASE_ITEM_PATH%", base).replace("%ITEM_COLLECTION_NAME%", coll)
+        if not os.path.isabs(path):
+            path = os.path.join(retrofe, path)
+        exts = [e.strip().lower().lstrip(".") for e in conf.get("list.extensions", "").split(",") if e.strip()]
+        names = set()
+        try:
+            for f in os.listdir(path):
+                stem, dot, ext = f.rpartition(".")
+                if dot and (not exts or ext.lower() in exts):
+                    names.add(stem.lower())
+        except OSError:
+            pass   # the list's folder is not there (a drive missing): none of its games can start
+        out[coll] = names
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--retrofe", required=True)
@@ -77,11 +113,17 @@ def main():
         return
     mame = mame_titles(a.retrofe, a.manifest)
     c = sqlite3.connect("file:%s?mode=ro" % db.replace("\\", "/"), uri=True)
-    out, seen, named = [], set(), 0
+    have = installed_items(a.retrofe)
+    out, seen, named, missing = [], set(), 0, 0
     for coll, name, title, year, manu in c.execute("select collectionName, name, title, year, manufacturer from Meta"):
         if not name or (coll, name) in seen:
             continue
         seen.add((coll, name))
+        # only games the list really shows: a list that is not there, or a game whose file is not there, is left out
+        h = have.get(coll or "", set())
+        if h is not None and name.lower() not in h:
+            missing += 1
+            continue
         t = fix_text(title or name)
         manu = fix_text(manu or "")
         # only a set name ("mutnat", no space, no lower-case letter after a capital): MAME's full name
@@ -111,6 +153,7 @@ def main():
                             "m": fix_text(x.get("manufacturer") or x.get("maker") or "")})
                 n_cat += 1
     print("from the catalog: %d games meta.db doesn't have" % n_cat)
+    print("left out: %d games meta.db knows that are not installed" % missing)
     path = os.path.join(a.manifest, "search-index.json")
     with open(path + ".tmp", "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
