@@ -10,6 +10,9 @@ BIOS files, emulators or game art.
 
 Merged after v0.1.20261129.2.
 
+### Three new themes
+- **Broadcast** (sports TV graphics with a LIVE tag, score box, slanted line-up and a news ticker), **Hand of Cards** (the games fanned as a hand of cards, the chosen one raised) and **Magazine** (every game gets its own magazine cover, the list is the contents). Install with `python tools\New-StudioThemes.py --install <RetroFE root> --manifest <manifest dir>`; they then appear in Tools > Themes.
+
 ### Faster lists with playlists
 - A list with many playlists (genres, player counts, controls) opens about ten times faster: 11,000 games with 38 playlists went from about 1 s to 0.14 s on the test PC. Every playlist line used to search the whole game list; now the games are looked up in one table.
 - The performance log names the playlist time of each list, and any part of a merged list (Arcade's sub-lists) that takes 0.1 s or more, with its folder, so a slow or sleeping drive shows up.
