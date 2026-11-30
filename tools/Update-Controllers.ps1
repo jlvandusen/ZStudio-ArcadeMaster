@@ -42,6 +42,11 @@ if ($py) {
 if ($py) { $ch = & $py (Join-Path $t 'New-ControllerChoices.py') --manifest $ManifestDir 2>&1 | Out-String; if ($ch -match 'on this cabinet: (\d+)') { $choiceGames = [int]$Matches[1] } }
 if ($ids -match 'APPLIED: (\d+)' -and [int]$Matches[1] -gt 0) { $notes += "re-pointed $($Matches[1]) game profile(s)" }
 if ($dol -match '->') { $notes += 'Dolphin updated' }
+# the console lists' controls cards follow the hand-held pad plugged in now (PS3 / Xbox / generic, or the panel's own
+# cards when none) - live, not at the next start (its header always said hot-plug; only the boot ran it - audit
+# 2026-11-29). Writes nothing when the pad kind did not change.
+$pc = Run 'Set-PadCards.ps1' @('-RetroFE', $RetroFE)
+if ($pc -match 'shown on|are back') { $notes += (($pc -split "`r?`n" | Where-Object { $_ -match 'pad cards' } | ForEach-Object { $_.Trim() }) -join ' ') }
 if ($emu -match '(\d+) file\(s\) fixed') { $notes += "re-pointed $($Matches[1]) MAME / Model 2 / Model 3 / Cemu file(s)" }
 
 # menus only when what the cabinet can play changed (a wheel or a flight stick arrived / left)
