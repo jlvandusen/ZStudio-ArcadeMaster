@@ -206,7 +206,9 @@ if ($Watchdog) {
     New-Item -ItemType Directory -Force "$t\root\retrofe", "$t\root\layouts\ArcadeMaster", "$t\root\layouts\CO-Broken", "$t\root\collections", "$t\manifest" | Out-Null
     $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
     Set-Content "$t\crash.cs" 'class P { static int Main() { System.IO.File.AppendAllText("runs.txt", System.IO.File.ReadAllText(@"..\settings.conf").Contains("layout = ArcadeMaster") ? "AM\n" : "BROKEN\n"); return 3; } }'
-    & $csc /nologo "/out:$t\root\retrofe\retrofe.exe" "$t\crash.cs" | Out-Null
+    # a window program with no window (winexe): a console program opened a console on James's screen at every one of
+    # its ~8 starts in this test (2026-11-30: "this machine is popping all those prompts again")
+    & $csc /nologo /target:winexe "/out:$t\root\retrofe\retrofe.exe" "$t\crash.cs" | Out-Null
     '<layout/>' | Set-Content "$t\root\layouts\ArcadeMaster\layout.xml"; '<layout/>' | Set-Content "$t\root\layouts\CO-Broken\layout.xml"
     "fullscreen = yes`r`nlayout = CO-Broken`r`nnumScreens = 1" | Set-Content "$t\root\settings.conf"
     '{ "streamDeck": false }' | Set-Content "$t\manifest\ui.json"   # Python is found off PATH too: keep the deck helper away from the fake
@@ -239,7 +241,7 @@ if ($Watchdog) {
       New-Item -ItemType Directory -Force "$t\root\retrofe", "$t\root\layouts\ArcadeMaster", "$t\root\layouts\CO-New", "$t\root\collections", "$t\manifest" | Out-Null
       $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
       Set-Content "$t\fake.cs" 'class P { static int Main() { bool n = System.IO.File.ReadAllText(@"..\settings.conf").Contains("layout = CO-New"); System.IO.File.AppendAllText("runs.txt", n ? "NEW\n" : "AM\n"); if (n && System.IO.File.Exists(@"..\crash.flag")) return 3; if (n) System.Threading.Thread.Sleep(60000); return 0; } }'
-      & $csc /nologo "/out:$t\root\retrofe\retrofe.exe" "$t\fake.cs" | Out-Null
+      & $csc /nologo /target:winexe "/out:$t\root\retrofe\retrofe.exe" "$t\fake.cs" | Out-Null   # no console window (see above)
       '<layout/>' | Set-Content "$t\root\layouts\ArcadeMaster\layout.xml"; '<layout/>' | Set-Content "$t\root\layouts\CO-New\layout.xml"
       "fullscreen = yes`r`nlayout = CO-New`r`nnumScreens = 1`r`ncabinetTheme.racing = CO-New" | Set-Content "$t\root\settings.conf"
       if ($crash) { 'x' | Set-Content "$t\root\crash.flag" }
