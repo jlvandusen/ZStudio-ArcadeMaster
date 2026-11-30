@@ -73,7 +73,7 @@ PC installs it.
 
 ### What a new install starts with
 
-- **Attract mode** after 60 seconds without a press (90 seconds on racing and simulation cabinets).
+- **Attract mode** after 60 seconds without a press.
 - **The cabinet link** on: an idle cabinet follows a similar one on the network (5.13).
 - **The LOADING card:** AmPanel shows **LOADING - PLEASE WAIT** between the menu and the game.
 
@@ -144,7 +144,7 @@ The menus go **main menu (makers) > system > game list**. Breadcrumbs at the top
 - **Game lists:** the game's preview video, its art, its story after a few seconds' rest, and its controls card.
 - **While a list or game loads:** **LOADING - PLEASE WAIT** stays up. Presses made while loading are ignored, so a game
   is never started by accident.
-- **Attract mode:** after 60 seconds with no input (90 on racing and simulation cabinets), it browses games by itself
+- **Attract mode:** after 60 seconds with no input, it browses games by itself
   and the button lights run a light show. It stays on the full game lists, never Favourites or Last Played, and moves
   to another menu every 2 minutes. Any control brings you back.
 
@@ -369,9 +369,10 @@ changes apply.
 - **CABINET LINK** (on in a new install): while nobody is playing, the cabinet follows a similar cabinet: the same
   game selected, and it joins that game after a 10-second countdown. Touch **STAY HERE**, or press any button, to
   cancel.
-- **Some settings are the same on every cabinet** and are put back at every start: attract mode timing (60 seconds,
-  90 on racing and simulation cabinets; 20 seconds on each game), the lists the menus cycle through, the LOADING card
-  and how titles are shown. Change them in `catalog\frontend-settings\` for all cabinets.
+- **Some settings are the same on every cabinet** and are put back at every start: attract mode timing (60 seconds;
+  20 seconds on each game), the lists the menus cycle through, the LOADING card and how titles are shown. Change them
+  in `catalog\frontend-settings\` for all cabinets. Attract mode timing can still be changed **for one cabinet** here:
+  the line then says "this cabinet", and RESTORE DEFAULTS puts it back to the shared value.
 - **WINDOWS** switches (auto login, start the arcade at logon, quiet startup, no Windows pop-ups, game bezels, screen
   always on, USB always on) save the old Windows values and put them back when you turn a switch off.
 

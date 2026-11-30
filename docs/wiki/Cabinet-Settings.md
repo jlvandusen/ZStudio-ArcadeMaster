@@ -36,7 +36,7 @@ page lists them all.
 | GAME LIST VIEW | How the game lists look: DEFAULT, WALL, PITWALL, SPLIT or COCKPIT. See [Themes and Game List Views](Themes-and-Game-List-Views). |
 | SPECIAL-CONTROL REMINDERS | Banner for trackball, spinner, gun, wheel and 4-way games. |
 | RECORD GAME VIDEOS | A game without a preview video records 45 s of play the first time it runs, and that becomes its video. |
-| ATTRACT MODE | Idle time before the menus start browsing by themselves. A shared setting: 60 s on every cabinet, 90 s on racing and simulation cabinets (see below). |
+| ATTRACT MODE | Idle time before the menus start browsing by themselves. Shared: 60 s on every cabinet. Changing it here changes this cabinet only (it shows "this cabinet"); RESTORE DEFAULTS puts it back to the shared 60 s. |
 | ATTRACT MODE NEXT GAME | How long attract mode stays on each game. A shared setting: 20 s. |
 | FORCE FEEDBACK IN MENUS | Centre spring, detent ticks and a thunk on select; released when a game starts. |
 | BASS SHAKERS / BASS SHAKER STRENGTH | Game sound to the shaker amplifier, and how hard they kick. |

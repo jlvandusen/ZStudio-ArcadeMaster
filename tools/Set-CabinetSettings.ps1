@@ -37,6 +37,20 @@ $sc = Join-Path $RetroFE 'settings.conf'
 $deckCfg = Join-Path $t 'streamdeck\deck.json'; $deckPy = Join-Path $t 'streamdeck\amdeck.py'
 $cab = $null; $cf = Join-Path $ManifestDir 'cabinet.json'; if (Test-Path $cf) { $cab = Get-Content $cf -Raw | ConvertFrom-Json }
 function Conf([string]$k) { Get-AmConf $sc $k }
+# Shared settings (catalog\frontend-settings\common.conf amSharedKeys) are written to settings8.conf at every start and
+# win over settings.conf, so the same on every cabinet. This cabinet's OWN choice for one of them lives in
+# settings9.conf, which RetroFE reads after settings8.conf (James 2026-11-29: shared 60 s attract everywhere, and
+# Cabinet Settings can still change it on one cabinet). Back to the shared value = the key leaves settings9.conf.
+$s8 = Join-Path $RetroFE 'settings8.conf'; $s9 = Join-Path $RetroFE 'settings9.conf'
+function SharedConf([string]$k) { $v = Get-AmConf $s8 $k; if ($null -eq $v) { $v = Conf $k }; $v }
+function OwnConf([string]$k) { Get-AmConf $s9 $k }
+function EffConf([string]$k) { $v = OwnConf $k; if ($null -eq $v) { $v = SharedConf $k }; $v }
+function SetOwnConf([string]$k, [string]$v) {
+  if ("$v" -eq "$(SharedConf $k)") { if (Test-Path $s9) { [void](Remove-AmConfKey $s9 $k) }; return }
+  if (-not (Test-Path $s9)) { [IO.File]::WriteAllText($s9, "# this cabinet's own choices for shared settings (Tools > Cabinet Settings); read after settings8.conf`r`n", (New-Object Text.UTF8Encoding $false)) }
+  [void](Set-AmConf $s9 $k $v)
+}
+function SharedTag([string]$k) { if ($null -ne (OwnConf $k)) { ' (this cabinet)' } else { ' (shared)' } }
 function SetConf([string]$k, [string]$v) { [void](Set-AmConf $sc $k $v) }
 function IsYes($v) { "$v" -match '^(yes|true|1|on)$' }
 function SetUi([string]$k, $v) {
@@ -106,14 +120,16 @@ $S.controlHints = @{ group = 'MENUS'; label = 'SPECIAL-CONTROL REMINDERS'; detai
 $S.recordClips = @{ group = 'MENUS'; label = 'RECORD GAME VIDEOS'; detail = 'A game without a preview video records 45 s of play the first time it runs, and that becomes its video'; kind = 'switch'; default = $true
   get = { [bool](Read-AmUi $ManifestDir).recordClips }
   set = { param($on) $u = Read-AmUi $ManifestDir; $u.recordClips = [bool]$on; Write-AmUi $ManifestDir $u; '' } }
-$S.attractModeTime = @{ group = 'MENUS'; label = 'ATTRACT MODE'; detail = 'Idle time before the menus start browsing by themselves'; kind = 'cycle'; presets = @(0, 20, 60, 120); default = 20
-  get = { $v = Conf 'attractModeTime'; if ($v -match '^\d+$') { [int]$v } else { 0 } }
-  show = { param($v) Seconds $v }
-  set = { param($v) SetConf 'attractModeTime' "$v"; '' } }
-$S.attractModeNextTime = @{ group = 'MENUS'; label = 'ATTRACT MODE NEXT GAME'; detail = 'How long attract mode stays on each game'; kind = 'cycle'; presets = @(10, 20, 60, 120); default = 20
-  get = { $v = Conf 'attractModeNextTime'; if ($v -match '^\d+$') { [int]$v } else { 0 } }
-  show = { param($v) Seconds $v }
-  set = { param($v) SetConf 'attractModeNextTime' "$v"; '' } }
+$sharedAttract = "$(SharedConf 'attractModeTime')"; $sharedAttract = if ($sharedAttract -match '^\d+$') { [int]$sharedAttract } else { 60 }
+$sharedNext = "$(SharedConf 'attractModeNextTime')"; $sharedNext = if ($sharedNext -match '^\d+$') { [int]$sharedNext } else { 20 }
+$S.attractModeTime = @{ group = 'MENUS'; label = 'ATTRACT MODE'; detail = "Idle time before the menus start browsing by themselves. Shared: $sharedAttract s on every cabinet; a change here is for this cabinet only"; kind = 'cycle'; presets = @(0, 20, 60, 120); default = $sharedAttract
+  get = { $v = EffConf 'attractModeTime'; if ($v -match '^\d+$') { [int]$v } else { 0 } }
+  show = { param($v) (Seconds $v) + (SharedTag 'attractModeTime') }
+  set = { param($v) SetOwnConf 'attractModeTime' "$v"; '' } }
+$S.attractModeNextTime = @{ group = 'MENUS'; label = 'ATTRACT MODE NEXT GAME'; detail = "How long attract mode stays on each game. Shared: $sharedNext s on every cabinet; a change here is for this cabinet only"; kind = 'cycle'; presets = @(10, 20, 60, 120); default = $sharedNext
+  get = { $v = EffConf 'attractModeNextTime'; if ($v -match '^\d+$') { [int]$v } else { 0 } }
+  show = { param($v) (Seconds $v) + (SharedTag 'attractModeNextTime') }
+  set = { param($v) SetOwnConf 'attractModeNextTime' "$v"; '' } }
 $hasFfb = $cab -and @($cab.devices | Where-Object { $_.ffb }).Count
 if ($hasFfb -or (IsYes (Conf 'ffb'))) {
   $S.ffb = @{ group = 'MENUS'; label = 'FORCE FEEDBACK IN MENUS'; detail = 'Centre spring, detent ticks and a thunk on select - released when a game starts'; kind = 'switch'
@@ -196,15 +212,20 @@ if (Test-Path $deckCfg) {
     set = { param($v) [void](Set-AmJsonNumber $deckCfg 'idleDimMinutes' ([int]$v)); 'the deck reloads it within a second' } }
 }
 $S.restoreDefaults = @{ group = 'RESET'; label = 'RESTORE DEFAULTS'; kind = 'action'
-  detail = 'Attract 20 s, sounds, story, reminders, videos and deck on - type AUTO. Screens and lights stay'
+  detail = "Attract back to the shared $sharedAttract s, sounds, story, reminders, videos and deck on - type AUTO. Screens and lights stay"
   set = { param($v)
-    $done = @()
+    $done = @(); $failed = @()
     foreach ($id in @($S.Keys)) {
       $d = $S[$id]; if (-not $d.ContainsKey('default') -or $null -eq $d.default) { continue }
-      $cur = & $d.get; if ("$cur" -eq "$($d.default)") { continue }
-      [void](& $d.set $d.default); $done += $d.label.ToLower()
+      # one item that fails (a missing layout folder ...) must not stop the rest from going back to their defaults
+      try {
+        $cur = & $d.get; if ("$cur" -eq "$($d.default)") { continue }
+        [void](& $d.set $d.default); $done += $d.label.ToLower()
+      } catch { $failed += "$($d.label.ToLower()) ($($_.Exception.Message))" }
     }
-    if ($done) { "back to defaults: $($done -join ', ')" } else { 'everything was already at its default' } } }
+    $msg = if ($done) { "back to defaults: $($done -join ', ')" } else { 'everything was already at its default' }
+    if ($failed) { $msg += " - not reset: $($failed -join '; ')" }
+    $msg } }
 
 # AM_SETTINGS_ONLY=id1,id2: list only those (tests)
 function Get-Display([string]$id, $v) { $d = $S[$id]; if ($d.kind -eq 'switch') { if ($v) { 'ON' } else { 'OFF' } } elseif ($d.show) { "$(& $d.show $v)" } else { "$v" } }

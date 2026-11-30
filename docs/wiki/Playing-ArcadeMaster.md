@@ -71,7 +71,7 @@ with button 1, close with button 2, Esc or TAB again. It closes by itself after 
 
 ## When nobody is playing
 
-After 60 seconds with no input (90 on racing and simulation cabinets), **attract mode** browses the games by itself
+After 60 seconds with no input, **attract mode** browses the games by itself
 and the button lights run a light show. It stays on the full game lists, never Favourites or Last Played. Any
 control brings you back.
 
