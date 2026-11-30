@@ -10,6 +10,10 @@ BIOS files, emulators or game art.
 
 Merged after v0.1.20261129.2.
 
+### Faster restarts
+- After a crash, a theme change or a reload the frontend goes straight to the menu instead of replaying the 7-second intro (0.9 s on the test PC). The first start of the day still plays it.
+- Commands from our own tools (`press` on the link port) are no longer lost while attract mode or a scroll is moving the menu.
+
 ### Themes
 - Two new themes: **Drive-In** (the preview on a big outdoor screen, the list a row of tickets with the chosen game in
   a marquee sign of chasing bulbs, an intermission card with the controls) and **Big Type** (the games' names in huge
