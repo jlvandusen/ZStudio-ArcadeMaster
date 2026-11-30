@@ -127,6 +127,14 @@ glide up), the boot intro, the second screen and every piece of per-game media t
   staggered list entrance is not possible that way; an `<item>`'s `onIdle` does play.
 - `onAttract` is sent every frame during attract mode, so an animation there never gets past its first frame; use
   `onAttractEnter` / `onAttractExit`.
+- A component on **layer 20 or higher is never drawn** (the log says "Component layer too large"); keep layers 0-19
+  (the pedestal, 2026-11-29).
+- **`useTextureCache="true"` only on short lists** (playlist banners, system tiles), never on a game list. The cache
+  (`Image::textureCache_`) is one global table with no limit, emptied only when a game starts, at shutdown or on a
+  theme reload. Browsing, and attract mode running all night without starting a game, keep adding every picture shown:
+  on an 11,000-game list, gigabytes of graphics memory. A cap needs reference counting, because pictures on screen
+  borrow the cached texture directly. It does remove the short stall when a list's covers load (the pedestal's Gallery:
+  87-135 ms down to 0 ms), so it is worth it where the list is short.
 
 **Tested** on a demo frontend made with `tools\New-FrontendSkeleton.py` and 30 made-up games with generated art and
 colour-bar clips (nothing from the cabinets): main menu, game list, scrolling, the intermission, attract mode and
