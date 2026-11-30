@@ -1,0 +1,10 @@
+{
+  "name": "AM-Broadcast",
+  "label": "Broadcast",
+  "about": "sports / esports TV graphics: the video in a big chamfered frame with a pulsing LIVE tag and a score box, the list a stack of slanted bars, the title in a lower third, the story as a news ticker",
+  "idea": "game night on TV: every game is the live match, the list is the line-up on the side",
+  "keys": "UP / DOWN: line-up   LEFT / RIGHT: playlists   SELECT: play   BACK: main menu",
+  "madeBy": "tools/New-ArcadeThemes.py",
+  "resolution": "1920x1080",
+  "monitors": 2
+}
