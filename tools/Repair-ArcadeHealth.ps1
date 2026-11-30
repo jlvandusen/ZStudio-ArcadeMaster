@@ -46,7 +46,8 @@ param(
   [int]$CrashHours = 24,              # how far back 'crashes' looks
   [switch]$Fast,                      # boot: the checks the menu needs, the rest in the background (-Deferred)
   [switch]$Deferred,                  # the checks -Fast leaves out, after the frontend has started
-  [int]$WaitFrontend = 0              # -Deferred: seconds to wait for the frontend to start first
+  [int]$WaitFrontend = 0,             # -Deferred: seconds to wait for the frontend to start first
+  [double]$FastBudget = 4             # -Fast: seconds the boot may spend; a check not started by then goes to -Deferred
 )
 $ErrorActionPreference = 'Continue'
 . (Join-Path $PSScriptRoot 'lib\AmFs.ps1')   # Remove-AmTree: deletes never follow folder links into a user's files
@@ -55,6 +56,23 @@ $healthClock = [Diagnostics.Stopwatch]::StartNew()
 # the checks the menu needs before it draws; everything else is -Deferred
 $fastIds = @('runtime', 'settings', 'controls', 'screens', 'menu', 'art', 'events')
 function Want([string]$id) { if ($Fast) { return $fastIds -contains $id }; if ($Deferred) { return $fastIds -notcontains $id }; return $true }
+# The boot's time budget (coordinator 2026-11-29: a report-only run took 6,637 s with R: at 0 % idle; "give anything
+# that stays before RetroFE starts a time budget: a few seconds at most, and skip and defer whatever doesn't finish").
+# Once -Fast has used its seconds, every check not yet started is left to -Deferred (manifest\health-fast-left.txt),
+# which runs it after the frontend is up.
+$fastLeftFile = Join-Path $ManifestDir 'health-fast-left.txt'
+$fastSkipped = New-Object Collections.Generic.List[string]
+$fastLeft = @(if ($Deferred -and (Test-Path -LiteralPath $fastLeftFile)) { Get-Content -LiteralPath $fastLeftFile | Where-Object { $_.Trim() } })
+function Over([string]$id) {
+  if ($Fast) {
+    if ($healthClock.Elapsed.TotalSeconds -lt $FastBudget) { return $false }
+    $script:fastSkipped.Add($id)
+    Add-Result $id $(if ($checks[$id]) { $checks[$id] } else { 'Game events to AmPanel' }) 'OK' ("left to the background check: the boot's {0} s were used up (disk busy?)" -f $FastBudget)
+    return $true
+  }
+  if ($Deferred) { return $fastLeft -notcontains $id }
+  return $false
+}
 if ($Deferred) {
   # one deferred run at a time (a second boot within minutes, Tools > System Health ...)
   $lock = Join-Path $ManifestDir 'health-deferred.lock'
@@ -115,7 +133,8 @@ $fixScreens = { param([string[]]$files)
 }
 $walkScreens = { $l = @(Get-ChildItem (Join-Path $RetroFE 'layouts') -Recurse -Filter 'layout - *.xml' -File -ErrorAction SilentlyContinue | ForEach-Object FullName); try { Set-Content -LiteralPath $screensList $l -Encoding UTF8 } catch { }; $l }
 
-if (-not $Deferred) {
+if (-not $Deferred -or $fastLeft.Count) {   # -Deferred: only the -Fast checks the boot's time budget left over
+if (-not (Over 'runtime')) {
 # runtime
 Emit @{ type = 'step'; id = 'runtime'; label = $checks.runtime; status = 'run' }
 . (Join-Path $PSScriptRoot 'lib\RetroFEPaths.ps1'); $rexe = Get-AmRetroFEExe $RetroFE   # retrofe\, core\ (CoinOPS) or the root
@@ -143,7 +162,9 @@ else {
   $sn = if ($stock) { "; $stock" } else { '' }
   if ($still) { Add-Result 'runtime' $checks.runtime 'WARN' "missing: $($still -join ', ')$sn" } elseif ($stock) { Add-Result 'runtime' $checks.runtime 'WARN' "restored $($miss -join ', ') from last-known-good$sn" } else { Add-Result 'runtime' $checks.runtime 'FIXED' "restored $($miss -join ', ') from last-known-good" }
 }
+}   # runtime
 
+if (-not (Over 'settings')) {
 # settings
 Emit @{ type = 'step'; id = 'settings'; label = $checks.settings; status = 'run' }
 if (-not (Test-Path $sc)) { Add-Result 'settings' $checks.settings 'WARN' 'settings.conf missing (watchdog restores last-known-good)' }
@@ -156,7 +177,9 @@ else {
   if ((Get-Setting 'enterOnCollection') -ne 'no') { if ($fix) { Set-Setting 'enterOnCollection' 'no'; $did += 'enterOnCollection -> no' } }
   if ($did) { Add-Result 'settings' $checks.settings 'FIXED' ($did -join '; ') } else { Add-Result 'settings' $checks.settings 'OK' "layout $(Get-Setting 'layout'), $disp display(s)" }
 }
+}   # settings
 
+if (-not (Over 'controls')) {
 # controls
 Emit @{ type = 'step'; id = 'controls'; label = $checks.controls; status = 'run' }
 $cc = Join-Path $RetroFE 'controls.conf'
@@ -244,14 +267,16 @@ else {
   $cand = @((Get-ChildItem $lkgRoot -Directory -ErrorAction SilentlyContinue | Sort-Object Name -Descending | ForEach-Object { Join-Path $_.FullName 'controls.conf' }) + @("$cc.bak") | Where-Object { Test-Path $_ } | Select-Object -First 1)
   if ($fix -and $cand) { Copy-Item $cand[0] $cc; Add-Result 'controls' $checks.controls 'FIXED' "restored from $($cand[0])" } else { Add-Result 'controls' $checks.controls 'WARN' 'controls.conf missing' }
 }
+}   # controls
 
+if (-not (Over 'screens')) {
 # screens: layout - N.xml must declare monitor
 Emit @{ type = 'step'; id = 'screens'; label = $checks.screens; status = 'run' }
 $fixedL = 0
 if ($Fast -and (Test-Path -LiteralPath $screensList)) {
   $lay0 = Join-Path $RetroFE "layouts\$(Get-Setting 'layout')"
   $files = @(Get-Content -LiteralPath $screensList | Where-Object { $_.StartsWith($lay0 + '\', [StringComparison]::OrdinalIgnoreCase) }) + @(Get-ChildItem -LiteralPath $lay0 -Filter 'layout - *.xml' -File -ErrorAction SilentlyContinue | ForEach-Object FullName) | Select-Object -Unique
-} elseif ($Fast) { $files = @(Get-ChildItem -LiteralPath (Join-Path $RetroFE "layouts\$(Get-Setting 'layout')") -Recurse -Filter 'layout - *.xml' -File -ErrorAction SilentlyContinue | ForEach-Object FullName) }   # no list yet: the theme in use; the deferred half writes the list
+} elseif ($Fast) { $files = @(Get-ChildItem -LiteralPath (Join-Path $RetroFE "layouts\$(Get-Setting 'layout')") -Filter 'layout - *.xml' -File -ErrorAction SilentlyContinue | ForEach-Object FullName) }   # no list yet: the theme in use's top folder only (no walk at boot); the deferred half writes the list
 else { $files = & $walkScreens }
 & $fixScreens $files
 # a mouse-type touch board plugged in / pulled since last boot: re-apply controls.conf mouseTouchScreens (patch 0006)
@@ -273,7 +298,9 @@ if ($fix -and $cab -and (Test-Path $ccFile) -and (@($cab.capabilities.touchContr
   }
 }
 if ($fixedL -or $touchMsg) { Add-Result 'screens' $checks.screens 'FIXED' ((@($(if ($fixedL) { "$fixedL layout(s) given monitor= (they drew over the main screen)" }), $touchMsg) | Where-Object { $_ }) -join '; ') } else { Add-Result 'screens' $checks.screens 'OK' 'all declare their monitor' }
+}   # screens
 
+if (-not (Over 'menu')) {
 # menu
 Emit @{ type = 'step'; id = 'menu'; label = $checks.menu; status = 'run' }
 $exitMsg = $null
@@ -306,6 +333,7 @@ if (Test-Path $mt) {
   elseif ($exitMsg) { Add-Result 'menu' $checks.menu 'FIXED' $exitMsg }
   else { Add-Result 'menu' $checks.menu 'OK' ($menu -join ', ') }
 } else { Add-Result 'menu' $checks.menu 'WARN' 'Main\menu.txt missing' }
+}   # menu
 }   # end of the -Fast part (runtime ... menu)
 
 if (-not $Fast) {
@@ -744,7 +772,8 @@ if ($Deferred) {
 }
 }   # end of the -Deferred part (launchers ... storage)
 
-if (-not $Deferred) {
+if (-not $Deferred -or $fastLeft.Count) {   # -Deferred: only the -Fast checks the boot's time budget left over
+if (-not (Over 'art')) {
 # art
 Emit @{ type = 'step'; id = 'art'; label = $checks.art; status = 'run' }
 $did = @(); $lay = Get-Setting 'layout'
@@ -771,6 +800,7 @@ if ($fix -and $lbDir -and -not $toShim -and (Test-Path (Join-Path $ownLb 'LEDBli
 }
 if ((Test-Path (Join-Path $tools 'ARCADEMASTER-TOOLS.txt')) -and -not (Get-ChildItem (Join-Path $tools 'medium_artwork\video') -File -ErrorAction SilentlyContinue) -and $fix) { & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'New-ToolsArt.ps1') -RetroFE $RetroFE -ManifestDir $ManifestDir | Out-Null; $did += 'Tools art regenerated' }
 if ($did) { Add-Result 'art' $checks.art 'FIXED' ($did -join '; ') } else { Add-Result 'art' $checks.art 'OK' 'present' }
+}   # art
 }   # end of art (-Fast part)
 
 if (-not $Fast) {
@@ -787,7 +817,8 @@ if (Test-Path $pj) {
 } else { Add-Result 'panel' $checks.panel 'OK' 'not learned on this cabinet (no LEDBlinky button map)' }
 }   # end of panel (-Deferred part)
 
-if (-not $Deferred) {
+if (-not $Deferred -or $fastLeft.Count) {   # -Deferred: only the -Fast checks the boot's time budget left over
+if (-not (Over 'events')) {
 # game events: AmPanel ends a game on ONE press of the exit button (and shows its loading card) only when the menu tells
 # it that a game started. The menu does that through LEDBlinkyDirectory, pointed at AmPanel's stand-in. RACE1 never had
 # the line, so a press of exit only dropped Daytona USA into a small window that would not quit, while RACE2 closed it
@@ -806,6 +837,7 @@ if (Test-Path -LiteralPath $evExe) {
   }
   else { Add-Result 'events' 'Game events to AmPanel' 'WARN' 'the menu does not tell AmPanel about games: one press of exit will not end a game (tools\Set-ButtonLights.ps1 -Engine ArcadeMaster)' }
 }
+}   # events
 }   # end of game events (-Fast part)
 
 # -Fast / -Deferred: this run's lines go into health.json next to the other half's last ones (and the lines the
@@ -840,7 +872,8 @@ if ($Fast -or $Deferred) {
       $bg = "; the other $(@($checks.Keys | Where-Object { $fastIds -notcontains $_ }).Count) checks run in the background once the frontend is up (process $($dp.Id))"
     } catch { $bg = "; the background checks did not start: $($_.Exception.Message)" }
   }
-  if ($Deferred) { Remove-Item (Join-Path $ManifestDir 'health-deferred.lock') -ErrorAction SilentlyContinue }
+  if ($Fast -and -not $Snapshot) { if ($fastSkipped.Count) { Set-Content -LiteralPath $fastLeftFile $fastSkipped.ToArray() -Encoding ascii; $bg += "; over the boot's time budget, left to the background: $($fastSkipped -join ', ')" } else { Remove-Item -LiteralPath $fastLeftFile -ErrorAction SilentlyContinue } }
+  if ($Deferred) { Remove-Item -LiteralPath $fastLeftFile -ErrorAction SilentlyContinue; Remove-Item (Join-Path $ManifestDir 'health-deferred.lock') -ErrorAction SilentlyContinue }
   Write-Host ("health ({0}): {1} ok, {2} fixed, {3} warning(s) in {4:N1} s{5}{6}" -f $(if ($Fast) { 'fast' } else { 'deferred' }), @($results | Where-Object { $_.state -eq 'OK' }).Count, $fixed, $warn, $healthClock.Elapsed.TotalSeconds, $(if ($stepTimes.Count) { " (slow: $($stepTimes -join ', '))" }), $bg)
   exit 0
 }

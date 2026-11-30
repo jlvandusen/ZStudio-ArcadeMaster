@@ -363,7 +363,10 @@ Music), content refresh on every cabinet after boot.
 - [x] Health check split (2026-11-29, pedestal: 28.6 s at boot, its games step 117 s on a busy disk):
       `Repair-ArcadeHealth -Fast` runs only what the menu needs before it draws and starts the rest itself
       (`-Deferred`, low priority, after the frontend is up). The TeknoParrot profiles' game paths are kept by file
-      time (`games-paths-cache.json`). Start-ArcadeMaster has to pass `-Fast` (boot lane).
+      time (`games-paths-cache.json`). `-Fast` has a time budget (`-FastBudget`, 4 s): a check not started by then is
+      left to the background run (`health-fast-left.txt`). The screens check reads a list of the layout files instead
+      of walking the themes (73 s on the busy disk). Measured 2026-11-30 on the pedestal: 3.5 s, all 7 checks.
+      Start-ArcadeMaster has to pass `-Fast` (boot lane).
 - [x] Real-time devices (2026-11-29): AmPanel names what was plugged in / pulled within ~1 s, heals a failed USB
       device at once (the USB Heal task), and runs the controller refresh only when a controller really changed; each
       refresh step is skipped while its inputs are unchanged. Drives: Update-Storage re-points links after a letter
