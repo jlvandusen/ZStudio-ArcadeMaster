@@ -276,6 +276,9 @@ $missSaid = ''; $noteUntil = $null   # the "not on this cabinet" note: said once
 # settings8.conf, docs/21 phase 3)
 $amFiles = @(Join-Path $RetroFE 'settings.conf') + @(1..15 | ForEach-Object { Join-Path $RetroFE "settings$_.conf" } | Where-Object { Test-Path -LiteralPath $_ })
 $rejoinSec = $IdleSec; try { $am = Select-String -LiteralPath $amFiles -Pattern '^\s*attractModeTime\s*=\s*(\d+)' | Select-Object -Last 1; if ($am -and [int]$am.Matches[0].Groups[1].Value -gt $rejoinSec) { $rejoinSec = [int]$am.Matches[0].Groups[1].Value } } catch { }
+# attractModeTime = 0 is attract mode OFF (Cabinet Settings > ATTRACT MODE: OFF): then the helper does not take an
+# idle main menu into the game list either - that is attract-mode behaviour (the pedestal, 2026-11-30)
+try { if ($am -and [int]$am.Matches[0].Groups[1].Value -eq 0 -and $AttractEnterSec -gt 0) { $AttractEnterSec = 0; Say 'attract mode is off (attractModeTime = 0): an idle main menu stays where it is' } } catch { }
 Say "cabinet link started: $HostName ($type), share $Share, follows again after $rejoinSec s without a press here (attract mode), countdown $CountdownSec s"
 $startedAt = Get-Date; $lastParentCheck = Get-Date; $lastSelfCheck = Get-Date; $selfStamp = (Get-Item -LiteralPath $PSCommandPath).LastWriteTimeUtc; $restartSelf = $false; $selfArgs = @($PSBoundParameters.GetEnumerator() | ForEach-Object { "-$($_.Key)"; if ($_.Value -isnot [switch]) { '"' + [string]$_.Value + '"' } })
 
