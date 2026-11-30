@@ -78,7 +78,11 @@ if ($DeployOnly -and (Test-Path $deployFlag) -and ((Get-Date) - (Get-Item $deplo
   Write-Host 'a RetroFE build is being copied in - waiting for it to finish'
   $until = (Get-Date).AddMinutes(5); while ((Test-Path $deployFlag) -and (Get-Date) -lt $until) { Start-Sleep -Seconds 2 }
 }
-if ((Test-Path $lock) -and ((Get-Date) - (Get-Item $lock).LastWriteTime).TotalHours -lt 3) { Write-Host "another update is running ($lock)"; return }
+# ...and a lock whose process is gone (a boot or a task that was ended) is left over too: it held every update back for
+# 3 h on the pedestal (2026-11-30, lock of a run that no longer existed)
+$lockPid = if (Test-Path $lock) { ("$(Get-Content $lock -TotalCount 1 -ErrorAction SilentlyContinue)".Trim() -as [int]) } else { 0 }
+$lockAlive = $lockPid -and (Get-Process -Id $lockPid -ErrorAction SilentlyContinue | Where-Object { $_.ProcessName -match '^(powershell|pwsh)$' })
+if ((Test-Path $lock) -and $lockAlive -and ((Get-Date) - (Get-Item $lock).LastWriteTime).TotalHours -lt 3) { Write-Host "another update is running ($lock)"; return }
 Set-Content $lock $PID -Encoding ascii
 try {
   $exe = Get-AmRetroFEExe $Root
