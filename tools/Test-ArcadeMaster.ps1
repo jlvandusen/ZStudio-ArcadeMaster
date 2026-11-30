@@ -10,6 +10,7 @@
     xml        every layout .xml reads
     patches    retrofe\patches\*.patch use LF line endings (git apply fails on CRLF)
     hooks      tools\git-hooks\* use LF (sh fails on CRLF) and the commit check is switched on in this clone
+    paths      no new fixed drive paths (D:\ / R:\ / Z:\ ...) in tools\, src\, release\ (tools\tests\path-literals.json)
   -Watchdog:
     a fake frontend that always crashes, started by Start-ArcadeMaster in a temp folder: the crash loop must put the
     ArcadeMaster theme back and then give up (about 20 s)
@@ -25,7 +26,7 @@
   tools\Test-ArcadeMaster.ps1 -Watchdog
   tools\Test-ArcadeMaster.ps1 -Cabinet
 #>
-param([switch]$Watchdog, [switch]$Cabinet)
+param([switch]$Watchdog, [switch]$Cabinet, [switch]$UpdatePathBaseline)   # -UpdatePathBaseline: rewrite tools\tests\path-literals.json (the 'paths' check)
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path $PSScriptRoot
 $fails = 0; $checks = 0
@@ -155,6 +156,25 @@ try {
   }
 } catch { $bad += "help check stopped: $($_.Exception.Message)" }
 Report 'help' $bad "Help parser reads $nFx sample pages, picks topics by hardware, survives a broken page$(if ($wiki.Count) { "; $($wiki.Count) docs\wiki pages keep the format" })"
+
+# ---- paths: no NEW fixed drive paths in the code (a release is unpacked anywhere, e.g. C:\ArcadeMaster) ----
+# Our cabinets' drives ('D:\...', 'R:\...', 'E:\...', 'Z:\...', \\ds-mce) as a default or fallback broke release
+# installs and the pedestal (no D:). The code lines (not comments / help) of tools\, src\ and release\ may hold no more
+# of them per file than tools\tests\path-literals.json allows: derive the path from the manifest folder, the frontend
+# root or $PSScriptRoot instead. A file that dropped some may lower its number; -UpdatePathBaseline rewrites the list.
+$plFile = Join-Path $repo 'tools\tests\path-literals.json'
+$plRx = [regex]'(?i)[''"@(=\s][DEFGRZ]:\\|\\\\ds-mce'
+$plNow = [ordered]@{}
+foreach ($f in @(Get-ChildItem (Join-Path $repo 'tools'), (Join-Path $repo 'src'), (Join-Path $repo 'release') -Recurse -File -Include *.ps1, *.py, *.cs -ErrorAction SilentlyContinue | Sort-Object FullName)) {
+  $txt = [IO.File]::ReadAllText($f.FullName)
+  $txt = if ($f.Extension -eq '.ps1') { [regex]::Replace($txt, '(?s)<#.*?#>', '') } elseif ($f.Extension -eq '.py') { [regex]::Replace($txt, '(?s)[rR]?(""".*?"""|''''''.*?'''''')', '') } else { $txt }
+  $n = @($txt -split "`n" | Where-Object { $_ -notmatch '^\s*(#|//)' -and $plRx.IsMatch(($_ -replace '\s(#|//)\s.*$', '')) }).Count
+  if ($n) { $plNow[(Rel $f.FullName) -replace '\\', '/'] = $n }
+}
+if ($UpdatePathBaseline) { [IO.File]::WriteAllText($plFile, ($plNow | ConvertTo-Json) + "`n", (New-Object Text.UTF8Encoding $false)); Write-Host "path baseline written: $plFile ($($plNow.Count) files)" }
+$plAllow = @{}; if (Test-Path $plFile) { (Get-Content $plFile -Raw | ConvertFrom-Json).PSObject.Properties | ForEach-Object { $plAllow[$_.Name] = [int]$_.Value } }
+$bad = @(foreach ($k in $plNow.Keys) { $allow = if ($plAllow.ContainsKey($k)) { $plAllow[$k] } else { 0 }; if ($plNow[$k] -gt $allow) { "${k}: $($plNow[$k]) line(s) with a fixed drive path (D:\, R:\, E:\, Z:\, \\ds-mce ...), $allow allowed - derive it from the manifest / frontend folder or `$PSScriptRoot" } })
+Report 'paths' $bad "no new fixed drive paths ($(($plNow.Values | Measure-Object -Sum).Sum) old ones in $($plNow.Count) files are listed in tools\tests\path-literals.json)"
 
 if ($Watchdog) {
   $t = Join-Path $env:TEMP ("am-selftest-{0}" -f [guid]::NewGuid().ToString('N').Substring(0, 8))
