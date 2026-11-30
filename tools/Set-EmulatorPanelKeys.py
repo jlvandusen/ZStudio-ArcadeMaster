@@ -140,6 +140,13 @@ def main():
     done = []
 
     def write(path, text):
+        # unchanged files are not touched (the boot runs this every start)
+        if os.path.exists(path):
+            try:
+                if open(path, encoding="utf-8-sig", errors="replace").read() == text:
+                    return
+            except OSError:
+                pass
         if a.dry_run:
             done.append("would write " + path); return
         backup(path)
@@ -270,19 +277,35 @@ def main():
         for k2, val in v.items():
             t, n = re.subn(r'(?m)^(%s\s*=\s*)"[^"]*"' % re.escape(k2), lambda mm: mm.group(1) + '"%s"' % val, t)
         write(p, t)
-    # ---- GameCube: Dolphin (DirectInput key names); Wii remotes are left alone
-    p = os.path.join(E, "dolphin-emu", "User", "Config", "GCPadNew.ini")
-    if os.path.exists(p):
+    # ---- GameCube: Dolphin (DirectInput key names); Wii remotes are left alone. The folder is dolphin-emu (RetroBat) or
+    # Dolphin (the 2P stand-up's frontend copy, where the panel stick drove only the D-pad: main stick, C-stick and L / R
+    # were bound to pad names and dead). A panel with a player 2 gets GCPad2 on player 2's keys; with one player, player
+    # 2's stick is player 1's C-stick (camera).
+    p2pan = next((pp for pp in panel["players"] if pp.get("position") == "P2"), None)
+    keyP2 = {pad: (p2pan or {}).get("keys", {}).get("P2" + btn) for pad, btn in PAD.items()}
+    dol = next((os.path.join(E, d) for d in ("dolphin-emu", "Dolphin") if os.path.exists(os.path.join(E, d, "User", "Config", "GCPadNew.ini"))), None)
+    if dol:
+        p = os.path.join(dol, "User", "Config", "GCPadNew.ini")
         m = {"Buttons/A": "b", "Buttons/B": "y", "Buttons/X": "a", "Buttons/Y": "x", "Buttons/Z": "r", "Triggers/L": "l2", "Triggers/R": "r2", "Buttons/Start": "start"}
-        v = {"Device": "DInput/0/Keyboard Mouse"}
-        v.update({n: dinput(key[pad]) for n, pad in m.items() if key.get(pad)})
-        for d, k in DIRS1.items():
-            v["Main Stick/" + d.capitalize()] = dinput(k); v["D-Pad/" + d.capitalize()] = dinput(k)
-        for d, k in DIRS2.items():
-            v["C-Stick/" + d.capitalize()] = dinput(k)
         # RetroBat's analog-trigger and modifier keys sat on Home / End / Insert / Delete: off
         drop = lambda k, l: k in ("Triggers/L-Analog", "Triggers/R-Analog", "Main Stick/Modifier", "C-Stick/Modifier")
-        write(p, set_ini(p, "GCPad1", v, drop))
+        text = None
+        for section, keys, dirs, cstick in (("GCPad1", key, DIRS1, None if p2pan else DIRS2), ("GCPad2", keyP2, DIRS2, None)):
+            if section == "GCPad2" and not p2pan:
+                continue
+            v = {"Device": "DInput/0/Keyboard Mouse"}
+            # a button the panel does not have (L on a 6-button panel) is cleared: a pad name there means nothing
+            v.update({n: (dinput(keys[pad]) if keys.get(pad) else "") for n, pad in m.items()})
+            for d, k in dirs.items():
+                v["Main Stick/" + d.capitalize()] = dinput(k); v["D-Pad/" + d.capitalize()] = dinput(k)
+            for d in DIRS1:
+                v["C-Stick/" + d.capitalize()] = dinput(cstick[d]) if cstick else ""
+            if text is not None:
+                open(p + ".am-tmp", "w", encoding="utf-8").write(text)
+                text = set_ini(p + ".am-tmp", section, v, drop); os.remove(p + ".am-tmp")
+            else:
+                text = set_ini(p, section, v, drop)
+        write(p, text)
     # ---- Model 3: Supermodel (Config\Supermodel.ini). Each panel button carries its roles across Model 3's game types
     # (system_buttons.NATIVE["model3"]); player 2's for the two-player fighters. Only the keyboard part of a line changes:
     # a JOY / MOUSE binding on the same line (WheelMap's, a gun's) stays.
@@ -337,7 +360,12 @@ def main():
     # ---- PSP: PPSSPP (keyboard = device 1, Android key codes)
     exe = os.path.join(E, "ppsspp", "PPSSPPWindows64.exe")
     if os.path.exists(exe):
-        mem = os.path.join(E, "ppsspp", "memstick") if os.path.exists(os.path.join(E, "ppsspp", "portable.txt")) else os.path.join(os.path.expanduser("~"), "Documents", "PPSSPP")
+        # PPSSPP's own rule: settings live in memstick\ beside the program unless installed.txt says otherwise (the 2P's
+        # copy has no portable.txt and keeps memstick\ - the panel keys went to Documents, which it never reads)
+        local = os.path.join(E, "ppsspp", "memstick")
+        portable = os.path.exists(os.path.join(E, "ppsspp", "portable.txt")) or os.path.isdir(local) \
+            or not os.path.exists(os.path.join(E, "ppsspp", "installed.txt"))
+        mem = local if portable else os.path.join(os.path.expanduser("~"), "Documents", "PPSSPP")
         p = os.path.join(mem, "PSP", "SYSTEM", "controls.ini")
         m = {"Cross": "b", "Circle": "a", "Square": "y", "Triangle": "x", "L": "l", "R": "r", "Start": "start", "Select": "select"}
         v = {n: "1-%d" % nk(key[pad]) for n, pad in m.items() if key.get(pad)}
