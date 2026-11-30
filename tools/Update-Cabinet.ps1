@@ -105,8 +105,15 @@ try {
   $lsrc = Join-Path $repo 'layouts\ArcadeMaster'; $ldst = Join-Path $Root 'layouts\ArcadeMaster'
   if ($onMain -and -not $running -and (Test-Path $lsrc) -and (Test-Path $ldst)) {
     $xf = @()
-    if ((Select-String -LiteralPath (Join-Path $lsrc 'layout.xml') -Pattern 'type="am_video"' -Quiet) -and
-        -not @(Get-ChildItem (Join-Path $Root 'collections') -Recurse -Depth 3 -Directory -Filter am_video -ErrorAction SilentlyContinue | Where-Object { Get-ChildItem $_.FullName -File -ErrorAction SilentlyContinue | Select-Object -First 1 }).Count) {
+    # does any list have a preview video? Only collections\*\medium_artwork\am_video is looked at, and the first file
+    # ends the search: a recursive walk of every collection (tens of thousands of roms and art files) held up every
+    # boot by 20-88 s on the pedestal (2026-11-29, boot prep 'Update-Cabinet 87.7s')
+    $anyPreview = $false
+    foreach ($cd in [IO.Directory]::EnumerateDirectories((Join-Path $Root 'collections'))) {
+      $av = Join-Path $cd 'medium_artwork\am_video'
+      if ([IO.Directory]::Exists($av)) { $en = [IO.Directory]::EnumerateFiles($av).GetEnumerator(); if ($en.MoveNext()) { $anyPreview = $true; break } }
+    }
+    if ((Select-String -LiteralPath (Join-Path $lsrc 'layout.xml') -Pattern 'type="am_video"' -Quiet) -and -not $anyPreview) {
       $xf = @('layout.xml'); Write-Host "layout: game list kept - it plays preview videos and this cabinet has none yet (tools\New-PreviewMedia.py)"
     }
     $robo = @($lsrc, $ldst, '/E', '/XD', 'system_artwork', 'medium_artwork', (Join-Path $lsrc 'images\intro'), '/NJH', '/NJS', '/NDL', '/NC', '/NS', '/NP', '/R:1', '/W:1') + $(if ($xf) { @('/XF') + $xf } else { @() })
