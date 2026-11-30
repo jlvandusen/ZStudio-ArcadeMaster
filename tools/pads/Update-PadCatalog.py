@@ -122,6 +122,14 @@ def family_of(name: str) -> str | None:
     return None
 
 
+# the pads on the cabinets themselves win over the public list, whose entry for a cheap DragonRise id is whichever
+# clone was added first (0079:0011 is a "Retrolink SNES" there; James's is a Genesis-style pad - pedestal, 2026-11-29)
+CABINET_PADS = {
+    '0079:0011': ('Genesis-style USB pad (DragonRise, 2 axes, 10 buttons)', 'genesis'),
+    '0079:0006': ('N64 USB pad (DragonRise, 4 axes, 12 buttons)', 'n64'),
+}
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument('--db', type=Path, help='a copy of gamecontrollerdb.txt (default: download it)')
@@ -150,6 +158,8 @@ def main(argv=None) -> int:
             pads[usb] = {'usb': usb, 'model': name, 'family': fam}
         elif cur['family'] != fam and len(name) > len(cur['model']):
             cur.update(model=name, family=fam)          # the longer name says more about the pad
+    for usb, (model, fam) in CABINET_PADS.items():
+        pads[usb] = {'usb': usb, 'model': model, 'family': fam}
     out = {
         '_help': 'Hand-held controllers the cabinets can name. Written by tools/pads/Update-PadCatalog.py from the public '
                  'SDL controller list - do not edit by hand, change the rules in that script. A pad is found by USB id '

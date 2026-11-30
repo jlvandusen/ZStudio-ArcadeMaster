@@ -528,9 +528,14 @@
    "family": "ps3"
   },
   {
+   "usb": "0079:0006",
+   "model": "N64 USB pad (DragonRise, 4 axes, 12 buttons)",
+   "family": "n64"
+  },
+  {
    "usb": "0079:0011",
-   "model": "Retrolink SNES Controller",
-   "family": "snes"
+   "model": "Genesis-style USB pad (DragonRise, 2 axes, 10 buttons)",
+   "family": "genesis"
   },
   {
    "usb": "0079:0122",
