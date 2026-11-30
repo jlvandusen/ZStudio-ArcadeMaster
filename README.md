@@ -1,63 +1,57 @@
-# ZStudio ArcadeMaster
+# ArcadeMaster
 
-A deployable arcade-cabinet system from **The Real Z Studios**. It covers racing, flight and lightgun stand-ups, runs on a patched, faster RetroFE build, and ships an original neon layout and a single install package.
+ArcadeMaster turns a Windows PC, an arcade cabinet or a game room into one polished arcade frontend. It finds the
+emulators and games already on the PC, sets each system up to launch directly, maps your control panel in every
+emulator, lights the buttons each game uses, and draws menus, controls cards and art from your own games.
 
-**Wiki (players, cabinet owners, builders): https://github.com/jlvandusen/ZStudio-ArcadeMaster/wiki** (its pages are kept in `docs/wiki/`).
+Made by **The Real Z Studios**. It runs our own cabinets every day: two racing / flight cabinets with racing wheels, a
+4-player pedestal with a touch second screen, and a 2-player stand-up with light guns, a trackball, Wii Remotes and a
+Leap Motion.
 
-## Status (2026-11-22)
+![The ArcadeMaster main menu](docs/wiki/images/main-menu.jpg)
 
-| Area | State |
-|---|---|
-| Machine survey (racing/flight cabinet) | done, see `docs/01-machine-survey.md` |
-| RetroFE: ZStudio fork of CoinOPS (`zstudio-retrofe`), crash fixes, symbols | done. Menu is ready in **0.71 s**, down from 4–9 s on stock. See `retrofe/` |
-| ArcadeMaster layout (boot banner, animated wheel/gauges/yoke/HUD, launch sequence) | working on the CoinOPS build, see `layouts/ArcadeMaster/` |
-| Per-game backdrops: selected game's fanart full screen (game list); random fanart of the highlighted collection, reshuffled every boot (main menu) | working: `Set-LayoutThemes.ps1 -Shuffle -CollectionsDir`; generated scenes only as fallback |
-| Boot intro: studio logo -> black -> cabinet title card (racing / flight / simulation / stand-up / light gun / multicade / pedestal, or hybrids like racing+lightgun); `cabinetType` in settings.conf or Tools -> Cabinet Type | `splash.xml`, `New-CabinetIntro.ps1`, `lib/CabinetTypes.ps1` (docs/08) |
-| Boot launcher (shuffle + crash-restart watchdog) | `tools/Start-ArcadeMaster.ps1` |
-| Second screen (pedestal/marquee touchscreen): marquee banner + game header + touch buttons, per-screen touch | `layout - 1.xml`, `Set-RetroFEScreens.ps1`, patch 0003, `controls-pedestal-4p.conf` (docs/07) |
-| Frontend force feedback on the wheel (spring, detent ticks, thunk, rumble; released for games) + frame-time telemetry | patch 0004, verified on the G29 (docs/07) |
-| RetroFE touch / wheel / trackball / spinner / lightgun input | patch 0002, `retrofe/controls/*.conf` profiles, `docs/07-input-extensions.md` (verified with real Windows touch injection) |
-| Duplicate scan of all game trees | done: **155.5 GB reclaimable across 46 games**, see `reports/dupes/clusters.md` |
-| Dynamic catalog: `games.json` from TeknoParrot/RetroFE/LaunchBox, generated Racing/Flight/Arcade collections + PC games | working: `Build-Manifest.ps1`, `New-RetroFECollections.ps1`, see `docs/08-dynamic-catalog.md` |
-| Single package (one game store, all frontends) | design in `docs/04-package-architecture.md`; base+overlay consolidation next |
-| TOOLS menu, fully visual: list with live ON/OFF switches and preview cards showing the current state; every tool runs on an animated full-screen page (device cards, switches, checklists, live wheel/pedal view for Wheel Setup) | `New-CabinetToolsCollection.ps1`, `New-ToolsArt.ps1`, `Show-ToolScreen.ps1`, `lib/AmVisual.ps1` (docs/08) |
-| Wheel pedals / handbrake no longer stick menu scrolling (pedal axes learn their rest position) | patch 0005, A/B verified on the G29 |
-| Wheel / lightgun master input mapping | built, see `tools/wheelmap/` and `docs/06-input-mapping.md`. The wizard needs one run on the real wheel. |
+> **The download never contains ROMs, BIOS files, emulators or game art.** Your games and BIOS files always come from
+> your own PC. Setup can download free emulators the PC is missing from their own release pages, and logos,
+> descriptions and arcade videos from the LaunchBox games database and ArcadeDB.
 
-## Layout
+## What you get
 
-```
-docs/                       survey, plan, change log, input mapping
-layouts/ArcadeMaster/       RetroFE layout: layout.xml (game list), collections/Main/layout/layout.xml (main menu),
-                            splash.xml (Real Z Studios boot banner), images/ video/ sounds/ fonts/, themes.json
-retrofe/                    Build-RetroFE.ps1 (pinned CoinOPS commit + patches/ -> runtime folder)
-tools/
-  New-LayoutArt.ps1         generates all layout art (System.Drawing, original artwork)
-  New-LayoutSounds.ps1      synthesises the UI sounds
-  Build-GridVideo.ps1       encodes the animated neon grid floor (GStreamer x264)
-  Set-LayoutThemes.ps1      per-collection theme slots (racing / flight / lightgun) from themes.json
-  Find-Duplicates.ps1       read-only duplicate finder (size -> prefix hash -> MD5)
-  Repair-TPProfiles.ps1     fixes broken TeknoParrot <GamePath> entries (dry run by default)
-  Resolve-CrashAddress.ps1  turns retrofe.exe+0xRVA from a crash log into function/file:line
-  wheelmap/                 input capture + per-game best-practice mapping (in progress)
-```
+- **Set up from what you have.** **Set up this PC** finds your emulators and game folders (RetroBat, RetroArch or
+  standalone emulators), makes a game list per system and sets your panel's keys in every emulator.
+- **Every game explains itself.** A controls card shows the buttons each game uses and what they do, and the buttons
+  light up to match.
+- **Cabinet hardware just works.** Ultimarc LED boards and sticks, light guns, racing wheels with force feedback in the
+  menus, Wii Remotes, a touch second screen, a Pixelcade marquee, a Stream Deck, and two cabinets that play together.
+- **A Tools menu at the cabinet.** Settings, Help for guests, Panel Test, Detect Controllers, Import Games and more,
+  all worked from the controls.
+- **It looks after itself.** A watchdog restarts a frozen frontend, a theme you did not keep rolls back, and updates
+  install by themselves.
 
-## Build RetroFE
+![The Tools menu](docs/wiki/images/tools-menu.jpg)
 
-```powershell
-# GStreamer 1.24.x MSVC x86_64 runtime + devel MSIs, unpacked without installing:
-msiexec /a gstreamer-1.0-msvc-x86_64-1.24.13.msi /qn TARGETDIR=D:\ArcadeMaster\_tools\gstreamer
-msiexec /a gstreamer-1.0-devel-msvc-x86_64-1.24.13.msi /qn TARGETDIR=D:\ArcadeMaster\_tools\gstreamer
-.\retrofe\Build-RetroFE.ps1 -GstRoot D:\ArcadeMaster\_tools\gstreamer\gstreamer\1.0\msvc_x86_64
-```
+## Get it
 
-The build needs VS 2022 Build Tools (MSVC x64), the CMake bundled with them, and Git.
+1. Download the newest release: **https://github.com/jlvandusen/ZStudio-ArcadeMaster/releases/latest**
+   (`ArcadeMaster-<version>-win64.zip` and its `.sha256`).
+2. Unzip it to a folder you keep, for example `C:\ArcadeMaster`.
+3. Right-click `Install.ps1` and choose **Run with PowerShell**. It opens **Set up this PC** at the end.
 
-## Layout art
+You need Windows 10 or 11 (64-bit), your own emulators and games, and a control panel, keyboard or pad.
 
-```powershell
-.\tools\New-LayoutArt.ps1; .\tools\New-LayoutSounds.ps1; .\tools\Build-GridVideo.ps1
-.\tools\Set-LayoutThemes.ps1 -LayoutDir <retrofe>\layouts\ArcadeMaster -CollectionsDir <retrofe>\collections
-```
+## Learn more
 
-The Real Z Studios logo (`layouts/ArcadeMaster/images/studio_realz.png`) is the studio's own mark. OpenSans is Apache-2.0.
+- **Wiki:** https://github.com/jlvandusen/ZStudio-ArcadeMaster/wiki (players, cabinet owners and builders). Its pages
+  are kept in [`docs/wiki/`](docs/wiki/Home.md).
+- **User guide:** [`docs/USER-GUIDE.md`](docs/USER-GUIDE.md), the whole install and setup in one page.
+- **What changed:** [`CHANGELOG.md`](CHANGELOG.md).
+- **Building from source** (developers): [Building from Source](docs/wiki/Building-from-Source.md) and
+  [Repo Layout](docs/wiki/Repo-Layout.md).
+
+## Licence and credits
+
+ArcadeMaster is free software under the **GNU General Public License v3.0** ([LICENSE](LICENSE)). The frontend is
+our fork of RetroFE: https://github.com/jlvandusen/ZStudio-retrofe.
+
+Thanks to the **RetroFE** and **CoinOPS** teams, whose work ArcadeMaster builds on, and to the authors of every
+emulator it runs. The Real Z Studios logo is the studio's own mark. More in
+[Licence and Credits](docs/wiki/Licence-and-Credits.md).

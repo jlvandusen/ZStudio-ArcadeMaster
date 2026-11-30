@@ -10,8 +10,9 @@ trackball, a spinner, a Tron stick, Wii Remotes and a Leap Motion.
 
 ![The ArcadeMaster main menu](images/main-menu.jpg)
 
-> **ArcadeMaster never ships or downloads ROMs, BIOS files, emulators or game art.** It works with what is already on
-> the PC.
+> **The download never contains ROMs, BIOS files, emulators or game art.** Your games and BIOS files always come from
+> your own PC. [Set Up This PC](Set-Up-This-PC) can download free emulators the PC is missing from their own release
+> pages, and logos, descriptions and arcade videos from the LaunchBox games database and ArcadeDB.
 
 ## What makes it different
 

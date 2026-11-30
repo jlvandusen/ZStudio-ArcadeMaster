@@ -36,8 +36,8 @@ page lists them all.
 | GAME LIST VIEW | How the game lists look: DEFAULT, WALL, PITWALL, SPLIT or COCKPIT. See [Themes and Game List Views](Themes-and-Game-List-Views). |
 | SPECIAL-CONTROL REMINDERS | Banner for trackball, spinner, gun, wheel and 4-way games. |
 | RECORD GAME VIDEOS | A game without a preview video records 45 s of play the first time it runs, and that becomes its video. |
-| ATTRACT MODE | Idle time before the menus start browsing by themselves (off / 20 / 60 / 120 s). Every cabinet and new install: 60 s (shared setting). |
-| ATTRACT MODE NEXT GAME | How long attract mode stays on each game. |
+| ATTRACT MODE | Idle time before the menus start browsing by themselves. A shared setting: 60 s on every cabinet, 90 s on racing and simulation cabinets (see below). |
+| ATTRACT MODE NEXT GAME | How long attract mode stays on each game. A shared setting: 20 s. |
 | FORCE FEEDBACK IN MENUS | Centre spring, detent ticks and a thunk on select; released when a game starts. |
 | BASS SHAKERS / BASS SHAKER STRENGTH | Game sound to the shaker amplifier, and how hard they kick. |
 | PERFORMANCE LOG | Frame times written to the frontend's log every 10 s. |
@@ -54,6 +54,13 @@ page lists them all.
 | LIGHTS OFF WHEN THE ARCADE CLOSES | LEDBlinky closes together with the frontend. |
 | STREAM DECK | The Stream Deck shows themes, switches and in-game keys. See [Stream Deck](Stream-Deck). |
 | STREAM DECK IDLE DIM | Dim the deck after never / 5 / 10 / 30 minutes without a press. |
+
+## Shared settings
+
+Some frontend settings are the same on every cabinet and are put back at every start, whatever this list shows:
+attract mode timing, the lists the menus cycle through, how titles are shown, and the LOADING card (AmPanel shows it
+between the menu and a game; there is no game hand-off to the theme). They live in `catalog\frontend-settings\`
+(`common.conf`, `amSharedKeys`); change them there for all cabinets.
 
 ## RESET
 
@@ -73,3 +80,4 @@ Reversible Windows switches. The old Windows values are saved and put back when 
 | No Windows pop-ups | Xbox Game Bar overlay and notification toasts off. |
 | Game bezels / overlays | MAME's bezels, overlays, backdrops, control panels and marquees. |
 | Screen always on | Display and sleep timeouts off on mains power. |
+| USB always on | Windows never powers down USB devices (marquee, guns, encoders) to save energy. |

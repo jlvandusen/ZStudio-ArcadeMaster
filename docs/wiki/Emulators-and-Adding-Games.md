@@ -15,7 +15,10 @@ A system ArcadeMaster has no launcher for yet is reported as "left on RetroBat" 
 
 ## Adding games or a whole new system
 
-**Easiest: tray > Import a folder...**
+**At the cabinet: Tools > Import Games.** Pick a folder on the cabinet screen (touch works) and its games are
+imported. Restart the frontend afterwards to see them.
+
+**At the desk: tray > Import a folder...**
 
 1. Pick the folder: an emulator, one system's games, or a folder of system folders.
 2. Press **1. CHECK THE FOLDER** to see what it found.
@@ -23,6 +26,10 @@ A system ArcadeMaster has no launcher for yet is reported as "left on RetroBat" 
    linking**), then its lists, launchers, keys, art and lights are made.
 
 If the folder's name does not say the system, type it in the **system** box (snes, psx, megadrive ...).
+
+Game packs are looked inside, and each game goes to the list it runs in (for example Model 2 and Model 3 sets, or
+newer MAME sets in More Arcade Boards). A game can show in several menus: its own, the ones its tags name, and Arcade
+for every arcade game.
 
 **Or by hand:**
 

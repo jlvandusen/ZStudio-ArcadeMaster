@@ -1,0 +1,155 @@
+# Changelog
+
+What changed in each ArcadeMaster release, for players and cabinet owners. Downloads:
+https://github.com/jlvandusen/ZStudio-ArcadeMaster/releases
+
+A cabinet that already runs a release picks up the next one by itself at its next start. No release contains ROMs,
+BIOS files, emulators or game art.
+
+## Unreleased
+
+Merged after v0.1.20261129.2.
+
+### Games and controls
+- Model 3 (Supermodel) games work from the panel; before, every control was on an Xbox pad only (#493).
+- GameCube (Dolphin): the panel stick drives the main stick, not only the d-pad, and player 2 gets the player 2 keys
+  (#493).
+- PSP (PPSSPP): the panel's keys reach the game (#493).
+- The panel's keys in every emulator are put back at every start, so an emulator update no longer wipes them (#493).
+- The printed Leap Motion holder for the stand-up has no finger notch any more (#491).
+
+### Install and updates
+- An emulator that lives on another frontend's drive can become ArcadeMaster's own copy, with its big game folders
+  left where they are (#493).
+- `Install.ps1 -NoWizard` no longer opens Set up this PC (#494).
+- The wiki says what a new install really starts with: the LOADING card between the menu and a game (no game
+  hand-off) and attract mode after 60 seconds (#492).
+- The user guide, the wiki, the front page and this changelog match what ArcadeMaster does today: the favourite
+  buttons, the full Tools menu, the cabinet types, leaving a game, and the settings every cabinet shares.
+
+### Fixes
+- With `AM_SYSTEM_DRYRUN=1` set, the system helpers install only says what it would do (#494).
+
+## v0.1.20261129.2 (29 November 2026)
+
+### Games and controls
+- A game that has to run in a window fills the screen, above the taskbar, as soon as its window opens (Halo Fireteam
+  Raven) (#484, #489).
+- Games come to the front when they start. TeknoParrot starts minimised, so the loading screen stays up until the game
+  is ready (#472).
+- Esc ends Odin games at once (Planet Harriers, Smashing Drive) (#447). Keisho (Sega Model 1/2/3) can be installed and
+  has its panel keys mapped (#462).
+- Ikaruga is played on the panel. Halo gets its grenade buttons (#482).
+- Wii U: the More Games list starts its games, and the controls card names Cemu (#453).
+- American Laser Games start again (#468).
+- The mouse pointer comes back when the frontend is closed (#454).
+- Pipmick's C64, ZX Spectrum and Amiga setups get their own lists, first in Computers, with the panel's keys (#481).
+
+### Menus
+- Tools > Help explains how to play, with only the topics for the controllers this cabinet has (#432).
+- Search finds only games that are installed. Before, it also listed games with no ROM on the cabinet (#487).
+- Search is rebuilt by Rebuild Game Menus, so imported games are found the same day. Touch SEARCH works after a Tools
+  page (#440, #473).
+- A game can be in several menus: its own category, every category in its tags, and Arcade for every arcade game.
+  Flight and racing arcade games are also in the Flight and Racing menus (#459, #463).
+- The Arcade menu holds arcade systems only; new home systems from an import stay in their own menus (#437).
+- Short menus show each game once. Attract mode stays on the full game lists, never Favourites or Last Played (#430).
+- The breadcrumbs and list titles show readable names (#446, #480).
+- Every cabinet shares the same attract timing, the lists the menus cycle through, and the LOADING card (#488).
+- The Menu Music tool has its own tile in the Tools menu (#476).
+
+### Light guns
+- Reload is on the gun's side button wherever a game had none (Halo Fireteam Raven, OG, Walking Dead, Pull the
+  Trigger, Wild West Shootout, 2Spicy). Halo's grenade is on the gun's other button (#479, #485).
+- NAOMI and Atomiswave gun games are imported, and the newer MAME starts with guns plugged in (#434, #450).
+
+### Touch
+- Import Games works on the touch screen: it opens there, you tap rows, and BACK and page buttons work (#461).
+
+### Art and videos
+- Logos, descriptions and arcade videos are fetched by themselves, at install and every day (#470).
+- Arcade games get videos, marquees, flyers and backdrops from ArcadeDB (#464).
+- A game without a menu video takes ArcadeDB's first. Otherwise one is recorded while the game is played (#465).
+- The game recorder waits for slow games, records only a game that is in front, tries again after a set-up screen, and
+  throws away black or still clips (#448, #468, #471, #474, #475, #477).
+- Tools > Record Missing Videos records the attract mode of games that still have no video. It closes only the game's
+  own windows (#467, #469).
+- Rebuild Game Menus makes covers and title cards for games without art (#478).
+- Arcade games that RetroArch plays get their own bezels (1941, 19XX ...) (#483).
+- A game's start shows the marquee intro, then a still title; Gunslinger's Start is on the panel (#439).
+- Name cards for TeknoParrot games (#434).
+- Cabinets that share a NAS share their art: each sends its real art and takes what it is missing (#486).
+
+### Install and updates
+- Tools > Import Games: pick a folder on the cabinet screen and import its games (#458).
+- Game packs are looked inside and each game goes to the list it runs in: Model 2 and Model 3 sets, Odin, newer MAME
+  sets in More Arcade Boards, new arcade games from Batocera packs (#434, #450, #451, #455, #456, #457).
+- Emulators can be installed as well as updated: xemu (Xbox and Chihiro), Xenia-Edge (Xbox 360), Flycast, PCSX2,
+  RPCS3, Odin, Keisho, and a newer MAME beside the old one (#444, #450, #460, #462).
+- A first install downloads the emulators it is missing and gives each one its BIOS files from your own `bios` folder
+  (#449).
+- ArcadeMaster.exe keeps itself up to date, like AmPanel (#445).
+- Cabinet Settings has a new switch, USB ALWAYS ON, that stops Windows from powering down USB devices (#436).
+- A new install starts with the cabinet link on (#433).
+- The ArcadeMaster wiki, kept in `docs/wiki` (#431).
+
+### Fixes
+- System Health no longer warns about wheel settings on a cabinet without a wheel (#490).
+- Button layout cards: one game with odd pedal data no longer stops the whole run (#443).
+- A frontend start clears a game that a Tools page left marked as playing (#466).
+
+## v0.1.20261129 (29 November 2026)
+
+The first public release of ArcadeMaster for Windows (64-bit). Download `ArcadeMaster-0.1.20261129-win64.zip`, unzip
+it, and run `Install.ps1`. The `.sha256` file lets you check the download.
+
+### Games and controls
+- Light guns work in every emulator and follow whichever guns are plugged in. Gun games get their own controls cards
+  (#425).
+- Wii U: our own Cemu with better Wii Remote and Nunchuk handling. Player 1 can use a remote, the panel and a pad at the
+  same time (#429).
+- Wii on the panel: without a real Wii Remote, the panel is an emulated Wii Remote and Nunchuk, and the trackball is
+  the pointer (#376).
+- One press of the exit button ends a game on every cabinet, even when a console window or the menu is in front
+  (#402, #412). On a wheel, hold PS for 5 seconds; on a pad, hold Back + Start.
+- Your panel's keys are set in every standalone emulator, laid out like the controls card (#344). Pads work next to
+  the panel (Xbox, PS3 / PS4) (#324).
+- Racing: wheel rotation is set per game without Logitech's software, Model 2 and Model 3 games have their steering,
+  pedals, start and coin on the wheel, and two racing cabinets can play Model 2 and Model 3 games linked (#323, #325,
+  #330, #375, #398, #399, #401, #406).
+
+### Menus
+- Main menu by maker (Nintendo, Sega, Sony, Microsoft, Atari, NEC, SNK, Computers, Arcade Boards, Other Systems), each
+  with a full-screen backdrop, its consoles, characters and facts (#294, #297, #374).
+- Every system shows a how-to-play card: the original controller, and which panel button is which (#298).
+- Six themes (ArcadeMaster, Tile Wall, Cabinet, Spin Wheel, Showcase, Arcade Hall) and five game list views (Default,
+  Wall of Games, Pit Wall, Split Screen, Cockpit) (#335, #345, #353, #355, #371).
+- LOADING - PLEASE WAIT stays up while a list or game opens; presses made meanwhile are ignored (#305, #313).
+- The Tools menu: Cabinet Settings, System Health, Panel Test, Detect Controllers, System Helpers, Restart and Shut Down
+  and more, all worked from the cabinet controls (#408).
+- Search on the touch screen and with F3: accents ignored and full arcade names (#308, #332).
+
+### Light guns
+- Guns work the menus where they have a d-pad, and get their own controls cards (#306, #425).
+
+### Touch
+- The touch screen shows the hero main menu, the game list, INFO and BOX ART tabs, and SEARCH (#297, #298).
+
+### Art and videos
+- Missing arcade logos and videos are filled in from parent games and LaunchBox (#424).
+- The marquee shows the boot intro instead of the Welcome text, and goes dark when you quit (#426).
+- Bezels for every RetroArch console (#346). Arcade lists get year, maker, genre and readable titles (#364).
+- Drawn pictures of every controller family for the controls cards (#366, #367, #393).
+
+### Install and updates
+- A ready-built zip for a new PC, under the GPL-3.0 licence (#350).
+- Set up this PC finds your emulators and games, makes a list per system that launches its emulator directly (no
+  RetroBat needed), links your other frontend's folders and draws the art (#312, #314, #347, #348, #380).
+- Import a folder: point AmPanel at an emulator, a system's games or a folder of systems (#381, #423).
+- Release installs keep themselves current: engine, tools, themes and AmPanel (#360).
+- System helpers: graphics driver reset and USB self-heal, installed together with one admin prompt (#404, #405).
+
+### Fixes
+- A frozen frontend is stopped, the graphics driver reset and the frontend started again (#338).
+- Games stay in front of the menu, and the frontend no longer freezes during a game (#304, #311).
+- The wheel's force feedback comes back in the menus after a game (#341).
