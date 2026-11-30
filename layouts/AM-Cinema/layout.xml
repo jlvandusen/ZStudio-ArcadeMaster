@@ -97,7 +97,9 @@
     <item xOffset="-804" width="176" maxHeight="64" alpha="0.26" layer="11"/>
     <item xOffset="-536" width="190" maxHeight="70" alpha="0.42" layer="12"/>
     <item xOffset="-268" width="210" maxHeight="78" alpha="0.6" layer="13"/>
-    <item selected="true" xOffset="0" width="300" maxHeight="112" alpha="1" layer="14"/>
+    <item selected="true" xOffset="0" width="300" maxHeight="112" alpha="1" layer="14">
+      <onIdle><set duration="1.6"><animate type="alpha" to=".8" algorithm="easeInOutSine"/></set><set duration="1.6"><animate type="alpha" to="1" algorithm="easeInOutSine"/></set></onIdle>
+    </item>
     <item xOffset="268" width="210" maxHeight="78" alpha="0.6" layer="13"/>
     <item xOffset="536" width="190" maxHeight="70" alpha="0.42" layer="12"/>
     <item xOffset="804" width="176" maxHeight="64" alpha="0.26" layer="11"/>
@@ -145,14 +147,33 @@
     <onGameEnter><set duration=".35"><animate type="y" to="536" algorithm="easeInCubic"/></set></onGameEnter>
     <onGameExit><set duration=".5"><animate type="y" to="1096" algorithm="easeOutQuintic"/></set></onGameExit>
   </image>
+  <image src="images/fx_sweep.png" x="0" y="-160" width="1920" height="160" alpha="0" layer="18">
+    <onGameEnter><set duration=".01"><animate type="alpha" to="1"/><animate type="y" to="-160"/></set><set duration=".42"><animate type="y" to="1080" algorithm="easeInQuadratic"/></set><set duration=".01"><animate type="alpha" to="0"/></set></onGameEnter>
+  </image>
   <image src="images/black.png" x="0" y="0" width="1920" height="1080" alpha="0" layer="18">
-    <onGameEnter><set duration=".2"><animate type="nop"/></set><set duration=".45"><animate type="alpha" to="1"/></set></onGameEnter>
+    <onGameEnter><set duration=".35"><animate type="nop"/></set><set duration=".5"><animate type="alpha" to="1"/></set></onGameEnter>
     <onGameExit><set duration=".6"><animate type="alpha" to="0"/></set></onGameExit>
   </image>
-  <reloadableImage type="logo" x="center" y="center" xOrigin="center" yOrigin="center" width="700" maxHeight="360" alpha="0" layer="19">
-    <onGameEnter><set duration=".35"><animate type="alpha" to="1" algorithm="easeOutCubic"/></set><set duration="1"><animate type="nop"/></set><set duration=".3"><animate type="alpha" to="0"/></set></onGameEnter>
+  <reloadableImage type="fanart" x="960" y="540" xOrigin="center" yOrigin="center" width="1920" height="1080" alpha="0" layer="19">
+    <onGameEnter><set duration=".55"><animate type="nop"/></set><set duration=".45"><animate type="alpha" to=".55" algorithm="easeOutCubic"/><animate type="width" to="1960"/><animate type="height" to="1103"/></set><set duration="1.6"><animate type="width" to="2060" algorithm="easeInOutSine"/><animate type="height" to="1159" algorithm="easeInOutSine"/></set></onGameEnter>
+    <onGameExit><set duration=".01"><animate type="alpha" to="0"/><animate type="width" to="1920"/><animate type="height" to="1080"/></set></onGameExit>
+  </reloadableImage>
+  <reloadableImage type="logo" x="center" y="400" xOrigin="center" yOrigin="center" width="600" maxHeight="340" alpha="0" layer="19">
+    <onGameEnter><set duration=".35"><animate type="alpha" to="1" algorithm="easeOutCubic"/><animate type="width" to="900" algorithm="easeOutCubic"/></set><set duration="2.2"><animate type="nop"/></set></onGameEnter>
+    <onGameExit><set duration=".01"><animate type="alpha" to="0"/><animate type="width" to="600"/></set></onGameExit>
+  </reloadableImage>
+  <reloadableImage type="am_controls" x="960" y="840" xOrigin="center" yOrigin="center" width="1100" height="300" alpha="0" layer="19">
+    <onGameEnter><set duration=".8"><animate type="nop"/></set><set duration=".35"><animate type="alpha" to="1" algorithm="easeOutCubic"/><animate type="y" from="880" to="840" algorithm="easeOutCubic"/></set></onGameEnter>
     <onGameExit><set duration=".01"><animate type="alpha" to="0"/></set></onGameExit>
   </reloadableImage>
+  <reloadableImage type="am_controls_wheel" x="570" y="840" xOrigin="center" yOrigin="center" width="300" height="300" alpha="0" layer="19" liveDevice="wheel" liveSteer="450">
+    <onGameEnter><set duration=".8"><animate type="nop"/></set><set duration=".35"><animate type="alpha" to="1" algorithm="easeOutCubic"/><animate type="y" from="880" to="840" algorithm="easeOutCubic"/></set></onGameEnter>
+    <onGameExit><set duration=".01"><animate type="alpha" to="0"/></set></onGameExit>
+  </reloadableImage>
+  <text value="LOADING - PLEASE WAIT" x="960" y="1035" xOrigin="center" yOrigin="center" fontSize="40" loadFontSize="40" fontColor="ffe259" alpha="0" layer="19">
+    <onGameEnter><set duration="1.1"><animate type="nop"/></set><set duration=".3"><animate type="alpha" to="1" algorithm="easeOutCubic"/></set><set duration=".7"><animate type="alpha" to=".45" algorithm="easeInOutSine"/></set><set duration=".7"><animate type="alpha" to="1" algorithm="easeInOutSine"/></set><set duration=".7"><animate type="alpha" to=".45" algorithm="easeInOutSine"/></set><set duration=".7"><animate type="alpha" to="1" algorithm="easeInOutSine"/></set><set duration=".7"><animate type="alpha" to=".45" algorithm="easeInOutSine"/></set><set duration=".7"><animate type="alpha" to="1" algorithm="easeInOutSine"/></set><set duration=".7"><animate type="alpha" to=".45" algorithm="easeInOutSine"/></set><set duration=".7"><animate type="alpha" to="1" algorithm="easeInOutSine"/></set></onGameEnter>
+    <onGameExit><set duration=".01"><animate type="alpha" to="0"/></set></onGameExit>
+  </text>
   <image src="images/black.png" x="0" y="0" width="1920" height="1080" alpha="0" layer="19">
     <onMenuExit><set duration=".12"><animate type="alpha" to=".7"/></set></onMenuExit>
     <onExit><set duration=".12"><animate type="alpha" to=".7"/></set></onExit>
@@ -164,5 +185,20 @@
     <onExit><set duration=".12"><animate type="alpha" to="1"/></set></onExit>
     <onMenuEnter><set duration=".2"><animate type="alpha" to="0"/></set></onMenuEnter>
     <onEnter><set duration=".2"><animate type="alpha" to="0"/></set></onEnter>
+  </text>
+  <image src="images/black.png" x="0" y="-92" width="1920" height="92" alpha="1" layer="17">
+    <onAttractEnter><set duration=".7"><animate type="y" to="0" algorithm="easeOutQuintic"/></set></onAttractEnter>
+    <onAttractExit><set duration=".35"><animate type="y" to="-92" algorithm="easeInCubic"/></set></onAttractExit>
+    <onGameEnter><set duration=".01"><animate type="y" to="-92"/></set></onGameEnter>
+  </image>
+  <image src="images/black.png" x="0" y="1080" width="1920" height="92" alpha="1" layer="17">
+    <onAttractEnter><set duration=".7"><animate type="y" to="988" algorithm="easeOutQuintic"/></set></onAttractEnter>
+    <onAttractExit><set duration=".35"><animate type="y" to="1080" algorithm="easeInCubic"/></set></onAttractExit>
+    <onGameEnter><set duration=".01"><animate type="y" to="1080"/></set></onGameEnter>
+  </image>
+  <text value="PRESS ANY BUTTON TO PLAY" x="960" y="1034" xOrigin="center" yOrigin="center" fontSize="34" loadFontSize="34" fontColor="ffe259" alpha="0" layer="17">
+    <onAttractEnter><set duration=".5" delay=".6"><animate type="alpha" from="0" to="1" algorithm="easeOutCubic"/></set></onAttractEnter>
+    <onAttractExit><set duration=".15"><animate type="alpha" to="0"/></set></onAttractExit>
+    <onGameEnter><set duration=".01"><animate type="alpha" to="0"/></set></onGameEnter>
   </text>
 </layout>

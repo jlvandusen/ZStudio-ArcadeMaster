@@ -160,6 +160,14 @@
     <onGameEnter><set duration=".8"><animate type="nop"/></set><set duration=".35"><animate type="alpha" to="1" algorithm="easeOutCubic"/><animate type="y" from="880" to="840" algorithm="easeOutCubic"/></set></onGameEnter>
     <onGameExit><set duration=".01"><animate type="alpha" to="0"/></set></onGameExit>
   </reloadableImage>
+  <reloadableImage type="am_controls_wheel" x="570" y="840" xOrigin="center" yOrigin="center" width="300" height="300" alpha="0" layer="19" liveDevice="wheel" liveSteer="450">
+    <onGameEnter><set duration=".8"><animate type="nop"/></set><set duration=".35"><animate type="alpha" to="1" algorithm="easeOutCubic"/><animate type="y" from="880" to="840" algorithm="easeOutCubic"/></set></onGameEnter>
+    <onGameExit><set duration=".01"><animate type="alpha" to="0"/></set></onGameExit>
+  </reloadableImage>
+  <text value="LOADING - PLEASE WAIT" x="960" y="1035" xOrigin="center" yOrigin="center" fontSize="40" loadFontSize="40" fontColor="ffe259" alpha="0" layer="19">
+    <onGameEnter><set duration="1.1"><animate type="nop"/></set><set duration=".3"><animate type="alpha" to="1" algorithm="easeOutCubic"/></set><set duration=".7"><animate type="alpha" to=".45" algorithm="easeInOutSine"/></set><set duration=".7"><animate type="alpha" to="1" algorithm="easeInOutSine"/></set><set duration=".7"><animate type="alpha" to=".45" algorithm="easeInOutSine"/></set><set duration=".7"><animate type="alpha" to="1" algorithm="easeInOutSine"/></set><set duration=".7"><animate type="alpha" to=".45" algorithm="easeInOutSine"/></set><set duration=".7"><animate type="alpha" to="1" algorithm="easeInOutSine"/></set><set duration=".7"><animate type="alpha" to=".45" algorithm="easeInOutSine"/></set><set duration=".7"><animate type="alpha" to="1" algorithm="easeInOutSine"/></set></onGameEnter>
+    <onGameExit><set duration=".01"><animate type="alpha" to="0"/></set></onGameExit>
+  </text>
   <image src="images/black.png" x="0" y="0" width="1920" height="1080" alpha="0" layer="19">
     <onMenuExit><set duration=".12"><animate type="alpha" to=".7"/></set></onMenuExit>
     <onExit><set duration=".12"><animate type="alpha" to=".7"/></set></onExit>
