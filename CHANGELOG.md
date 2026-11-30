@@ -11,6 +11,10 @@ BIOS files, emulators or game art.
 Merged after v0.1.20261129.2.
 
 ### Games and controls
+- On a panel cabinet, player 2 pulling the stick down no longer opens the Favourites list (#496).
+- Attract mode starts after 60 seconds on every cabinet, the race cabinets too. Cabinet Settings > ATTRACT MODE can
+  change it for one cabinet, and shows "(this cabinet)" or "(shared)" (#499).
+- Attract mode works without our NAS: the cabinet link helper runs on its own (#498).
 - Model 3 (Supermodel) games work from the panel; before, every control was on an Xbox pad only (#493).
 - GameCube (Dolphin): the panel stick drives the main stick, not only the d-pad, and player 2 gets the player 2 keys
   (#493).
@@ -19,6 +23,11 @@ Merged after v0.1.20261129.2.
 - The printed Leap Motion holder for the stand-up has no finger notch any more (#491).
 
 ### Install and updates
+- ArcadeMaster finds Python wherever it is installed, including python.org's new Install Manager, and no longer
+  installs a second Python. AmPanel and the launcher are no longer rebuilt at every start on a PC without git. A release
+  unpacked on E: works, and nothing is written to a Z: drive that isn't ours (#497).
+- A release install no longer runs the git update at every start; it updates from GitHub releases (#507).
+- The 15-minute update no longer flashes a console window over the menus or a game (#505).
 - An emulator that lives on another frontend's drive can become ArcadeMaster's own copy, with its big game folders
   left where they are (#493).
 - `Install.ps1 -NoWizard` no longer opens Set up this PC (#494).
@@ -28,6 +37,9 @@ Merged after v0.1.20261129.2.
   buttons, the full Tools menu, the cabinet types, leaving a game, and the settings every cabinet shares.
 
 ### Fixes
+- Deleting one of ArcadeMaster's folders can never delete the games a folder link points to (#502).
+- Cabinet Settings > RESTORE DEFAULTS resets everything it can and names what it couldn't, instead of stopping at the
+  first problem (#499).
 - With `AM_SYSTEM_DRYRUN=1` set, the system helpers install only says what it would do (#494).
 
 ## v0.1.20261129.2 (29 November 2026)
