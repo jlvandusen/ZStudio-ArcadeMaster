@@ -11,6 +11,9 @@ stick / C-stick (camera). Each file is kept once as <file>.am-bak before the fir
   PSP       PPSSPP     memstick\PSP\SYSTEM\controls.ini [ControlMapping] (made when missing)
   3DS       Citra      user\config\qt-config.ini   profiles\1\*
   Switch    Yuzu       user\config\qt-config.ini   player_0_*
+  Naomi / Atomiswave / Dreamcast  Flycast  mappings\SDL_Keyboard[_arcade].cfg + emu.cfg [input]  players 1-4
+  NES, SNES, GB / GBC / GBA, PC Engine, SMS / GG / SG-1000, ColecoVision, WonderSwan  Mesen 2  settings.json  players 1-4 + pads
+  PlayStation  DuckStation  settings.ini [Pad1]-[Pad4] (+ the first pad on Pad1), hotkeys off
 
   python tools/Set-EmulatorPanelKeys.py --manifest R:\ArcadeMaster\manifest --emulators R:\ArcadeMaster\emulators [--dry-run]
 """
@@ -24,9 +27,14 @@ from system_buttons import PAD
 
 DIRS1 = {"up": "UP", "down": "DOWN", "left": "LEFT", "right": "RIGHT"}     # player 1's stick: the arrow keys
 DIRS2 = {"up": "R", "down": "F", "left": "D", "right": "G"}                # player 2's stick (I-PAC defaults)
+# players 3 / 4 on a 4-player I-PAC panel: the same keys RetroArch has (New-DirectLaunchers.py DIRS, retroarch-am.cfg)
+DIRS = {1: DIRS1, 2: DIRS2, 3: {"up": "EQUALS", "down": "MINUS", "left": "COMMA", "right": "PERIOD"},
+        4: {"up": "Y", "down": "N", "left": "V", "right": "U"}}
 
 # ---- key names per emulator, from panel.json's names
-SDL = {"LCONTROL": 224, "LSHIFT": 225, "LALT": 226, "SPACE": 44, "UP": 82, "DOWN": 81, "LEFT": 80, "RIGHT": 79}
+SDL = {"LCONTROL": 224, "LSHIFT": 225, "LALT": 226, "SPACE": 44, "UP": 82, "DOWN": 81, "LEFT": 80, "RIGHT": 79,
+       "RCONTROL": 228, "RSHIFT": 229, "RALT": 230, "ENTER": 40, "TAB": 43, "BACKSLASH": 49, "SLASH": 56, "EQUALS": 46,
+       "MINUS": 45, "COMMA": 54, "PERIOD": 55, "STOP": 55}
 VK = {"LCONTROL": "0xA2", "LALT": "0xA4", "LSHIFT": "0xA0", "SPACE": "0x20", "UP": "0x26", "DOWN": "0x28", "LEFT": "0x25", "RIGHT": "0x27"}
 PCSX2 = {"LCONTROL": "Control", "LALT": "Alt", "LSHIFT": "Shift", "SPACE": "Space", "UP": "Up", "DOWN": "Down", "LEFT": "Left", "RIGHT": "Right"}
 DINPUT = {"LCONTROL": "LCONTROL", "LALT": "LMENU", "LSHIFT": "LSHIFT", "SPACE": "SPACE", "UP": "UP", "DOWN": "DOWN", "LEFT": "LEFT", "RIGHT": "RIGHT"}
@@ -40,7 +48,202 @@ def sdl(k):
     if k in SDL: return SDL[k]
     if len(k) == 1 and k.isalpha(): return ord(k) - ord("A") + 4
     if len(k) == 1 and k.isdigit(): return 39 if k == "0" else 29 + int(k)
+    if re.match(r"^F([1-9]|1[0-2])$", k): return 57 + int(k[1:])          # SDL_SCANCODE_F1 = 58
     return None
+
+
+# ---- Mesen 2.1.1 key codes (Core/Shared/KeyDefinitions.h: Avalonia key numbers; Windows/WindowsKeyManager.cpp: XInput
+# pad N button i = 0x1000 + (N-1) * 0x100 + i + 1)
+MESEN_KEY = {"LCONTROL": 118, "RCONTROL": 119, "LALT": 120, "RALT": 121, "LSHIFT": 116, "RSHIFT": 117, "SPACE": 18,
+             "ENTER": 6, "TAB": 3, "BACKSLASH": 150, "SLASH": 145, "EQUALS": 141, "MINUS": 143, "COMMA": 142, "PERIOD": 144,
+             "STOP": 144, "COLON": 140, "QUOTE": 152, "LEFT": 23, "UP": 24, "RIGHT": 25, "DOWN": 26}
+MESEN_PAD = ["Up", "Down", "Left", "Right", "Start", "Back", "L3", "R3", "L1", "R1", "?", "?", "A", "B", "X", "Y", "L2", "R2",
+             "RT Up", "RT Down", "RT Left", "RT Right"]
+MESEN_CONFIG_DONE = 5          # UI/Config/Configuration.cs ConfigUpgradeHint.NextValue - 1: no first-run defaults over ours
+# Mesen's default shortcuts (UI/Config/PreferencesConfig.cs InitializeDefaultShortcuts) sit on panel keys: Esc pauses,
+# Alt + 1-9 (P1 B2 + a start / coin key) change the window size, F1-F8 load states (P3 / P4 buttons), Tab / Backspace
+# fast-forward / rewind ... All of them are cleared; a missing entry would be put back with its default key.
+MESEN_SHORTCUTS = ["FastForward", "Rewind", "IncreaseSpeed", "DecreaseSpeed", "MaxSpeed", "IncreaseVolume", "DecreaseVolume",
+                   "ToggleFps", "ToggleFullscreen", "TakeScreenshot", "Reset", "PowerCycle", "ReloadRom", "Pause",
+                   "RunSingleFrame"] + ["SetScale%dx" % i for i in range(1, 11)] + ["OpenFile"] + \
+                  ["SaveStateSlot%d" % i for i in range(1, 8)] + ["SaveStateToFile"] + \
+                  ["LoadStateSlot%d" % i for i in range(1, 8)] + ["LoadStateSlotAuto", "LoadStateFromFile"]
+
+
+def mesen_key(k):
+    k = (k or "").upper()
+    if k in MESEN_KEY: return MESEN_KEY[k]
+    if len(k) == 1 and "A" <= k <= "Z": return 44 + ord(k) - ord("A")
+    if len(k) == 1 and k.isdigit(): return 34 + int(k)
+    if re.match(r"^F([1-9]|1[0-9]|2[0-4])$", k): return 89 + int(k[1:])
+    return 0
+
+
+def mesen_pad(n, name):
+    return 0x1000 + (n - 1) * 0x100 + MESEN_PAD.index(name) + 1
+
+
+# which Mesen KeyMapping fields each console uses, as retropad names: A / B = the console's A / B (PC Engine I / II,
+# Master System 2 / 1 - Core/SMS/Input/SmsController.h, Core/PCE/Input/PceController.h). The panel layout is
+# system_buttons.PAD (B1 = b, B2 = a, B5 = y, B6 = x, B7 = l, B3 = r), the one RetroArch and the controls cards use.
+MESEN_FIELDS = {"snes": {"A": "a", "B": "b", "X": "x", "Y": "y", "L": "l", "R": "r"}, "gba": {"A": "a", "B": "b", "L": "l", "R": "r"},
+                "basic": {"A": "a", "B": "b"}}
+# config section -> (port -> player), controller type for a port that has none, field set
+MESEN_PORTS = {
+    "Snes": ({"Port1": 1, "Port2": 2, "Port1A": 1, "Port1B": 2, "Port1C": 3, "Port1D": 4, "Port2A": 2, "Port2B": 3, "Port2C": 4},
+             {"Port1": "SnesController", "Port2": "SnesController"}, "snes"),
+    "Nes": ({"Port1": 1, "Port2": 2, "Port1A": 1, "Port1B": 2, "Port1C": 3, "Port1D": 4},
+            {"Port1": "NesController", "Port2": "NesController"}, "basic"),
+    "Gameboy": ({"Controller": 1}, {"Controller": "GameboyController"}, "basic"),
+    "Gba": ({"Controller": 1}, {"Controller": "GbaController"}, "gba"),
+    "PcEngine": ({"Port1": 1, "Port1A": 1, "Port1B": 2, "Port1C": 3, "Port1D": 4}, {"Port1": "PceController"}, "basic"),
+    "Sms": ({"Port1": 1, "Port2": 2}, {"Port1": "SmsController", "Port2": "SmsController"}, "basic"),
+    "Cv": ({"Port1": 1, "Port2": 2}, {"Port1": "ColecoVisionController", "Port2": "ColecoVisionController"}, "basic"),
+    "Ws": ({"ControllerHorizontal": 1}, {"ControllerHorizontal": "WsController"}, "ws"),
+}
+
+
+def mesen_settings(cfg, players):
+    """Mesen 2's settings.json: per console, each port's Mapping1 = that player's panel keys, Mapping2 = XInput pad N in
+    Mesen's own Xbox layout (UI/Config/KeyPresets.cs ApplyXboxLayout); every shortcut cleared; no update check, no
+    single instance (a second start must not hand its game to a hidden first one)."""
+    keys = dict(players)
+    for sec, (ports, types, kind) in MESEN_PORTS.items():
+        s = cfg.setdefault(sec, {})
+        for port, n in ports.items():
+            k = keys.get(n)
+            if k is None:
+                continue
+            pc = s.setdefault(port, {})
+            if pc.get("Type") in (None, "None") and port in types:
+                pc["Type"] = types[port]
+            m1 = {f: 0 for f in ("A", "B", "X", "Y", "L", "R", "Up", "Down", "Left", "Right", "Start", "Select", "U", "D",
+                                 "TurboA", "TurboB", "TurboX", "TurboY", "TurboL", "TurboR", "TurboSelect", "TurboStart", "GenericKey1")}
+            m2 = dict(m1)
+            for f, pad in MESEN_FIELDS.get(kind, MESEN_FIELDS["basic"]).items():
+                m1[f] = mesen_key(k.get("P%d%s" % (n, PAD[pad])))
+            m1["Start"] = mesen_key(k.get("P%dSTART" % n))
+            m1["Select"] = mesen_key(k.get("P%dCOIN" % n))
+            for d, kk in DIRS[n].items():
+                m1[d.capitalize()] = mesen_key(kk)
+            m2.update({"A": mesen_pad(n, "B"), "B": mesen_pad(n, "A"), "Select": mesen_pad(n, "Back"), "Start": mesen_pad(n, "Start"),
+                       "Up": mesen_pad(n, "Up"), "Down": mesen_pad(n, "Down"), "Left": mesen_pad(n, "Left"), "Right": mesen_pad(n, "Right")})
+            if kind in ("snes", "gba"):
+                m2.update({"X": mesen_pad(n, "Y"), "Y": mesen_pad(n, "X"), "L": mesen_pad(n, "L1"), "R": mesen_pad(n, "R1")})
+            elif kind == "ws":
+                # WonderSwan: the Y pad is the U / D / L / R fields - player 2's stick on the panel, the right stick on a pad
+                for d, f in (("up", "U"), ("down", "D"), ("left", "L"), ("right", "R")):
+                    m1[f] = mesen_key(DIRS[2][d])
+                    m2[f] = mesen_pad(n, "RT " + d.capitalize())
+            for name, m in (("Mapping1", m1), ("Mapping2", m2)):
+                cur = pc.get(name) if isinstance(pc.get(name), dict) else {}
+                cur.update(m)
+                pc[name] = cur
+    pref = cfg.setdefault("Preferences", {})
+    pref["AutomaticallyCheckForUpdates"] = False
+    pref["SingleInstance"] = False
+    pref["AutoHideMenu"] = True          # no menu bar over the game in full screen (UI/Windows/MainWindow.axaml.cs)
+    have = {x.get("Shortcut"): x for x in pref.get("ShortcutKeys") or [] if isinstance(x, dict)}
+    for name in MESEN_SHORTCUTS:
+        have.setdefault(name, {"Shortcut": name})
+    zero = {"Key1": 0, "Key2": 0, "Key3": 0}
+    for x in have.values():
+        x["KeyCombination"] = dict(zero)
+        x["KeyCombination2"] = dict(zero)
+    pref["ShortcutKeys"] = list(have.values())
+    return cfg
+
+
+# ---- DuckStation key names (src/common/thirdparty/usb_key_code_data.inl)
+DUCK_KEY = {"LCONTROL": "LeftControl", "RCONTROL": "RightControl", "LALT": "LeftAlt", "RALT": "RightAlt", "LSHIFT": "LeftShift",
+            "RSHIFT": "RightShift", "SPACE": "Space", "ENTER": "Enter", "TAB": "Tab", "BACKSLASH": "Backslash", "SLASH": "Slash",
+            "EQUALS": "Equal", "MINUS": "Minus", "COMMA": "Comma", "PERIOD": "Period", "STOP": "Period", "COLON": "Semicolon",
+            "QUOTE": "Quote", "UP": "UpArrow", "DOWN": "DownArrow", "LEFT": "LeftArrow", "RIGHT": "RightArrow"}
+# PlayStation pad = the controls card's layout (system_buttons.NATIVE["psx"])
+DUCK_PAD = {"Cross": "b", "Circle": "a", "Square": "y", "Triangle": "x", "L1": "l", "R1": "r", "L2": "l2", "R2": "r2"}
+# the first pad (SDL-0, src/util/sdl_input_source.cpp Xbox names)
+DUCK_SDL = {"Cross": "A", "Circle": "B", "Square": "X", "Triangle": "Y", "L1": "LeftShoulder", "R1": "RightShoulder",
+            "L2": "+LeftTrigger", "R2": "+RightTrigger", "L3": "LeftStick", "R3": "RightStick", "Start": "Start",
+            "Select": "Back", "Analog": "Guide", "Up": "DPadUp", "Down": "DPadDown", "Left": "DPadLeft", "Right": "DPadRight",
+            "LUp": "-LeftY", "LDown": "+LeftY", "LLeft": "-LeftX", "LRight": "+LeftX", "RUp": "-RightY", "RDown": "+RightY",
+            "RLeft": "-RightX", "RRight": "+RightX", "SmallMotor": "SmallMotor", "LargeMotor": "LargeMotor"}
+
+
+def duck_key(k):
+    k = (k or "").upper()
+    if not k:
+        return None
+    return "Keyboard/" + DUCK_KEY.get(k, k)
+
+
+def duckstation_settings(path, players):
+    """DuckStation's settings.ini text: our [Main] / [AutoUpdater] values, [Hotkeys] emptied, [Pad1]-[Pad4] rewritten
+    (one line per binding; DuckStation reads a key listed twice as two bindings). Everything else stays."""
+    lines = open(path, encoding="utf-8-sig", errors="replace").read().splitlines() if os.path.exists(path) else []
+    pads = {}
+    for n, k in players:
+        b = [("Type", "AnalogController")]
+        for name, pad in DUCK_PAD.items():
+            v = duck_key(k.get("P%d%s" % (n, PAD[pad])))
+            if v:
+                b.append((name, v))
+        for name, what in (("Start", "START"), ("Select", "COIN")):
+            v = duck_key(k.get("P%d%s" % (n, what)))
+            if v:
+                b.append((name, v))
+        for d, kk in DIRS[n].items():
+            b.append((d.capitalize(), duck_key(kk)))
+            b.append(("L" + d.capitalize(), duck_key(kk)))       # the left stick too, for analog-only games
+        if n == 1:
+            b += [(name, "SDL-0/" + v) for name, v in DUCK_SDL.items()]
+        pads["Pad%d" % n] = b
+    sets = {"Main": {"SetupWizardIncomplete": "false", "ConfirmPowerOff": "false", "SaveStateOnExit": "false",
+                     "PauseOnFocusLoss": "false", "StartFullscreen": "true"},
+            "AutoUpdater": {"CheckAtStartup": "false"},
+            "InputSources": {"SDL": "true"}}
+    out, sec, seen = [], None, set()
+
+    def end_section():
+        add = []
+        if sec in pads:
+            add += ["%s = %s" % kv for kv in pads[sec]]
+        if sec in sets:
+            add += ["%s = %s" % kv for kv in sets[sec].items() if kv[0] not in seen_keys]
+        if add:
+            blanks = 0
+            while out and not out[-1].strip():               # the section's lines go before its closing blank line
+                out.pop()
+                blanks += 1
+            out.extend(add + [""] * blanks)
+    seen_keys = set()
+    for ln in lines:
+        st = ln.strip()
+        if st.startswith("[") and st.endswith("]"):
+            end_section()
+            sec = st[1:-1]
+            seen.add(sec)
+            seen_keys = set()
+            out.append(ln)
+            continue
+        key = ln.split("=", 1)[0].strip() if "=" in ln else None
+        if sec == "Hotkeys" and key:
+            continue                                          # every hotkey off
+        if sec in pads and key:
+            continue                                          # ours, written at the section's end
+        if sec in sets and key in sets[sec]:
+            out.append("%s = %s" % (key, sets[sec][key]))
+            seen_keys.add(key)
+            continue
+        out.append(ln)
+    end_section()
+    for name in list(sets) + list(pads) + ["Hotkeys"]:
+        if name not in seen:
+            out += ["", "[%s]" % name]
+            if name in sets:
+                out += ["%s = %s" % kv for kv in sets[name].items()]
+            if name in pads:
+                out += ["%s = %s" % kv for kv in pads[name]]
+    return "\n".join(out).rstrip("\n") + "\n"
 
 
 def vk(k):
@@ -184,35 +387,79 @@ def main():
         done.append(path)
 
     E = a.emulators
-    # ---- Naomi / Naomi 2 / Atomiswave: standalone Flycast (portable: mappings\ next to flycast.exe). Arcade games take
-    # the panel's own button numbers - button 1-6 = Naomi buttons 1-6 (Flycast's btn_a, b, c, x, y, z), start, coin
-    # (btn_d), and both players. Read from Flycast's source (core/hw/maple/maple_jvs.cpp naomi_button_mapping,
-    # core/input/mapping.cpp, gamepad_device.cpp make_mapping_filename: "<api>_<device>_arcade.cfg", SDL scancodes,
-    # a trailing "2" = player 2).
+    players = sorted(((int(re.sub(r"\D", "", pl.get("position", "P1")) or 1), pl.get("keys") or {}) for pl in panel["players"]),
+                     key=lambda x: x[0])[:4]
+    # ---- Flycast (portable: emu.cfg and mappings\ next to flycast.exe). Read from Flycast's source: core/input/mapping.cpp
+    # (button names; a trailing 1 / 2 / 3 on a name = Dreamcast port 2 / 3 / 4 - until 2026-11-30 player 2 was written
+    # with a "2", i.e. port 3), gamepad_device.cpp (make_mapping_filename: "<api>_<device>[_arcade].cfg"; a device on
+    # maple port 4 = "all ports", the only way one keyboard drives ports 2-4: emu.cfg [input] maple_<unique id>, the
+    # SDL keyboard's id is sdl_keyboard). SDL scancodes. The first XInput pad keeps Flycast's own default mapping on
+    # port 1. Esc = btn_escape: Flycast quits, which is also what AmPanel's exit guard asks for.
     p = os.path.join(E, "flycast", "flycast.exe")
     if os.path.exists(p):
-        names = ["btn_a", "btn_b", "btn_c", "btn_x", "btn_y", "btn_z"]
-        binds = []
-        for pl in panel["players"][:2]:
-            n = int(re.sub(r"\D", "", pl.get("position", "P1")) or 1)
-            suf = "" if n == 1 else str(n)
-            k = pl.get("keys") or {}
-            for i, nm in enumerate(names):
-                c = sdl(k.get("P%dB%d" % (n, i + 1), "") or "")
-                if c:
-                    binds.append("%d:%s%s" % (c, nm, suf))
-            for what, nm in (("START", "btn_start"), ("COIN", "btn_d")):
-                c = sdl(k.get("P%d%s" % (n, what), "") or "")
-                if c:
-                    binds.append("%d:%s%s" % (c, nm, suf))
-            for d, kk in (DIRS1 if n == 1 else DIRS2).items():
-                c = sdl(kk)
-                if c:
-                    binds.append("%d:btn_dpad1_%s%s" % (c, d, suf))
-        binds += ["%d:btn_dpad2_up" % 60, "%d:btn_dpad2_down" % 61, "41:btn_escape"]   # F3 service, F4 test, Esc quits
-        text = "[emulator]\nmapping_name = ArcadeMaster panel (tools/Set-EmulatorPanelKeys.py)\nversion = 3\n\n[digital]\n" + \
-               "".join("bind%d = %s\n" % (i, b) for i, b in enumerate(binds))
-        write(os.path.join(E, "flycast", "mappings", "SDL_Keyboard_arcade.cfg"), text)
+        def flycast_map(names, coin):
+            binds = []
+            for n, k in players:
+                suf = "" if n == 1 else str(n - 1)
+                for btn, nm in names:
+                    c = sdl(k.get("P%d%s" % (n, btn), "") or "")
+                    if c:
+                        binds.append("%d:%s%s" % (c, nm, suf))
+                if coin:
+                    c = sdl(k.get("P%dCOIN" % n, "") or "")
+                    if c:
+                        binds.append("%d:%s%s" % (c, coin, suf))
+                for d, kk in DIRS[n].items():
+                    c = sdl(kk)
+                    if c:
+                        binds.append("%d:btn_dpad1_%s%s" % (c, d, suf))
+            return binds
+        # Naomi / Naomi 2 / Atomiswave: the panel's own button numbers - button 1-6 = Naomi buttons 1-6 (btn_a, b, c, x,
+        # y, z), start, coin = btn_d (core/hw/maple/maple_jvs.cpp naomi_button_mapping)
+        arcade = flycast_map([("B1", "btn_a"), ("B2", "btn_b"), ("B3", "btn_c"), ("B4", "btn_x"), ("B5", "btn_y"),
+                              ("B6", "btn_z"), ("START", "btn_start")], "btn_d")
+        arcade += ["%d:btn_dpad2_up" % 60, "%d:btn_dpad2_down" % 61, "41:btn_escape"]   # F3 service, F4 test, Esc quits
+        # Dreamcast: the controls card's layout (system_buttons.NATIVE["dreamcast"]), as RetroArch's Flycast core had it
+        # on the panel: B1 = A, B2 = B, B5 = X, B6 = Y, B8 / B4 = the L / R triggers
+        dc = flycast_map([(PAD["b"], "btn_a"), (PAD["a"], "btn_b"), (PAD["y"], "btn_x"), (PAD["x"], "btn_y"),
+                          (PAD["l2"], "btn_trigger_left"), (PAD["r2"], "btn_trigger_right"), ("START", "btn_start")], None)
+        dc += ["41:btn_escape"]
+        for fname, binds in (("SDL_Keyboard_arcade.cfg", arcade), ("SDL_Keyboard.cfg", dc)):
+            text = "[emulator]\nmapping_name = ArcadeMaster panel (tools/Set-EmulatorPanelKeys.py)\nversion = 3\n\n[digital]\n" + \
+                   "".join("bind%d = %s\n" % (i, b) for i, b in enumerate(binds))
+            write(os.path.join(E, "flycast", "mappings", fname), text)
+        cfg = os.path.join(E, "flycast", "emu.cfg")
+        if not emulator_running("flycast"):          # Flycast writes emu.cfg back when it closes
+            write(cfg, set_ini(cfg, "input", {"maple_sdl_keyboard": "4"}))
+    # ---- Mesen 2 (NES, SNES, GB / GBC, GBA, PC Engine, Master System / Game Gear / SG-1000, ColecoVision, WonderSwan):
+    # its settings.json beside Mesen.exe, which is also what makes it portable (UI/Config/ConfigManager.cs HomeFolder).
+    # A missing one is started here (Mesen fills in the rest at its first start); the launchers start Mesen with
+    # --doNotSaveSettings, so what is written here stays.
+    if os.path.exists(os.path.join(E, "mesen2", "Mesen.exe")) and not emulator_running("Mesen"):
+        p = os.path.join(E, "mesen2", "settings.json")
+        try:
+            cur = open(p, encoding="utf-8-sig").read() if os.path.exists(p) else None
+            cfg = json.loads(cur) if cur else {"Version": "2.1.1", "ConfigUpgrade": MESEN_CONFIG_DONE}
+        except ValueError:
+            cfg = None
+        if cfg is None:
+            print("  Mesen 2: settings.json is not valid JSON - left as it is")
+        else:
+            mesen_settings(cfg, players)
+            write(p, json.dumps(cfg, indent=2) + "\n")
+    # ---- PlayStation: DuckStation (portable: portable.txt -> settings.ini beside the exe, src/core/core.cpp). The
+    # setup wizard, update check, power-off question and save state on exit are turned off; every hotkey is cleared
+    # (its defaults sit on panel keys: Space = pause, F1-F4 save states, Tab fast forward; Esc opened its pause menu).
+    # Pads 1-2 = the panel's players 1-2, plus the first pad (SDL-0, Xbox names) on pad 1; pads 3-4 = players 3-4 are
+    # multitap slots 1B / 1C and only play with [ControllerPorts] MultitapMode on (src/core/controller.cpp).
+    # Key names: src/common/thirdparty/usb_key_code_data.inl; pad names: src/util/sdl_input_source.cpp.
+    ds = os.path.join(E, "duckstation", "duckstation-qt-x64-ReleaseLTCG.exe")
+    if os.path.exists(ds) and not emulator_running("duckstation-qt-x64-ReleaseLTCG"):
+        d = os.path.dirname(ds)
+        if not os.path.exists(os.path.join(d, "portable.txt")) and not a.dry_run:
+            open(os.path.join(d, "portable.txt"), "w").close()
+            done.append(os.path.join(d, "portable.txt"))
+        write(os.path.join(d, "settings.ini"), duckstation_settings(os.path.join(d, "settings.ini"), players))
     # ---- PS3: ArcadeMaster's RPCS3 (portable: config\input_configs\global\Default.yml). Player 1 and 2 = the panel's two
     # sides (keyboard handler, Qt key names), player 3 = the first XInput pad. Format from RPCS3's source
     # (Emu/Io/pad_config.h: "Player N Input" -> Handler / Device / Config; Input/keyboard_pad_handler.cpp key names).

@@ -10,6 +10,14 @@ BIOS files, emulators or game art.
 
 Merged after v0.1.20261129.2.
 
+### Consoles on their own emulators, RetroArch only as the fallback
+- A system whose own emulator is installed now runs it instead of RetroArch: Mesen 2 for NES, SNES, Game Boy / Color / Advance, PC Engine and SuperGrafx, Master System, Game Gear, SG-1000, ColecoVision and WonderSwan; DuckStation for PlayStation; Flycast for Dreamcast, Naomi and Atomiswave. RetroArch is used only when no emulator of its own is found, or the emulator cannot open the list's games (PC Engine CD games in .chd stay on RetroArch).
+- Each cabinet can keep a system on RetroArch: `manifest\systems-cabinet.json` with `{"saturn": {"prefer": "retroarch"}}`.
+- Mesen 2 and DuckStation get the panel's keys for players 1-4 in the same button layout RetroArch had, plus the first Xbox-style pad, their BIOS from the central BIOS folder, and they keep their settings in their own folder. Their own hotkeys are off, so no panel button pauses, saves or resizes the game. Esc ends the game as before.
+- PlayStation keeps its bezel (DuckStation draws it). Mesen 2 and Flycast cannot draw one, so those consoles lose the bezel they have under RetroArch; existing lists switch only when the cabinet's setup is run again with `--relock`.
+- Flycast: players 2-4 now have their keys in Naomi and Atomiswave games; before, the second player's keys went to a port the keyboard never drove.
+- Mesen 2 and DuckStation show up in Tools > Emulator Updates and System Health.
+
 ### Set up this PC never uses RetroBat
 - Set up this PC no longer points any game list at RetroBat's emulatorLauncher, and RetroBat does not have to be installed: a RetroBat folder is only where games, art, emulators and BIOS files are taken from. Before, it could switch lists that already started their emulator directly back to RetroBat.
 - A list that already has its own launcher is left exactly as it is. A system with no direct launcher yet is skipped and named. Every file the setup rewrites is copied to `manifest\backups\first-run-<time>` first.

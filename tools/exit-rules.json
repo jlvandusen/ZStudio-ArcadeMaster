@@ -32,6 +32,8 @@
     { "exe": "winuae64", "close": "close", "grace": 0, "hold": 1500 },
     { "exe": "xemu", "close": "close", "grace": 0 },
     { "exe": "duckstation-qt-x64-ReleaseLTCG", "close": "close", "grace": 0 },
+    { "exe": "Mesen", "close": "close", "grace": 0, "_why": "Mesen 2: Esc does nothing (its Pause shortcut is cleared) - WM_CLOSE ends it at once" },
+    { "exe": "flycast", "close": "self", "grace": 1500, "_why": "Flycast quits on Esc (btn_escape in its panel mapping)" },
     { "exe": "PPSSPPWindows64", "close": "close", "grace": 0 },
     { "exe": "citra-qt", "close": "altf4", "grace": 0 },
     { "exe": "Project64", "close": "close", "grace": 0 },

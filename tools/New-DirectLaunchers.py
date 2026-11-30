@@ -9,6 +9,14 @@ game hooks (pre/post lines) of the list's current launcher, and points the colle
 <manifest>\launchers-lock.json keeps its launcher unless --relock (tools/lib/am_launchers.py). Lists whose launcher is
 anything else (a hand-made AM_DL_*, the build's own) are never touched. --revert is refused.
 
+Standalone first (James 2026-11-30: "Reduce need for RetroArch"): a system with a standalone emulator found on this PC
+runs it (STANDALONE: Mesen 2 for NES / SNES / Game Boy / GBA / PC Engine / Master System / Game Gear / SG-1000 /
+ColecoVision / WonderSwan, DuckStation for PlayStation, Flycast for Dreamcast / Naomi / Atomiswave, ...); RetroArch +
+a core only when none is found, or the emulator cannot open the list's game files, or the cabinet says so in
+<manifest>\systems-cabinet.json:  {"saturn": {"prefer": "retroarch"}}  ("prefer" = "retroarch", "standalone" - the
+default - or an emulator name such as "duckstation"; "core" = the RetroArch core to use). Never an emulator inside a
+RetroBat folder. Standalone emulators get the panel's keys from tools/Set-EmulatorPanelKeys.py (run at the end).
+
 RetroArch: ArcadeMaster's own <root>\emulators\retroarch (root = two levels above the frontend folder) whenever it has
 the core - executable, -L core and currentDirectory all from there; only otherwise another install, and never one
 inside a RetroBat folder while ArcadeMaster's exists. Our settings go in <manifest>\emulators\retroarch-am.cfg,
@@ -53,10 +61,32 @@ CORES = {
     "seibu": ["fbneo"], "videosystem": ["fbneo"], "technos": ["fbneo"], "irem": ["fbneo"], "segasys16": ["fbneo"],
     "segaxboard": ["fbneo"], "segayboard": ["fbneo"],
 }
-# steps 2-3: standalone emulators. system -> [(emulator in discovery.json, exe file name, arguments)], first one found
-# wins (the one inside the RetroBat this frontend uses first). {rom} = the game file, {name} = its name without the
-# extension, {dir} = the game's folder, {w} {h} = the main screen's size. Each emulator's own command-line options for a full-screen batch start.
+# standalone emulators. system -> [(emulator in discovery.json, exe file name, arguments[, options])], the first one
+# found wins (ArcadeMaster's own emulators folder first; never one inside a RetroBat folder or an am-update-backup).
+# {rom} = the game file, {name} = its name without the extension, {dir} = the game's folder, {w} {h} = the main
+# screen's size. Each emulator's own command-line options for a full-screen batch start.
+# options: {"exts": [...]} = the game files the emulator can open; a list whose folder holds games but none of these
+# falls back to RetroArch (Mesen 2.1.1 opens PC Engine CD .cue only - the pedestal's PC Engine CD games are .chd).
+# James 2026-11-30: "Reduce need for RetroArch" - a system with a standalone emulator runs it; RetroArch + a core only
+# when none is found, or when <manifest>\systems-cabinet.json says {"<system>": {"prefer": "retroarch"}} (prefs()).
+#
+# Mesen 2.1.1 (SourMesen/Mesen2, UI/Utilities/CommandLineHelper.cs at tag 2.1.1): --fullscreen, --doNotSaveSettings
+# (our settings.json from tools/Set-EmulatorPanelKeys.py stays as written); a game file is any argument that exists.
+# Systems from Core/Shared/RomInfo.h RomFormat + the 2.1.0 / 2.1.1 release notes: NES (+FDS), SNES, GB / GBC, GBA,
+# PC Engine / SuperGrafx (by CRC or .sgx) / CD-ROM (.cue), Master System, Game Gear, SG-1000, ColecoVision, WonderSwan
+# (Color). Its file types: UI/Utilities/FileDialogHelper.cs.
+MESEN_EXTS = ["sfc", "fig", "smc", "bs", "st", "nes", "fds", "qd", "unif", "unf", "studybox", "gb", "gbc", "gbx", "pce",
+              "sgx", "cue", "sms", "gg", "sg", "col", "gba", "ws", "wsc", "zip", "7z"]
+MESEN = [("mesen", "Mesen.exe", '--fullscreen --doNotSaveSettings "{rom}"', {"exts": MESEN_EXTS})]
+MESEN_CD = [("mesen", "Mesen.exe", '--fullscreen --doNotSaveSettings "{rom}"', {"exts": ["cue"]})]
+# DuckStation (stenzek/duckstation, its own -help): -batch = exit when the game powers off, -fullscreen,
+# -- = the rest is the file name. Not -nogui: with it the game's window never showed on the pedestal (2026-11-30)
+DUCKSTATION = [("duckstation", "duckstation-qt-x64-ReleaseLTCG.exe", '-batch -fullscreen -- "{rom}"')]
 STANDALONE = {
+    "nes": MESEN, "snes": MESEN, "gb": MESEN, "gbc": MESEN, "gba": MESEN, "pcengine": MESEN, "supergrafx": MESEN,
+    "pcenginecd": MESEN_CD, "mastersystem": MESEN, "gamegear": MESEN, "sg1000": MESEN, "sg-1000": MESEN,
+    "colecovision": MESEN, "wswan": MESEN, "wswanc": MESEN,
+    "psx": DUCKSTATION,
     # MAME: the set name, with the game's own folder as its ROM path (a found MAME folder is not always MAME's own roms)
     # More Arcade Boards: arcade sets made for the NEWEST MAME (tools/Import-GamePacks.py -> <library>\mame-more, 2026-11-29: System 22, Model 1,
     # ZN-1, Konami boards ...) - beside the frontend's old MAME 0.196 list, so neither breaks the other's sets
@@ -458,10 +488,11 @@ def core_time(r, core):
         return 0
 
 
-def pick_core(c, sysname):
+def pick_core(c, sysname, first=None):
     """(core, RetroArch) for the system: ArcadeMaster's own RetroArch when it has the core, else the install with the
-    newest copy of it (2P stand-up 2026-11-28: LaunchBox's RetroArch has every core but from 2020); (None, None)"""
-    for x in CORES.get(sysname, []):
+    newest copy of it (2P stand-up 2026-11-28: LaunchBox's RetroArch has every core but from 2020); (None, None).
+    first = a core the cabinet asked for (systems-cabinet.json "core"), tried before the table's."""
+    for x in ([first] if first else []) + CORES.get(sysname, []):
         if c.own_ra and x in c.own_ra["cores"]:
             return x, c.own_ra
         have = [r for r in c.all_ra if x in r["cores"]]
@@ -470,71 +501,206 @@ def pick_core(c, sysname):
     return None, None
 
 
-def direct_conf(c, sysname, hook_paths=()):
+def prefs(manifest):
+    """<manifest>\\systems-cabinet.json: the cabinet's choice per system. {"<system>": {"prefer": "retroarch"}} keeps it
+    on RetroArch + its core; "standalone" (the default) or an emulator name ("mesen", "duckstation", "flycast" ...)
+    = that standalone emulator first. "core": "<core>" picks the RetroArch core. Other keys in the file are
+    Import-RetroBatSystems.py's (its RetroBat picks) and are ignored here."""
+    try:
+        d = json.load(open(os.path.join(manifest, "systems-cabinet.json"), encoding="utf-8-sig"))
+        return {k.lower(): v for k, v in d.items() if isinstance(v, dict)}
+    except (OSError, ValueError, AttributeError):
+        return {}
+
+
+# files in a game folder that are not games (saves, art, notes, helper scripts)
+NOT_GAMES = {"", "srm", "sav", "txt", "xml", "jpg", "png", "bat", "exe", "nfo", "dat", "state", "cfg", "ini", "db"}
+
+
+def games_kinds(game_dir):
+    """the file types (lower case, no dot) in a list's game folder - or, when it has none, in its first sub-folders
+    (a game per folder); empty when unknown"""
+    out, subs = set(), []
+    if not game_dir or not os.path.isdir(game_dir):
+        return out
+    try:
+        for f in os.scandir(game_dir):
+            if f.is_file():
+                out.add(os.path.splitext(f.name)[1].lower().lstrip("."))
+            elif f.is_dir() and len(subs) < 20:
+                subs.append(f.path)
+        if not out - NOT_GAMES:
+            for d in subs:
+                out.update(os.path.splitext(g.name)[1].lower().lstrip(".") for g in os.scandir(d) if g.is_file())
+    except OSError:
+        pass
+    return out - NOT_GAMES
+
+
+def pick_standalone(c, sysname, only=None, game_dir=None):
+    """(exe, arguments) of the first standalone recipe for the system whose emulator is found, else None. only = the
+    emulator the cabinet asked for. Never an exe inside a RetroBat folder or an am-update-backup copy."""
+    kinds = games_kinds(game_dir)
+    for recipe in STANDALONE.get(sysname, []):
+        emu, exe_name, args = recipe[:3]
+        opts = recipe[3] if len(recipe) > 3 else {}
+        if only and emu != only:
+            continue
+        if kinds and opts.get("exts") and not kinds & set(opts["exts"]):
+            continue                      # this emulator cannot open any game in the list's folder
+        cands = [e for e in c.disc.get("emulators", []) if e["emulator"] == emu and os.path.basename(e["exe"]).lower() == exe_name.lower()
+                 and not am_launchers.in_retrobat(e["exe"]) and "am-update-backup" not in e["exe"].lower()]
+        cands.sort(key=lambda e: c.pref(e["exe"]))
+        if sysname in NEWEST:                 # the newest version wins (MAME 0.289 over 0.196)
+            cands.sort(key=lambda e: tuple(int(x) for x in re.findall(r"\d+", str(e.get("version") or "0"))[:4]), reverse=True)
+        for e in cands:
+            if os.path.exists(e["exe"]):      # discovery.json can be older than an uninstall
+                return e["exe"], args
+    return None
+
+
+def retroarch_conf(c, sysname, core, pick_ra):
+    cdir = os.path.dirname(pick_ra["exe"])
+    bz = None
+    if not c.dry_run:
+        if c.deco and sysname not in NO_BEZEL:
+            c.backup(os.path.join(c.manifest, "emulators", "bezels", sysname + ".cfg"))
+            c.backup(os.path.join(c.manifest, "emulators", "retroarch-am-%s.cfg" % sysname))
+        bz = bezel_cfg(c.manifest, c.deco, sysname, c.screen)
+    append = ra_cfg(c) + ("|" + bz if bz else "")
+    conf = ["executable = %s" % pick_ra["exe"],
+            'arguments = --appendconfig "%s" -L "%s" "%%ITEM_FILEPATH%%"' % (append, os.path.join(cdir, "cores", core + "_libretro.dll")),
+            "currentDirectory = %s" % cdir]
+    return conf, core + (" +bezel" if bz else "")
+
+
+def direct_conf(c, sysname, hook_paths=(), game_dir=None):
     """the lines of launchers.windows\\AM_DL_<system>.conf for a system, and a short "how"; None when this tool has no
-    recipe (no RetroArch core, no standalone emulator found). Writes the emulator side (bezel, pad files) unless dry run."""
+    recipe (no standalone emulator found, no RetroArch core). A standalone emulator first, RetroArch + a core only as
+    the fallback - unless <manifest>\\systems-cabinet.json prefers RetroArch for the system. game_dir = the list's game
+    folder (a standalone emulator that cannot open its file types is passed over). Writes the emulator side (bezel,
+    pad files) unless dry run."""
     sysname = sysname.lower()
-    core, pick_ra = pick_core(c, sysname)
-    if core:
-        cdir = os.path.dirname(pick_ra["exe"])
-        bz = None
-        if not c.dry_run:
-            if c.deco and sysname not in NO_BEZEL:
-                c.backup(os.path.join(c.manifest, "emulators", "bezels", sysname + ".cfg"))
-                c.backup(os.path.join(c.manifest, "emulators", "retroarch-am-%s.cfg" % sysname))
-            bz = bezel_cfg(c.manifest, c.deco, sysname, c.screen)
-        append = ra_cfg(c) + ("|" + bz if bz else "")
-        conf = ["executable = %s" % pick_ra["exe"],
-                'arguments = --appendconfig "%s" -L "%s" "%%ITEM_FILEPATH%%"' % (append, os.path.join(cdir, "cores", core + "_libretro.dll")),
-                "currentDirectory = %s" % cdir]
-        how = core + (" +bezel" if bz else "")
-    else:
-        # a standalone emulator (steps 2-3)
-        pick = None
-        for emu, exe_name, args in STANDALONE.get(sysname, []):
-            cands = [e for e in c.disc.get("emulators", []) if e["emulator"] == emu and os.path.basename(e["exe"]).lower() == exe_name.lower()]
-            cands.sort(key=lambda e: c.pref(e["exe"]))
-            if sysname in NEWEST:                 # the newest version wins (MAME 0.289 over 0.196)
-                cands.sort(key=lambda e: tuple(int(x) for x in re.findall(r"\d+", str(e.get("version") or "0"))[:4]), reverse=True)
-            if cands:
-                pick = (cands[0]["exe"], args)
-                break
-        if not pick:
-            return None
-        w, h = c.screen
-        if sysname == "wiiu" and not c.dry_run:
-            cemu_profile(pick[0], c.panel)        # the panel's keys, as the controls card shows them, + the pad
-        if sysname == "ps2" and not c.dry_run:
-            pcsx2_pad(pick[0])
-        if sysname == "xbox" and not c.dry_run:
-            xemu_pad(pick[0])
-        if sysname == "xbox360" and not c.dry_run:
-            # Xenia's one-time "DISCLAIMER ... open the quickstart guide?" box stops the first game on a new PC
-            # (James 2026-11-27); Xenia marks it seen in HKCU\Software\Xenia XEFLAGS = 1
-            try:
-                import winreg
-                with winreg.CreateKey(winreg.HKEY_CURRENT_USER, r"Software\Xenia") as k:
-                    winreg.SetValueEx(k, "XEFLAGS", 0, winreg.REG_DWORD, 1)
-            except OSError:
-                pass
-        args = pick[1].replace("{rom}", "%ITEM_FILEPATH%").replace("{name}", "%ITEM_NAME%").replace("{dir}", "%ITEM_DIRECTORY%").replace("{w}", str(w)).replace("{h}", str(h))
-        conf = ["executable = %s" % pick[0], "arguments = %s" % args, "currentDirectory = %s" % os.path.dirname(pick[0])]
-        # Wii U through Cemu's am-wiiu.bat (tools/cemu/am-wiiu.bat, copied beside Cemu.exe): Cemu cannot open the .zip
-        # copy a LaunchBox Wii U folder keeps beside each unpacked game ("Unable to launch game ... Bayonetta.zip",
-        # 2P stand-up 2026-11-29); the helper starts the folder of the same name, and a .wua / .wux / .rpx as it is
-        if sysname == "wiiu" and not c.dry_run:
-            helper = os.path.join(os.path.dirname(pick[0]), "am-wiiu.bat")
-            try:
-                shutil.copyfile(os.path.join(HERE, "cemu", "am-wiiu.bat"), helper)
-            except OSError:
-                pass
-            if os.path.exists(helper):
-                conf = ["executable = %s" % os.path.join(os.environ.get("SystemRoot", r"C:\WINDOWS"), "System32", "cmd.exe"),
-                        'arguments = /C ""%s" "%%ITEM_FILEPATH%%""' % helper, "currentDirectory = %s" % os.path.dirname(pick[0])]
-        how = os.path.basename(pick[0])
+    want = prefs(c.manifest).get(sysname) or {}
+    prefer = str(want.get("prefer") or "standalone").lower()
+    only = None if prefer in ("standalone", "retroarch") else prefer
+
+    def ra():
+        core, pick_ra = pick_core(c, sysname, want.get("core"))
+        return retroarch_conf(c, sysname, core, pick_ra) if core else None
+
+    r = ra() if prefer == "retroarch" else None
+    if not r:
+        pick = pick_standalone(c, sysname, only, game_dir) or (pick_standalone(c, sysname, None, game_dir) if only else None)
+        if pick:
+            r = standalone_conf(c, sysname, pick)
+    if not r and prefer != "retroarch":
+        r = ra()
+    if not r:
+        return None
+    conf, how = r
     conf += hooks_from(hook_paths)
     am_launchers.check_conf("\n".join(conf))      # never a launcher that runs RetroBat's emulatorLauncher
     return conf, how
+
+
+def standalone_conf(c, sysname, pick):
+    """the launcher lines for a standalone emulator (exe, arguments), and a short "how" """
+    w, h = c.screen
+    if sysname == "wiiu" and not c.dry_run:
+        cemu_profile(pick[0], c.panel)        # the panel's keys, as the controls card shows them, + the pad
+    if sysname == "ps2" and not c.dry_run:
+        pcsx2_pad(pick[0])
+    if sysname == "xbox" and not c.dry_run:
+        xemu_pad(pick[0])
+    if sysname == "xbox360" and not c.dry_run:
+        # Xenia's one-time "DISCLAIMER ... open the quickstart guide?" box stops the first game on a new PC
+        # (James 2026-11-27); Xenia marks it seen in HKCU\Software\Xenia XEFLAGS = 1
+        try:
+            import winreg
+            with winreg.CreateKey(winreg.HKEY_CURRENT_USER, r"Software\Xenia") as k:
+                winreg.SetValueEx(k, "XEFLAGS", 0, winreg.REG_DWORD, 1)
+        except OSError:
+            pass
+    bz = None
+    if os.path.basename(pick[0]).lower().startswith("duckstation") and not c.dry_run:
+        bz = duckstation_bezel(pick[0], c.deco, sysname)
+    args = pick[1].replace("{rom}", "%ITEM_FILEPATH%").replace("{name}", "%ITEM_NAME%").replace("{dir}", "%ITEM_DIRECTORY%").replace("{w}", str(w)).replace("{h}", str(h))
+    conf = ["executable = %s" % pick[0], "arguments = %s" % args, "currentDirectory = %s" % os.path.dirname(pick[0])]
+    # Wii U through Cemu's am-wiiu.bat (tools/cemu/am-wiiu.bat, copied beside Cemu.exe): Cemu cannot open the .zip
+    # copy a LaunchBox Wii U folder keeps beside each unpacked game ("Unable to launch game ... Bayonetta.zip",
+    # 2P stand-up 2026-11-29); the helper starts the folder of the same name, and a .wua / .wux / .rpx as it is
+    if sysname == "wiiu" and not c.dry_run:
+        helper = os.path.join(os.path.dirname(pick[0]), "am-wiiu.bat")
+        try:
+            shutil.copyfile(os.path.join(HERE, "cemu", "am-wiiu.bat"), helper)
+        except OSError:
+            pass
+        if os.path.exists(helper):
+            conf = ["executable = %s" % os.path.join(os.environ.get("SystemRoot", r"C:\WINDOWS"), "System32", "cmd.exe"),
+                    'arguments = /C ""%s" "%%ITEM_FILEPATH%%""' % helper, "currentDirectory = %s" % os.path.dirname(pick[0])]
+    return conf, os.path.basename(pick[0]) + (" +bezel" if bz else "")
+
+
+def duckstation_bezel(exe, deco, sysname):
+    """DuckStation's own border overlay from the bezel set RetroArch uses (<root>\\decorations\\<set>\\systems\\psx.png
+    + .info): [BorderOverlay] in its portable settings.ini - PresetName = Custom, ImagePath, DisplayStart / End = where
+    the game's picture goes in the image's own pixels (DuckStation src/core/video_presenter.cpp LoadOverlaySettings).
+    Returns the image, or None (no set, no bezel for the system, no settings.ini yet - tools/Set-EmulatorPanelKeys.py
+    makes it)."""
+    ini = os.path.join(os.path.dirname(exe), "settings.ini")
+    if not deco or sysname in NO_BEZEL or not os.path.exists(ini):
+        return None
+    png = os.path.join(deco, sysname + ".png")
+    info = read_info(os.path.join(deco, sysname + ".info")) or read_info(os.path.join(deco, "default_4_3.info"))
+    if not os.path.exists(png) or not info:
+        return None
+    try:
+        iw, ih = int(float(info["width"])), int(float(info["height"]))
+        left, right, top, bottom = (int(float(info.get(k, 0))) for k in ("left", "right", "top", "bottom"))
+    except (KeyError, ValueError, TypeError):
+        return None
+    set_ini_section(ini, "BorderOverlay", {
+        "PresetName": "Custom", "ImagePath": png, "DisplayStartX": str(left), "DisplayStartY": str(top),
+        "DisplayEndX": str(iw - right), "DisplayEndY": str(ih - bottom), "AlphaBlend": "true", "DestinationAlphaBlend": "false"})
+    return png
+
+
+def set_ini_section(path, section, values):
+    """key = value lines inside [section] of an ini file (the section is made when missing); kept once as .am-bak"""
+    lines = open(path, encoding="utf-8-sig", errors="replace").read().splitlines() if os.path.exists(path) else []
+    out, sec, done, found = [], None, set(), False
+
+    def flush():
+        out.extend("%s = %s" % (k, v) for k, v in values.items() if k not in done)
+    for ln in lines:
+        st = ln.strip()
+        if st.startswith("[") and st.endswith("]"):
+            if sec == section:
+                flush()
+            sec = st[1:-1]
+            found = found or sec == section
+            out.append(ln)
+            continue
+        if sec == section and "=" in ln and ln.split("=", 1)[0].strip() in values:
+            k = ln.split("=", 1)[0].strip()
+            if k not in done:
+                out.append("%s = %s" % (k, values[k]))
+                done.add(k)
+            continue
+        out.append(ln)
+    if sec == section:
+        flush()
+    if not found:
+        out += ["", "[%s]" % section] + ["%s = %s" % kv for kv in values.items()]
+    text = "\n".join(out) + "\n"
+    if os.path.exists(path):
+        if open(path, encoding="utf-8-sig", errors="replace").read() == text:
+            return path
+        if not os.path.exists(path + ".am-bak"):
+            shutil.copy2(path, path + ".am-bak")
+    open(path, "w", encoding="utf-8").write(text)
+    return path
 
 
 def ports_launchers(c, cdir, pdir, name, hook_paths=()):
@@ -622,7 +788,8 @@ def main():
                 continue
             how = "%d ports (%s)" % (len(made), ", ".join(made))
         else:
-            r = direct_conf(c, sysname, hook_paths)
+            lp = re.search(r"^\s*list\.path\s*=\s*(.+?)\s*$", t, re.M)
+            r = direct_conf(c, sysname, hook_paths, lp.group(1) if lp else None)
             if not r:
                 print("[%d/%d] %s: no direct launcher for %s - list left as it is" % (i, len(todo), col, sysname))
                 skipped.append(sysname)

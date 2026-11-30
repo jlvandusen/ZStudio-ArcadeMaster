@@ -516,7 +516,7 @@ def main():
         if sysname == "ports":
             r = (None, "ports") if ctx.ra else None
         else:
-            r = dl.direct_conf(ctx, sysname, hook_paths)
+            r = dl.direct_conf(ctx, sysname, hook_paths, romdir)
         if not r:
             print("%s, no direct launcher for %s: skipped" % (head, sysname))
             skipped.append(sysname)
