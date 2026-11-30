@@ -14,7 +14,8 @@ What a PC or cabinet needs before you install ArcadeMaster.
 The installer adds **Python 3.12 (with Pillow)** and **ffmpeg** if they are missing: the tools that draw the art
 need them. Windows may ask once for permission.
 
-> **ArcadeMaster never ships or downloads ROMs, BIOS files, emulators or game art.** It works with what is already on
-> the PC.
+> **The download never contains ROMs, BIOS files, emulators or game art.** Your games and BIOS files always come from
+> your own PC. [Set Up This PC](Set-Up-This-PC) can download free emulators the PC is missing from their own release
+> pages, and logos, descriptions and arcade videos from the LaunchBox games database and ArcadeDB.
 
 Next: [Installing](Installing).

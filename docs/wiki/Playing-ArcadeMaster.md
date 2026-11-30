@@ -31,7 +31,7 @@ filter bar.
 | Favourites list | button 8 | V | left stick click |
 | Game options | the TAB button (most panels) | TAB | |
 | Search | TAB > SEARCH ALL GAMES, or the touch screen's SEARCH button | F3, or TAB > SEARCH ALL GAMES | |
-| Leave a game | hold the exit button (it sends Esc on every cabinet) | hold Esc | Back + Start |
+| Leave a game | the exit button (it sends Esc on every cabinet) | Esc | hold Back + Start for 5 s |
 
 **Tools > Menu Buttons** shows this table for the cabinet you stand at, with its own button names. Racing wheels have
 their own layout: see [Racing and Linked Cabinets](Racing-and-Linked-Cabinets).
@@ -48,11 +48,12 @@ their own layout: see [Racing and Linked Cabinets](Racing-and-Linked-Cabinets).
 
 ## Leaving a game
 
-**Hold the exit button.** On every cabinet it sends Esc, so on a keyboard hold Esc. Computers such as the C64 and Amiga use Esc in their games, so for them you
-hold it a little longer. You return to the same game in the list.
+**Press the exit button.** On every cabinet it sends Esc, so on a keyboard press Esc. Computers such as the C64, Amiga
+and ZX Spectrum, and PC games, use Esc in their games, so for them you hold it for about 2 seconds. You return to the
+same game in the list.
 
 On a racing wheel, hold **PS** for 5 seconds (a card says "KEEP HOLDING TO EXIT" after 1 second), or press **L2 + R2**
-together. A pad uses **Back + Start**.
+together. A pad uses **Back + Start**, held for 5 seconds. Esc held for 5 seconds ends any game too.
 
 ## Game options (TAB)
 
@@ -70,7 +71,8 @@ with button 1, close with button 2, Esc or TAB again. It closes by itself after 
 
 ## When nobody is playing
 
-After a while with no input, **attract mode** browses the games by itself and the button lights run a light show. Any
+After 60 seconds with no input (90 on racing and simulation cabinets), **attract mode** browses the games by itself
+and the button lights run a light show. It stays on the full game lists, never Favourites or Last Played. Any
 control brings you back.
 
 ## More

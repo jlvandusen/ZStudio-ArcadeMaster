@@ -8,8 +8,8 @@
 - Presses while it loads are ignored, so nothing starts by mistake.
 
 ## Leaving
-- Hold the exit (Esc) button to leave a game.
-- Computer games like the C64 and Amiga need a longer hold.
+- Press the exit (Esc) button to leave a game.
+- Computer and PC games: hold it for 2 seconds.
 - You come back to the same game in the list.
 
 ## Game options

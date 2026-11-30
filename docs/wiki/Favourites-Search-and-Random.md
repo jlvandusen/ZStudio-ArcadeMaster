@@ -6,7 +6,7 @@ Ways to get to a game quickly when there are thousands.
 
 | | Control panel | Keyboard (no panel) | Pad | Racing wheel |
 |---|---|---|---|---|
-| Mark / unmark the selected game | button 7 | F | right stick click | Options (or R3) |
+| Mark / unmark the selected game | button 7 | C or F | right stick click | Options (or R3) |
 | Open the Favourites list | button 8 | V | left stick click | Share (or L3) |
 
 Favourites is also one of the filters: push the stick left or right in a game list. Each menu keeps its own

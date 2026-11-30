@@ -65,7 +65,7 @@ Each start, `ArcadeMaster.exe`:
 - starts the frontend under a crash watchdog, with AmPanel in the system tray.
 
 A new install starts with these on:
-- **attract mode:** the menus start browsing by themselves after 60 s idle, the same on every cabinet;
+- **attract mode:** the menus start browsing by themselves after 60 s idle (90 s on racing and simulation cabinets);
 - **cabinet link:** it follows a similar cabinet on the network while nobody is playing (**Tools > Cabinet Settings**);
 - **the LOADING card:** AmPanel shows it between the menu and a slow game.
 

@@ -27,6 +27,8 @@ Read the report, press **2. SET IT UP** and answer **Yes**. It takes a few minut
 - **links your other frontend's folders** (emulators, BIOS, saves, game folders) into the ArcadeMaster folder. Nothing
   is moved, so the other frontend keeps working. Tick **move folders in instead of linking** to move them instead
   (see [Where Things Are Kept](Where-Things-Are-Kept));
+- **downloads the emulators this PC is missing** (for example xemu, Xenia-Edge, Flycast, PCSX2, RPCS3, MAME) from
+  their own release pages, and gives each one the BIOS files it needs from your `bios` folder;
 - **draws the art from your games**: system controls cards, backdrops, the hero main menu, game tiles and the search
   index;
 - **sets the button lights** for every game and system;
