@@ -35,11 +35,11 @@
     "P1 Light Gun": ["gun1", "gun"],
     "Trigger P1": ["gun1", "LeftButton"],
     "Reload P1": ["gun1", "RightButton"],
-    "Grenade P1": ["panel", "ControlKey"],
+    "Grenade P1": ["gun1", "MiddleButton"],
     "P2 Light Gun": ["gun2", "gun"],
     "Trigger P2": ["gun2", "LeftButton"],
     "Reload P2": ["gun2", "RightButton"],
-    "Grenade P2": ["panel", "A"]
+    "Grenade P2": ["gun2", "MiddleButton"]
   },
   "Gunslinger": {
     "ENTER Switch": ["panel", "D1"],
