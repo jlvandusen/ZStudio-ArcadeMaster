@@ -31,17 +31,23 @@ The installer:
 2. installs **Python 3.12 (with Pillow)** and **ffmpeg** if they are missing (Windows may ask once);
 3. builds the **Tools** menu;
 4. with `-Startup`, puts an ArcadeMaster shortcut in your Startup folder;
-5. installs the two **system helpers** (one admin prompt, below);
+5. installs the **system helpers** and the pad drivers (one admin prompt, below);
 6. opens **[Set up this PC](Set-Up-This-PC)**.
 
 ## 4. System helpers (one admin click)
 
-Two small helpers need Windows admin rights once. Windows asks once (click **Yes**) and both are installed together:
+Three small helpers need Windows admin rights once. Windows asks once (click **Yes**) and all three are installed
+together:
 
 - **ArcadeMaster GPU Reset:** some games leave the graphics driver stuck when they quit (black screens, Alt+Tab does
   nothing). The watchdog resets the driver by itself. See [Recovery and Safety Nets](Recovery-and-Safety-Nets).
 - **ArcadeMaster USB Heal:** a touch screen, light board or pad that drops off USB ("Device Descriptor Request
   Failed") is removed and Windows scans for hardware again, at start-up and every 2 minutes.
+- **ArcadeMaster Driver Updates:** installs the pad drivers from Nefarius and keeps them at their latest signed
+  release, with no prompt, at start-up and every Sunday at 04:30:
+  - **ViGEmBus** turns a plain USB pad (N64, Genesis style ...) into an Xbox pad every game understands;
+  - **DsHidMini** makes PS3 pads work, and installs the .NET 10 runtime it needs;
+  - **HidHide** hides the plain pad itself, so a game doesn't see the same pad twice.
 
 If you clicked **No**, the health check shows "System helpers: not installed", and Set up this PC asks again. You can
 also use **Tools > System Helpers**, or run:
