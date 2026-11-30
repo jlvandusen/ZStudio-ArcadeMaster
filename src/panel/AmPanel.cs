@@ -519,8 +519,8 @@ static class AmPanel
         if (toolsDir == null || retroFERoot == null || string.IsNullOrEmpty(collection)) return;
         string script = Path.Combine(toolsDir, "Repair-GameRoms.py");
         if (!File.Exists(script)) return;
-        string py = Path.Combine(Environment.GetEnvironmentVariable("LOCALAPPDATA") ?? "", @"Programs\Python\Python312\python.exe");
-        if (!File.Exists(py)) py = "python";
+        string py = AmPython.Find();   // any python.org Python, never the Store stub (was: Python312 only, else a bare "python")
+        if (py == null) { Log("roms: no Python found - " + item + " not checked"); return; }
         string args = "\"" + script + "\" --retrofe \"" + retroFERoot + "\" --manifest \"" + manifestDir + "\" --item \"" + item +
                       "\" --collection \"" + collection + "\" --emulator \"" + (emulator ?? "") + "\" --ran " + ((int)ran).ToString();
         System.Threading.ThreadPool.QueueUserWorkItem(delegate {
