@@ -134,7 +134,7 @@ class DeviceWatcher : NativeWindow
     [DllImport("cfgmgr32.dll")] static extern int CM_Get_DevNode_Status(out int status, out int problem, int devInst, int flags);
     const int DIGCF_PRESENT = 2, DIGCF_ALLCLASSES = 4, SPDRP_DEVICEDESC = 0, SPDRP_SERVICE = 4, SPDRP_FRIENDLYNAME = 0x0C, DN_HAS_PROBLEM = 0x400;
 
-    public class Dev { public string Id, Usb, Name, Desc, Service, Kind; public int Problem; }
+    public class Dev { public string Id, Usb, Name, Desc, Service, Kind, Parent; public int Problem; public bool Virtual; }
     readonly object snapGate = new object();
     Dictionary<string, Dev> last;
 
@@ -150,6 +150,14 @@ class DeviceWatcher : NativeWindow
         var k = new DEVPROPKEY { fmtid = new Guid("540b947e-8b40-45bc-a8a2-6a0b894cbda2"), pid = 4 };
         var buf = new byte[512]; int t, req;
         try { if (!SetupDiGetDeviceProperty(set, ref d, ref k, out t, buf, buf.Length, out req, 0)) return null; } catch { return null; }
+        return Encoding.Unicode.GetString(buf, 0, Math.Max(0, Math.Min(buf.Length, req) - 2)).TrimEnd('\0');
+    }
+    static string ParentId(IntPtr set, ref SP_DEVINFO_DATA d)
+    {
+        // DEVPKEY_Device_Parent: the instance id of the device this one hangs off
+        var k = new DEVPROPKEY { fmtid = new Guid("4340a6c5-93fa-4706-972c-7b648008a5a7"), pid = 8 };
+        var buf = new byte[1024]; int t, req;
+        try { if (!SetupDiGetDeviceProperty(set, ref d, ref k, out t, buf, buf.Length, out req, 0)) return ""; } catch { return ""; }
         return Encoding.Unicode.GetString(buf, 0, Math.Max(0, Math.Min(buf.Length, req) - 2)).TrimEnd('\0');
     }
 
@@ -175,6 +183,7 @@ class DeviceWatcher : NativeWindow
                     x.Desc = Prop(set, ref d, SPDRP_FRIENDLYNAME) ?? Prop(set, ref d, SPDRP_DEVICEDESC) ?? "";
                     x.Service = Prop(set, ref d, SPDRP_SERVICE) ?? "";
                     x.Name = en == "USB" ? (BusName(set, ref d) ?? "") : "";
+                    x.Parent = ParentId(set, ref d);
                     all[x.Id] = x;
                 }
             }
@@ -184,6 +193,18 @@ class DeviceWatcher : NativeWindow
         var names = new Dictionary<string, string>();
         foreach (var x in all.Values) if (x.Usb != "" && x.Name != "" && !names.ContainsKey(x.Usb)) names[x.Usb] = x.Name;
         foreach (var x in all.Values) { if (x.Name == "" && x.Usb != "" && names.ContainsKey(x.Usb)) x.Name = names[x.Usb]; if (x.Name == "") x.Name = x.Desc; }
+        // virtual devices: a USB device on a software bus (its parent is ROOT\..., e.g. ViGEmBus' ROOT\SYSTEM\0002) and
+        // everything below it. AmPads' Xbox pads are these: they come and go each time AmPads restarts and were logged as
+        // pads plugged in / removed, each one starting a controller refresh (2P stand-up, 2026-11-30).
+        foreach (var x in all.Values)
+        {
+            var p = x;
+            for (int i = 0; i < 8 && p != null; i++)
+            {
+                if (p.Parent.StartsWith("ROOT\\", StringComparison.OrdinalIgnoreCase)) { x.Virtual = p.Id.StartsWith("USB\\", StringComparison.OrdinalIgnoreCase); break; }
+                Dev up; p = p.Parent != "" && all.TryGetValue(p.Parent, out up) ? up : null;
+            }
+        }
         foreach (var x in all.Values) x.Kind = KindOf(x);
         // an id's interfaces all get the most telling kind found among them (a touch screen's USB parent is "USB Input Device")
         var best = new Dictionary<string, string>();
@@ -218,7 +239,7 @@ class DeviceWatcher : NativeWindow
         return "other";
     }
     // a change of these kinds never needs the controller refresh (hub resets, USB sticks, the Stream Deck ...)
-    static bool Matters(Dev x) { return x.Kind != "hub" && x.Kind != "storage" && x.Kind != "failed USB device" && x.Kind != "Stream Deck" && x.Kind != "other"; }
+    static bool Matters(Dev x) { return !x.Virtual && x.Kind != "hub" && x.Kind != "storage" && x.Kind != "failed USB device" && x.Kind != "Stream Deck" && x.Kind != "other"; }
     static bool Failed(Dev d) { return (d.Problem != 0 && d.Problem != 22 && d.Problem != 28 && d.Id.StartsWith("USB\\", StringComparison.OrdinalIgnoreCase)) || d.Kind == "failed USB device"; }
 
     // physical devices: one line per USB id (a device brings several interfaces); two of the same (the pedestal's two
