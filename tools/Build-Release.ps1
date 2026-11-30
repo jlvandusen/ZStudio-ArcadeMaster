@@ -26,8 +26,8 @@ $repo = Split-Path $PSScriptRoot
 if (-not $Out) { $Out = Join-Path $repo 'dist\release' }
 $git = (Get-Command git -ErrorAction SilentlyContinue).Source
 if (-not $git) { $git = Join-Path $env:LOCALAPPDATA 'Programs\Git\cmd\git.exe' }
-$py = (Get-Command python -ErrorAction SilentlyContinue | Where-Object { $_.Source -notmatch 'WindowsApps' } | Select-Object -First 1).Source
-if (-not $py) { $py = Get-ChildItem "$env:LOCALAPPDATA\Programs\Python\Python3*\python.exe", "$env:ProgramFiles\Python3*\python.exe" -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty FullName }
+. (Join-Path $PSScriptRoot 'lib\AmPython.ps1'); $py = Find-AmPython   # also python.org's Install Manager Python (an alias in WindowsApps)
+if (-not $py) { throw 'Python 3 not found - tools\Install-Prerequisites.ps1 -Runtime' }
 
 # only a clean main: what is released is exactly a commit
 $dirty = @(& $git -C $repo status --porcelain)

@@ -73,7 +73,7 @@ if ($Off) {
   Write-Host "G HUB off$(if ($dry) { ' (dry run)' }):"
   if ($s.drivers -lt 1) { Write-Warning 'no Logitech wheel driver is running - force feedback and the Options / dial / PS buttons need it; check the wheel is plugged in' }
   # 1. the mappings first, so nothing is lost
-  $py = (Get-Command python -ErrorAction SilentlyContinue).Source
+  . (Join-Path $PSScriptRoot 'lib\AmPython.ps1'); $py = Find-AmPython   # never the Microsoft Store stub
   $imp = Join-Path $PSScriptRoot 'Import-GHubMappings.py'
   if ($py) { $o = & $py -I $imp --manifest $ManifestDir $(if ($dry) { '--show' }) 2>&1 | Out-String; Write-Host ($o.Trim() -replace '(?m)^', '  ') }
   else { Write-Warning 'python not found: G HUB mappings not imported - AmPanel uses its G29 default (dial press = Enter, PS = Escape)' }

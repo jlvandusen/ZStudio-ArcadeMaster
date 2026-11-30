@@ -71,10 +71,15 @@ if ($pwsh) { Write-Host "ok         PowerShell 7 ($pwsh)" } else { [void](Invoke
 
 }   # -Runtime: no git, gh, pwsh 7
 
-# --- Python 3.12 + Pillow
-$py = Find-Exe 'python' @('C:\Program Files\Python312\python.exe', (Join-Path $env:LOCALAPPDATA 'Programs\Python\Python312\python.exe'))
+# --- Python 3.10 or newer + Pillow (3.12 is installed when there is none)
+# Find-AmPython (tools\lib\AmPython.ps1) also finds python.org's Install Manager Python (3.14+), whose 'python' on PATH
+# is an alias in WindowsApps - a plain Get-Command that skips WindowsApps missed it and installed 3.12 next to it
+. (Join-Path $PSScriptRoot 'lib\AmPython.ps1')
+function Test-PyVersion([string]$exe) { $v = "$(& $exe -c "import sys; print('%d.%d' % sys.version_info[:2])" 2>$null)".Trim(); try { return [version]$v -ge [version]'3.10' } catch { return $false } }
+$py = Find-AmPython
+if ($py -and -not (Test-PyVersion $py)) { Write-Host "note       Python at $py is older than 3.10 - Python 3.12 is installed beside it"; $py = $null }
 if (-not $py) {
-  if (Invoke-Winget 'Python.Python.3.12' 'Python 3.12' @('--scope', 'machine')) { $py = Find-Exe 'python' @('C:\Program Files\Python312\python.exe') }
+  if (Invoke-Winget 'Python.Python.3.12' 'Python 3.12' @('--scope', 'machine')) { $py = Find-AmPython; if (-not $py -and (Test-Path 'C:\Program Files\Python312\python.exe')) { $py = 'C:\Program Files\Python312\python.exe' } }
 } else { Write-Host "ok         Python ($py)" }
 if ($py) {
   $pil = & $py -c "import PIL; print(PIL.__version__)" 2>$null
