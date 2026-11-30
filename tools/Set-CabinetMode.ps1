@@ -81,9 +81,14 @@ if (Test-Path $profDir) {
   $ours = -not (Test-Path $p8) -or ([IO.File]::ReadAllText($p8)).StartsWith($mark)
   # the cabinet's own keys: settings.conf and any other numbered settings file (CoinOPS builds ship settings5.conf ...)
   $own = @{}
+  $ownVal = @{}
   foreach ($f in @(Get-ChildItem $RetroFE -File -Filter 'settings*.conf' | Where-Object { $_.Name -match '^settings\d*\.conf$' -and $_.Name -ne 'settings8.conf' })) {
-    foreach ($l in (Get-Content $f.FullName -ErrorAction SilentlyContinue)) { if ($l -match '^\s*([^#=\s][^=]*?)\s*=') { $own[$Matches[1].Trim().ToLower()] = $true } }
+    foreach ($l in (Get-Content $f.FullName -ErrorAction SilentlyContinue)) { if ($l -match '^\s*([^#=\s][^=]*?)\s*=\s*(.*)$') { $own[$Matches[1].Trim().ToLower()] = $true; $ownVal[$Matches[1].Trim().ToLower()] = $Matches[2].Trim() } }
   }
+  # lists of names are ADDED to, not replaced: a CoinOPS build's own "attractModeSkipPlaylist = zSettings" kept the
+  # shared skip list (favorites, lastplayed ...) out, so attract mode on the pedestal went into Last Played while the
+  # 2P stand-up skipped it (James 2026-11-29: "I need both systems to replicate all changes")
+  $listKeys = @('attractModeSkipPlaylist', 'attractModeSkipCollection')
   $prof = [ordered]@{}; $from = @()
   foreach ($part in @('common') + @($eff.id -split '\+')) {
     $f = Join-Path $profDir "$part.conf"; if (-not (Test-Path $f)) { continue }; $from += "$part.conf"
@@ -93,7 +98,13 @@ if (Test-Path $profDir) {
   $out = @("$mark from catalog\frontend-settings ($($from -join ', ')) for a $($eff.id) cabinet.",
     '# Do not edit here: change the catalog file (every cabinet of the type), or set the key in settings.conf (this cabinet only).')
   $skipped = @()
-  foreach ($k in $prof.Keys) { if ($own.ContainsKey($k.ToLower()) -and $k -ne 'cabinetTypeEffective') { $skipped += $k; continue }; $out += "$k = $($prof[$k])" }
+  foreach ($k in $prof.Keys) {
+    if ($listKeys -contains $k -and $own.ContainsKey($k.ToLower())) {
+      $both = @(@($prof[$k] -split '\s*,\s*') + @($ownVal[$k.ToLower()] -split '\s*,\s*') | Where-Object { $_ } | Select-Object -Unique)
+      $out += "$k = $($both -join ',')"; continue
+    }
+    if ($own.ContainsKey($k.ToLower()) -and $k -ne 'cabinetTypeEffective') { $skipped += $k; continue }; $out += "$k = $($prof[$k])"
+  }
   $old = if (Test-Path $p8) { [IO.File]::ReadAllText($p8) } else { '' }
   $new = ($out -join "`r`n") + "`r`n"
   if (-not $ours) { $actions += "WARNING: $p8 is not ours (a CoinOPS file?) - left alone, no type settings applied" }

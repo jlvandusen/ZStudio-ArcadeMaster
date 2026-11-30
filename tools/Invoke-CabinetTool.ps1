@@ -303,6 +303,17 @@ switch ($Tool) {
       Step 'search' 'Search index' 'run'
       & $py (Join-Path $t 'New-SearchIndex.py') --retrofe $RetroFE --manifest $ManifestDir 2>&1 | ForEach-Object { [Console]::Out.WriteLine("$_") }
       Step 'search' 'Search index' $(if ($LASTEXITCODE -eq 0) { 'ok' } else { 'fail' })
+      # Pipmick's configured systems (C64 / ZX Spectrum lists from his launch files, first in Computers) and the panel's
+      # keys in his configs - only on a cabinet that has his pack (James 2026-11-29: "all of them use with pipmicks config")
+      $pip = Join-Path $RetroFE 'emulators\Pipmick Official'
+      if (Test-Path -LiteralPath $pip) {
+        Step 'pipmick' 'Pipmick systems (C64, ZX Spectrum, Amiga) on the panel' 'run'
+        & $py (Join-Path $t 'New-PipmickLists.py') --retrofe $RetroFE --apply 2>&1 | ForEach-Object { [Console]::Out.WriteLine("$_") }
+        & $py (Join-Path $t 'Set-PipmickPanelMap.py') --manifest $ManifestDir --pack $pip 2>&1 | ForEach-Object { [Console]::Out.WriteLine("$_") }
+        $amiga = Join-Path $pip 'Commodore Amiga\Configurations\Host'
+        if (Test-Path -LiteralPath $amiga) { & $py (Join-Path $t 'Set-WinUAEPanelMap.py') --manifest $ManifestDir --configs $amiga 2>&1 | ForEach-Object { [Console]::Out.WriteLine("$_") } }
+        Step 'pipmick' 'Pipmick systems (C64, ZX Spectrum, Amiga) on the panel' $(if ($LASTEXITCODE -eq 0) { 'ok' } else { 'fail' })
+      }
       # covers and a title card for every game without a logo (a blank tile in the list otherwise - James 2026-11-29,
       # HALO Fireteam Raven after an import): it too used to wait for the once-a-day content refresh
       Step 'names' 'Names and covers for games without art' 'run'
