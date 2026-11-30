@@ -36,7 +36,9 @@ $ErrorActionPreference = 'Continue'; $ProgressPreference = 'SilentlyContinue'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 $log = '__LOG__'
 function Write-Log($m) { try { Add-Content $log ('[' + (Get-Date -f 'yyyy-MM-dd HH:mm:ss') + '] ' + $m) } catch { } }
-function Get-Ver($s) { if ("$s" -match '(\d+(\.\d+){1,3})') { [version]$matches[1] } else { [version]'0.0' } }
+# always four parts: [version]'1.5.230.0' is greater than [version]'1.5.230', so HidHide's tag v1.5.230.0 against the
+# installed 1.5.230 looked like an update on every run (2P stand-up, 2026-11-30)
+function Get-Ver($s) { if ("$s" -match '(\d+(\.\d+){1,3})') { $p = @($matches[1].Split('.')); while ($p.Count -lt 4) { $p += '0' }; [version]($p -join '.') } else { [version]'0.0.0.0' } }
 function Test-Signer($f, $who) { $s = Get-AuthenticodeSignature $f; ($s.Status -eq 'Valid') -and ($s.SignerCertificate.Subject -match $who) }
 # never while a game runs: a driver update drops the pads for a moment
 $fe = Get-CimInstance Win32_Process -Filter "Name='retrofe.exe'" | Select-Object -First 1
