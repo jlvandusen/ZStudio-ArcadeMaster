@@ -375,6 +375,8 @@ else {
 # to choose the fix (WheelMap). Skipped while no profile changed since the last clean check.
 Emit @{ type = 'step'; id = 'wheel'; label = $checks.wheel; status = 'run' }
 if (-not $tpDirs) { Add-Result 'wheel' $checks.wheel 'OK' 'no TeknoParrot launcher in this frontend' }
+# a cabinet without a wheel has nothing to bind (the pedestal showed 471 'controls to look at', 2026-11-29)
+elseif ($cab -and $cab.capabilities -and -not $cab.capabilities.wheel) { Add-Result 'wheel' $checks.wheel 'OK' 'no wheel on this cabinet - nothing to bind' }
 else {
   $wfp = ($tpDirs | ForEach-Object { $fs = @(Get-ChildItem (Join-Path $_ 'UserProfiles') -Filter *.xml -File -ErrorAction SilentlyContinue); $n = 0L; foreach ($f in $fs) { if ($f.LastWriteTimeUtc.Ticks -gt $n) { $n = $f.LastWriteTimeUtc.Ticks } }; "$_|$($fs.Count)|$n" }) -join ';'
   $wfpFile = Join-Path $ManifestDir 'wheel-bindings.fingerprint'
