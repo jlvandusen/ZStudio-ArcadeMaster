@@ -28,6 +28,9 @@ static class FrontendWatchdog
         Process fe = null;
         try { var ps = Process.GetProcessesByName("retrofe"); if (ps.Length > 0) fe = ps[0]; } catch { }
         if (fe == null || playing) { hungSince = DateTime.MinValue; return; }
+        // a Windows admin prompt (UAC) is up: the secure desktop leaves RetroFE "not responding" until it is answered
+        // (2026-11-30, a driver install: the menu was restarted under the prompt - James: "please stop trying to open arcademaster")
+        try { if (Process.GetProcessesByName("consent").Length > 0) { hungSince = DateTime.MinValue; return; } } catch { }
         bool responding = true; DateTime started = DateTime.Now;
         try { fe.Refresh(); responding = fe.Responding; started = fe.StartTime; } catch { }
         if (responding || (DateTime.Now - started).TotalSeconds < StartGraceSec) { hungSince = DateTime.MinValue; return; }
