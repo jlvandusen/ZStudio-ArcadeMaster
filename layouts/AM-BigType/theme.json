@@ -1,0 +1,10 @@
+{
+  "name": "AM-BigType",
+  "label": "Big Type",
+  "about": "huge bold type over the game's own art: the list is giant words that glide, the chosen title towers over a faint poster-size copy of itself, with the logo, year, maker, players and the controls card around it",
+  "idea": "a film poster set in type: the name is the picture",
+  "keys": "UP / DOWN: games   LEFT / RIGHT: playlists   SELECT: play   BACK: main menu",
+  "madeBy": "tools/New-ArcadeThemes.py",
+  "resolution": "1920x1080",
+  "monitors": 2
+}
