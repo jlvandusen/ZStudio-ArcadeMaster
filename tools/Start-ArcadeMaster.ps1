@@ -6,6 +6,11 @@
     3. runs RetroFE and restarts it if it crashes (our build exits instead of showing a modal dialog)
   A clean exit of RetroFE (menu Exit / quit key) ends the launcher. Five crashes within 60 s also stop it,
   so a broken config can't loop forever.
+  Only what the menu needs runs before RetroFE starts. Everything else (emulator and controller fixes, the full health
+  check, the background shuffle for the NEXT boot, the content refresh, the git update, the fleet report) runs after
+  the menu is up, in a second copy of this script (-Deferred) at low CPU and disk priority, so the boot does not wait
+  for it and does not fight the frontend for the disk (one hard disk on the pedestal: 76-234 s of boot prep, 2026-11-29).
+  Every step is timed: launcher log 'boot prep N s: ...' and 'deferred N s: ...'.
 .EXAMPLE
   powershell -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File Start-ArcadeMaster.ps1 -Root D:\ArcadeMaster\frontend\DRIVE-coinops
 #>
@@ -19,7 +24,13 @@ param(
   [switch]$NoDeviceCheck,
   [switch]$PrepOnly,                   # run every boot step and log the timings, but do not start RetroFE
   [int]$ThemeConfirmSec = 15,          # a new theme must be confirmed on screen within this time, or it is undone
-  [int]$ThemeSettleSec = 8             # ... asked once RetroFE has run this long and nothing it started is still open
+  [int]$ThemeSettleSec = 8,            # ... asked once RetroFE has run this long and nothing it started is still open
+  # the after-the-menu work (started by this script itself; see the synopsis)
+  [switch]$Deferred,
+  [int]$RetroFEPid = 0,
+  [long]$StartedTicks = 0,             # when RetroFE was started (DateTime ticks), to find its 'menu ready' log line
+  [string]$DeferredSteps = '',         # comma list: shuffle, health, health:<switch>, metastamp:<ticks>
+  [int]$SettleSec = 10                 # after the menu is ready, wait this long before the heavy deferred work
 )
 $ErrorActionPreference = 'Stop'
 # Started from a PowerShell 7 window (or by something it launched), Windows PowerShell 5.1 inherits 7's PSModulePath,
@@ -67,21 +78,221 @@ function Invoke-Tool([string]$name, [string[]]$toolArgs) {
   if ($code) { Write-Log "$name failed ($code): $($out.Trim())" }
   return $out
 }
+# times a block that is not one Invoke-Tool call (python helpers, checks), so the boot log accounts for every second
+function Measure-Step([string]$name, [scriptblock]$block) {
+  $sw = [Diagnostics.Stopwatch]::StartNew()
+  try { . $block } finally { $script:timings.Add(('{0} {1:N1}s' -f $name, $sw.Elapsed.TotalSeconds)) }
+}
+function Test-FromTemp { $Root.StartsWith($env:TEMP, [StringComparison]::OrdinalIgnoreCase) }
 
-# ---------- latest RetroFE: a build made in the background while the frontend was open goes in now (seconds; nothing
-# to do when it is current). Then the full update - pull main, compile RetroFE when the patches changed - starts in the
-# background at low priority and never holds up the boot (Update-Cabinet.ps1; also every 15 min by its scheduled task).
+# The emulator and controller fixes: every one of them is for a GAME (device ids, panel keys, emulator settings, guns),
+# none for the menu, so they run after the menu is up (-Deferred, first thing, before anyone can have started a game).
+# Each writes only what differs and skips a running emulator's files.
+function Invoke-ControllerFixes($now) {
+  $cabFile = Join-Path $ManifestDir 'cabinet.json'
+  # Dolphin follows what is plugged in: real Wii Remotes / Balance Board / GC adapter, stale device names
+  $dol = Invoke-Tool 'Set-DolphinControllers.ps1' @('-ManifestDir', $ManifestDir); if ($dol -match '->') { Write-Log ('dolphin: ' + (($dol -split "`r?`n" | Where-Object { $_ -match '->' } | ForEach-Object { $_.Trim() }) -join '; ')) }
+  $ids = Invoke-Tool 'Update-ControllerIds.ps1' @('-RetroFE', $Root, '-Cabinet', $cabFile, '-History', (Join-Path $ManifestDir 'device-history.json'), '-Apply')
+  if ($ids -match 'APPLIED: (\d+)' -and [int]$Matches[1] -gt 0) { Write-Log "controller IDs changed - re-pointed $($Matches[1]) profile files" }
+  # MAME, Supermodel (Model 3), Model 2 and Cemu store a device id or number too: follow it after a reboot / port change
+  $emu = Invoke-Tool 'Repair-EmulatorDevices.ps1' @('-RetroFE', $Root, '-ManifestDir', $ManifestDir, '-ScanFile', (Join-Path $ManifestDir 'directinput-scan.txt'), '-Apply')
+  if ($emu -match '(\d+) file\(s\) fixed') { Write-Log ("controllers renumbered - re-pointed $($Matches[1]) emulator file(s): " + (($emu -split "`r?`n" | Where-Object { $_ -match ' -> ' } | ForEach-Object { $_.Trim() }) -join '; ')) }
+  . (Join-Path $PSScriptRoot 'lib\AmPython.ps1'); $py = Find-AmPython
+  # light guns: MAME, Model 2, RetroArch's gun games, Daphne Singe and TeknoParrot follow the guns plugged in now (a gun
+  # on another USB port has a new device path and mouse number - tools\Set-GunControls.py)
+  if ($now.lightguns -gt 0 -and $py) {
+    Measure-Step 'Set-GunControls' {
+      $gc = & $py (Join-Path $PSScriptRoot 'Set-GunControls.py') --retrofe $Root --manifest $ManifestDir 2>&1 | Out-String
+      Write-Log ('guns: ' + (($gc -split "`r?`n" | Where-Object { $_ -match '^\s+gun P' } | ForEach-Object { $_.Trim() }) -join '; '))
+    }
+    [void](Invoke-Tool 'Set-TeknoParrotControls.ps1' @('-RetroFE', $Root, '-Apply'))
+  }
+  # the panel's keys in every standalone emulator, in both emulator folders (the frontend's own and <ArcadeMaster>\
+  # emulators): an emulator update or a fresh copy put back its own keyboard layout, and only Rebuild Game Menus set them
+  # again (2P stand-up audit 2026-11-29: Supermodel's panel did nothing). Writes only what differs.
+  # Then the settings every cabinet's emulators must have (catalog\emulator-settings.json: no frame skip, no FPS
+  # overlays, no update pop-ups, panel keys in MAME's cfg ...), put back after an update. Both emulator folders.
+  if ($py) {
+    foreach ($er in @((Join-Path $Root 'emulators'), (Join-Path (Split-Path $ManifestDir) 'emulators')) | Select-Object -Unique) {
+      if (-not (Test-Path $er)) { continue }
+      if (Test-Path (Join-Path $ManifestDir 'panel.json')) {
+        Measure-Step 'Set-EmulatorPanelKeys' {
+          $pk = & $py (Join-Path $PSScriptRoot 'Set-EmulatorPanelKeys.py') --manifest $ManifestDir --emulators $er 2>&1 | Out-String
+          if ($pk -match 'panel keys: ([1-9]\d*) emulator') { Write-Log ("panel keys put back in $($Matches[1]) emulator file(s) under $er") }
+        }
+      }
+      Measure-Step 'Set-EmulatorSettings' {
+        $es = & $py (Join-Path $PSScriptRoot 'Set-EmulatorSettings.py') --emulators $er 2>&1 | Out-String
+        if ($es -match 'emulator settings: ([1-9]\d*) file') { Write-Log ("emulator settings put back in $($Matches[1]) file(s) under $er") }
+      }
+    }
+  }
+  # hands-off emulator setup (James 2026-11-28): the same coin / start / test / service buttons in every emulator, and
+  # the point fixes from catalog\emulator-fixes.json + the Supermodel template's extras, put back if an update or a fresh
+  # copy lost them. Both change only what is wrong, skip a running emulator's files and write nothing when all is right.
+  if ($now.wheel) {
+    $cs = Invoke-Tool 'Set-CoinStartButtons.ps1' @('-RetroFE', $Root, '-ManifestDir', $ManifestDir, '-Apply')
+    if ($cs -match '(\d+) file\(s\) set' -and [int]$Matches[1] -gt 0) { Write-Log ("coin / start buttons put back in $($Matches[1]) file(s): " + (($cs -split "`r?`n" | Where-Object { $_ -match '^\s+SET ' } | ForEach-Object { $_.Trim() }) -join '; ')) }
+    $ef = Invoke-Tool 'Set-EmulatorFixes.ps1' @('-RetroFE', $Root, '-ManifestDir', $ManifestDir, '-Apply')
+    if ($ef -match '(\d+) file\(s\) set' -and [int]$Matches[1] -gt 0) { Write-Log ("emulator fixes put back in $($Matches[1]) file(s): " + (($ef -split "`r?`n" | Where-Object { $_ -match '^\s+SET ' } | ForEach-Object { $_.Trim() }) -join '; ')) }
+  }
+}
+
+# RetroFE's own 'is meta.db stale?' test (MetadataDatabase::needsRefresh) compares meta\ with retrofe\RetroFE.exe. A
+# CoinOPS build keeps the exe in core\, so that file never exists, the test is always true and every boot re-imported all
+# 82 hyperlists before the main menu: 6.2 s of the pedestal's 8.8 s to menu (2026-11-29). The launcher keeps the answer
+# instead: metaLock = yes (RetroFE skips the walk and the import) while nothing in meta\ changed since an import that
+# finished (the deferred step stamps it once the menu is up); metaLock = no for the boot after a hyperlist changed.
+# A metaLock line someone wrote by hand is left alone (manifest\meta-lock.managed marks ours).
+function Get-MetaNewestTicks {
+  $newest = 0L
+  $md = Join-Path $Root 'meta'
+  if (-not [IO.Directory]::Exists($md)) { return 0L }
+  $newest = ([IO.DirectoryInfo]$md).LastWriteTimeUtc.Ticks
+  foreach ($e in ([IO.DirectoryInfo]$md).EnumerateFileSystemInfos('*', [IO.SearchOption]::AllDirectories)) { if ($e.LastWriteTimeUtc.Ticks -gt $newest) { $newest = $e.LastWriteTimeUtc.Ticks } }
+  return $newest
+}
+function Set-MetaLock {
+  $sc = Join-Path $Root 'settings.conf'; $managed = Join-Path $ManifestDir 'meta-lock.managed'; $stampFile = Join-Path $ManifestDir 'meta-import.stamp'
+  if (-not (Test-Path -LiteralPath $sc)) { return $null }
+  $txt = [IO.File]::ReadAllText($sc)
+  $has = [regex]::Match($txt, '(?m)^\s*metaLock\s*=\s*(\S+)')
+  if ($has.Success -and -not (Test-Path -LiteralPath $managed)) { return $null }   # set by hand: not ours
+  $db = Join-Path $Root 'meta.db'
+  $newest = Get-MetaNewestTicks
+  $stamp = if (Test-Path -LiteralPath $stampFile) { "$([IO.File]::ReadAllText($stampFile))".Trim() } else { '' }
+  $lock = $newest -gt 0 -and "$newest" -eq $stamp -and (Test-Path -LiteralPath $db) -and (Get-Item -LiteralPath $db).Length -gt 4096
+  $want = if ($lock) { 'yes' } else { 'no' }
+  if (-not $has.Success -or $has.Groups[1].Value -ne $want) {
+    $txt = if ($has.Success) { [regex]::Replace($txt, '(?m)^(\s*metaLock\s*=\s*)\S+', "`${1}$want") } else { $txt.TrimEnd() + "`r`nmetaLock = $want`r`n" }
+    [IO.File]::WriteAllText($sc, $txt, (New-Object Text.UTF8Encoding $false)); Set-Content -LiteralPath $managed 'metaLock in settings.conf is set at every boot by Start-ArcadeMaster.ps1 (Set-MetaLock)' -Encoding ascii
+  }
+  if (-not $lock) { Write-Log 'meta\ changed since the last import: RetroFE re-reads the hyperlists this boot (metaLock = no)' }
+  return @{ lock = $lock; newest = $newest }
+}
+
+# what a background deal depends on besides chance: the cabinet's effective mode (its style) and the skin choice
+# (manifest\shuffle-inputs.txt keeps them from the last deal; cabinet-mode.json itself is rewritten at every boot)
+function Get-ShuffleInputs {
+  $s = ''
+  try { $cmj = Join-Path $ManifestDir 'cabinet-mode.json'; if (Test-Path -LiteralPath $cmj) { $s = "mode=$((Get-Content -LiteralPath $cmj -Raw | ConvertFrom-Json).effective)" } } catch { }
+  $skj = Join-Path $ManifestDir 'skins.json'; if (Test-Path -LiteralPath $skj) { $s += ' skins=' + ([IO.File]::ReadAllText($skj) -replace '\s', '') }
+  return $s.Trim()
+}
+
+# ===================== after the menu is up (-Deferred) =====================
+if ($Deferred) {
+  $steps = @($DeferredSteps -split ',' | Where-Object { $_ })
+  $started = if ($StartedTicks) { New-Object DateTime $StartedTicks } else { Get-Date }
+  # low priority for everything this copy does (child processes inherit 'below normal'); background mode also lowers
+  # this process's disk priority, which is what matters on a single hard disk
+  try { (Get-Process -Id $PID).PriorityClass = 'BelowNormal' } catch { }
+  $script:bg = $false
+  function Enter-Background {
+    if ($script:bg) { return }
+    try {
+      . (Join-Path $PSScriptRoot 'lib\AmTypeCache.ps1')
+      Add-AmCachedType -ProbeType 'AmNative.BootPrio' -Source 'namespace AmNative { public static class BootPrio { [System.Runtime.InteropServices.DllImport("kernel32.dll")] public static extern System.IntPtr GetCurrentProcess(); [System.Runtime.InteropServices.DllImport("kernel32.dll")] public static extern bool SetPriorityClass(System.IntPtr h, uint c); } }'
+      $script:bg = [AmNative.BootPrio]::SetPriorityClass([AmNative.BootPrio]::GetCurrentProcess(), 0x00100000)   # PROCESS_MODE_BACKGROUND_BEGIN
+    } catch { }
+  }
+  function Test-FrontendGone { $RetroFEPid -and -not (Get-Process -Id $RetroFEPid -ErrorAction SilentlyContinue) }
+  # a game the frontend started: the heavy steps wait for it to end (they would slow its loading)
+  function Wait-NoGame([int]$maxSec = 1800) {
+    if (-not $RetroFEPid) { return }
+    $until = (Get-Date).AddSeconds($maxSec)
+    while ((Get-Date) -lt $until -and -not (Test-FrontendGone)) {
+      $kids = @(Get-CimInstance Win32_Process -Filter "ParentProcessId = $RetroFEPid" -ErrorAction SilentlyContinue | Where-Object { $_.Name -notmatch '^(conhost|LEDBlinky|WerFault)\.exe$' })
+      if (-not $kids.Count) { return }
+      Start-Sleep -Seconds 5
+    }
+  }
+  # menu ready = RetroFE's log shows the main menu's first render pass (log.txt written with log = ...INFO); without a
+  # log, 25 s after the start
+  $menuAt = $null; $rlog = Join-Path $Root 'log.txt'; $deadline = $started.AddSeconds(60)
+  while (-not $menuAt -and (Get-Date) -lt $deadline -and -not (Test-FrontendGone)) {
+    try {
+      if ((Test-Path -LiteralPath $rlog) -and (Get-Item -LiteralPath $rlog).LastWriteTime -ge $started.AddSeconds(-2)) {
+        $fs = New-Object IO.FileStream($rlog, 'Open', 'Read', 'ReadWrite, Delete'); $sr = New-Object IO.StreamReader($fs)
+        $seenMain = $false
+        while ($null -ne ($ln = $sr.ReadLine())) {
+          if (-not $seenMain) { if ($ln -match '\[Perf\] collection Main:|Loading playlist') { $seenMain = $true }; continue }
+          if ($ln -match '^\[(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d\.\d+)\].*(first render pass|Auto-starting music|\[Perf\] \d+ frames)') {
+            $t = [datetime]::ParseExact($Matches[1], 'yyyy-MM-dd HH:mm:ss.fff', $null); if ($t -ge $started.AddSeconds(-2)) { $menuAt = $t; break }
+          }
+        }
+        $sr.Close()
+      }
+    } catch { }
+    if (-not $menuAt) { if ((Get-Date) -ge $started.AddSeconds(25) -and -not (Test-Path -LiteralPath $rlog)) { break }; Start-Sleep -Milliseconds 500 }
+  }
+  $script:timings.Clear()
+  if ($menuAt) { Write-Log ('menu ready {0:N1}s after RetroFE started' -f ($menuAt - $started).TotalSeconds) }
+  $dClock = [Diagnostics.Stopwatch]::StartNew()
+  if (Test-FrontendGone) { Write-Log 'deferred: the frontend closed before its menu was up - nothing done'; return }
+  # the stamp for the next boot's metaLock: the import this boot ran has finished (its menu is up)
+  foreach ($s in $steps) { if ($s -like 'metastamp:*') { try { Set-Content -LiteralPath (Join-Path $ManifestDir 'meta-import.stamp') ($s.Substring(10)) -Encoding ascii -NoNewline } catch { } } }
+  # 1. what a game needs, first: done in a few seconds, before a player can have chosen one
+  if (-not $NoDeviceCheck) {
+    try {
+      $cabFile = Join-Path $ManifestDir 'cabinet.json'
+      $now = if (Test-Path $cabFile) { (Get-Content $cabFile -Raw | ConvertFrom-Json).capabilities } else { $null }
+      if ($now) { Invoke-ControllerFixes $now }
+    } catch { Write-Log "deferred controller fixes failed: $($_.Exception.Message)" }
+  }
+  # 2. the heavy rest: once the menu has settled, at background disk priority, never while a game is running
+  Start-Sleep -Seconds $SettleSec
+  Enter-Background
+  Wait-NoGame
+  if ($steps -contains 'shuffle' -and -not $NoShuffle) {
+    # the backgrounds the NEXT boot shows (this boot shows the ones dealt last time)
+    Measure-Step 'Shuffle(next boot)' {
+      try { & (Join-Path $PSScriptRoot 'Set-LayoutThemes.ps1') -LayoutDir (Join-Path $Root "layouts\$Layout") -CollectionsDir (Join-Path $Root 'collections') -ManifestDir $ManifestDir -Shuffle -BackgroundsOnly | Out-Null; Set-Content -LiteralPath (Join-Path $ManifestDir 'shuffle-inputs.txt') (Get-ShuffleInputs) -Encoding ascii }
+      catch { Write-Log "shuffle failed: $($_.Exception.Message)" }
+    }
+  }
+  $hs = @($steps | Where-Object { $_ -like 'health*' }) | Select-Object -First 1
+  if ($hs) {
+    Wait-NoGame
+    $ha = @('-RetroFE', $Root, '-ManifestDir', $ManifestDir); if ($hs -like 'health:*') { $ha += "-$($hs.Substring(7))" }
+    try { $h = Invoke-Tool 'Repair-ArcadeHealth.ps1' $ha; Write-Log ('health (after the menu): ' + ((($h -split "`r?`n") | Where-Object { $_ -match 'FIXED|WARN|health:' } | ForEach-Object { $_.Trim() }) -join ' | ')) } catch { Write-Log "health check failed: $($_.Exception.Message)" }
+  }
+  Wait-NoGame
+  # ArcadeMaster.exe follows the repo: rebuilt when src\launcher changed, staged as .new and swapped in at the next start
+  # (the 2P stand-up ran a 3-day-old launcher, James 2026-11-29)
+  Measure-Step 'Update-Launcher' { try { $o = & (Join-Path $PSScriptRoot 'Update-Launcher.ps1') -ManifestDir $ManifestDir 6>&1 | Out-String; if ($o.Trim()) { Write-Log $o.Trim() } } catch { Write-Log "launcher update failed: $($_.Exception.Message)" } }
+  # fleet view: what this cabinet runs, written to the NAS for Compare-Cabinets.ps1 (minutes on a busy disk: never at boot)
+  Wait-NoGame
+  Measure-Step 'Write-CabinetState' { try { & (Join-Path $PSScriptRoot 'Write-CabinetState.ps1') -Root $Root -ManifestDir $ManifestDir 6>$null | Out-Null } catch { Write-Log "cabinet state failed: $($_.Exception.Message)" } }
+  # every cabinet gets the same generated content (game stories, missing art, tiles, system stories, search index):
+  # in the background, low priority, at most once a day - RACE2 had no stories because only RACE1 ever ran the tool
+  try {
+    $cc = Join-Path $PSScriptRoot 'Update-CabinetContent.ps1'
+    if (Test-Path $cc) { $cp = Start-Process powershell -ArgumentList @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-File', "`"$cc`"", '-RetroFE', "`"$Root`"", '-ManifestDir', "`"$ManifestDir`"") -WindowStyle Hidden -PassThru; try { $cp.PriorityClass = 'BelowNormal' } catch { } }
+  } catch { Write-Log "content refresh not started: $($_.Exception.Message)" }
+  # the full update (pull main, build RetroFE when the fork commit changed), as the 15-minute task does. It used to start
+  # at the first second of the boot and fight it for the disk (git status of the whole clone)
+  $gitInstall = Test-Path -LiteralPath (Join-Path (Split-Path $PSScriptRoot) '.git')
+  if ($gitInstall -and $env:AM_NO_UPDATE -ne '1' -and -not (Test-FromTemp)) {
+    try {
+      $pw = (Get-Command pwsh -ErrorAction SilentlyContinue).Source; if (-not $pw) { $pw = (Get-Command powershell).Source }
+      $up = Start-Process $pw -ArgumentList @('-NoProfile', '-WindowStyle', 'Hidden', '-ExecutionPolicy', 'Bypass', '-File', "`"$(Join-Path $PSScriptRoot 'Update-Cabinet.ps1')`"", '-Root', "`"$Root`"", '-ManifestDir', "`"$ManifestDir`"") -WindowStyle Hidden -PassThru; try { $up.PriorityClass = 'BelowNormal' } catch { }
+    } catch { Write-Log "background update did not start: $($_.Exception.Message)" }
+  }
+  Write-Log ('deferred {0:N1}s: {1}' -f $dClock.Elapsed.TotalSeconds, ($script:timings -join ', '))
+  return
+}
+
+# ---------- latest RetroFE: a build made in the background while the frontend was open goes in now (well under a second
+# when there is nothing waiting). The full update - pull main, compile RetroFE when the fork commit changed - starts
+# after the menu is up (-Deferred, low priority; also every 15 min by its scheduled task).
 # Not for the self-test's temporary frontends, nor with AM_NO_UPDATE=1.
 # A release install (repo\ is not a git clone) is updated by Update-Release.ps1 from GitHub releases before this runs
 # (ArcadeMaster.exe): the git update here would only redo work for nothing at every boot.
 $gitInstall = Test-Path -LiteralPath (Join-Path (Split-Path $PSScriptRoot) '.git')
 if (-not $gitInstall) { Write-Log 'release install: updates come from GitHub releases (no git update at boot)' }
-if ($gitInstall -and -not $PrepOnly -and $env:AM_NO_UPDATE -ne '1' -and -not $Root.StartsWith($env:TEMP, [StringComparison]::OrdinalIgnoreCase)) {
-  try { $u = Invoke-Tool 'Update-Cabinet.ps1' @('-Root', $Root, '-ManifestDir', $ManifestDir, '-DeployOnly'); if ($u -match 'installed RetroFE') { Write-Log ((($u -split "`r?`n") | Where-Object { $_ -match 'installed RetroFE' }) -join ' ') } } catch { Write-Log "update (install a waiting build) failed: $($_.Exception.Message)" }
-  try {
-    $pw = (Get-Command pwsh -ErrorAction SilentlyContinue).Source
-    if ($pw) { $up = Start-Process $pw -ArgumentList @('-NoProfile', '-WindowStyle', 'Hidden', '-ExecutionPolicy', 'Bypass', '-File', "`"$(Join-Path $PSScriptRoot 'Update-Cabinet.ps1')`"", '-Root', "`"$Root`"", '-ManifestDir', "`"$ManifestDir`"") -WindowStyle Hidden -PassThru; try { $up.PriorityClass = 'BelowNormal' } catch { } }
-  } catch { Write-Log "background update did not start: $($_.Exception.Message)" }
+if ($gitInstall -and -not $PrepOnly -and $env:AM_NO_UPDATE -ne '1' -and -not (Test-FromTemp)) {
+  try { $u = Invoke-Tool 'Update-Cabinet.ps1' @('-Root', $Root, '-ManifestDir', $ManifestDir, '-DeployOnly'); if ($u -match 'installed RetroFE|layout: \d+ file') { Write-Log ((($u -split "`r?`n") | Where-Object { $_ -match 'installed RetroFE|layout: \d+ file' }) -join ' ') } } catch { Write-Log "update (install a waiting build) failed: $($_.Exception.Message)" }
 }
 
 # ---------- controllers: wait for the wheel, refresh capabilities, re-point profiles if device IDs moved
@@ -97,59 +308,13 @@ if (-not $NoDeviceCheck) {
       Write-Log 'wheel not detected yet - waiting'; Start-Sleep -Seconds 3
     } while ((Get-Date) -lt $deadline)
     if ($prev -and $prev.wheel -and -not $now.wheel) { Write-Log "WARNING: racing wheel not detected after $WaitForWheelSec s - wheel games will not respond until it is plugged in" }
-    # Dolphin follows what is plugged in: real Wii Remotes / Balance Board / GC adapter, stale device names
-    $dol = Invoke-Tool 'Set-DolphinControllers.ps1' @('-ManifestDir', $ManifestDir); if ($dol -match '->') { Write-Log ('dolphin: ' + (($dol -split "`r?`n" | Where-Object { $_ -match '->' } | ForEach-Object { $_.Trim() }) -join '; ')) }
-    $ids = Invoke-Tool 'Update-ControllerIds.ps1' @('-RetroFE', $Root, '-Cabinet', $cabFile, '-History', (Join-Path $ManifestDir 'device-history.json'), '-Apply')
-    if ($ids -match 'APPLIED: (\d+)' -and [int]$Matches[1] -gt 0) { Write-Log "controller IDs changed - re-pointed $($Matches[1]) profile files" }
-    # MAME, Supermodel (Model 3), Model 2 and Cemu store a device id or number too: follow it after a reboot / port change
-    $emu = Invoke-Tool 'Repair-EmulatorDevices.ps1' @('-RetroFE', $Root, '-ManifestDir', $ManifestDir, '-ScanFile', (Join-Path $ManifestDir 'directinput-scan.txt'), '-Apply')
-    if ($emu -match '(\d+) file\(s\) fixed') { Write-Log ("controllers renumbered - re-pointed $($Matches[1]) emulator file(s): " + (($emu -split "`r?`n" | Where-Object { $_ -match ' -> ' } | ForEach-Object { $_.Trim() }) -join '; ')) }
-    # light guns: MAME, Model 2, RetroArch's gun games, Daphne Singe and TeknoParrot follow the guns plugged in now (a gun
-    # on another USB port has a new device path and mouse number - tools\Set-GunControls.py)
-    if ($now.lightguns -gt 0) {
-      . (Join-Path $PSScriptRoot 'lib\AmPython.ps1'); $gunPy = Find-AmPython
-      if ($gunPy) {
-        $gc = & $gunPy (Join-Path $PSScriptRoot 'Set-GunControls.py') --retrofe $Root --manifest $ManifestDir 2>&1 | Out-String
-        Write-Log ('guns: ' + (($gc -split "`r?`n" | Where-Object { $_ -match '^\s+gun P' } | ForEach-Object { $_.Trim() }) -join '; '))
-        [void](Invoke-Tool 'Set-TeknoParrotControls.ps1' @('-RetroFE', $Root, '-Apply'))
-      }
-    }
-    # the panel's keys in every standalone emulator, in both emulator folders (the frontend's own and <ArcadeMaster>\
-    # emulators): an emulator update or a fresh copy put back its own keyboard layout, and only Rebuild Game Menus set them
-    # again (2P stand-up audit 2026-11-29: Supermodel's panel did nothing). Writes only what differs.
-    if (Test-Path (Join-Path $ManifestDir 'panel.json')) {
-      . (Join-Path $PSScriptRoot 'lib\AmPython.ps1'); $pkPy = Find-AmPython
-      if ($pkPy) {
-        foreach ($er in @((Join-Path $Root 'emulators'), (Join-Path (Split-Path $ManifestDir) 'emulators')) | Select-Object -Unique) {
-          if (-not (Test-Path $er)) { continue }
-          $pk = & $pkPy (Join-Path $PSScriptRoot 'Set-EmulatorPanelKeys.py') --manifest $ManifestDir --emulators $er 2>&1 | Out-String
-          if ($pk -match 'panel keys: ([1-9]\d*) emulator') { Write-Log ("panel keys put back in $($Matches[1]) emulator file(s) under $er") }
-        }
-      }
-    }
-    # settings every cabinet's emulators must have (catalog\emulator-settings.json: no frame skip, no FPS overlays, no
-    # update pop-ups, panel keys in MAME's cfg ...), put back after an update. Every cabinet, both emulator folders.
-    . (Join-Path $PSScriptRoot 'lib\AmPython.ps1'); $esPy = Find-AmPython
-    if ($esPy) {
-      foreach ($er in @((Join-Path $Root 'emulators'), (Join-Path (Split-Path $ManifestDir) 'emulators')) | Select-Object -Unique) {
-        if (-not (Test-Path $er)) { continue }
-        $es = & $esPy (Join-Path $PSScriptRoot 'Set-EmulatorSettings.py') --emulators $er 2>&1 | Out-String
-        if ($es -match 'emulator settings: ([1-9]\d*) file') { Write-Log ("emulator settings put back in $($Matches[1]) file(s) under $er") }
-      }
-    }
-    # hands-off emulator setup (James 2026-11-28): the same coin / start / test / service buttons in every emulator, and
-    # the point fixes from catalog\emulator-fixes.json + the Supermodel template's extras, put back if an update or a fresh
-    # copy lost them. Both change only what is wrong, skip a running emulator's files and write nothing when all is right.
-    if ($now.wheel) {
-      $cs = Invoke-Tool 'Set-CoinStartButtons.ps1' @('-RetroFE', $Root, '-ManifestDir', $ManifestDir, '-Apply')
-      if ($cs -match '(\d+) file\(s\) set' -and [int]$Matches[1] -gt 0) { Write-Log ("coin / start buttons put back in $($Matches[1]) file(s): " + (($cs -split "`r?`n" | Where-Object { $_ -match '^\s+SET ' } | ForEach-Object { $_.Trim() }) -join '; ')) }
-      $ef = Invoke-Tool 'Set-EmulatorFixes.ps1' @('-RetroFE', $Root, '-ManifestDir', $ManifestDir, '-Apply')
-      if ($ef -match '(\d+) file\(s\) set' -and [int]$Matches[1] -gt 0) { Write-Log ("emulator fixes put back in $($Matches[1]) file(s): " + (($ef -split "`r?`n" | Where-Object { $_ -match '^\s+SET ' } | ForEach-Object { $_.Trim() }) -join '; ')) }
-    }
+    # the emulator / controller fixes (Dolphin, device ids, panel keys, emulator settings, guns, coin / start) are for
+    # games, not the menu: Invoke-ControllerFixes runs them right after the menu is up (-Deferred)
+    $menusRebuilt = $false
     $modesNow = (@($now.modes) | Sort-Object) -join ','; $modesFile = Join-Path $ManifestDir 'last-modes.txt'
     $modesLast = if (Test-Path $modesFile) { (Get-Content $modesFile -Raw).Trim() } else { '' }
     if ($modesNow -ne $modesLast) {
-      Write-Log "cabinet modes changed ('$modesLast' -> '$modesNow') - regenerating menus"
+      Write-Log "cabinet modes changed ('$modesLast' -> '$modesNow') - regenerating menus"; $menusRebuilt = $true
       Invoke-Tool 'New-RetroFECollections.ps1' @('-RetroFE', $Root, '-Cabinet', $cabFile, '-Manifest', (Join-Path $ManifestDir 'games.json'), '-RebuildDatabase') | Out-Null
       # the Tools list follows the controls too (Flight Stick Setup only while a flight stick is plugged in)
       if (Test-Path (Join-Path $Root 'collections\Tools')) { Invoke-Tool 'New-CabinetToolsCollection.ps1' @('-RetroFE', $Root, '-ManifestDir', $ManifestDir) | Out-Null }
@@ -160,6 +325,7 @@ if (-not $NoDeviceCheck) {
 
 # series playlists + favourite buttons: made again only when the tool or catalog\series.json changed (a pull brought a
 # new version), so every cabinet gets them without a Rebuild Game Menus
+Measure-Step 'checks' {
 try {
   $spTool = Join-Path $PSScriptRoot 'New-SeriesPlaylists.ps1'; $spCat = Join-Path (Split-Path $PSScriptRoot) 'catalog\series.json'
   if ((Test-Path (Join-Path $Root 'collections\Racing')) -and (Test-Path $spCat)) {
@@ -190,6 +356,7 @@ try {
     [IO.File]::WriteAllText($mainConf, $mc0); Write-Log 'main menu: follows menu.txt order (was A-Z, which put EXIT first)'
   }
 } catch { Write-Log "main menu order failed: $($_.Exception.Message)" }
+}   # checks
 # one menu control layout on every cabinet type (catalog\menu-controls.json); quick and silent once it matches
 try { $mc = Invoke-Tool 'Set-MenuControls.ps1' @('-RetroFE', $Root, '-ManifestDir', $ManifestDir, '-Apply'); if ($mc -match 'change\(s\) written') { Write-Log ('menu controls: ' + (($mc -split "`r?`n" | Where-Object { $_ -match '^\s+\S' } | ForEach-Object { $_.Trim() }) -join '; ')) } } catch { Write-Log "menu controls failed: $($_.Exception.Message)" }
 
@@ -217,17 +384,32 @@ try {
   }
 } catch { Write-Log "controls cards failed: $($_.Exception.Message)" }
 
-# the backgrounds are dealt in their own PowerShell while the rest of the boot runs (cabinet mode, hooks, intro, health
-# check write other files); the boot waits for it just before RetroFE starts. Inline it was 14 s of every start on the
-# 2P stand-up (2026-11-29). The menu never sees a half-dealt set: RetroFE is not running yet.
-$shuffleProc = $null; $shuffleClock = $null
+# backgrounds: the deal for THIS boot was made after the menu came up last time (-Deferred), so the boot only shuffles
+# when it has to - no backgrounds yet, the menus were just rebuilt (new lists need theirs), or the cabinet's style or skin
+# choice changed since the last deal (Set-LayoutThemes then copies the slot art too). 11 s on the pedestal's disk.
+# When it does, it deals in its own PowerShell while the rest of the boot runs (cabinet mode, hooks, intro, health
+# check write other files), and the boot waits for it just before RetroFE starts, so the menu never sees a half-dealt set.
+$deferShuffle = $false; $shuffleProc = $null; $shuffleClock = $null
 if (-not $NoShuffle) {
-  try {
-    $shArgs = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $PSScriptRoot 'Set-LayoutThemes.ps1'), '-LayoutDir', (Join-Path $Root "layouts\$Layout"), '-CollectionsDir', (Join-Path $Root 'collections'), '-ManifestDir', $ManifestDir, '-Shuffle', '-BackgroundsOnly') | ForEach-Object { if ($_ -match '[\s"]') { '"' + ($_ -replace '"', '\"') + '"' } else { $_ } }
-    $shuffleClock = [Diagnostics.Stopwatch]::StartNew()
-    $shuffleProc = Start-Process powershell -ArgumentList ($shArgs -join ' ') -WindowStyle Hidden -PassThru
-    [void]$shuffleProc.Handle
-  } catch { Write-Log "shuffle failed to start: $($_.Exception.Message)" }   # never block boot on cosmetics
+  $lay = Join-Path $Root "layouts\$Layout"
+  # what the deal depends on besides chance: the cabinet's effective mode (its style) and the skin choice. Kept in
+  # manifest\shuffle-inputs.txt by whichever shuffle ran last (cabinet-mode.json itself is rewritten at every boot)
+  $siFile = Join-Path $ManifestDir 'shuffle-inputs.txt'
+  $siNow = Get-ShuffleInputs
+  $siLast = if (Test-Path -LiteralPath $siFile) { "$([IO.File]::ReadAllText($siFile))".Trim() } else { $null }
+  $why = if ($menusRebuilt) { 'menus rebuilt' }
+         elseif (-not @(Get-ChildItem (Join-Path $lay 'collections\Main\system_artwork') -Filter 'am_bg1.*' -File -ErrorAction SilentlyContinue).Count) { 'no backgrounds yet' }
+         elseif ($null -eq $siLast) { 'first deal' }
+         elseif ($siLast -ne $siNow) { 'style or skins changed' }
+  if ($why -or $PrepOnly -or $env:AM_BOOT_SHUFFLE -eq '1') {
+    try {
+      $shArgs = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $PSScriptRoot 'Set-LayoutThemes.ps1'), '-LayoutDir', $lay, '-CollectionsDir', (Join-Path $Root 'collections'), '-ManifestDir', $ManifestDir, '-Shuffle', '-BackgroundsOnly') | ForEach-Object { if ($_ -match '[\s"]') { '"' + ($_ -replace '"', '\"') + '"' } else { $_ } }
+      $shuffleClock = [Diagnostics.Stopwatch]::StartNew()
+      $shuffleProc = Start-Process powershell -ArgumentList ($shArgs -join ' ') -WindowStyle Hidden -PassThru
+      [void]$shuffleProc.Handle
+      Write-Log "backgrounds dealt before the menu ($(if ($why) { $why } else { 'asked for' }))"
+    } catch { Write-Log "shuffle failed to start: $($_.Exception.Message)" }   # never block boot on cosmetics
+  } else { $deferShuffle = $true }
 }
 
 # boot intro: render the cabinet-type title card (settings.conf cabinetType, auto = detected hardware)
@@ -235,13 +417,12 @@ if (-not $NoShuffle) {
 try { $mode = Invoke-Tool 'Set-CabinetMode.ps1' @('-RetroFE', $Root, '-ManifestDir', $ManifestDir); Write-Log (($mode -split "`r?`n" | Where-Object { $_.Trim() }) -join ' | ') } catch { Write-Log "cabinet mode failed: $($_.Exception.Message)" }
 # play time, Most played and save backups: start / end hooks in every game launcher (idempotent; menus rebuilt above
 # rewrote some launchers)
-try { $h = & (Join-Path $PSScriptRoot 'Set-GameHooks.ps1') -RetroFE $Root -ManifestDir $ManifestDir -Quiet 6>&1 | Out-String; if ($h.Trim()) { Write-Log $h.Trim() } } catch { Write-Log "game hooks failed: $($_.Exception.Message)" }
+Measure-Step 'Set-GameHooks' { try { $h = & (Join-Path $PSScriptRoot 'Set-GameHooks.ps1') -RetroFE $Root -ManifestDir $ManifestDir -Quiet 6>&1 | Out-String; if ($h.Trim()) { Write-Log $h.Trim() } } catch { Write-Log "game hooks failed: $($_.Exception.Message)" } }
 # a game that crashed with the pointer hidden (Set-GameCursor) must not leave it hidden: show it at every boot
 try { & (Join-Path $PSScriptRoot 'Set-GameCursor.ps1') -Show | Out-Null } catch { }
 # Game of the Month (A18): a featured playlist per menu, picked once a month (silent when the month has not changed)
-try { $gm = & (Join-Path $PSScriptRoot 'New-FeaturedPlaylist.ps1') -RetroFE $Root -ManifestDir $ManifestDir 6>&1 | Out-String; if ($gm.Trim()) { Write-Log $gm.Trim() } } catch { Write-Log "game of the month failed: $($_.Exception.Message)" }
-# fleet view: what this cabinet runs, written to the NAS for Compare-Cabinets.ps1 (never blocks the boot)
-try { & (Join-Path $PSScriptRoot 'Write-CabinetState.ps1') -Root $Root -ManifestDir $ManifestDir 6>$null | Out-Null } catch { Write-Log "cabinet state failed: $($_.Exception.Message)" }
+Measure-Step 'New-FeaturedPlaylist' { try { $gm = & (Join-Path $PSScriptRoot 'New-FeaturedPlaylist.ps1') -RetroFE $Root -ManifestDir $ManifestDir 6>&1 | Out-String; if ($gm.Trim()) { Write-Log $gm.Trim() } } catch { Write-Log "game of the month failed: $($_.Exception.Message)" } }
+# (the fleet view for Compare-Cabinets.ps1, Write-CabinetState, runs after the menu is up: -Deferred)
 # layout options from Tools > Cabinet Settings (story panel, control reminders, menu sounds, video volume): only on a
 # cabinet that changed one (manifest\ui.json); re-applied every boot so a layout updated from the repo keeps them
 if (Test-Path (Join-Path $ManifestDir 'ui.json')) { try { $lu = Invoke-Tool 'Set-LayoutUi.ps1' @('-RetroFE', $Root, '-ManifestDir', $ManifestDir); if ($lu -match 'updated|WARNING') { Write-Log (($lu -split "`r?`n" | Where-Object { $_.Trim() }) -join ' | ') } } catch { Write-Log "layout options failed: $($_.Exception.Message)" } }
@@ -278,27 +459,38 @@ $bgArt = @($procs | Where-Object { -not $_.wait })
 $jtk = Join-Path $Root 'JoyToKey\JoyToKey.exe'
 if ((Test-Path $jtk) -and -not (Get-Process JoyToKey -ErrorAction SilentlyContinue)) { Start-Process $jtk -WorkingDirectory (Split-Path $jtk) -WindowStyle Minimized; Write-Log 'JoyToKey started' }
 
-# self-healing: check (and conservatively repair) the install before every boot
-try { $h = Invoke-Tool 'Repair-ArcadeHealth.ps1' @('-RetroFE', $Root, '-ManifestDir', $ManifestDir); Write-Log ((($h -split "`r?`n") | Where-Object { $_ -match 'FIXED|WARN|health:' } | ForEach-Object { $_.Trim() }) -join ' | ') } catch { Write-Log "health check failed: $($_.Exception.Message)" }
+# self-healing: check (and conservatively repair) the install before every boot. Repair-ArcadeHealth -Fast (branch
+# selfheal/realtime) runs only the 7 boot checks within its -FastBudget (3.5 s on the pedestal) and starts the rest
+# itself in the background (-Deferred -WaitFrontend 180), so nothing more is scheduled here. A Repair-ArcadeHealth
+# without -Fast runs whole, as before (either merge order works). AM_BOOT_HEALTH=deferred moves it all after the menu.
+$healthDeferred = $null
+$script:healthFast = $false
+try { $script:healthFast = (Get-Command (Join-Path $PSScriptRoot 'Repair-ArcadeHealth.ps1') -ErrorAction Stop).Parameters.ContainsKey('Fast') } catch { }
+try {
+  $ha = @('-RetroFE', $Root, '-ManifestDir', $ManifestDir)
+  if ($env:AM_BOOT_HEALTH -eq 'deferred' -and -not $PrepOnly) { $healthDeferred = 'health' }
+  else {
+    if ($script:healthFast) { $ha += '-Fast' }
+    $h = Invoke-Tool 'Repair-ArcadeHealth.ps1' $ha; Write-Log ((($h -split "`r?`n") | Where-Object { $_ -match 'FIXED|WARN|health:' } | ForEach-Object { $_.Trim() }) -join ' | ')
+  }
+} catch { Write-Log "health check failed: $($_.Exception.Message)" }
+
+# meta.db: skip RetroFE's re-import of every hyperlist when nothing in meta\ changed (Set-MetaLock above)
+$meta = $null
+Measure-Step 'metaLock' { try { $script:meta = Set-MetaLock } catch { Write-Log "metaLock check failed: $($_.Exception.Message)" } }
 
 # the backgrounds dealt in parallel (above) must be complete before RetroFE reads them
 if ($shuffleProc) {
   $sw = [Diagnostics.Stopwatch]::StartNew()
   if ($shuffleProc.WaitForExit(90000)) {
-    if ($shuffleProc.ExitCode) { Write-Log "shuffle failed (exit $($shuffleProc.ExitCode))" } else { Write-Log 'backgrounds shuffled' }
+    if ($shuffleProc.ExitCode) { Write-Log "shuffle failed (exit $($shuffleProc.ExitCode))" } else { Set-Content -LiteralPath $siFile $siNow -Encoding ascii }
   } else { Write-Log 'shuffle still running after 90 s - starting RetroFE anyway' }
   $script:timings.Add(('Shuffle {0:N1}s in parallel, waited {1:N1}s' -f $shuffleClock.Elapsed.TotalSeconds, $sw.Elapsed.TotalSeconds))
 }
 
-# every cabinet gets the same generated content (game stories, missing art, tiles, system stories, search index):
-# in the background, low priority, at most once a day - RACE2 had no stories because only RACE1 ever ran the tool
-try {
-  $cc = Join-Path $PSScriptRoot 'Update-CabinetContent.ps1'
-  if (Test-Path $cc) { Start-Process powershell -ArgumentList @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-File', "`"$cc`"", '-RetroFE', "`"$Root`"", '-ManifestDir', "`"$ManifestDir`"") -WindowStyle Hidden | Out-Null }
-} catch { Write-Log "content refresh not started: $($_.Exception.Message)" }
-
-Write-Log ('boot prep {0:N1}s: {1}' -f $bootClock.Elapsed.TotalSeconds, ($script:timings -join ', '))
-if ($PrepOnly) { foreach ($x in $bgArt) { [void]$x.p.WaitForExit(60000); Write-Host ("{0} (background) exit {1}" -f $x.name, $x.p.ExitCode) }; Write-Host ('boot prep {0:N1}s: {1}' -f $bootClock.Elapsed.TotalSeconds, ($script:timings -join ', ')); return }
+if ($PrepOnly) {
+  Write-Log ('boot prep {0:N1}s: {1}' -f $bootClock.Elapsed.TotalSeconds, ($script:timings -join ', '))
+  foreach ($x in $bgArt) { [void]$x.p.WaitForExit(60000); Write-Host ("{0} (background) exit {1}" -f $x.name, $x.p.ExitCode) }; Write-Host ('boot prep {0:N1}s: {1}' -f $bootClock.Elapsed.TotalSeconds, ($script:timings -join ', ')); return }
 
 # Stream Deck: tools\streamdeck\amdeck.py drives the deck (themes, switches, in-game keys) when one is plugged in
 # and Python + the streamdeck package are present. It exits on its own if no deck is found or Elgato's app owns it,
@@ -334,14 +526,12 @@ $amPanel = Join-Path (Split-Path $ManifestDir) 'AmPanel.exe'
 # the Pixelcade marquee: found and handed to AmPanel before it starts (2P stand-up's marquee went quiet once the shim
 # replaced LEDBlinky, 2026-11-26). Changes nothing on a cabinet without one, or where LEDBlinky still gets the events.
 # AmPanel itself follows the repo: rebuilt and installed when src\panel changed (before, only by hand)
-if (Test-Path $amPanel) { try { $o = & (Join-Path $PSScriptRoot 'Update-AmPanel.ps1') -ManifestDir $ManifestDir -Boot 6>&1 | Out-String; if ($o.Trim()) { Write-Log $o.Trim() } } catch { Write-Log "AmPanel update failed: $($_.Exception.Message)" } }
-# ArcadeMaster.exe follows the repo the same way: rebuilt when src\launcher changed, staged as .new and swapped in at the
-# next start (the 2P stand-up ran a 3-day-old launcher, James 2026-11-29)
-try { $o = & (Join-Path $PSScriptRoot 'Update-Launcher.ps1') -ManifestDir $ManifestDir 6>&1 | Out-String; if ($o.Trim()) { Write-Log $o.Trim() } } catch { Write-Log "launcher update failed: $($_.Exception.Message)" }
+if (Test-Path $amPanel) { Measure-Step 'Update-AmPanel' { try { $o = & (Join-Path $PSScriptRoot 'Update-AmPanel.ps1') -ManifestDir $ManifestDir -Boot 6>&1 | Out-String; if ($o.Trim()) { Write-Log $o.Trim() } } catch { Write-Log "AmPanel update failed: $($_.Exception.Message)" } } }
+# (ArcadeMaster.exe follows the repo the same way - Update-Launcher.ps1 - after the menu is up: -Deferred)
 # AmPanel's own copy of Ultimarc's drivers and LEDBlinky's data (panel-data), so the lights never depend on the LEDBlinky
 # install; only does something on a cabinet whose lights AmPanel drives
-if (Test-Path $amPanel) { try { $o = & (Join-Path $PSScriptRoot 'Set-ButtonLights.ps1') -RetroFE $Root -ManifestDir $ManifestDir -Refresh 6>&1 | Out-String; if ($o.Trim()) { Write-Log $o.Trim() } } catch { Write-Log "panel-data refresh failed: $($_.Exception.Message)" } }
-if (Test-Path $amPanel) { try { $o = & (Join-Path $PSScriptRoot 'Set-Marquee.ps1') -RetroFE $Root -ManifestDir $ManifestDir 6>&1 | Out-String; if ($o -match '^marquee:') { Write-Log $o.Trim() } } catch { Write-Log "marquee check failed: $($_.Exception.Message)" } }
+if (Test-Path $amPanel) { Measure-Step 'Set-ButtonLights' { try { $o = & (Join-Path $PSScriptRoot 'Set-ButtonLights.ps1') -RetroFE $Root -ManifestDir $ManifestDir -Refresh 6>&1 | Out-String; if ($o.Trim()) { Write-Log $o.Trim() } } catch { Write-Log "panel-data refresh failed: $($_.Exception.Message)" } } }
+if (Test-Path $amPanel) { Measure-Step 'Set-Marquee' { try { $o = & (Join-Path $PSScriptRoot 'Set-Marquee.ps1') -RetroFE $Root -ManifestDir $ManifestDir 6>&1 | Out-String; if ($o -match '^marquee:') { Write-Log $o.Trim() } } catch { Write-Log "marquee check failed: $($_.Exception.Message)" } } }
 if (Test-Path $amPanel) { try { Start-Process $amPanel -ArgumentList '1' -WorkingDirectory (Split-Path $amPanel); Write-Log 'AmPanel started (tray)' } catch { Write-Log "AmPanel failed to start: $($_.Exception.Message)" } }
 # hold-to-exit (James 2026-11-26): PS on a wheel, Back + Start on a pad, held 5 s, leaves any game the frontend started
 try { if (-not $PrepOnly -and -not $Root.StartsWith($env:TEMP, [StringComparison]::OrdinalIgnoreCase)) { Start-Process powershell -ArgumentList @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$(Join-Path $PSScriptRoot 'Watch-GameExit.ps1')`"", '-ManifestDir', "`"$ManifestDir`"", '-ParentPid', "$PID") -WindowStyle Hidden; Write-Log 'hold-to-exit watcher started (PS / Back + Start, 5 s)' } } catch { Write-Log "hold-to-exit failed to start: $($_.Exception.Message)" }
@@ -416,15 +606,30 @@ function Start-ThemeConfirm([int]$id) {
 # Picture decoding threads: RetroFE uses at most 3 by default. Half this PC's cores (3 to 8) cut entering Racing on
 # RACE1 (16 threads) from 92 to 84 ms (2026-11-25, docs/14 item 5). A value set by hand is kept.
 if (-not $env:RETROFE_THREADPOOL_SIZE) { $env:RETROFE_THREADPOOL_SIZE = "$([Math]::Max(3, [Math]::Min(8, [int]([Environment]::ProcessorCount / 2))))" }
+Write-Log ('boot prep {0:N1}s: {1}' -f $bootClock.Elapsed.TotalSeconds, ($script:timings -join ', '))
+# what the menu does not need, after it is up (see the synopsis): a second copy of this script, low priority
+$afterSteps = @($(if ($deferShuffle) { 'shuffle' }), $healthDeferred, $(if ($meta -and -not $meta.lock) { "metastamp:$($meta.newest)" })) | Where-Object { $_ }
+$deferredStarted = $false
 while ($true) {
   Write-Log "starting RetroFE ($($env:RETROFE_THREADPOOL_SIZE) picture threads)"
   $p = Start-Process $exe -WorkingDirectory $exeDir -PassThru; [void]$p.Handle
   $startedAt = Get-Date; $quietSince = $startedAt; $confirm = $null
+  if (-not $deferredStarted -and -not (Test-FromTemp)) {
+    $deferredStarted = $true
+    try {
+      $da = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $PSCommandPath, '-Root', $Root, '-ManifestDir', $ManifestDir, '-Layout', $Layout, '-Deferred', '-RetroFEPid', "$($p.Id)", '-StartedTicks', "$($startedAt.Ticks)")
+      if ($afterSteps) { $da += @('-DeferredSteps', ($afterSteps -join ',')) }
+      if ($NoDeviceCheck) { $da += '-NoDeviceCheck' }; if ($NoShuffle) { $da += '-NoShuffle' }
+      $dq = $da | ForEach-Object { if ($_ -match '[\s"]') { '"' + ($_ -replace '"', '\"') + '"' } else { $_ } }
+      $dp = Start-Process powershell -ArgumentList ($dq -join ' ') -WindowStyle Hidden -PassThru; try { $dp.PriorityClass = 'BelowNormal' } catch { }
+    } catch { Write-Log "after-the-menu steps did not start: $($_.Exception.Message)" }
+  }
   while (-not $p.WaitForExit(1000)) {
     $now = Get-Date; $pendingNow = Test-Path -LiteralPath $pendingFile
     # stable for 3 minutes -> remember this configuration as last-known-good (once per boot; never an unconfirmed theme)
     if (-not $snapshotDone -and -not $pendingNow -and ($now - $startedAt).TotalSeconds -ge 180) {
-      try { Invoke-Tool 'Repair-ArcadeHealth.ps1' @('-RetroFE', $Root, '-ManifestDir', $ManifestDir, '-Snapshot', '-NoFix') | Out-Null; Write-Log 'stable 3 min - last-known-good configs saved' } catch { }
+      # with -Fast the snapshot checks only the boot checks (the whole check took minutes at every boot)
+      try { Invoke-Tool 'Repair-ArcadeHealth.ps1' (@('-RetroFE', $Root, '-ManifestDir', $ManifestDir, '-Snapshot', '-NoFix') + $(if ($script:healthFast) { @('-Fast') } else { @() })) | Out-Null; Write-Log 'stable 3 min - last-known-good configs saved' } catch { }
       $snapshotDone = $true
     }
     if ($confirm -and $confirm.HasExited) { $confirm = $null; $quietSince = $now }

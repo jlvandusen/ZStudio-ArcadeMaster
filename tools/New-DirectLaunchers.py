@@ -97,8 +97,31 @@ NO_BEZEL = {"morearcade", "fbneo", "naomi", "naomi2", "atomiswave", "mame", "neo
 # panel.json key names -> RetroArch key names
 KEYNAME = {"LCONTROL": "ctrl", "RCONTROL": "rctrl", "LALT": "alt", "RALT": "ralt", "LSHIFT": "shift", "RSHIFT": "rshift",
            "SPACE": "space", "BACKSLASH": "backslash", "SLASH": "slash", "ENTER": "enter", "TAB": "tab"}
-# the I-PAC's stick keys (panel.json lists buttons only); players 3 / 4 use their own sticks (joysticks)
-DIRS = {1: {"up": "up", "down": "down", "left": "left", "right": "right"}, 2: {"up": "r", "down": "f", "left": "d", "right": "g"}}
+# the I-PAC's stick keys (panel.json lists buttons only). Players 3 / 4 are keyboard keys too on a 4-player I-PAC panel
+# (the pedestal's controls audit, 2026-11-29: P3 / P4 had buttons but NO stick in every RetroArch list). Their keys are
+# read from the frontend MAME's cfg\default.cfg (set up against the real panel); these are the fallback - the pedestal's.
+DIRS = {1: {"up": "up", "down": "down", "left": "left", "right": "right"}, 2: {"up": "r", "down": "f", "left": "d", "right": "g"},
+        3: {"up": "equals", "down": "minus", "left": "comma", "right": "period"},
+        4: {"up": "y", "down": "n", "left": "v", "right": "u"}}
+MAME_RA = {"EQUALS": "equals", "MINUS": "minus", "COMMA": "comma", "STOP": "period", "SLASH": "slash", "BACKSLASH": "backslash",
+           "COLON": "semicolon", "QUOTE": "quote", "OPENBRACE": "leftbracket", "CLOSEBRACE": "rightbracket", "UP": "up",
+           "DOWN": "down", "LEFT": "left", "RIGHT": "right", "ENTER": "enter", "SPACE": "space", "TAB": "tab"}
+
+
+def stick_keys_from_mame(retrofe):
+    """P1-P4 stick keys from the frontend MAME's default.cfg (KEYCODE_X), as RetroArch key names; {} when none"""
+    out = {}
+    for f in (os.path.join(retrofe, "emulators", "mame", "cfg", "default.cfg"), os.path.join(retrofe, "emulators", "MAME", "cfg", "default.cfg")):
+        if not os.path.exists(f):
+            continue
+        t = open(f, encoding="utf-8", errors="replace").read()
+        for m in re.finditer(r'<port type="P([1-4])_JOYSTICK_(UP|DOWN|LEFT|RIGHT)">\s*<newseq type="standard">\s*KEYCODE_(\w+)', t):
+            k = m.group(3).upper()
+            name = MAME_RA.get(k) or (("num" + k) if k.isdigit() else k.lower() if len(k) == 1 else None)
+            if name:
+                out.setdefault(int(m.group(1)), {})[m.group(2).lower()] = name
+        break
+    return out
 # every RetroArch hotkey that is a single key by default: behind F12 (input_enable_hotkey) so panel keys never fire them
 HOTKEYS = ["input_exit_emulator", "input_save_state", "input_load_state", "input_state_slot_increase", "input_state_slot_decrease",
            "input_toggle_fullscreen", "input_pause_toggle", "input_frame_advance", "input_rewind", "input_hold_fast_forward",
@@ -118,7 +141,7 @@ def keyname(k):
     return k.lower()
 
 
-def retroarch_cfg(manifest, panel):
+def retroarch_cfg(manifest, panel, retrofe=None):
     lines = ['# ArcadeMaster (tools/New-DirectLaunchers.py): appended to RetroArch with --appendconfig - do not edit',
              'video_fullscreen = "true"', 'video_windowed_fullscreen = "true"', 'pause_nonactive = "false"',
              'config_save_on_exit = "false"', 'menu_show_quit_retroarch = "true"', 'input_enable_hotkey = "f12"',
@@ -136,6 +159,7 @@ def retroarch_cfg(manifest, panel):
     bios = os.path.join(os.path.dirname(os.path.normpath(manifest)), "bios")
     if os.path.isdir(bios):
         lines.append('system_directory = "%s"' % bios)
+    learned = stick_keys_from_mame(retrofe) if retrofe else {}
     for p in (panel.get("players") or []):
         n = int(re.sub(r"\D", "", p.get("position", "P1")) or 1)
         keys = p.get("keys") or {}
@@ -143,7 +167,9 @@ def retroarch_cfg(manifest, panel):
             k = keys.get("P%d%s" % (n, btn))
             if k:
                 lines.append('input_player%d_%s = "%s"' % (n, pad, keyname(k)))
-        for d, k in DIRS.get(n, {}).items():
+        sticks = dict(DIRS.get(n, {}))
+        sticks.update(learned.get(n, {}))                  # the panel's own keys, as the frontend MAME has them
+        for d, k in sticks.items():
             lines.append('input_player%d_%s = "%s"' % (n, d, k))
     p = os.path.join(manifest, "emulators", "retroarch-am.cfg")
     os.makedirs(os.path.dirname(p), exist_ok=True)
@@ -391,7 +417,7 @@ def main():
         panel = json.load(open(os.path.join(a.manifest, "panel.json"), encoding="utf-8"))
     except Exception:
         pass
-    cfg = retroarch_cfg(a.manifest, panel) if not a.dry_run else os.path.join(a.manifest, "emulators", "retroarch-am.cfg")
+    cfg = retroarch_cfg(a.manifest, panel, a.retrofe) if not a.dry_run else os.path.join(a.manifest, "emulators", "retroarch-am.cfg")
     radir = os.path.dirname(ra["exe"])
     # the bezel set: RetroBat's decorations next to the RetroArch in use (system\decorations\<set>\systems)
     deco = None
