@@ -1,15 +1,17 @@
 r"""Take a game pack (tools/New-GamePack.py, docs/24-game-packs.md) into this cabinet's frontend, with folder links
 (junctions: no copy, no admin rights). The pack stays where it is and the frontend reads it in place, so the drive the
-games used to be on can be emptied later.
+games used to be on can be emptied later. Only a few small files a cabinet writes to itself are copied, so one
+cabinet's changes never land in the pack (James 2026-11-30: "import can just be linking").
 
   a list this frontend does NOT have yet
-      collections\<list>\            made: settings.conf / info.conf from the pack, roms -> pack\roms,
-                                     medium_artwork\<type> -> pack\media\<type>, system_artwork -> pack\system_artwork,
-                                     the pack's launchers and playlists copied
+      collections\<list>\            made, all linked to the pack: roms, launchers (games with their own launcher),
+                                     system_artwork, medium_artwork\<type> -> media\<type>
+                                     copied (the cabinet changes them): settings.conf, info.conf, include / exclude.txt
+                                     and playlists (this cabinet's favourites are written there)
       launchers.windows\<list>.conf  the pack's launcher (only when there is none)
       meta\hyperlist\<list>.xml      the pack's game info (only when there is none)
   a list this frontend HAS
-      only with --repoint: its roms link and each art folder the pack has are pointed at the pack. A real folder (or
+      only with --repoint: its roms, launchers and each art folder the pack has are pointed at the pack. A real folder (or
       a link) that was there is renamed <name>.am-bak-pack, never deleted; --undo puts every one back.
       Without --repoint the list is left alone and the pack is only reported.
   the emulator
@@ -115,10 +117,9 @@ def import_pack(pack, retrofe, repoint, apply, log):
                 s = os.path.join(pack, "list", f)
                 if os.path.isfile(s):
                     shutil.copy2(s, os.path.join(col, f))
-            for sub in ("launchers", "playlists"):
-                s = os.path.join(pack, sub)
-                if os.path.isdir(s):
-                    shutil.copytree(s, os.path.join(col, sub), dirs_exist_ok=True)
+            # playlists are copied: the frontend writes this cabinet's favourites into them
+            if os.path.isdir(os.path.join(pack, "playlists")):
+                shutil.copytree(os.path.join(pack, "playlists"), os.path.join(col, "playlists"), dirs_exist_ok=True)
         lc = os.path.join(retrofe, "launchers.windows", name + ".conf")
         if not os.path.exists(lc) and os.path.isfile(os.path.join(pack, "list", "launcher.conf")):
             made.append(lc)
@@ -130,6 +131,9 @@ def import_pack(pack, retrofe, repoint, apply, log):
             if apply:
                 shutil.copy2(os.path.join(pack, "list", "meta.xml"), meta)
     res = {}
+    # games with a launcher of their own: content, linked like the games (Set-GameHooks only writes launchers.windows)
+    if os.path.isdir(os.path.join(pack, "launchers")):
+        res["launchers"] = point(os.path.join(col, "launchers"), os.path.join(pack, "launchers"), apply, changes)
     if os.path.isdir(os.path.join(pack, "roms")):
         res["roms"] = point(os.path.join(col, "roms"), os.path.join(pack, "roms"), apply, changes)
     if os.path.isdir(os.path.join(pack, "system_artwork")):
