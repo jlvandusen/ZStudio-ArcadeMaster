@@ -68,6 +68,22 @@
       "set": { "config_save_on_exit": "false" }
     },
     {
+      "why": "Model 2 two-player games (fighters, beat-em-ups, shooters): the panel's keys instead of joystick buttons the I-PAC does not have. Slot list read from EMULATOR.EXE 1.1a; codes are DirectInput scan codes. Gun games (vcop, vcop2, hotd, gunblade, rchase2), Virtual On and the bat game are not in it",
+      "kind": "m2-input",
+      "files": ["{am}\\emulators\\m2emulator\\CFG\\{game}.input"],
+      "games": ["bel", "doa", "dynamcop", "fvipers", "lastbrnx", "pltkids", "schamp", "vf2", "vstriker", "zerogun"],
+      "running": ["EMULATOR", "emulator_multicpu"],
+      "slotNames": ["P1 Up", "P1 Down", "P1 Left", "P1 Right", "P1 Button 1", "P1 Button 2", "P1 Button 3", "P1 Button 4", "P1 Start", "P1 Coin",
+                    "P2 Up", "P2 Down", "P2 Left", "P2 Right", "P2 Button 1", "P2 Button 2", "P2 Button 3", "P2 Button 4", "P2 Start", "P2 Coin",
+                    "Service", "Test", "Show render stats", "Toggle tilemap render", "Cycle Tilemap update rate"],
+      "codes": [200, 208, 203, 205, 29, 56, 57, 42, 2, 6,
+                19, 33, 32, 34, 30, 31, 16, 17, 3, 7,
+                null, null, null, null, null],
+      "ifEmpty": [null, null, null, null, null, null, null, null, null, null,
+                  null, null, null, null, null, null, null, null, null, null,
+                  59, 60, 66, 65, 64]
+    },
+    {
       "why": "RetroArchSEGA (Dreamcast): players 2-4 get the panel",
       "kind": "retroarch-copy",
       "files": ["{frontend}\\emulators\\RetroArchSEGA\\retroarch.cfg"],

@@ -12,6 +12,7 @@ import json
 import os
 import re
 import shutil
+import struct
 import subprocess
 import sys
 import time
@@ -149,6 +150,25 @@ def set_mame_ports(text, values):
         ET.tostring(root, encoding='unicode') + '\n', changes
 
 
+def set_m2_input(path, e):
+    """Model 2 CFG\\<rom>.input: one little-endian DWORD per control slot (the game's slot order), then a 2-DWORD
+    trailer. 'codes' = the slot's code (DirectInput scan code for a key), null = keep; 'ifEmpty' = codes used only
+    where the slot holds 0 (nothing bound)."""
+    raw = bytearray(open(path, 'rb').read())
+    n = len(e['codes'])
+    if len(raw) != (n + 2) * 4:
+        return None, [f'{len(raw) // 4 - 2} slots, not {n} - left alone']
+    changes = []
+    for i, want in enumerate(e['codes']):
+        cur = struct.unpack_from('<I', raw, i * 4)[0]
+        if want is None:
+            want = e.get('ifEmpty', [None] * n)[i] if cur == 0 else None
+        if want is not None and cur != want:
+            struct.pack_into('<I', raw, i * 4, want)
+            changes.append(f'slot {i + 1} ({e["slotNames"][i]}): {cur:#x} -> {want:#x}')
+    return bytes(raw), changes
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--retrofe', required=True)
@@ -172,11 +192,32 @@ def main():
                 print(f'- {e["why"]}: no {src}, skipped')
                 continue
             values = {**retroarch_values(src, set(e['players'])), **values}
-        for f in [expand(p, roots) for p in e['files']]:
+        files = [expand(p, roots) for p in e['files']]
+        if e.get('games'):
+            files = [f.replace('{game}', g) for f in files for g in e['games']]
+        for f in files:
             if not os.path.isfile(f):
                 continue
             if busy:
                 print(f'- {f}: {"/".join(busy)} is running, left alone')
+                continue
+            if e['kind'] == 'm2-input':
+                data, changes = set_m2_input(f, e)
+                if data is None:
+                    print(f'- {f}: {changes[0]}')
+                    continue
+                if not changes:
+                    continue
+                total += len(changes)
+                print(f'{"SET" if a.apply else "WOULD SET"} {f}  ({e["why"]})')
+                for c in changes:
+                    print(f'    {c}')
+                if a.apply:
+                    if f not in backed:
+                        shutil.copy2(f, f'{f}.tune-{stamp}.bak')
+                        backed.add(f)
+                    with open(f, 'wb') as h:
+                        h.write(data)
                 continue
             text, bom = read_text(f)
             fn = {'mame-ini': set_mame_ini, 'retroarch-cfg': set_retroarch, 'retroarch-copy': set_retroarch,
