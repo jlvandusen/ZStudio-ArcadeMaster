@@ -2,29 +2,25 @@ r"""A preview video for every game that has none, made from its own pictures (Ja
 cards no missing images and videos").
 
 For each game of each game list with no video (medium_artwork\am_video and \video): a 10 s 1280x720 clip - a slow zoom
-into the game's in-game picture / background (fanart, screenshot, artwork_front, else its box), its logo at the bottom
+into the game's in-game picture / background (fanart, screenshot, artwork_front, else its box), darkened a little, with
+its logo large in the middle (James: a game with no video shows its logo large)
 - written to am_video\<item>.mp4 and video\<item>.mp4 (the second a hard link). Every made video is listed in
-<manifest>\videos-made.txt: tools\Record-GameClip.ps1 replaces a made one with real gameplay the first time the game is
-played, and a game that later gets a real video is not touched here. Games with no picture at all are skipped.
+<manifest>\art-generated.txt (am_video / video TAB list TAB item): tools\Record-GameClip.ps1 lets a made one make way for
+real play (ArcadeDB's video, else a recording) the first time the game is played, and a game that later gets a real video is not touched here. Games with no picture at all are skipped.
   python tools/New-MadeVideos.py --retrofe D:/ArcadeMaster/frontend/CORE-am --manifest D:/ArcadeMaster/manifest
       [--lists "Neo Geo,Toaplan"] [--limit N] [--dry-run]
 """
 import argparse
-import glob
 import os
 import re
 import subprocess
+import sys
 
 IMG = (".png", ".jpg", ".jpeg")
 
 
-def find_ffmpeg():
-    for p in [r"D:\ArcadeMaster\_tools\ffmpeg\ffmpeg.exe"] + glob.glob(os.path.join(os.environ.get("LOCALAPPDATA", ""),
-                                                                                     r"Microsoft\WinGet\Packages\*FFmpeg*\*\bin\ffmpeg.exe")):
-        if os.path.exists(p):
-            return p
-    from shutil import which
-    return which("ffmpeg")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from am_ffmpeg import find_ffmpeg  # noqa: E402  - the shared ffmpeg search (tools/am_ffmpeg.py)
 
 
 def items_of(root, cols, c):
@@ -69,12 +65,12 @@ def has_video(cols, c, item):
 def make(ff, pic, logo, out, nvenc):
     fps, secs = 30, 10
     zoom = "zoompan=z='min(zoom+0.0005,1.15)':d=1:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s=1280x720:fps=%d" % fps
-    bg = "[0:v]scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,%s[bg]" % zoom
+    bg = "[0:v]scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,%s,eq=brightness=-0.12:saturation=0.9[bg]" % zoom
     enc = ["-c:v", "h264_nvenc", "-preset", "p4", "-b:v", "2M"] if nvenc else ["-c:v", "libx264", "-preset", "veryfast", "-crf", "26"]
     args = [ff, "-hide_banner", "-loglevel", "error", "-y", "-loop", "1", "-t", str(secs), "-i", pic]
     if logo:
         args += ["-loop", "1", "-t", str(secs), "-i", logo]
-        fc = bg + ";[1:v]scale=-1:180:force_original_aspect_ratio=decrease,format=rgba[lg];[bg][lg]overlay=(W-w)/2:H-h-36,format=yuv420p[v]"
+        fc = bg + ";[1:v]scale=760:300:force_original_aspect_ratio=decrease,format=rgba[lg];[bg][lg]overlay=(W-w)/2:(H-h)/2+90,format=yuv420p[v]"
     else:
         fc = bg + ";[bg]format=yuv420p[v]"
     args += ["-filter_complex", fc, "-map", "[v]", "-t", str(secs), "-r", str(fps)] + enc + ["-movflags", "+faststart", out]
@@ -89,15 +85,23 @@ def main():
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
-    ff = find_ffmpeg()
+    ff = find_ffmpeg(os.path.dirname(os.path.normpath(a.manifest)))
     if not ff:
         print("no ffmpeg"); return
     nvenc = "h264_nvenc" in subprocess.run([ff, "-hide_banner", "-encoders"], capture_output=True, text=True).stdout
     cols = os.path.join(a.retrofe, "collections")
     want = {x.strip().lower() for x in a.lists.split(",")} if a.lists else None
-    made_p = os.path.join(a.manifest, "videos-made.txt")
+    gen_p = os.path.join(a.manifest, "art-generated.txt")
+    old_p = os.path.join(a.manifest, "videos-made.txt")      # the first test run's list (2026-11-29): moved over
+    if not a.dry_run and os.path.exists(old_p):
+        with open(gen_p, "a", encoding="utf-8") as g:
+            for l in open(old_p, encoding="utf-8"):
+                if "\t" in l.strip():
+                    c0, i0 = l.strip().split("\t", 1)
+                    g.write("am_video\t%s\t%s\nvideo\t%s\t%s\n" % (c0, i0, c0, i0))
+        os.replace(old_p, old_p + ".moved")
     made, skipped, n = 0, 0, 0
-    log = None if a.dry_run else open(made_p, "a", encoding="utf-8")
+    log = None if a.dry_run else open(gen_p, "a", encoding="utf-8")
     for c in sorted(d for d in os.listdir(cols) if os.path.isdir(os.path.join(cols, d))):
         if want and c.lower() not in want:
             continue
@@ -133,7 +137,7 @@ def main():
                 except OSError:
                     import shutil
                     shutil.copyfile(out, o2)
-            log.write("%s\t%s\n" % (c, it)); log.flush()
+            log.write("am_video\t%s\t%s\nvideo\t%s\t%s\n" % (c, it, c, it)); log.flush()
             n += 1
             if a.limit and n >= a.limit:
                 break
