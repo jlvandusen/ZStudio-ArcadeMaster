@@ -11,6 +11,9 @@
     patches    retrofe\patches\*.patch use LF line endings (git apply fails on CRLF)
     hooks      tools\git-hooks\* use LF (sh fails on CRLF) and the commit check is switched on in this clone
     paths      no new fixed drive paths (D:\ / R:\ / Z:\ ...) in tools\, src\, release\ (tools\tests\path-literals.json)
+    launchers  no tool writes an AM_RB_ launcher or one that runs RetroBat's emulatorLauncher.exe; a first run in a
+               throw-away tree keeps direct lists as they are, honours the launcher lock, uses ArcadeMaster's own
+               RetroArch (tools\tests\test_launchers.py); the PowerShell guard (lib\AmLaunchers.ps1) refuses the same
   -Watchdog:
     a fake frontend that always crashes, started by Start-ArcadeMaster in a temp folder: the crash loop must put the
     ArcadeMaster theme back and then give up (about 20 s)
@@ -175,6 +178,34 @@ if ($UpdatePathBaseline) { [IO.File]::WriteAllText($plFile, ($plNow | ConvertTo-
 $plAllow = @{}; if (Test-Path $plFile) { (Get-Content $plFile -Raw | ConvertFrom-Json).PSObject.Properties | ForEach-Object { $plAllow[$_.Name] = [int]$_.Value } }
 $bad = @(foreach ($k in $plNow.Keys) { $allow = if ($plAllow.ContainsKey($k)) { $plAllow[$k] } else { 0 }; if ($plNow[$k] -gt $allow) { "${k}: $($plNow[$k]) line(s) with a fixed drive path (D:\, R:\, E:\, Z:\, \\ds-mce ...), $allow allowed - derive it from the manifest / frontend folder or `$PSScriptRoot" } })
 Report 'paths' $bad "no new fixed drive paths ($(($plNow.Values | Measure-Object -Sum).Sum) old ones in $($plNow.Count) files are listed in tools\tests\path-literals.json)"
+
+# ---- launchers: never RetroBat's emulatorLauncher (James 2026-11-30: "WE DO NOT WANT TO USE RETROBAT") ----
+# 2026-11-30: the first run's importer rewrote 52 lists from their direct launchers back to emulatorLauncher. The test
+# runs the list makers on a throw-away tree (tools\tests\test_launchers.py); the PowerShell guard is checked here.
+$bad = @()
+. (Join-Path $repo 'tools\lib\AmPython.ps1'); $lpy = Find-AmPython
+if (-not $lpy) { $bad += 'Python 3 not found - tools\tests\test_launchers.py not run' }
+else {
+  $eap = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
+  $lo = @(& $lpy -u (Join-Path $repo 'tools\tests\test_launchers.py') 2>&1 | ForEach-Object { "$_" })
+  $lcode = $LASTEXITCODE; $ErrorActionPreference = $eap
+  if ($lcode) { $bad += @($lo | Where-Object { $_ -match '^FAIL|Error' }); if (-not $bad) { $bad += "test_launchers.py exit $lcode" } }
+}
+. (Join-Path $repo 'tools\lib\AmFs.ps1')
+. (Join-Path $repo 'tools\lib\AmLaunchers.ps1')
+$lt = Join-Path $env:TEMP ("am-lockps-{0}" -f [guid]::NewGuid().ToString('N').Substring(0, 8))
+try {
+  New-Item -ItemType Directory -Force $lt | Out-Null
+  try { Write-AmLauncherConf (Join-Path $lt 'AM_DL_x.conf') "executable = X:\RetroBat\emulationstation\emulatorLauncher.exe"; $bad += 'Write-AmLauncherConf wrote an emulatorLauncher launcher' } catch { }
+  try { [void](Test-AmLauncherChange $lt 'Any' 'AM_RB_snes'); $bad += 'Test-AmLauncherChange allowed an AM_RB_ launcher' } catch { }
+  Save-AmLauncherLock $lt @{ 'Locked List' = 'AM_DL_snes' } 'test'
+  $lsc = Join-Path $lt 'settings.conf'; Set-Content $lsc "launcher = AM_DL_snes" -Encoding ascii
+  if (Write-AmCollectionSettings $lt 'Locked List' $lsc "launcher = AM_DL_other" 6>$null) { $bad += 'Write-AmCollectionSettings changed a locked list' }
+  if ((Get-Content $lsc -Raw) -notmatch 'AM_DL_snes') { $bad += 'a locked settings.conf was rewritten' }
+  if (-not (Write-AmCollectionSettings $lt 'Locked List' $lsc "launcher = AM_DL_other" -Relock 6>$null)) { $bad += 'Write-AmCollectionSettings -Relock was refused' }
+  if ((Get-AmLauncherLock $lt)['Locked List'] -ne 'AM_DL_other') { $bad += '-Relock did not update the lock' }
+} finally { Remove-AmTree $lt }
+Report 'launchers' $bad 'no tool writes an AM_RB_ / emulatorLauncher launcher; first run keeps direct lists; the launcher lock holds (Python + PowerShell)'
 
 # ---- deletes: never through a folder link (James's rule: never delete game data) ----
 # Windows PowerShell 5.1's Remove-Item -Recurse can follow a junction and delete what it points to, and ArcadeMaster

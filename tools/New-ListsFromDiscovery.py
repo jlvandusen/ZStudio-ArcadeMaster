@@ -4,16 +4,21 @@ folders of games, not RetroBat.
 
 For every system in <manifest>\discovery.json (tools/Find-Emulators.py) that has an emulator AND games, and no list in
 the frontend yet, this makes collections\<System name>\ (settings.conf: its biggest game folder, the file types found
-there, launcher = AM_RB_<system> as the placeholder tools/New-DirectLaunchers.py turns into the direct launcher), adds it
-to Classic Systems and rebuilds the maker menus (Nintendo, Sega, Sony ... - the same grouping Import-RetroBatSystems.py
-uses). Run New-DirectLaunchers.py next (tools/Invoke-FirstRun.ps1 does).
-  python tools/New-ListsFromDiscovery.py --retrofe <frontend> --manifest <manifest> [--dry-run]
+there, launcher = AM_DL_<system>: the direct launcher tools/New-DirectLaunchers.py's recipes make, written at once), adds
+it to Classic Systems and rebuilds the maker menus (Nintendo, Sega, Sony ... - the same grouping Import-RetroBatSystems.py
+uses). A system with no direct launcher recipe is skipped and said so: no list is ever pointed at RetroBat's
+emulatorLauncher (James 2026-11-30). A list in <manifest>\launchers-lock.json keeps its launcher (tools/lib/am_launchers.py).
+  python -u tools/New-ListsFromDiscovery.py --retrofe <frontend> --manifest <manifest> [--dry-run]
 """
 import argparse
 import importlib.util
 import json
 import os
 import re
+import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "lib"))
+import am_launchers  # noqa: E402  the launcher lock + guard rails (tools/lib/am_launchers.py)
 
 MARK = "am-discovery.txt"          # this collection was made from discovery
 NAMES = {
@@ -87,8 +92,15 @@ def main():
     ap.add_argument("--retrofe", required=True)
     ap.add_argument("--manifest", required=True)
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--relock", action="store_true", help="change the launcher of lists in <manifest>\\launchers-lock.json too")
     a = ap.parse_args()
+    sys.stdout.reconfigure(line_buffering=True)      # AmPanel's setup window shows each line as it comes
     cols = os.path.join(a.retrofe, "collections")
+    # tools/New-DirectLaunchers.py's recipes: each new list gets its direct launcher when it is made
+    spec = importlib.util.spec_from_file_location("am_direct_launchers", os.path.join(os.path.dirname(os.path.abspath(__file__)), "New-DirectLaunchers.py"))
+    dl = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(dl)
+    ctx = None
     try:
         disc = json.load(open(os.path.join(a.manifest, "discovery.json"), encoding="utf-8"))
     except (OSError, ValueError):
@@ -125,17 +137,33 @@ def main():
         name = own + " (More Games)" if more else NAMES[system]
         if os.path.isdir(os.path.join(cols, name)) and not os.path.exists(os.path.join(cols, name, MARK)):
             name += " (found)"                              # a list of that name that is not ours stays as it is
-        print("  %-12s %5d games -> %-38s %s" % (system, v["games"][0]["games"], name, folder))
+        cdir = os.path.join(cols, name)
+        sc = os.path.join(cdir, "settings.conf")
+        cur = am_launchers.launcher_of(open(sc, encoding="latin-1").read()) if os.path.exists(sc) else None
+        if os.path.exists(sc) and not am_launchers.FORBIDDEN_NAME.match(cur or ""):
+            print("  %-12s %s exists (launcher %s) - left as it is" % (system, name, cur or "none named"))
+            continue
+        lname = "AM_DL_" + system
+        if ctx is None:
+            ctx = dl.load(a.retrofe, a.manifest, dry_run=a.dry_run)
+        hook_paths = [os.path.join(ctx.launchers, lname + ".conf"), os.path.join(ctx.launchers, "AM_RB_%s.conf" % system)]
+        r = dl.direct_conf(ctx, system, hook_paths)
+        if not r:
+            print("  %-12s no direct launcher for %s: skipped" % (system, system))
+            continue
+        if not am_launchers.may_set(a.manifest, name, lname, a.relock):
+            continue
+        print("  %-12s %5d games -> %-38s %s, direct launcher %s (%s)" % (system, v["games"][0]["games"], name, folder, lname, r[1]))
         made.append(name)
         if a.dry_run:
             continue
-        cdir = os.path.join(cols, name)
         os.makedirs(cdir, exist_ok=True)
+        am_launchers.write_conf(os.path.join(ctx.launchers, lname + ".conf"), "\n".join(r[0]) + "\n", newline="\r\n")
         open(os.path.join(cdir, MARK), "w", encoding="utf-8").write("system=%s\n" % system)
-        with open(os.path.join(cdir, "settings.conf"), "w", newline="\r\n", encoding="latin-1") as f:
-            f.write("# made by tools/New-ListsFromDiscovery.py from discovery.json - New-DirectLaunchers.py sets the launcher\n")
-            f.write("list.path = %s\nlist.extensions = %s\nlist.includeMissingItems = false\nlist.menuSort = yes\nlauncher = AM_RB_%s\n"
-                    % (folder, ",".join(exts), system))
+        with open(sc, "w", newline="\r\n", encoding="latin-1") as f:
+            f.write((dl.MARKER % (system, "tools/New-ListsFromDiscovery.py")) + "\n")
+            f.write("list.path = %s\nlist.extensions = %s\nlist.includeMissingItems = false\nlist.menuSort = yes\nlauncher = %s\n"
+                    % (folder, ",".join(exts), lname))
     if made and not a.dry_run:
         menu = os.path.join(cols, "Classic Systems")
         os.makedirs(menu, exist_ok=True)

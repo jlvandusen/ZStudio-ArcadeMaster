@@ -1,26 +1,35 @@
-r"""Direct launchers: the frontend starts the emulator itself, not through RetroBat's emulatorLauncher.
+r"""Direct launchers: the frontend starts the emulator itself. RetroBat's emulatorLauncher.exe is never used (James
+2026-11-30: "WE DO NOT WANT TO USE RETROBAT"); a RetroBat folder is at most where emulator and game files came from.
 
 James 2026-11-27: "not require retrobat and use their default emulators, retrobat is just a frontend not the emulator".
-For every collection that uses a RetroBat launcher (launcher = AM_RB_<system>) and a system this tool knows, it writes
-launchers.windows\AM_DL_<system>.conf that runs the emulator directly, keeps the ArcadeMaster game hooks (pre/post
-lines) of the RetroBat launcher, and points the collection at it. The collection's settings.conf remembers the old
-launcher ("# was AM_RB_<system>"), and --revert puts every one back.
+For every collection that still names a RetroBat launcher (launcher = AM_RB_<system>, an old import), or that carries
+the "# direct launcher for <system>" marker (made by Import-RetroBatSystems.py / New-ListsFromDiscovery.py), and a
+system this tool knows, it writes launchers.windows\AM_DL_<system>.conf that runs the emulator directly, keeps the
+game hooks (pre/post lines) of the list's current launcher, and points the collection at it. A list in
+<manifest>\launchers-lock.json keeps its launcher unless --relock (tools/lib/am_launchers.py). Lists whose launcher is
+anything else (a hand-made AM_DL_*, the build's own) are never touched. --revert is refused.
 
-Step 1 (this file today): RetroArch + its cores. Our settings go in <manifest>\emulators\retroarch-am.cfg, appended with
---appendconfig (RetroBat's retroarch.cfg is not touched): borderless full screen, the panel's keys from
-<manifest>\panel.json for players 1-4 in RetroBat's "bottom row" layout, and RetroArch's hotkeys locked behind F12 (its
+RetroArch: ArcadeMaster's own <root>\emulators\retroarch (root = two levels above the frontend folder) whenever it has
+the core - executable, -L core and currentDirectory all from there; only otherwise another install, and never one
+inside a RetroBat folder while ArcadeMaster's exists. Our settings go in <manifest>\emulators\retroarch-am.cfg,
+appended with --appendconfig (the install's retroarch.cfg is not touched): borderless full screen, the panel's keys from
+<manifest>\panel.json for players 1-4 in the "bottom row" layout, and RetroArch's hotkeys locked behind F12 (its
 defaults sit on panel keys: F5-F7 are player 3's buttons, R / F player 2's stick, Space player 1's B3, H player 4's B3).
-Leaving a game stays with AmPanel's exit guard (hold Esc).
-  python tools/New-DirectLaunchers.py --retrofe R:/ArcadeMaster/frontend/LEGENDS-am --manifest R:/ArcadeMaster/manifest
-         [--systems snes,nes] [--dry-run] [--revert]
+Leaving a game stays with AmPanel's exit guard (hold Esc). The functions load() / direct_conf() / ports_launchers()
+are shared with the list makers, so a new list gets its direct launcher when it is made.
+  python -u tools/New-DirectLaunchers.py --retrofe <root>/frontend/<build> --manifest <root>/manifest
+         [--systems snes,nes] [--dry-run] [--relock]
 """
 import argparse
 import json
 import os
 import re
 import shutil
+import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "lib"))
+import am_launchers  # noqa: E402  the launcher lock + guard rails (tools/lib/am_launchers.py)
 
 # system -> RetroArch cores in order of preference (the first one installed is used)
 CORES = {
@@ -348,218 +357,300 @@ def hooks(old_conf):
     return [l.rstrip("\n") for l in open(old_conf, encoding="latin-1") if re.match(r"^\s*(#|pre|post)", l)]
 
 
+def hooks_from(paths):
+    """the game hooks of the first launcher that exists (the list's own direct launcher before the old RetroBat one,
+    so tools\\Set-GameHooks.ps1's lines stay)"""
+    for p in paths:
+        if os.path.exists(p):
+            return hooks(p)
+    return []
+
+
+def own_retroarch(retrofe):
+    """<root>\\emulators\\retroarch (root = two levels above the frontend folder) with its cores, or None"""
+    d = os.path.join(am_launchers.am_root(retrofe), "emulators", "retroarch")
+    exe = os.path.join(d, "retroarch.exe")
+    if not os.path.exists(exe):
+        return None
+    try:
+        cores = sorted(f[:-len("_libretro.dll")] for f in os.listdir(os.path.join(d, "cores")) if f.lower().endswith("_libretro.dll"))
+    except OSError:
+        cores = []
+    return {"emulator": "retroarch", "exe": exe, "cores": cores, "version": "ArcadeMaster"} if cores else None
+
+
+def load(retrofe, manifest, bezels="default_unglazed", dry_run=False, backup=None):
+    """everything a direct launcher is made from: discovery.json, the RetroArch installs, the panel, bezels, screen.
+    backup(path), when given, is called before a file of ours is rewritten (tools/Import-RetroBatSystems.py)."""
+    c = argparse.Namespace()
+    c.retrofe, c.manifest, c.dry_run = retrofe, os.path.normpath(manifest), dry_run
+    c.backup = backup or (lambda p: None)
+    c.cols = os.path.join(retrofe, "collections")
+    c.launchers = os.path.join(retrofe, "launchers.windows")
+    c.disc = {}
+    try:
+        c.disc = json.load(open(os.path.join(c.manifest, "discovery.json"), encoding="utf-8"))
+    except Exception:
+        pass
+    ra = [e for e in c.disc.get("emulators", []) if e["emulator"] == "retroarch" and e.get("cores")]
+    # ArcadeMaster's own emulators folder first (tools/Move-OffRetroBat.py links / moves them there), then the
+    # RetroBat this frontend came from
+    own_dir = os.path.join(am_launchers.am_root(retrofe), "emulators").lower() + "\\"
+    # the RetroBat this frontend used before (its BIOS folder and decorations): from an old AM_RB_ launcher file, read only
+    home = None
+    for f in sorted(os.listdir(c.launchers)) if os.path.isdir(c.launchers) else []:
+        if f.startswith("AM_RB_"):
+            m = re.search(r"^executable\s*=\s*(.+?)\\emulationstation\\emulatorLauncher\.exe", open(os.path.join(c.launchers, f), encoding="latin-1").read(), re.M | re.I)
+            if m:
+                home = m.group(1).strip().lower()
+                break
+    c.home = home
+
+    def pref(exe):
+        x = exe.lower()
+        return 0 if x.startswith(own_dir) else 1 if home and x.startswith(home + "\\") else 2
+    c.pref = pref
+    # ArcadeMaster's own RetroArch (<root>\emulators\retroarch) wins whenever it has the core; while it exists, no
+    # RetroArch inside a RetroBat folder is used (2026-11-30: lists pointed at a second, stale R:\RetroBat)
+    c.own_ra = own_retroarch(retrofe)
+    if c.own_ra:
+        same = os.path.normcase(c.own_ra["exe"])
+        ra = [c.own_ra] + [r for r in ra if os.path.normcase(r["exe"]) != same and not am_launchers.in_retrobat(r["exe"])]
+    else:
+        ra.sort(key=lambda e: (pref(e["exe"]), -len(e["cores"])))
+    # every RetroArch found except the ones inside another build's list folders (E:\...\collections\LIGHTGUNS\...)
+    c.all_ra = [r for r in ra if "\\collections\\" not in r["exe"].lower()] or ra
+    c.ra = ra[0] if ra else None
+    c.radir = os.path.dirname(c.ra["exe"]) if c.ra else None
+    c.panel = {}
+    try:
+        c.panel = json.load(open(os.path.join(c.manifest, "panel.json"), encoding="utf-8"))
+    except Exception:
+        pass
+    c.cfg = os.path.join(c.manifest, "emulators", "retroarch-am.cfg")
+    c.cfg_written = False
+    # the bezel set: ArcadeMaster's own decorations folder first (tools/Move-OffRetroBat.py), then RetroBat's
+    c.deco = None
+    if bezels != "none":
+        for d in [os.path.join(os.path.dirname(c.manifest), "decorations", bezels, "systems")] + [
+                os.path.join(root, "system", "decorations", bezels, "systems")
+                for root in ([home] if home else []) + ([os.path.dirname(os.path.dirname(c.radir))] if c.radir else [])]:
+            if os.path.isdir(d):
+                c.deco = d
+                break
+    c.screen = screen_size()
+    return c
+
+
+def ra_cfg(c):
+    """<manifest>\\emulators\\retroarch-am.cfg, written once per run (not in a dry run)"""
+    if not c.dry_run and not c.cfg_written:
+        c.backup(c.cfg)
+        retroarch_cfg(c.manifest, c.panel, c.retrofe)
+        c.cfg_written = True
+    return c.cfg
+
+
+def core_time(r, core):
+    try:
+        return os.path.getmtime(os.path.join(os.path.dirname(r["exe"]), "cores", core + "_libretro.dll"))
+    except OSError:
+        return 0
+
+
+def pick_core(c, sysname):
+    """(core, RetroArch) for the system: ArcadeMaster's own RetroArch when it has the core, else the install with the
+    newest copy of it (2P stand-up 2026-11-28: LaunchBox's RetroArch has every core but from 2020); (None, None)"""
+    for x in CORES.get(sysname, []):
+        if c.own_ra and x in c.own_ra["cores"]:
+            return x, c.own_ra
+        have = [r for r in c.all_ra if x in r["cores"]]
+        if have:
+            return x, max(have, key=lambda r: (core_time(r, x), -c.pref(r["exe"])))
+    return None, None
+
+
+def direct_conf(c, sysname, hook_paths=()):
+    """the lines of launchers.windows\\AM_DL_<system>.conf for a system, and a short "how"; None when this tool has no
+    recipe (no RetroArch core, no standalone emulator found). Writes the emulator side (bezel, pad files) unless dry run."""
+    sysname = sysname.lower()
+    core, pick_ra = pick_core(c, sysname)
+    if core:
+        cdir = os.path.dirname(pick_ra["exe"])
+        bz = None
+        if not c.dry_run:
+            if c.deco and sysname not in NO_BEZEL:
+                c.backup(os.path.join(c.manifest, "emulators", "bezels", sysname + ".cfg"))
+                c.backup(os.path.join(c.manifest, "emulators", "retroarch-am-%s.cfg" % sysname))
+            bz = bezel_cfg(c.manifest, c.deco, sysname, c.screen)
+        append = ra_cfg(c) + ("|" + bz if bz else "")
+        conf = ["executable = %s" % pick_ra["exe"],
+                'arguments = --appendconfig "%s" -L "%s" "%%ITEM_FILEPATH%%"' % (append, os.path.join(cdir, "cores", core + "_libretro.dll")),
+                "currentDirectory = %s" % cdir]
+        how = core + (" +bezel" if bz else "")
+    else:
+        # a standalone emulator (steps 2-3)
+        pick = None
+        for emu, exe_name, args in STANDALONE.get(sysname, []):
+            cands = [e for e in c.disc.get("emulators", []) if e["emulator"] == emu and os.path.basename(e["exe"]).lower() == exe_name.lower()]
+            cands.sort(key=lambda e: c.pref(e["exe"]))
+            if sysname in NEWEST:                 # the newest version wins (MAME 0.289 over 0.196)
+                cands.sort(key=lambda e: tuple(int(x) for x in re.findall(r"\d+", str(e.get("version") or "0"))[:4]), reverse=True)
+            if cands:
+                pick = (cands[0]["exe"], args)
+                break
+        if not pick:
+            return None
+        w, h = c.screen
+        if sysname == "wiiu" and not c.dry_run:
+            cemu_profile(pick[0], c.panel)        # the panel's keys, as the controls card shows them, + the pad
+        if sysname == "ps2" and not c.dry_run:
+            pcsx2_pad(pick[0])
+        if sysname == "xbox" and not c.dry_run:
+            xemu_pad(pick[0])
+        if sysname == "xbox360" and not c.dry_run:
+            # Xenia's one-time "DISCLAIMER ... open the quickstart guide?" box stops the first game on a new PC
+            # (James 2026-11-27); Xenia marks it seen in HKCU\Software\Xenia XEFLAGS = 1
+            try:
+                import winreg
+                with winreg.CreateKey(winreg.HKEY_CURRENT_USER, r"Software\Xenia") as k:
+                    winreg.SetValueEx(k, "XEFLAGS", 0, winreg.REG_DWORD, 1)
+            except OSError:
+                pass
+        args = pick[1].replace("{rom}", "%ITEM_FILEPATH%").replace("{name}", "%ITEM_NAME%").replace("{dir}", "%ITEM_DIRECTORY%").replace("{w}", str(w)).replace("{h}", str(h))
+        conf = ["executable = %s" % pick[0], "arguments = %s" % args, "currentDirectory = %s" % os.path.dirname(pick[0])]
+        # Wii U through Cemu's am-wiiu.bat (tools/cemu/am-wiiu.bat, copied beside Cemu.exe): Cemu cannot open the .zip
+        # copy a LaunchBox Wii U folder keeps beside each unpacked game ("Unable to launch game ... Bayonetta.zip",
+        # 2P stand-up 2026-11-29); the helper starts the folder of the same name, and a .wua / .wux / .rpx as it is
+        if sysname == "wiiu" and not c.dry_run:
+            helper = os.path.join(os.path.dirname(pick[0]), "am-wiiu.bat")
+            try:
+                shutil.copyfile(os.path.join(HERE, "cemu", "am-wiiu.bat"), helper)
+            except OSError:
+                pass
+            if os.path.exists(helper):
+                conf = ["executable = %s" % os.path.join(os.environ.get("SystemRoot", r"C:\WINDOWS"), "System32", "cmd.exe"),
+                        'arguments = /C ""%s" "%%ITEM_FILEPATH%%""' % helper, "currentDirectory = %s" % os.path.dirname(pick[0])]
+        how = os.path.basename(pick[0])
+    conf += hooks_from(hook_paths)
+    am_launchers.check_conf("\n".join(conf))      # never a launcher that runs RetroBat's emulatorLauncher
+    return conf, how
+
+
+def ports_launchers(c, cdir, pdir, name, hook_paths=()):
+    """Ports: each port is its own RetroArch core (<item>.libretro -> cores\\<item>_libretro.dll), started with no game
+    file - except a port whose core reads data from a folder of the same name (XRick: xrick\\data.zip). RetroFE picks
+    the launcher per item from collections\\Ports\\launchers\\<item>.conf. Returns the ports made (none: [])."""
+    if not c.ra:
+        return []
+    items = sorted(f[:-len(".libretro")] for f in (os.listdir(pdir) if os.path.isdir(pdir) else []) if f.endswith(".libretro"))
+    made, first = [], None
+    hk = hooks_from(hook_paths)
+    for it in items:
+        dll = os.path.join(c.radir, "cores", it + "_libretro.dll")
+        if not os.path.exists(dll):
+            continue
+        data = next((os.path.join(pdir, it, d) for d in ("data.zip", "data") if os.path.exists(os.path.join(pdir, it, d))), None)
+        pconf = "\n".join(["executable = %s" % c.ra["exe"],
+                           'arguments = --appendconfig "%s" -L "%s"%s' % (ra_cfg(c), dll, ' "%s"' % data if data else ""),
+                           "currentDirectory = %s" % c.radir] + hk) + "\n"
+        if not c.dry_run:
+            am_launchers.write_conf(os.path.join(c.launchers, "%s_%s.conf" % (name, it)), pconf, backup=c.backup)
+            os.makedirs(os.path.join(cdir, "launchers"), exist_ok=True)
+            c.backup(os.path.join(cdir, "launchers", it + ".conf"))
+            open(os.path.join(cdir, "launchers", it + ".conf"), "w", encoding="latin-1").write("%s_%s\n" % (name, it))
+        first = first or pconf
+        made.append(it)
+    if made and not c.dry_run:
+        # the list's own launcher: the first port (an item without its own file still starts something real)
+        am_launchers.write_conf(os.path.join(c.launchers, name + ".conf"), first, backup=c.backup)
+    return made
+
+
+# the marker a list made with a direct launcher from the start carries (tools/Import-RetroBatSystems.py,
+# tools/New-ListsFromDiscovery.py), so this tool refreshes it like one it converted
+MARKER = "# direct launcher for %s (%s)"
+MARKER_RX = re.compile(r"^# direct launcher for (\S+) \(", re.M)
+
+
 def main():
+    sys.stdout.reconfigure(line_buffering=True)      # AmPanel's setup window shows each line as it comes
     ap = argparse.ArgumentParser()
     ap.add_argument("--retrofe", required=True)
     ap.add_argument("--manifest", required=True)
     ap.add_argument("--systems", default="")
     ap.add_argument("--dry-run", action="store_true")
-    ap.add_argument("--revert", action="store_true")
+    ap.add_argument("--revert", action="store_true", help="refused: lists never go back to RetroBat's launcher")
+    ap.add_argument("--relock", action="store_true", help="change the launcher of lists in <manifest>\\launchers-lock.json too")
+    ap.add_argument("--no-panel-keys", action="store_true", help="do not run Set-EmulatorPanelKeys.py afterwards")
     ap.add_argument("--bezels", default="default_unglazed", help="RetroBat decoration set, or none")
     a = ap.parse_args()
-    a.manifest = os.path.normpath(a.manifest)
-    only = {s.strip().lower() for s in a.systems.split(",") if s.strip()}
-    cols = os.path.join(a.retrofe, "collections")
-    launchers = os.path.join(a.retrofe, "launchers.windows")
-
     if a.revert:
-        n = 0
-        for c in os.listdir(cols):
-            sc = os.path.join(cols, c, "settings.conf")
-            if not os.path.exists(sc):
-                continue
-            t = open(sc, encoding="latin-1").read()
-            m = re.search(r"^# was (AM_RB_\S+) \(direct launcher\)$", t, re.M)
-            if m and (not only or m.group(1)[6:].lower() in only):
-                t = re.sub(r"^launcher\s*=.*$", "launcher = " + m.group(1), t, flags=re.M)
-                t = re.sub(r"^# was AM_RB_\S+ \(direct launcher\)\r?\n", "", t, flags=re.M)
-                open(sc, "w", encoding="latin-1").write(t)
-                n += 1
-        print("direct launchers: %d collections back on RetroBat's launcher" % n)
-        return
-
-    disc = {}
-    try:
-        disc = json.load(open(os.path.join(a.manifest, "discovery.json"), encoding="utf-8"))
-    except Exception:
-        pass
-    ra = [e for e in disc.get("emulators", []) if e["emulator"] == "retroarch" and e.get("cores")]
-    # ArcadeMaster's own emulators folder first (tools/Move-OffRetroBat.py links / moves them there), then the
-    # RetroBat this frontend came from
-    own = os.path.join(os.path.dirname(a.manifest), "emulators").lower() + "\\"
-
-    def pref(exe):
-        x = exe.lower()
-        return 0 if x.startswith(own) else 1 if home and x.startswith(home + "\\") else 2
-    # the RetroArch of the RetroBat this frontend already uses (its BIOS folder and settings), else the one with most cores
-    home = None
-    for f in sorted(os.listdir(launchers)) if os.path.isdir(launchers) else []:
-        if f.startswith("AM_RB_"):
-            m = re.search(r"^executable\s*=\s*(.+?)\\emulationstation\\emulatorLauncher\.exe", open(os.path.join(launchers, f), encoding="latin-1").read(), re.M | re.I)
-            if m:
-                home = m.group(1).strip().lower()
-                break
-    ra.sort(key=lambda e: (pref(e["exe"]), -len(e["cores"])))
-    if not ra:
-        print("direct launchers: no RetroArch with cores found (run tools/Find-Emulators.py first)")
-        return
-    # every RetroArch found except the ones inside another build's list folders (E:\...\collections\LIGHTGUNS\...)
-    all_ra = [r for r in ra if "\\collections\\" not in r["exe"].lower()] or ra
-    ra = ra[0]
-
-    def core_time(r, core):
-        try:
-            return os.path.getmtime(os.path.join(os.path.dirname(r["exe"]), "cores", core + "_libretro.dll"))
-        except OSError:
-            return 0
-    panel = {}
-    try:
-        panel = json.load(open(os.path.join(a.manifest, "panel.json"), encoding="utf-8"))
-    except Exception:
-        pass
-    cfg = retroarch_cfg(a.manifest, panel, a.retrofe) if not a.dry_run else os.path.join(a.manifest, "emulators", "retroarch-am.cfg")
-    radir = os.path.dirname(ra["exe"])
-    # the bezel set: RetroBat's decorations next to the RetroArch in use (system\decorations\<set>\systems)
-    deco = None
-    if a.bezels != "none":
-        # ArcadeMaster's own decorations folder first (tools/Move-OffRetroBat.py), then RetroBat's
-        for d in [os.path.join(os.path.dirname(a.manifest), "decorations", a.bezels, "systems")] + [
-                os.path.join(root, "system", "decorations", a.bezels, "systems")
-                for root in ([home] if home else []) + [os.path.dirname(os.path.dirname(radir))]]:
-            if os.path.isdir(d):
-                deco = d
-                break
-    screen = screen_size()
-    done, skipped = [], []
-    for c in sorted(os.listdir(cols)):
-        sc = os.path.join(cols, c, "settings.conf")
+        # James 2026-11-30: "WE DO NOT WANT TO USE RETROBAT" - no list is put back on emulatorLauncher
+        print("--revert refused: lists never go back to RetroBat's emulatorLauncher (docs/15-emulators.md)")
+        return 1
+    only = {s.strip().lower() for s in a.systems.split(",") if s.strip()}
+    c = load(a.retrofe, a.manifest, a.bezels, a.dry_run)
+    if not c.ra:
+        print("direct launchers: no RetroArch with cores found (run tools/Find-Emulators.py first) - standalone emulators only")
+    todo = []
+    for col in sorted(os.listdir(c.cols)):
+        sc = os.path.join(c.cols, col, "settings.conf")
         if not os.path.exists(sc):
             continue
         t = open(sc, encoding="latin-1").read()
-        m = re.search(r"^\s*launcher\s*=\s*AM_RB_(\S+)\s*$", t, re.M) or re.search(r"^# was AM_RB_(\S+) \(direct launcher\)$", t, re.M)
-        if not m:
+        rb = re.search(r"^\s*launcher\s*=\s*AM_RB_(\S+)\s*$", t, re.M) or re.search(r"^# was AM_RB_(\S+) \(direct launcher\)$", t, re.M)
+        mk = MARKER_RX.search(t)
+        m = rb or mk
+        if not m or (only and m.group(1).lower() not in only):
             continue
-        sysname = m.group(1).lower()
-        if only and sysname not in only:
+        todo.append((col, sc, t, m.group(1), bool(rb)))
+    done, skipped, locked = [], [], []
+    for i, (col, sc, t, raw, from_rb) in enumerate(todo, 1):
+        sysname = raw.lower()
+        name = "AM_DL_" + raw
+        if not am_launchers.may_set(c.manifest, col, name, a.relock, say=lambda m: print("[%d/%d] %s" % (i, len(todo), m))):
+            locked.append(col)
             continue
-        name = "AM_DL_" + m.group(1)
+        hook_paths = [os.path.join(c.launchers, name + ".conf"), os.path.join(c.launchers, "AM_RB_%s.conf" % raw)]
         if sysname == "ports":
-            # each port is its own RetroArch core (<item>.libretro -> cores\<item>_libretro.dll), started with no game
-            # file - except a port whose core reads data from a folder of the same name (XRick: xrick\data.zip).
-            # RetroFE picks the launcher per item from collections\Ports\launchers\<item>.conf.
             lp = re.search(r"^\s*list\.path\s*=\s*(.+?)\s*$", t, re.M)
-            pdir = lp.group(1) if lp else ""
-            items = sorted(f[:-len(".libretro")] for f in (os.listdir(pdir) if os.path.isdir(pdir) else []) if f.endswith(".libretro"))
-            made = []
-            for it in items:
-                dll = os.path.join(radir, "cores", it + "_libretro.dll")
-                if not os.path.exists(dll):
-                    continue
-                data = next((os.path.join(pdir, it, d) for d in ("data.zip", "data") if os.path.exists(os.path.join(pdir, it, d))), None)
-                pconf = ["executable = %s" % ra["exe"],
-                         'arguments = --appendconfig "%s" -L "%s"%s' % (cfg, dll, ' "%s"' % data if data else ""),
-                         "currentDirectory = %s" % radir] + hooks(os.path.join(launchers, "AM_RB_%s.conf" % m.group(1)))
-                if not a.dry_run:
-                    open(os.path.join(launchers, "%s_%s.conf" % (name, it)), "w", encoding="latin-1").write("\n".join(pconf) + "\n")
-                    os.makedirs(os.path.join(cols, c, "launchers"), exist_ok=True)
-                    open(os.path.join(cols, c, "launchers", it + ".conf"), "w", encoding="latin-1").write("%s_%s\n" % (name, it))
-                made.append(it)
+            made = ports_launchers(c, os.path.join(c.cols, col), lp.group(1) if lp else "", name, hook_paths)
             if not made:
+                print("[%d/%d] %s: no direct launcher for ports (no port core in ArcadeMaster's RetroArch) - list left as it is" % (i, len(todo), col))
                 skipped.append(sysname)
                 continue
-            if not a.dry_run:
-                # the list's own launcher: the first port (an item without its own file still starts something real)
-                first = open(os.path.join(launchers, "%s_%s.conf" % (name, made[0])), encoding="latin-1").read()
-                open(os.path.join(launchers, name + ".conf"), "w", encoding="latin-1").write(first)
-                t = re.sub(r"^\s*launcher\s*=.*$", "launcher = %s" % name, t, flags=re.M)
-                t = re.sub(r"^# was AM_RB_\S+ \(direct launcher\)\r?\n", "", t, flags=re.M)
-                open(sc, "w", encoding="latin-1").write("# was AM_RB_%s (direct launcher)\n" % m.group(1) + t)
-            done.append("%s=%d ports (%s)" % (c, len(made), ", ".join(made)))
-            continue
-        # the RetroArch with the newest copy of the system's core (2P stand-up 2026-11-28: LaunchBox's RetroArch has every
-        # core but from 2020 - Flycast without Naomi 2 - the frontend's has fewer, newer ones)
-        core, pick_ra = None, ra
-        for x in CORES.get(sysname, []):
-            have = [r for r in all_ra if x in r["cores"]]
-            if have:
-                core = x
-                pick_ra = max(have, key=lambda r: (core_time(r, x), -pref(r["exe"])))
-                break
-        cdir = os.path.dirname(pick_ra["exe"])
-        if core:
-            bz = bezel_cfg(a.manifest, deco, sysname, screen) if not a.dry_run else None
-            append = cfg + ("|" + bz if bz else "")
-            conf = ["executable = %s" % pick_ra["exe"],
-                    'arguments = --appendconfig "%s" -L "%s" "%%ITEM_FILEPATH%%"' % (append, os.path.join(cdir, "cores", core + "_libretro.dll")),
-                    "currentDirectory = %s" % cdir]
-            how = core + (" +bezel" if bz else "")
+            how = "%d ports (%s)" % (len(made), ", ".join(made))
         else:
-            # a standalone emulator (steps 2-3)
-            pick = None
-            for emu, exe_name, args in STANDALONE.get(sysname, []):
-                cands = [e for e in disc.get("emulators", []) if e["emulator"] == emu and os.path.basename(e["exe"]).lower() == exe_name.lower()]
-                cands.sort(key=lambda e: pref(e["exe"]))
-                if sysname in NEWEST:                 # the newest version wins (MAME 0.289 over 0.196)
-                    cands.sort(key=lambda e: tuple(int(x) for x in re.findall(r"\d+", str(e.get("version") or "0"))[:4]), reverse=True)
-                if cands:
-                    pick = (cands[0]["exe"], args)
-                    break
-            if not pick:
+            r = direct_conf(c, sysname, hook_paths)
+            if not r:
+                print("[%d/%d] %s: no direct launcher for %s - list left as it is" % (i, len(todo), col, sysname))
                 skipped.append(sysname)
                 continue
-            w, h = screen
-            if sysname == "wiiu" and not a.dry_run:
-                cemu_profile(pick[0], panel)          # the panel's keys, as the controls card shows them, + the pad
-            if sysname == "ps2" and not a.dry_run:
-                pcsx2_pad(pick[0])
-            if sysname == "xbox" and not a.dry_run:
-                xemu_pad(pick[0])
-            if sysname == "xbox360" and not a.dry_run:
-                # Xenia's one-time "DISCLAIMER ... open the quickstart guide?" box stops the first game on a new PC
-                # (James 2026-11-27); Xenia marks it seen in HKCU\Software\Xenia XEFLAGS = 1
-                try:
-                    import winreg
-                    with winreg.CreateKey(winreg.HKEY_CURRENT_USER, r"Software\Xenia") as k:
-                        winreg.SetValueEx(k, "XEFLAGS", 0, winreg.REG_DWORD, 1)
-                except OSError:
-                    pass
-            args = pick[1].replace("{rom}", "%ITEM_FILEPATH%").replace("{name}", "%ITEM_NAME%").replace("{dir}", "%ITEM_DIRECTORY%").replace("{w}", str(w)).replace("{h}", str(h))
-            conf = ["executable = %s" % pick[0], "arguments = %s" % args, "currentDirectory = %s" % os.path.dirname(pick[0])]
-            # Wii U through Cemu's am-wiiu.bat (tools/cemu/am-wiiu.bat, copied beside Cemu.exe): Cemu cannot open the .zip
-            # copy a LaunchBox Wii U folder keeps beside each unpacked game ("Unable to launch game ... Bayonetta.zip",
-            # 2P stand-up 2026-11-29); the helper starts the folder of the same name, and a .wua / .wux / .rpx as it is
-            if sysname == "wiiu" and not a.dry_run:
-                helper = os.path.join(os.path.dirname(pick[0]), "am-wiiu.bat")
-                try:
-                    shutil.copyfile(os.path.join(HERE, "cemu", "am-wiiu.bat"), helper)
-                except OSError:
-                    pass
-                if os.path.exists(helper):
-                    conf = ["executable = %s" % os.path.join(os.environ.get("SystemRoot", r"C:\WINDOWS"), "System32", "cmd.exe"),
-                            'arguments = /C ""%s" "%%ITEM_FILEPATH%%""' % helper, "currentDirectory = %s" % os.path.dirname(pick[0])]
-            how = os.path.basename(pick[0])
-        conf += hooks(os.path.join(launchers, "AM_RB_%s.conf" % m.group(1)))
+            conf, how = r
+            if not a.dry_run:
+                am_launchers.write_conf(os.path.join(c.launchers, name + ".conf"), "\n".join(conf) + "\n")
+        print("[%d/%d] %s: direct launcher %s (%s)" % (i, len(todo), col, name, how))
         if not a.dry_run:
-            open(os.path.join(launchers, name + ".conf"), "w", encoding="latin-1").write("\n".join(conf) + "\n")
-            t = re.sub(r"^\s*launcher\s*=.*$", "launcher = %s" % name, t, flags=re.M)
-            t = re.sub(r"^# was AM_RB_\S+ \(direct launcher\)\r?\n", "", t, flags=re.M)
-            t = "# was AM_RB_%s (direct launcher)\n" % m.group(1) + t
+            t = am_launchers.set_launcher(t, name)
+            if from_rb:
+                t = re.sub(r"^# was AM_RB_\S+ \(direct launcher\)\r?\n", "", t, flags=re.M)
+                t = "# was AM_RB_%s (direct launcher)\n" % raw + t
             open(sc, "w", encoding="latin-1").write(t)
-        done.append("%s=%s" % (c, how))
-    print("direct launchers (RetroArch %s): %d collections%s" % (ra.get("version", ""), len(done), " (dry run)" if a.dry_run else ""))
-    for d in done:
-        print("  " + d)
+        done.append("%s=%s" % (col, how))
+    print("direct launchers (RetroArch %s): %d collections%s" % ((c.ra or {}).get("version", "none"), len(done), " (dry run)" if a.dry_run else ""))
+    if locked:
+        print("  locked (kept their launcher; --relock changes them): " + ", ".join(locked))
     if skipped:
-        print("  left on RetroBat (no RetroArch core for it yet): " + ", ".join(sorted(set(skipped))))
+        print("  no direct launcher yet (list left as it is): " + ", ".join(sorted(set(skipped))))
     # the panel's keys in every standalone emulator (tools/Set-EmulatorPanelKeys.py)
-    if not a.dry_run:
+    if not a.dry_run and not a.no_panel_keys:
         import subprocess
-        import sys
-        here = os.path.dirname(os.path.abspath(__file__))
-        emus = os.path.join(os.path.dirname(a.manifest), "emulators")
+        emus = os.path.join(os.path.dirname(c.manifest), "emulators")
         if os.path.isdir(emus):
-            subprocess.call([sys.executable, os.path.join(here, "Set-EmulatorPanelKeys.py"), "--manifest", a.manifest, "--emulators", emus])
+            subprocess.call([sys.executable, "-u", os.path.join(HERE, "Set-EmulatorPanelKeys.py"), "--manifest", c.manifest, "--emulators", emus])
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

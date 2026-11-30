@@ -10,6 +10,13 @@ BIOS files, emulators or game art.
 
 Merged after v0.1.20261129.2.
 
+### Set up this PC never uses RetroBat
+- Set up this PC no longer points any game list at RetroBat's emulatorLauncher, and RetroBat does not have to be installed: a RetroBat folder is only where games, art, emulators and BIOS files are taken from. Before, it could switch lists that already started their emulator directly back to RetroBat.
+- A list that already has its own launcher is left exactly as it is. A system with no direct launcher yet is skipped and named. Every file the setup rewrites is copied to `manifest\backups\first-run-<time>` first.
+- RetroArch games run from ArcadeMaster's own RetroArch folder whenever it has the core, never from a second copy inside a RetroBat folder.
+- The setup window shows each step's lines as they happen, one line per system, instead of sitting on one line for minutes. It ends with a check that no list would start RetroBat, and says STOPPED WITH A PROBLEM if one would.
+- New: `manifest\launchers-lock.json` records each list's launcher. The setup tools keep a locked list's launcher unless told to `--relock`, and System Health reports a list that moved off it (and puts it back) or one that uses RetroBat.
+
 ### Faster lists with playlists
 - A list with many playlists (genres, player counts, controls) opens about ten times faster: 11,000 games with 38 playlists went from about 1 s to 0.14 s on the test PC. Every playlist line used to search the whole game list; now the games are looked up in one table.
 - The performance log names the playlist time of each list, and any part of a merged list (Arcade's sub-lists) that takes 0.1 s or more, with its folder, so a slow or sleeping drive shows up.

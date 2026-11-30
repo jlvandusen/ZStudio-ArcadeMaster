@@ -1,31 +1,47 @@
-r"""Classic systems from RetroBat, in the RetroFE frontend: one collection per system, launched through RetroBat's own
-emulatorLauncher.exe (docs/15-emulators.md).
+r"""Classic systems from a RetroBat folder, in the RetroFE frontend: one collection per system, each started by a DIRECT
+launcher (tools/New-DirectLaunchers.py's recipes), never by RetroBat's emulatorLauncher.exe (docs/15-emulators.md).
 
-emulatorLauncher -system <s> -emulator <e> -core <c> -rom <file> writes that emulator's config for THIS PC at every
-launch (paths, BIOS, controllers) and waits for it, so adding a system is data, not hand work. Tested on the pedestal:
-xbox/xemu, amiga500/puae, c64/vice_x64sc.
+James 2026-11-30: "WE DO NOT WANT TO USE RETROBAT". The RetroBat folder is only a source of files: its es_systems.cfg
+(which systems exist, their file types), its roms\<system> games, scraped art and gamelist.xml. Nothing here needs
+RetroBat installed or runs it.
 
-What it writes (nothing of the build's own is edited):
-  <RetroFE>\collections\<System>\settings.conf     list.path = RetroBat's roms\<system>, its extensions, the launcher
+What it writes:
+  <RetroFE>\collections\<System>\settings.conf     list.path = the library's or RetroBat's roms\<system>, its
+                                                     extensions, launcher = AM_DL_<system>
+  <RetroFE>\launchers.windows\AM_DL_<system>.conf  the emulator itself (RetroArch + core, or a standalone emulator)
   <RetroFE>\collections\<System>\medium_artwork\   hard links to RetroBat's scraped art (same drive: no copies)
                                                      marquee -> logo, image -> screenshot + am_backdrop, thumb -> cover,
                                                      video -> video
-  <RetroFE>\launchers.windows\AM_RB_<system>.conf  emulatorLauncher.exe -system ... -rom "%ITEM_FILEPATH%"
   <RetroFE>\collections\Classic Systems\menu.txt  the systems, in the main menu through Main\am-extra-menu.txt
   <manifest>\systems.json                          every RetroBat system: emulators, installed or not, game count
+Rules:
+  * a list that exists and whose launcher is NOT AM_RB_* (a direct AM_DL_* launcher, the build's own) is left exactly
+    as it is - not one line of it changes. One on an old AM_RB_* launcher is moved to its direct launcher.
+  * a list in <manifest>\launchers-lock.json keeps its launcher unless --relock (tools/lib/am_launchers.py)
+  * a system with no direct launcher recipe (no RetroArch core, no standalone emulator found) is skipped and said so -
+    there is no fallback to emulatorLauncher
+  * every existing file this rewrites is first copied to <manifest>\backups\first-run-<time>\ (same relative path;
+    the frontend's files under frontend\, the manifest's under manifest\)
 A collection that already exists and was not made here (the build's own "Commodore 64") is left alone: ours is named
-"<System> (RetroBat)". Emulator / core per system: the first INSTALLED choice in es_systems.cfg, unless
-<manifest>\systems-cabinet.json says { "c64": { "emulator": "libretro", "core": "vice_x64sc" } }.
+"<System> (RetroBat)".
 
-  python tools/Import-RetroBatSystems.py --retrofe R:/ArcadeMaster/frontend/LEGENDS-am --manifest R:/ArcadeMaster/manifest
+  python -u tools/Import-RetroBatSystems.py --retrofe <root>/frontend/<build> --manifest <root>/manifest --retrobat <RetroBat>
   ... --systems c64,amiga500     only these        ... --all     every system with games     ... --dry-run
 """
 import argparse
+import importlib.util
 import json
 import os
 import re
+import shutil
 import sys
+import time
 import xml.etree.ElementTree as ET
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "lib"))
+import am_launchers  # noqa: E402  the launcher lock + guard rails (tools/lib/am_launchers.py)
+
 
 DEFAULT = ["c64", "amiga500", "nes", "snes", "megadrive", "mastersystem", "pcengine", "n64", "psx", "gamecube", "wii",
            "wiiu", "xbox", "dreamcast", "saturn", "atari2600"]
@@ -37,6 +53,44 @@ PREFER = {"c64": ("libretro", "vice_x64sc")}
 LIBRARY_ALIASES = {"3ds": ("n3ds",), "n3ds": ("3ds",), "megadrive": ("genesis",), "genesis": ("megadrive",),
                    "pcengine": ("tg16",), "sega32x": ("32x",), "mastersystem": ("sms",)}
 MEDIA = [("marquee", ["logo"]), ("image", ["screenshot", "am_backdrop"]), ("thumb", ["cover"]), ("video", ["video"])]
+
+# <manifest>\backups\first-run-<time>\: every existing file is copied here before it is rewritten (set in main)
+BACKUP = {"dir": None, "retrofe": None, "manifest": None, "done": set()}
+
+
+def backup(path):
+    """copy an existing file to the run's backup folder (same relative path) before it is rewritten - once per run"""
+    if not BACKUP["dir"] or not os.path.isfile(path):
+        return
+    full = os.path.normcase(os.path.abspath(path))
+    if full in BACKUP["done"]:
+        return
+    BACKUP["done"].add(full)
+    rel = None
+    for tag, base in (("frontend", BACKUP["retrofe"]), ("manifest", BACKUP["manifest"])):
+        b = os.path.normcase(os.path.abspath(base)) + os.sep
+        if full.startswith(b):
+            rel = os.path.join(tag, os.path.abspath(path)[len(b):])
+            break
+    if rel is None:
+        rel = os.path.join("other", os.path.splitdrive(os.path.abspath(path))[1].lstrip("\\/"))
+    dst = os.path.join(BACKUP["dir"], rel)
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    shutil.copy2(path, dst)
+
+
+def wopen(path, mode="w", **kw):
+    """open() for writing, after the backup"""
+    backup(path)
+    return open(path, mode, **kw)
+
+
+def load_direct_launchers():
+    """tools/New-DirectLaunchers.py as a module: its recipes make each new list's launcher"""
+    spec = importlib.util.spec_from_file_location("am_direct_launchers", os.path.join(HERE, "New-DirectLaunchers.py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
 
 
 def parse_systems(es_cfg):
@@ -160,6 +214,7 @@ def write_meta(retrofe, collection, romdir, games, extra_titles=None):
                 ET.SubElement(e, "players").text = players.split("-")[-1]
     out = os.path.join(retrofe, "meta", "hyperlist", collection + ".xml")
     os.makedirs(os.path.dirname(out), exist_ok=True)
+    backup(out)
     ET.ElementTree(root).write(out, encoding="utf-8", xml_declaration=True)
     return titled
 
@@ -258,8 +313,8 @@ def maker_menus(cols, systems=None):
         if os.path.isdir(d) and not os.path.exists(os.path.join(d, MADE_HERE)):
             print("  %s exists and was not made here - left alone" % m); order.remove(m); continue
         os.makedirs(d, exist_ok=True)
-        open(os.path.join(d, MADE_HERE), "w").write("menu\n")
-        open(os.path.join(d, "menu.txt"), "w", newline="\r\n").write("\n".join(sorted(groups[m])) + "\n")
+        wopen(os.path.join(d, MADE_HERE), "w").write("menu\n")
+        wopen(os.path.join(d, "menu.txt"), "w", newline="\r\n").write("\n".join(sorted(groups[m])) + "\n")
         # RetroFE logs "Could not import any collection settings" for a collection without one
         sc = os.path.join(d, "settings.conf")
         if not os.path.exists(sc):
@@ -284,7 +339,7 @@ def maker_menus(cols, systems=None):
             out += [m for m in order if m not in out]
         if fn == "menu.txt" and "Tools" in out:   # Tools stays last
             out.remove("Tools"); out.append("Tools")
-        open(p, "w", newline="\r\n").write("\n".join(out) + "\n")
+        wopen(p, "w", newline="\r\n").write("\n".join(out) + "\n")
     return "maker menus: " + ", ".join("%s (%d)" % (m, len(groups[m])) for m in order)
 
 
@@ -297,32 +352,89 @@ def safe(s):
 OWN_SYSTEMS = {"teknoparrot"}
 
 
+def link_art(cdir, artdir, games, packs):
+    """RetroBat's scraped files, linked under RetroFE's names; then, for games the library took from a RetroFE pack,
+    that pack's own art (every type it has). Returns the number of links made."""
+    n = 0
+    for g in games:
+        base = os.path.splitext(g)[0]
+        for kind, types in MEDIA:
+            sub, ext = ("videos", ".mp4") if kind == "video" else ("images", ".png")
+            src = os.path.join(artdir, sub, base + "-" + kind + ext)
+            if not os.path.exists(src):
+                continue
+            for t in types:
+                n += link(src, os.path.join(cdir, "medium_artwork", t, base + ext))
+    if packs:
+        pack_art = []   # (type, folder) in keeper order
+        for ma, _ in packs:
+            if os.path.isdir(ma):
+                for t in os.listdir(ma):
+                    if os.path.isdir(os.path.join(ma, t)):
+                        pack_art.append((t, os.path.join(ma, t)))
+        index = {}
+        for t, d in pack_art:
+            try:
+                for f in os.listdir(d):
+                    index.setdefault((t.lower(), os.path.splitext(f)[0].lower()), os.path.join(d, f))
+            except OSError:
+                pass
+        types = sorted({t for t, _ in pack_art}, key=str.lower)
+        for g in games:
+            base = os.path.splitext(g)[0]
+            for t in types:
+                src = index.get((t.lower(), base.lower()))
+                if src:
+                    n += link(src, os.path.join(cdir, "medium_artwork", t, base + os.path.splitext(src)[1]))
+    return n
+
+
+def lists_by_system(cols):
+    """{system: collection} for every list that already names a launcher of ours for that system"""
+    out = {}
+    for c in sorted(os.listdir(cols)) if os.path.isdir(cols) else []:
+        try:
+            t = open(os.path.join(cols, c, "settings.conf"), encoding="latin-1").read()
+        except OSError:
+            continue
+        m = re.search(r"^\s*launcher\s*=\s*AM_(?:DL|RB)_(\S+)\s*$", t, re.M)
+        if m:
+            out.setdefault(m.group(1).lower(), c)
+    return out
+
+
 def main():
+    sys.stdout.reconfigure(line_buffering=True)      # AmPanel's setup window shows each line as it comes
     ap = argparse.ArgumentParser()
     ap.add_argument("--retrofe", required=True)
     ap.add_argument("--manifest", required=True)
-    ap.add_argument("--retrobat", default=r"R:\CP78\RetroBat")
+    ap.add_argument("--retrobat", default=r"R:\CP78\RetroBat", help="a RetroBat folder: only where systems, games and art are read from")
     ap.add_argument("--library", default=r"R:\ArcadeMaster\library", help="ArcadeMaster's library: roms\\<system> here wins")
     ap.add_argument("--systems", default=",".join(DEFAULT))
     ap.add_argument("--all", action="store_true")
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--relock", action="store_true", help="change the launcher of lists in <manifest>\\launchers-lock.json too")
     ap.add_argument("--no-db", action="store_true", help="write the meta files but leave meta.db (Rebuild Menus rebuilds it)")
     ap.add_argument("--menus-only", action="store_true", help="only (re)write the maker menus from Classic Systems")
     a = ap.parse_args()
+    a.manifest = os.path.normpath(a.manifest)
+    if not a.dry_run:
+        BACKUP.update(dir=os.path.join(a.manifest, "backups", "first-run-" + time.strftime("%Y%m%d-%H%M%S")),
+                      retrofe=a.retrofe, manifest=a.manifest)
+    cols = os.path.join(a.retrofe, "collections")
     if a.menus_only:
-        cols = os.path.join(a.retrofe, "collections")
         mine = None if os.path.exists(os.path.join(cols, "Classic Systems", "menu.txt")) else own_systems(cols)
         print(maker_menus(cols, mine))
-        return
+        return 0
     rb = a.retrobat
     es = os.path.join(rb, "emulationstation", ".emulationstation", "es_systems.cfg")
-    launcher = os.path.join(rb, "emulationstation", "emulatorLauncher.exe")
-    if not (os.path.exists(es) and os.path.exists(launcher)):
-        print("no RetroBat at %s (es_systems.cfg + emulatorLauncher.exe) - nothing to import on this cabinet" % rb)
-        own = own_systems(os.path.join(a.retrofe, "collections"))
+    if not os.path.exists(es):
+        print("no RetroBat folder at %s (no es_systems.cfg) - no lists to take from one on this cabinet" % rb)
+        own = own_systems(cols)
         if own and not a.dry_run:
-            print(maker_menus(os.path.join(a.retrofe, "collections"), own) + " (this build's own systems)")
-        return
+            print(maker_menus(cols, own) + " (this build's own systems)")
+        return 0
+    print("RetroBat folder %s: read for its systems, games and art only (its emulatorLauncher is never used)" % rb)
     picks = {}
     pf = os.path.join(a.manifest, "systems-cabinet.json")
     if os.path.exists(pf):
@@ -333,8 +445,7 @@ def main():
     if os.path.exists(pp):
         plan = json.load(open(pp, encoding="utf-8-sig"))
         plan = {"systems": plan.get("systems", [])}   # only the systems part is used (the file is large)
-    cols = os.path.join(a.retrofe, "collections")
-    report, made = [], []
+    report, todo = [], []
     for s in parse_systems(es):
         # the games: ArcadeMaster's library when the system was moved there (Move-ToLibrary, docs/18 end state),
         # else RetroBat's folder. Art and gamelist.xml stay in RetroBat's folder (media is never moved).
@@ -348,6 +459,7 @@ def main():
                 libdir = alt
         romdir = libdir if games_in(libdir, s["extensions"]) else artdir
         games = games_in(romdir, s["extensions"])
+        # what RetroBat itself would pick (systems.json, for the record only - the launcher is the direct recipe)
         choice = None
         p = picks.get(s["name"])
         if not p and s["name"] in PREFER:
@@ -365,90 +477,109 @@ def main():
             continue
         if s["name"] in OWN_SYSTEMS:
             continue                      # ArcadeMaster's own list has these (no RetroBat duplicate)
-        if not games or not choice:
+        if not games:
             if wanted is not None:
-                print("  skip %-12s %s" % (s["name"], "no games" if not games else "no installed emulator"))
+                print("  skip %-12s no games" % s["name"])
             continue
+        todo.append((s, artdir, libdir, romdir, games))
+
+    dl = load_direct_launchers()
+    ctx = dl.load(a.retrofe, a.manifest, dry_run=a.dry_run, backup=backup)
+    ldir = os.path.join(a.retrofe, "launchers.windows")
+    have = lists_by_system(cols)
+    dl_before = {c for c, ln in am_launchers.collection_launchers(a.retrofe).items() if ln.startswith("AM_DL_")}
+    made, written, kept, converted, skipped, locked = [], [], [], [], [], []
+    for i, (s, artdir, libdir, romdir, games) in enumerate(todo, 1):
+        sysname = s["name"]
+        head = "[%d/%d] %s: %d games" % (i, len(todo), sysname, len(games))
         # the collection: our own name, or "<name> (RetroBat)" when the build already has one of its own
         name = safe(s["fullname"])
         if os.path.isdir(os.path.join(cols, name)) and not os.path.exists(os.path.join(cols, name, MADE_HERE)):
             name = name + " (RetroBat)"
+        cdir = os.path.join(cols, name)
+        sc = os.path.join(cdir, "settings.conf")
+        cur = am_launchers.launcher_of(open(sc, encoding="latin-1").read()) if os.path.exists(sc) else None
+        if os.path.exists(sc) and not am_launchers.FORBIDDEN_NAME.match(cur or ""):
+            # a list with a direct (or any non-RetroBat) launcher: left exactly as it is
+            print("%s, kept %s - launcher %s left as it is" % (head, name, cur or "(none named)"))
+            kept.append(name); made.append(name)
+            continue
+        other = have.get(sysname.lower())
+        if cur is None and other and other != name:
+            ocur = am_launchers.launcher_of(open(os.path.join(cols, other, "settings.conf"), encoding="latin-1").read())
+            if not am_launchers.FORBIDDEN_NAME.match(ocur or ""):
+                print("%s, already listed as %s (launcher %s) - left as it is" % (head, other, ocur))
+                kept.append(other)
+                continue
+        lname = "AM_DL_" + sysname
+        hook_paths = [os.path.join(ldir, lname + ".conf"), os.path.join(ldir, "AM_RB_%s.conf" % sysname)]
+        if sysname == "ports":
+            r = (None, "ports") if ctx.ra else None
+        else:
+            r = dl.direct_conf(ctx, sysname, hook_paths)
+        if not r:
+            print("%s, no direct launcher for %s: skipped" % (head, sysname))
+            skipped.append(sysname)
+            continue
+        if not am_launchers.may_set(a.manifest, name, lname, a.relock, say=lambda m: print("%s, %s" % (head, m))):
+            locked.append(name)
+            continue
+        print("%s, direct launcher %s (%s) -> %s%s" % (head, lname, r[1], name, "" if cur is None else " (was %s)" % cur))
+        (converted if cur else written).append(name)
         made.append(name)
-        lname = "AM_RB_" + s["name"]
-        args = '-system %s -emulator %s%s -rom "%%ITEM_FILEPATH%%"' % (s["name"], choice[0], (" -core " + choice[1]) if choice[1] else "")
-        print("  %-12s %4d games -> %-34s %s%s" % (s["name"], len(games), name, choice[0], ("/" + choice[1]) if choice[1] else ""))
         if a.dry_run:
             continue
-        cdir = os.path.join(cols, name)
         os.makedirs(cdir, exist_ok=True)
-        open(os.path.join(cdir, MADE_HERE), "w").write("system=%s\n" % s["name"])
-        with open(os.path.join(cdir, "settings.conf"), "w", newline="\r\n") as f:
-            f.write("# made by tools/Import-RetroBatSystems.py - RetroBat %s through emulatorLauncher (docs/15)\n" % s["name"])
+        if sysname == "ports":
+            ports = dl.ports_launchers(ctx, cdir, romdir, lname, hook_paths)
+            if not ports:
+                print("      no port core in the RetroArch used - list has no launcher file")
+        else:
+            am_launchers.write_conf(os.path.join(ldir, lname + ".conf"), "\n".join(r[0]) + "\n", newline="\r\n", backup=backup)
+        wopen(os.path.join(cdir, MADE_HERE), "w").write("system=%s\n" % sysname)
+        with wopen(sc, "w", newline="\r\n") as f:
+            f.write((dl.MARKER % (sysname, "tools/Import-RetroBatSystems.py")) + "\n")
+            f.write("# games from %s; RetroBat is only where they came from (docs/15)\n" % romdir)
             f.write("list.path = %s\nlist.extensions = %s\nlist.includeMissingItems = false\nlist.menuSort = yes\nlauncher = %s\n"
                     % (romdir, ",".join(s["extensions"]), lname))
-        ldir = os.path.join(a.retrofe, "launchers.windows")
-        os.makedirs(ldir, exist_ok=True)
-        with open(os.path.join(ldir, lname + ".conf"), "w", newline="\r\n") as f:
-            f.write("executable = %s\narguments = %s\ncurrentDirectory = %s\n" % (launcher, args, os.path.dirname(launcher)))
-        # art: RetroBat's scraped files, linked under RetroFE's names
-        n = 0
-        for g in games:
-            base = os.path.splitext(g)[0]
-            for kind, types in MEDIA:
-                sub, ext = ("videos", ".mp4") if kind == "video" else ("images", ".png")
-                src = os.path.join(artdir, sub, base + "-" + kind + ext)
-                if not os.path.exists(src):
-                    continue
-                for t in types:
-                    n += link(src, os.path.join(cdir, "medium_artwork", t, base + ext))
-        # games the library took from a RetroFE pack: that pack's own art (every type it has) and titles
-        packs = pack_sources(plan, s["name"]) if romdir == libdir else []
-        if packs:
-            pack_art = []   # (type, folder) in keeper order
-            for ma, _ in packs:
-                if os.path.isdir(ma):
-                    for t in os.listdir(ma):
-                        if os.path.isdir(os.path.join(ma, t)):
-                            pack_art.append((t, os.path.join(ma, t)))
-            index = {}
-            for t, d in pack_art:
-                try:
-                    for f in os.listdir(d):
-                        index.setdefault((t.lower(), os.path.splitext(f)[0].lower()), os.path.join(d, f))
-                except OSError:
-                    pass
-            types = sorted({t for t, _ in pack_art}, key=str.lower)
-            for g in games:
-                base = os.path.splitext(g)[0]
-                for t in types:
-                    src = index.get((t.lower(), base.lower()))
-                    if src:
-                        n += link(src, os.path.join(cdir, "medium_artwork", t, base + os.path.splitext(src)[1]))
+        packs = pack_sources(plan, sysname) if romdir == libdir else []
+        n = link_art(cdir, artdir, games, packs)
         t = write_meta(a.retrofe, name, artdir, games, hyperlist_titles([h for _, h in packs]))
         print("      %d art links, %d of %d real titles" % (n, t, len(games)))
     if not a.dry_run:
         if made:
             menu = os.path.join(cols, "Classic Systems")
             os.makedirs(menu, exist_ok=True)
-            open(os.path.join(menu, MADE_HERE), "w").write("menu\n")
+            wopen(os.path.join(menu, MADE_HERE), "w").write("menu\n")
             old = []
             mt = os.path.join(menu, "menu.txt")
             if os.path.exists(mt):
                 old = [l.strip() for l in open(mt) if l.strip()]
             keep = [c for c in old if c not in made and os.path.isdir(os.path.join(cols, c))]   # earlier runs' systems stay
-            open(mt, "w", newline="\r\n").write("\n".join(sorted(set(keep + made))) + "\n")
-            extra = os.path.join(cols, "Main", "am-extra-menu.txt")
-            lines = [l.strip() for l in open(extra)] if os.path.exists(extra) else []
-            print("Classic Systems: %d systems" % len(set(keep + made)))
+            new_menu = sorted(set(keep + made))
+            if new_menu != sorted(set(old)):
+                wopen(mt, "w", newline="\r\n").write("\n".join(new_menu) + "\n")
+            print("Classic Systems: %d systems" % len(new_menu))
             print(maker_menus(cols))
-        if made and not a.no_db:
+        if (written or converted) and not a.no_db:
             print(rebuild_db(a.retrofe))
-        with open(os.path.join(a.manifest, "systems.json"), "w", encoding="utf-8") as f:
+        with wopen(os.path.join(a.manifest, "systems.json"), "w", encoding="utf-8") as f:
             json.dump({"retrobat": rb, "systems": report}, f, indent=1)
+    # the AM_RB_ launcher files this run wrote: always none (the guard in tools/lib/am_launchers.py refuses them)
     with_games = [r for r in report if r["games"]]
-    print("RetroBat: %d systems, %d with games, %d of those with an installed emulator" %
-          (len(report), len(with_games), sum(1 for r in with_games if r["uses"])))
+    print("RetroBat folder: %d systems, %d with games" % (len(report), len(with_games)))
+    print("lists: %d new, %d moved off RetroBat's launcher, %d kept as they are, %d skipped (no direct launcher)%s%s" % (
+        len(written), len(converted), len(kept), len(skipped), (", %d locked" % len(locked)) if locked else "",
+        " (dry run - nothing written)" if a.dry_run else ""))
+    changed = [c for c in written + converted if c in dl_before]
+    print("existing AM_DL lists changed: %d of %d%s; AM_RB launchers written: 0 (refused by tools/lib/am_launchers.py)" % (
+        len(changed), len(dl_before), (" (" + ", ".join(changed) + ")") if changed else ""))
+    if skipped:
+        print("no direct launcher (skipped): " + ", ".join(skipped))
+    if BACKUP["done"]:
+        print("backup of %d rewritten file(s): %s" % (len(BACKUP["done"]), BACKUP["dir"]))
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

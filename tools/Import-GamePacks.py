@@ -41,6 +41,9 @@ import xml.etree.ElementTree as ET
 import zipfile
 from xml.sax.saxutils import escape
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "lib"))
+import am_launchers  # noqa: E402  the launcher lock + guard rails (tools/lib/am_launchers.py)
+
 SEVEN = [r"C:\Program Files\7-Zip\7z.exe", r"C:\Program Files (x86)\7-Zip\7z.exe"]
 LIST = "More Arcade Boards"
 # Model 2 / Model 3 sets go to their own lists (m2emulator / Supermodel play them better than MAME), as the pedestal's
@@ -154,7 +157,7 @@ def write_launcher(retrofe, name, comment, exe, args, cwd, apply):
         out.append(l)
     out[1:1] = ["executable = " + exe, "arguments = " + args, "currentDirectory = " + cwd]
     if apply:
-        open(dst, "w", encoding="utf-8").write("\n".join(out) + "\n")
+        am_launchers.write_conf(dst, "\n".join(out) + "\n", encoding="utf-8")   # never one that runs emulatorLauncher
     return dst
 
 
@@ -167,6 +170,7 @@ def main():
     ap.add_argument("--tp-games", help="where PC games are unpacked (default: <library>\\..\\teknoparrot)")
     ap.add_argument("--teknoparrot", help="the TeknoParrot copy to set up (default: Teknoparrot_Subscribed, else Teknoparrot)")
     ap.add_argument("--apply", action="store_true")
+    ap.add_argument("--relock", action="store_true", help="change the launcher of a list in <manifest>\\launchers-lock.json too")
     a = ap.parse_args()
     apply = a.apply
     seven = next((p for p in SEVEN if os.path.exists(p)), None)
@@ -291,9 +295,11 @@ def main():
             say("  More Arcade Boards: %d game(s) on %s%s" % (len(allg), os.path.basename(mame), ("; on Odin: " + ", ".join(to_odin)) if to_odin else ""))
             if apply:
                 os.makedirs(col, exist_ok=True)
-                open(os.path.join(col, "settings.conf"), "w", encoding="utf-8").write(
-                    "# ArcadeMaster (tools/Import-GamePacks.py): arcade boards from game packs, on the newest MAME\n"
-                    "list.path = %s\nlist.extensions = zip\nlist.includeMissingItems = true\nlist.menuSort = yes\nlauncher = AM_DL_morearcade\n" % os.path.join(lib, "mame-more"))
+                # a locked list keeps its launcher (tools/lib/am_launchers.py; --relock changes it)
+                if am_launchers.may_set(a.manifest, LIST, "AM_DL_morearcade", a.relock):
+                    open(os.path.join(col, "settings.conf"), "w", encoding="utf-8").write(
+                        "# ArcadeMaster (tools/Import-GamePacks.py): arcade boards from game packs, on the newest MAME\n"
+                        "list.path = %s\nlist.extensions = zip\nlist.includeMissingItems = true\nlist.menuSort = yes\nlauncher = AM_DL_morearcade\n" % os.path.join(lib, "mame-more"))
                 open(inc_p, "w", newline="\r\n").write("\n".join(allg) + "\n")
                 os.makedirs(os.path.dirname(meta_p), exist_ok=True)
                 open(meta_p, "w", encoding="utf-8").write('<?xml version="1.0"?>\n<menu>\n' + "\n".join(body) + "\n</menu>\n")

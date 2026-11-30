@@ -30,7 +30,7 @@ Contents:
 | | |
 |---|---|
 | **Windows** | Windows 10 or 11, 64-bit. .NET Framework 4.8 is already part of both. |
-| **Emulators and games** | Any of these: RetroBat (ArcadeMaster uses its emulators and games and leaves RetroBat working), RetroArch, or standalone emulators (MAME, Dolphin, PCSX2, Cemu, xemu, Xenia, PPSSPP, Citra/Azahar, Yuzu-family, Supermodel, TeknoParrot, BigPEmu, Model 2) with your game folders. |
+| **Emulators and games** | Any of these: a RetroBat folder (ArcadeMaster takes its games, art, emulators and BIOS files; it never runs RetroBat or its emulatorLauncher, and RetroBat does not have to be installed), RetroArch, or standalone emulators (MAME, Dolphin, PCSX2, Cemu, xemu, Xenia, PPSSPP, Citra/Azahar, Yuzu-family, Supermodel, TeknoParrot, BigPEmu, Model 2) with your game folders. |
 | **Controls** | An arcade encoder that sends keyboard keys (Ultimarc I-PAC and similar), a keyboard, or game pads (Xbox, PlayStation 3 or 4 through ScpToolkit or DS4Windows). |
 | **Optional** | A second screen, which can be a touch screen; Ultimarc LED button boards (PacLED64, PacDrive, Ultimate I/O); ServoStik 4/8-way sticks; UltraStik 360 sticks; a Pixelcade LED marquee; a Stream Deck; light guns; a racing wheel; Wii Remotes through a Mayflash DolphinBar; a Leap Motion. |
 | **Internet** | For updates, emulator downloads and art. A PC without internet works too (section 6). |
@@ -86,7 +86,7 @@ icon by the clock, then **Set up this PC...**.
    itself the first time). Its report shows:
    - every emulator and RetroArch core on your local drives;
    - the game folders for each system, with how many games each holds;
-   - your RetroBat, if you have one. With several, the one with the most games is used, and the report names the others;
+   - your RetroBat folder, if you have one (only a source of files, never run). With several, the one with the most games is used, and the report names the others;
    - the game lists, launchers and folder links it would make.
 2. Read the report, then press **2. SET IT UP** and answer **Yes**. It takes a few minutes. It:
    - **makes a game list for each system** that has games and an emulator, grouped under the makers (Nintendo,
@@ -324,8 +324,14 @@ Menus also gives the arcade games RetroArch plays their own bezels.
 
 ### 5.10 Emulators
 
-Every list launches its emulator directly. The launchers are in `frontend\ArcadeMaster\launchers.windows\AM_DL_*.conf`.
-- **A system ArcadeMaster has no launcher for yet:** it is reported as "left on RetroBat" or "no emulator".
+Every list launches its emulator directly; RetroBat's emulatorLauncher is never used, and RetroBat does not have to be
+installed. The launchers are in `frontend\ArcadeMaster\launchers.windows\AM_DL_*.conf`.
+- **A system ArcadeMaster has no launcher for yet:** it is reported as "no direct launcher for <system>: skipped" and
+  gets no list.
+- **The launcher lock:** `manifest\launchers-lock.json` records each list's launcher. The setup tools never change a
+  locked list's launcher (they print "locked: <list> keeps <launcher>") unless run with `--relock`; System Health puts a
+  list that moved off its locked launcher back. To record the lists as they are now:
+  `python repo\tools\lib\am_launchers.py --retrofe <frontend> --manifest <manifest> --relock`.
 - **To pick another emulator version for one game:** TAB > EMULATOR.
 - **New emulator versions:** Tools > Emulator Updates. Old files are kept in `am-update-backup` in the emulator's folder.
 - **All emulator settings in one go** (after an emulator update, or on another cabinet): `repo\tools\Configure-Emulators.ps1 -RetroFE <frontend> -ManifestDir <manifest> -Apply`. It runs the launchers, the panel keys in every emulator, real Wii Remotes / GameCube adapters, controller ids, the controls cards and the lights; a dry run without -Apply.

@@ -18,7 +18,11 @@ import argparse
 import os
 import re
 import shutil
+import sys
 import xml.etree.ElementTree as ET
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "lib"))
+import am_launchers  # noqa: E402  the launcher lock + guard rails (tools/lib/am_launchers.py)
 
 
 def file_version(exe):
@@ -65,7 +69,10 @@ def main():
     ap.add_argument("--roots", nargs="*", default=["R:\\", "D:\\"])
     ap.add_argument("--installs", nargs="*", help="TeknoParrot folders to use instead of searching the roots (a full drive walk is slow)")
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--manifest", help="ArcadeMaster's manifest folder (default: <root>\\manifest beside the frontend)")
+    ap.add_argument("--relock", action="store_true", help="change the launcher of a list in <manifest>\\launchers-lock.json too")
     a = ap.parse_args()
+    manifest = a.manifest or am_launchers.default_manifest(a.retrofe)
 
     installs = [i for i in (a.installs or []) if os.path.exists(os.path.join(i, "TeknoParrotUi.exe"))] or find_installs(a.roots)
     # the frontend's OWN TeknoParrot always counts: Import-GamePacks.py writes new PC games' UserProfiles there, and the
@@ -113,9 +120,8 @@ def main():
     made = set()
     for inst in sorted(set(best.values())):
         name = "AM_TPX_" + slug(inst)
-        with open(os.path.join(lw, name + ".conf"), "w", newline="\r\n") as f:
-            f.write("executable = %s\narguments = --profile=\"%%ITEM_FILENAME%%\"\ncurrentDirectory = %s\n"
-                    % (os.path.join(inst, "TeknoParrotUi.exe"), inst))
+        am_launchers.write_conf(os.path.join(lw, name + ".conf"), "executable = %s\narguments = --profile=\"%%ITEM_FILENAME%%\"\ncurrentDirectory = %s\n"
+                                % (os.path.join(inst, "TeknoParrotUi.exe"), inst), newline="\r\n")
         made.add(inst)
     # this tool's own items: earlier runs' are refreshed, other files in roms\ are left alone
     own = os.path.join(col, "am-teknoparrot.txt")
@@ -136,6 +142,9 @@ def main():
     lines = open(sc).read().splitlines() if os.path.exists(sc) else []
     keep = [l for l in lines if not re.match(r"\s*(list\.path|list\.extensions|list\.includeMissingItems|launcher)\s*=", l)]
     first = "AM_TPX_" + slug(sorted(made)[0]) if made else "TeknoParrot"
+    cur = am_launchers.launcher_of("\n".join(lines))
+    if cur and not am_launchers.may_set(manifest, "TeknoParrot", first, a.relock):
+        first = cur                       # a locked list keeps its launcher (tools/lib/am_launchers.py)
     keep += ["list.path = %BASE_ITEM_PATH%\\%ITEM_COLLECTION_NAME%\\roms", "list.extensions = xml",
              "list.includeMissingItems = false", "launcher = " + first]
     open(sc, "w", newline="\r\n").write("\n".join(keep) + "\n")
