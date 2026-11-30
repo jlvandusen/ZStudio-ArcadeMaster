@@ -269,6 +269,7 @@ class DeviceWatcher : NativeWindow
                         if (b > a) addedP.Add(k + (a > 0 ? " (" + b + " now)" : b > 1 ? " x" + b : ""));
                         else if (a > b) removedP.Add(k + (b > 0 ? " (" + b + " left)" : a > 1 ? " x" + a : ""));
                     }
+                if (before != null) try { PadKeeper.DevicesAdded(added.Select(d => d.Id), log); } catch { }   // AmPads: a pad plugged (back) in
                 string heal = Heal(now.Values.Where(Failed).ToList(), removed);
                 bool matters = force || added.Any(Matters) || removed.Any(Matters);
                 var words = new List<string>();
