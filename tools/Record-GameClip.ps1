@@ -116,7 +116,8 @@ $ffArgs = @('-hide_banner', '-loglevel', 'error', '-y', '-f', 'lavfi', '-i', 'dd
 # switches its screen mode at start (Gunslinger Stratos 3 on the 2P stand-up, 2026-11-29: 3 s, ffmpeg exit 0). Then it
 # tries again, at most twice; ffmpeg's own error text goes into the play log.
 $errFile = Join-Path $env:TEMP ("am-clip-{0}.err" -f [guid]::NewGuid().ToString('N'))
-$try = 0
+. (Join-Path $PSScriptRoot 'lib\AmClipCheck.ps1')
+$try = 0; $dullTry = 0
 while ($true) {
   $try++
   $started = Get-Date
@@ -129,7 +130,24 @@ while ($true) {
   Remove-Item $state -ErrorAction SilentlyContinue
   $err = if (Test-Path $errFile) { ([IO.File]::ReadAllText($errFile) -replace '\s+', ' ').Trim() } else { '' }
   $good = $p.ExitCode -eq 0 -and $took -ge $MinSeconds -and (Test-Path $tmp) -and (Get-Item $tmp).Length -ge 100KB
-  if ($good) { break }
+  if ($good) {
+    # not kept when most of it is a black or still screen. A set-up screen comes first in some games (Halo's gun
+    # calibration, 2P stand-up 2026-11-29: the one clip was all calibration, then 5 minutes of play went unrecorded),
+    # so while the game still runs it tries again 30 s later, at most 3 times
+    $dull = Get-ClipDull $FFmpeg $tmp
+    if ($dull -lt 0.6) { break }
+    Remove-Item $tmp -ErrorAction SilentlyContinue
+    $dullTry++
+    if ($dullTry -le 3 -and (Test-StillPlaying)) {
+      Write-ClipLog ("$Collection / $Item clip {0} not kept: {1:P0} of it is a black or still screen - trying again in 30 s" -f $dullTry, $dull)
+      Start-Sleep -Seconds 30
+      if (-not (Test-StillPlaying)) { Remove-Item $errFile -ErrorAction SilentlyContinue; Write-ClipLog "$Collection / $Item ended before another clip - not recorded"; return }
+      $try = 0; continue
+    }
+    Remove-Item $errFile -ErrorAction SilentlyContinue
+    Write-ClipLog ("$Collection / $Item not kept: {0:P0} of it is a black or still screen" -f $dull)
+    return
+  }
   if ($try -lt 3 -and $took -lt $MinSeconds -and (Test-StillPlaying)) {
     Write-ClipLog ("$Collection / $Item capture ended after {0:N0} s while the game runs{1} - trying again" -f $took, $(if ($err) { " ($err)" } else { '' }))
     Remove-Item $tmp -ErrorAction SilentlyContinue
@@ -141,14 +159,6 @@ while ($true) {
   return
 }
 Remove-Item $errFile -ErrorAction SilentlyContinue
-# not kept when most of it is a black or still screen (a start-up file check, a loading screen)
-. (Join-Path $PSScriptRoot 'lib\AmClipCheck.ps1')
-$dull = Get-ClipDull $FFmpeg $tmp
-if ($dull -ge 0.6) {
-  Remove-Item $tmp -ErrorAction SilentlyContinue
-  Write-ClipLog ("$Collection / $Item not kept: {0:P0} of it is a black or still screen" -f $dull)
-  return
-}
 $first = $null
 foreach ($k in 'am_video', 'video') {
   $d = Join-Path $art $k; New-Item -ItemType Directory -Force $d | Out-Null
