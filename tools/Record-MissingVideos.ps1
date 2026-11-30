@@ -35,6 +35,7 @@ $log = Join-Path $ManifestDir 'record-missing-videos.log'
 function Say([string]$m) { Write-Host $m; try { Add-Content $log ("[{0:yyyy-MM-dd HH:mm:ss}] {1}" -f (Get-Date), $m) -Encoding UTF8 } catch { } }
 function Conf([string]$file) { $h = @{}; if (Test-Path -LiteralPath $file) { foreach ($l in Get-Content -LiteralPath $file) { if ($l -match '^\s*([^#=]+?)\s*=\s*(.*)$') { $h[$Matches[1].Trim()] = $Matches[2].Trim() } } }; $h }
 . (Join-Path $t 'lib\AmPython.ps1'); $py = Find-AmPython
+. (Join-Path $t 'lib\AmClipCheck.ps1')
 Add-Type -AssemblyName System.Windows.Forms
 if (-not ('AmFg' -as [type])) {
   Add-Type @'
@@ -210,6 +211,9 @@ foreach ($g in $todo) {
     if ($ours -or $during) { try { Stop-Process -Id $p.Id -Force; Say ("    closed {0}" -f $p.ProcessName) } catch { } }
   }
   $took = ((Get-Date) - $start).TotalSeconds
+  # most of it a black or still screen (a start-up check, a hung game): not a menu video
+  $dull = if ((Test-Path $tmp) -and (Get-Item $tmp).Length -ge 100KB) { Get-ClipDull $ffmpeg $tmp } else { 0 }
+  if ($dull -ge 0.6) { Say ("    not kept: {0:P0} of it is a black or still screen" -f $dull); Remove-Item $tmp -ErrorAction SilentlyContinue }
   if ((Test-Path $tmp) -and (Get-Item $tmp).Length -ge 100KB) {
     $vd = Join-Path $g.Dir 'medium_artwork\video'; $ad = Join-Path $g.Dir 'medium_artwork\am_video'
     New-Item -ItemType Directory -Force $vd, $ad | Out-Null

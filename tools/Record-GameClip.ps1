@@ -90,12 +90,23 @@ public static class AmClipFg {
 }
 '@
 }
-$fg = [AmClipFg]::Front()
-$fgName = if ($fg[0]) { try { (Get-Process -Id $fg[0] -ErrorAction Stop).ProcessName } catch { '?' } } else { 'nothing' }
-if ($fgName -match '^(retrofe|explorer|TeknoParrotUi|AmPanel|ArcadeMaster|LEDBlinky|powershell|conhost|ShellExperienceHost|nothing)$' -or ($fg[1] * $fg[2]) -lt (600 * 400)) {
-  Write-ClipLog ("$Collection / $Item not recorded: no game in front after $Wait s (in front: {0}, {1}x{2})" -f $fgName, $fg[1], $fg[2])
-  return
+# Checked every 3 s until the game is in front, up to $GameWaitMax s from the start: a TeknoParrot game shows its window
+# only after about 40 s (Halo: BudgieLoader at 40 s, the check at 25 s had given up - 2026-11-29)
+$GameWaitMax = 90
+$waited = $Wait
+while ($true) {
+  $fg = [AmClipFg]::Front()
+  $fgName = if ($fg[0]) { try { (Get-Process -Id $fg[0] -ErrorAction Stop).ProcessName } catch { '?' } } else { 'nothing' }
+  $isGame = -not ($fgName -match '^(retrofe|explorer|TeknoParrotUi|AmPanel|ArcadeMaster|LEDBlinky|powershell|pwsh|conhost|ShellExperienceHost|nothing)$' -or ($fg[1] * $fg[2]) -lt (600 * 400))
+  if ($isGame) { break }
+  if ($waited -ge $GameWaitMax -or -not (Test-StillPlaying)) {
+    Write-ClipLog ("$Collection / $Item not recorded: no game in front after $waited s (in front: {0}, {1}x{2})" -f $fgName, $fg[1], $fg[2])
+    return
+  }
+  Start-Sleep -Seconds 3; $waited += 3
 }
+# a few seconds past its first picture (a loading or warning screen comes first)
+if ($waited -gt $Wait) { Start-Sleep -Seconds 6 }
 
 $tmp = Join-Path $env:TEMP ("am-clip-{0}.mp4" -f [guid]::NewGuid().ToString('N'))
 $enc = if ((& $FFmpeg -hide_banner -encoders 2>$null | Out-String) -match 'h264_nvenc') { @('-c:v', 'h264_nvenc', '-preset', 'p4', '-b:v', '3M') } else { @('-c:v', 'libx264', '-preset', 'veryfast', '-crf', '23') }
@@ -130,6 +141,14 @@ while ($true) {
   return
 }
 Remove-Item $errFile -ErrorAction SilentlyContinue
+# not kept when most of it is a black or still screen (a start-up file check, a loading screen)
+. (Join-Path $PSScriptRoot 'lib\AmClipCheck.ps1')
+$dull = Get-ClipDull $FFmpeg $tmp
+if ($dull -ge 0.6) {
+  Remove-Item $tmp -ErrorAction SilentlyContinue
+  Write-ClipLog ("$Collection / $Item not kept: {0:P0} of it is a black or still screen" -f $dull)
+  return
+}
 $first = $null
 foreach ($k in 'am_video', 'video') {
   $d = Join-Path $art $k; New-Item -ItemType Directory -Force $d | Out-Null
