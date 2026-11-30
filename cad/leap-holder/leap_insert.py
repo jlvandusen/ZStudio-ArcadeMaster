@@ -42,7 +42,9 @@ FLOOR = 2.4                    # pocket floor
 CABLE_W, CABLE_H = 7.0, 6.0    # (ROOF 0 only) cable slot through the plug-end wall
 EXIT_W = 12.0                  # exit through the plug-end wall, centred, from the bottom up to the roof: the Micro-B
                                # SuperSpeed plug's ~10 mm sheath runs straight out instead of butting on the wall
-NOTCH_W, NOTCH_D, NOTCH_L = 18.0, 7.0, 8.0   # finger notch at the Leap's far end, to lift it out
+NOTCH_W, NOTCH_D, NOTCH_L = 18.0, 7.0, 0.0   # finger notch at the Leap's far end; NOTCH_L 0 = none
+                               # (James 2026-11-29: "You dont need this slot here")
+FAR_TOP = 4.0                  # solid top over the hollow far side
 RIB_W, RIB_PROUD, RIBS = 3.0, 0.6, 4   # crush ribs per long side
 CHAMFER = 1.2                  # top edges
 
@@ -79,8 +81,9 @@ def build():
     pz0 = H - RECESS - lh                          # pocket floor: Leap top RECESS below the insert top
     cut = rounded(px0, py0, pz0, pw, pd, lh + RECESS + 1, LEAP_R + PLAY)
 
-    # finger notch at the Leap's far end, from the top
-    cut += box(px0 - NOTCH_L, y_mid - NOTCH_W / 2, H - NOTCH_D, px0 + 2, y_mid + NOTCH_W / 2, H + 1)
+    # finger notch at the Leap's far end, from the top (none when NOTCH_L is 0)
+    if NOTCH_L > 0:
+        cut += box(px0 - NOTCH_L, y_mid - NOTCH_W / 2, H - NOTCH_D, px0 + 2, y_mid + NOTCH_W / 2, H + 1)
 
     # plug + cable tunnel: from the pocket's plug end to the far wall, under a roof, open at the bottom
     pz = (pz0 + lh / 2) if PLUG_Z is None else PLUG_Z
@@ -96,8 +99,8 @@ def build():
 
     # hollow underside under the pocket (saves filament; printed upside down it's open to the top)
     cut += box(WALL, WALL, -1, px1, W - WALL, pz0 - FLOOR)
-    # the far side, hollow like the plug side (stops 2 mm under the finger notch)
-    cut += box(WALL, WALL, -1, px0 - 1, W - WALL, H - NOTCH_D - 2)
+    # the far side, hollow like the plug side, under a FAR_TOP top (and 2 mm under a finger notch, if any)
+    cut += box(WALL, WALL, -1, px0 - 1, W - WALL, (H - NOTCH_D - 2) if NOTCH_L > 0 else H - FAR_TOP)
     # and under the tunnel's sides
     cut += box(px1, WALL, -1, L - WALL, W - WALL, (pz - PLUG_H / 2 - 2) if ROOF <= 0 else tun_top - 4)
 

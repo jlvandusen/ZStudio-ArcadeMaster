@@ -14,7 +14,7 @@ cable can also drop down through the open underside.
 | Leap top | 2 below the insert top, level with the underside of the 2 mm top over the plug |
 | Plug tunnel | 18 wide, as tall as the Leap pocket so the plug can never lift the Leap, under a 2 mm top that hides the plug and cable; open underneath |
 | Plug exit | 12 wide, centred in the plug-end wall, from the bottom up to the 2 mm top. The Micro-B SuperSpeed plug's sheath (about 10 x 40) runs straight out instead of butting on the wall |
-| Far side | the same 36 mm, with a solid top and hollow underneath; the finger notch to lift the Leap out is at the Leap's end |
+| Far side | the same 36 mm, with a 4 mm solid top and hollow underneath (no finger notch) |
 
 ## Fitting it
 
@@ -33,7 +33,7 @@ Sizes are from James (2026-11-28 and 29, after two test prints) and the photos o
 ## Print
 
 - `out/leap_insert.stl`, printed **upside down** (top face on the bed), **supports off**.
-- PETG or PLA, 0.2 mm layers, 3 walls, 20 % infill. About 57 cm³ (roughly 72 g of PETG).
+- PETG or PLA, 0.2 mm layers, 3 walls, 20 % infill. About 51 cm³ (roughly 65 g of PETG).
 
 ## Change it
 
