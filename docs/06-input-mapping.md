@@ -882,3 +882,24 @@ Its axes are numbered X, Y, RotationZ, slider (gas 1, brake 2, clutch 3 on a G29
 hook puts the menu's value back (`menu`, 900). A list or game that is not named is left alone. First entry: Sega Model 2
 at 270, which James drove in Daytona USA ("270 is perfect"). Add a list only after it has been driven that way: Model 3
 already shrinks the steering in the emulator, so it needs its saturation taken out first.
+
+## Plain USB pads as Xbox pads: AmPads (2026-11-30)
+
+Cheap USB pads (the DragonRise SNES-style pad 0079:0011 and the N64 pad 0079:0006) are shown to games as Xbox 360
+pads, so every emulator and PC game sees the same kind of pad. PS3 pads don't need this: the DsHidMini driver already
+makes them Xbox pads.
+
+- **AmPads.exe** (src\pads) reads each pad listed in `tools\pad-profiles.json` and feeds a virtual Xbox pad through
+  Nefarius' ViGEmBus driver. AmPanel starts it and keeps it running. Its log is `<manifest>\ampads.log`.
+- Pads plugged in or pulled out are seen within 2 s; their Xbox pad comes and goes with them.
+- **SNES-style pad:** D-pad only, no analog (James). Buttons go by position: B is Xbox A, A is Xbox B, Y is Xbox X and
+  X is Xbox Y. L and R are the bumpers, Select is Back.
+- **N64 pad:** the stick is the left stick and the D-pad is the D-pad. A is Xbox A, B is Xbox X, the C buttons push
+  the right stick, Z is the left trigger, and L and R are the bumpers.
+- **Adding a pad:** add a profile with its VID:PID (the `_about` line in the file lists what each part means). Button
+  maps for most pads are in RetroArch's `autoconfig\dinput` files. `AmPads.exe --list --log pads.txt` writes every pad Windows sees, with its VID:PID.
+- **Drivers:** `tools\Install-DriverUpdates.ps1` is run once as admin. After that a SYSTEM task keeps ViGEmBus and
+  DsHidMini at Nefarius' newest release, with no admin prompts.
+- **Pad count:** the cabinet's device check (Get-CabinetDevices) leaves the virtual pads out, so each pad counts once.
+- **Still open:** DirectInput games see both the pad itself and its Xbox pad. Nefarius' HidHide can hide the pad itself
+  from everything except AmPads.
