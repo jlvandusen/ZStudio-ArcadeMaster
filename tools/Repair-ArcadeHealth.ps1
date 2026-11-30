@@ -33,6 +33,7 @@ param(
   [int]$CrashHours = 24               # how far back 'crashes' looks
 )
 $ErrorActionPreference = 'Continue'
+. (Join-Path $PSScriptRoot 'lib\AmFs.ps1')   # Remove-AmTree: deletes never follow folder links into a user's files
 $visual = $env:AM_VISUAL -eq '1'
 function Emit([hashtable]$o) { if ($visual) { [Console]::Out.WriteLine('@AM ' + (ConvertTo-Json $o -Compress -Depth 5)) } }
 $sc = Join-Path $RetroFE 'settings.conf'
@@ -609,7 +610,7 @@ if ($sent) { $did += "$sent crash report(s) sent to $crashShare" }
 # the hitch log (perfLog, patch 0014) in one line: how many frames went over 33 ms in this log, and the worst
 $hitches = @(if (Test-Path $log) { Select-String -LiteralPath $log -Pattern 'hitch (\d+) ms' -ErrorAction SilentlyContinue | ForEach-Object { [int]$_.Matches[0].Groups[1].Value } })
 $hitchNote = if ($hitches.Count) { "; $($hitches.Count) hitch(es) in log.txt, worst $(($hitches | Measure-Object -Maximum).Maximum) ms" } else { '' }
-if ($crash.Count -gt 10 -and $fix) { $crash | Select-Object -Skip 10 | Remove-Item -Recurse -Force; $did += "pruned $($crash.Count - 10) old crash folder(s)" }
+if ($crash.Count -gt 10 -and $fix) { $crash | Select-Object -Skip 10 | ForEach-Object { Remove-AmTree $_.FullName }; $did += "pruned $($crash.Count - 10) old crash folder(s)" }
 if ($did) { Add-Result 'logs' $checks.logs 'FIXED' (($did -join '; ') + $hitchNote) } else { Add-Result 'logs' $checks.logs 'OK' "$($crash.Count) crash folder(s) kept$hitchNote" }
 
 # disk
@@ -684,7 +685,7 @@ if ($Snapshot -and (Test-Path $sc)) {
   # runtime: core files only (the full runtime is 400+ MB); kept once, refreshed when retrofe.exe changes
   $rtDst = Join-Path $lkgRoot 'runtime'; New-Item -ItemType Directory -Force $rtDst | Out-Null
   foreach ($n in $need) { $s = Join-Path $rt $n; $d = Join-Path $rtDst $n; if ((Test-Path $s) -and (-not (Test-Path $d) -or (Get-Item $s).LastWriteTime -gt (Get-Item $d).LastWriteTime)) { Copy-Item $s $d -Force } }
-  Get-ChildItem $lkgRoot -Directory | Where-Object { $_.Name -ne 'runtime' } | Sort-Object Name -Descending | Select-Object -Skip 3 | Remove-Item -Recurse -Force
+  Get-ChildItem $lkgRoot -Directory | Where-Object { $_.Name -ne 'runtime' } | Sort-Object Name -Descending | Select-Object -Skip 3 | ForEach-Object { Remove-AmTree $_.FullName }
   $summary.lkg = $dir
 }
 New-Item -ItemType Directory -Force $ManifestDir | Out-Null

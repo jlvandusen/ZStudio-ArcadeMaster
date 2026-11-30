@@ -176,6 +176,29 @@ $plAllow = @{}; if (Test-Path $plFile) { (Get-Content $plFile -Raw | ConvertFrom
 $bad = @(foreach ($k in $plNow.Keys) { $allow = if ($plAllow.ContainsKey($k)) { $plAllow[$k] } else { 0 }; if ($plNow[$k] -gt $allow) { "${k}: $($plNow[$k]) line(s) with a fixed drive path (D:\, R:\, E:\, Z:\, \\ds-mce ...), $allow allowed - derive it from the manifest / frontend folder or `$PSScriptRoot" } })
 Report 'paths' $bad "no new fixed drive paths ($(($plNow.Values | Measure-Object -Sum).Sum) old ones in $($plNow.Count) files are listed in tools\tests\path-literals.json)"
 
+# ---- deletes: never through a folder link (James's rule: never delete game data) ----
+# Windows PowerShell 5.1's Remove-Item -Recurse can follow a junction and delete what it points to, and ArcadeMaster
+# links users' RetroBat / game folders into its tree. Folders are deleted with Remove-AmTree (tools\lib\AmFs.ps1).
+$bad = @()
+. (Join-Path $repo 'tools\lib\AmFs.ps1')
+$dt = Join-Path $env:TEMP ("am-deltest-{0}" -f [guid]::NewGuid().ToString('N').Substring(0, 8))
+try {
+  New-Item -ItemType Directory -Force "$dt\user\games", "$dt\ours\a" | Out-Null; 'precious' | Set-Content "$dt\user\games\rom.zip"
+  cmd /c mklink /J "$dt\ours\a\linked" "$dt\user\games" | Out-Null; cmd /c mklink /J "$dt\toplink" "$dt\user\games" | Out-Null
+  if (-not (Test-Path "$dt\ours\a\linked\rom.zip")) { $bad += 'could not make a test junction (mklink /J)' }
+  else {
+    Remove-AmTree "$dt\ours"; Remove-AmTree "$dt\toplink"
+    if (Test-Path "$dt\ours") { $bad += 'Remove-AmTree left the folder behind' }
+    if (Test-Path "$dt\toplink") { $bad += 'Remove-AmTree left a link that was the path itself' }
+    if (-not (Test-Path "$dt\user\games\rom.zip")) { $bad += "Remove-AmTree deleted a file THROUGH a folder link" }
+  }
+} catch { $bad += "Remove-AmTree failed: $($_.Exception.Message)" } finally { cmd /c rmdir /s /q "$dt" 2>$null }
+# no plain recursive delete of a folder in the tools (the registry's Remove-Item in Set-CabinetSystem is not a folder)
+foreach ($f in @(Get-ChildItem (Join-Path $repo 'tools'), (Join-Path $repo 'release') -Recurse -File -Include *.ps1 | Where-Object { $_.Name -notin 'Set-CabinetSystem.ps1', 'Test-ArcadeMaster.ps1', 'AmFs.ps1' })) {
+  $i = 0; foreach ($l in [IO.File]::ReadAllLines($f.FullName)) { $i++; if ($l -notmatch '^\s*#' -and $l -match 'Remove-Item\b[^#]*-Recurse') { $bad += "$(Rel $f.FullName):$i uses Remove-Item -Recurse - use Remove-AmTree (tools\lib\AmFs.ps1)" } }
+}
+Report 'deletes' $bad 'folders are deleted without following folder links (Remove-AmTree), checked on a real junction'
+
 if ($Watchdog) {
   $t = Join-Path $env:TEMP ("am-selftest-{0}" -f [guid]::NewGuid().ToString('N').Substring(0, 8))
   $problems = @()

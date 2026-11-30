@@ -37,6 +37,7 @@ param(
   [int]$EveryMinutes = 15
 )
 $ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot 'lib\AmFs.ps1')   # Remove-AmTree: deletes never follow folder links into a user's files
 $repo = Split-Path $PSScriptRoot
 . (Join-Path $PSScriptRoot 'lib\RetroFEPaths.ps1')
 $git = (Get-Command git -ErrorAction SilentlyContinue).Source
@@ -181,12 +182,12 @@ try {
         $want = ((Get-Content "$zip.sha256" -Raw) -split '\s+')[0].ToLower()
         if ((Get-FileHash $zip -Algorithm SHA256).Hash.ToLower() -eq $want) {
           $out = Join-Path $BuildRoot "retrofe-$key"
-          if (Test-Path $out) { Remove-Item $out -Recurse -Force }
+          if (Test-Path $out) { Remove-AmTree $out }
           Expand-Archive -LiteralPath $zip -DestinationPath $out
           if (Test-Path (Join-Path $built 'retrofe.exe')) { Say "downloaded RetroFE $key from GitHub ($([math]::Round((Get-Item $zip).Length / 1MB)) MB, checksum ok)" }
         } else { Say "GitHub build $key failed its checksum - compiling here instead" }
       }
-      Remove-Item $dlDir -Recurse -Force -ErrorAction SilentlyContinue
+      try { Remove-AmTree $dlDir } catch { }
     }
   }
   if (-not (Test-Path (Join-Path $built 'retrofe.exe'))) {
@@ -237,7 +238,7 @@ if (-not $pwsh) { $pwsh = (Get-Command powershell -ErrorAction SilentlyContinue)
     # patch was in the folder and the patches were listed a moment later, when a developer's git stash had taken it out:
     # 16 patches were built and installed under the 17-patch key. The copy is what gets built, and it must hash to $key.
     $snap = Join-Path $BuildRoot "patchset-$key"
-    if (Test-Path $snap) { Remove-Item $snap -Recurse -Force }
+    if (Test-Path $snap) { Remove-AmTree $snap }
     New-Item -ItemType Directory -Force (Join-Path $snap 'patches') | Out-Null
     Copy-Item (Join-Path $repo 'retrofe\patches\*.patch') (Join-Path $snap 'patches')
     Copy-Item (Join-Path $repo 'retrofe\Build-RetroFE.ps1') $snap
@@ -245,7 +246,7 @@ if (-not $pwsh) { $pwsh = (Get-Command powershell -ErrorAction SilentlyContinue)
     $sall = New-Object IO.MemoryStream
     foreach ($sp in $sparts) { $b = [Text.Encoding]::UTF8.GetBytes($sp.Name + "`n"); $sall.Write($b, 0, $b.Length); $c = [IO.File]::ReadAllBytes($sp.FullName); $sall.Write($c, 0, $c.Length) }
     $skey = (-join ([Security.Cryptography.SHA1]::Create().ComputeHash($sall.ToArray()) | ForEach-Object { $_.ToString('x2') })).Substring(0, 10)
-    if ($skey -ne $key) { Remove-Item $snap -Recurse -Force; Say "RetroFE build $key not made: the patches changed while they were being read (copy is $skey) - next run"; return }
+    if ($skey -ne $key) { Remove-AmTree $snap; Say "RetroFE build $key not made: the patches changed while they were being read (copy is $skey) - next run"; return }
     Say "building RetroFE $key (installed: $(if ($have) { $have } else { 'unknown' })) - log $blog"
     $sw = [Diagnostics.Stopwatch]::StartNew()
     $p = Start-Process $pwsh -ArgumentList @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$(Join-Path $snap 'Build-RetroFE.ps1')`"", '-GstRoot', "`"$GstRoot`"", '-Work', "`"$(Join-Path $BuildRoot 'src')`"", '-Out', "`"$out`"", '-Git', "`"$git`"", '-CMake', "`"$cmake`"") -WindowStyle Hidden -PassThru -RedirectStandardOutput $blog -RedirectStandardError "$blog.err"
@@ -253,7 +254,7 @@ if (-not $pwsh) { $pwsh = (Get-Command powershell -ErrorAction SilentlyContinue)
     $p.WaitForExit()
     if ($p.ExitCode -or -not (Test-Path (Join-Path $built 'retrofe.exe'))) { Say "RetroFE build $key FAILED (exit $($p.ExitCode)) after $([int]$sw.Elapsed.TotalMinutes) min - see $blog"; return }
     Set-Content (Join-Path $built 'am-build.txt') "key=$key`r`nbuilt=$(Get-Date -Format s)`r`ncommit=$(& $git -C $repo rev-parse --short HEAD)`r`nmachine=$env:COMPUTERNAME" -Encoding ascii
-    Remove-Item $snap -Recurse -Force -ErrorAction SilentlyContinue
+    try { Remove-AmTree $snap } catch { }
     # the log must show every patch of this key going in (applied now, or already there)
     $logged = @(Select-String -LiteralPath $blog -Pattern '^==> (apply|patch already applied:) (\S+\.patch)' | ForEach-Object { $_.Matches[0].Groups[2].Value } | Sort-Object -Unique)
     if ($logged.Count -ne ($sparts.Count - 1)) { Remove-Item (Join-Path $built 'retrofe.exe') -Force; Say "RetroFE build $key THROWN AWAY: the build log shows $($logged.Count) patch(es), the key has $($sparts.Count - 1) - see $blog"; return }
@@ -266,7 +267,7 @@ if (-not $pwsh) { $pwsh = (Get-Command powershell -ErrorAction SilentlyContinue)
   $prev = Join-Path (Split-Path $rtDir) 'retrofe.am-prev'
   Set-Content $deployFlag "$key $(Get-Date -Format s)" -Encoding ascii   # a boot now waits for the copy (see the lock above)
   if (Test-Path $rtDir) {
-    if (Test-Path $prev) { Remove-Item $prev -Recurse -Force }
+    if (Test-Path $prev) { Remove-AmTree $prev }
     robocopy $rtDir $prev /E /XF 'retrofe.exe.*' /NFL /NDL /NJH /NJS /NP /R:1 /W:1 | Out-Null
     Copy-Item (Join-Path $rtDir 'retrofe.exe') $prev -ErrorAction SilentlyContinue
   }

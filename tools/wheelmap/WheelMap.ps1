@@ -54,6 +54,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot '..\lib\AmFs.ps1')   # Remove-AmTree: deletes never follow folder links into a user's files
 . (Join-Path $PSScriptRoot 'lib\Common.ps1')
 . (Join-Path $PSScriptRoot 'lib\Capture.ps1')
 . (Join-Path $PSScriptRoot 'lib\Gen-TeknoParrot.ps1')
@@ -143,7 +144,7 @@ switch ($PSCmdlet.ParameterSetName) {
         if (-not $NoRematch) { Update-WMProfileDevices $prof }
         $tg = Get-WMTargets $Targets
         $stage = Join-Path $StageDir $Name
-        if (Test-Path -LiteralPath $stage) { Remove-Item -LiteralPath $stage -Recurse -Force }
+        if (Test-Path -LiteralPath $stage) { Remove-AmTree $stage }
         New-Item -ItemType Directory -Force -Path $stage | Out-Null
         $man = New-WMManifest $stage $Name
         $man['targets'] = $tg._path

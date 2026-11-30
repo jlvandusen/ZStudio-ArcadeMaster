@@ -25,6 +25,7 @@ param(
   [switch]$NoIntro
 )
 $ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot 'lib\AmFs.ps1')   # Remove-AmTree: deletes never follow folder links into a user's files
 $u8 = New-Object Text.UTF8Encoding $false
 # source may be a RetroFE root, a CoinOPS root with core\, or a layouts folder
 $srcLayouts = @((Join-Path $Source 'layouts'), (Join-Path (Split-Path $Source) 'layouts'), $Source) | Where-Object { Test-Path $_ } | Select-Object -First 1
@@ -60,7 +61,7 @@ foreach ($name in $Layout) {
   if ($inPlace) { Write-Host "registering installed layout $destName (in place, unchanged)"; $fixes = @() }
   elseif (Test-Path $dest) {
     if ($destName -eq 'ArcadeMaster' -or -not $existing -or -not $Force) { Write-Warning "$destName already exists$(if (-not $existing) { ' and was not imported by this tool' }) - not touched (use -Force to replace an imported theme)"; continue }
-    Remove-Item $dest -Recurse -Force
+    Remove-AmTree $dest
   }
   if (-not $inPlace) {
   Write-Host "importing $src -> $dest"

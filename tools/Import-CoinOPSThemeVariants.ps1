@@ -25,6 +25,7 @@ param(
   [switch]$NoRegister
 )
 $ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot 'lib\AmFs.ps1')   # Remove-AmTree: deletes never follow folder links into a user's files
 if (-not $ThemesDir) { $ThemesDir = Join-Path $RetroFE '- Themes' }
 $marqueeDir = Join-Path $RetroFE '- Themes (2nd Screen Marquee)'
 if (-not (Test-Path -LiteralPath $ThemesDir)) { throw "no theme switchers at $ThemesDir" }
@@ -63,7 +64,7 @@ foreach ($bat in Get-ChildItem -LiteralPath $ThemesDir -Filter '*.bat' | Sort-Ob
   if ((Test-Path -LiteralPath $dst) -and -not $Force) { Write-Host "exists $name"; $made += $name; continue }
   if (-not (Test-Path -LiteralPath (Join-Path $src $sw.xml))) { Write-Host "skip  $($bat.Name): $($sw.xml) missing in $src"; continue }
   if ($PSCmdlet.ShouldProcess($dst, "make theme from $($bat.Name)")) {
-    if (Test-Path -LiteralPath $dst) { Remove-Item -LiteralPath $dst -Recurse -Force }
+    if (Test-Path -LiteralPath $dst) { Remove-AmTree $dst }
     $null = robocopy $src $dst /E /XD 2ndMONITORS /NFL /NDL /NJH /NJS /NP
     if ($LASTEXITCODE -ge 8) { throw "robocopy $src -> $dst failed ($LASTEXITCODE)" }
     Copy-Item -LiteralPath (Join-Path $src $sw.xml) (Join-Path $dst 'layout.xml') -Force
