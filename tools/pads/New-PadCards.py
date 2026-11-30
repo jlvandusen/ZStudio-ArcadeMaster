@@ -27,6 +27,7 @@ tools/Set-PadCards.ps1 does this from the controller that is plugged in. Only ev
 from __future__ import annotations
 
 import argparse
+import functools
 import json
 import sys
 from pathlib import Path
@@ -52,6 +53,7 @@ SYSTEM_NAMES = {'nes': 'NES', 'famicom': 'Famicom', 'snes': 'Super Nintendo', 'g
                 'psp': 'PSP', 'dreamcast': 'Dreamcast', 'atari2600': 'Atari 2600', 'c64': 'Commodore 64', 'amiga500': 'Amiga'}
 
 
+@functools.lru_cache(maxsize=None)
 def font(px, bold=True, italic=False):
     names = (['segoeuiz.ttf'] if italic and bold else []) + (['segoeuib.ttf'] if bold else []) + ['segoeui.ttf', 'arial.ttf']
     for n in names:
@@ -68,25 +70,38 @@ def pairs(system: str, fam: dict):
     return [(native[k], rp[k]) for k in ORDER if k in native and k in rp]
 
 
+# one controller picture is drawn on every console list's card: read and scale it once (2026-11-30: 58 lists took 8.5 s,
+# a quarter of it scaling the same picture again; PNG optimize was another third - the cards are redrawn, not shipped)
+@functools.lru_cache(maxsize=None)
+def pad_art(art_dir: str, key: str):
+    pic = Image.open(Path(art_dir) / f'pad_{key}.png').convert('RGBA')
+    spots = json.loads((Path(art_dir) / f'pad_{key}.json').read_text(encoding='utf-8'))
+    return pic, spots
+
+
+@functools.lru_cache(maxsize=None)
+def pad_scaled(art_dir: str, key: str, w: int, h: int):
+    return pad_art(art_dir, key)[0].resize((w, h), Image.LANCZOS)
+
+
 def render(system: str, key: str, fam: dict, art_dir: Path) -> Image.Image | None:
     rows = pairs(system, fam)
     if len(rows) < 2:
         return None
-    pic = Image.open(art_dir / f'pad_{key}.png').convert('RGBA')
-    spots = json.loads((art_dir / f'pad_{key}.json').read_text(encoding='utf-8'))
+    pic, spots = pad_art(str(art_dir), key)
     im = Image.new('RGBA', (W * S, H * S), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
     d.rounded_rectangle((2 * S, 2 * S, (W - 2) * S, (H - 2) * S), 18 * S, fill=CARD + (245,), outline=MAGENTA + (255,), width=2 * S)
     # the controller, as large as the card allows
     ph = H - 16; pw = int(spots['width'] * ph / spots['height']); px0, py0 = 14, 8
     k = ph / spots['height']
-    im.alpha_composite(pic.resize((pw * S, ph * S), Image.LANCZOS), (px0 * S, py0 * S)); d = ImageDraw.Draw(im)
+    im.alpha_composite(pad_scaled(str(art_dir), key, pw * S, ph * S), (px0 * S, py0 * S)); d = ImageDraw.Draw(im)
     x_text = px0 + pw + 26
     d.line((x_text - 14) * S if False else ((x_text - 14) * S, 26 * S, (x_text - 14) * S, (H - 26) * S), fill=(60, 66, 84, 255), width=S)
     # title
     sysname = SYSTEM_NAMES.get(system, system.upper())
     d.text((x_text * S, 18 * S), sysname.upper(), font=font(24, italic=True), fill=CYAN + (255,))
     tw = d.textlength(sysname.upper(), font=font(24, italic=True)) / S
-    d.text(((x_text + tw + 14) * S, 25 * S), 'with a ' + fam['label'], font=font(16, bold=False), fill=DIM + (255,))
+    d.text(((x_text + tw + 14) * S, 25 * S), ('with an ' if fam['label'][:1] in 'AEIOUX' or fam['label'].startswith(('SNES', 'NES')) else 'with a ') + fam['label'], font=font(16, bold=False), fill=DIM + (255,))
     # the rows: two columns
     per = (len(rows) + 1) // 2
     colw = (W - 20 - x_text) // 2
@@ -151,7 +166,7 @@ def place(retrofe: Path, family: str | None, cat: dict, art: Path) -> int:
             cur.replace(panel)                          # the panel's card, kept for when the controller is unplugged
         elif not cur.is_file() and not panel.is_file():
             none.write_text('this list had no card of its own before a controller card was shown', encoding='utf-8')
-        im.save(cur, optimize=True); n += 1
+        im.save(cur, compress_level=3); n += 1
     if family is None:
         print(f'pad cards: the panel cards are back on {n} console list(s)')
     else:
