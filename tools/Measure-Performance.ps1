@@ -92,7 +92,7 @@ public static class AmPerfInput {
   }
 }
 '@
-$VK = @{ Up = 0x26; Down = 0x28; Left = 0x25; Right = 0x27; Return = 0x0D; Back = 0x08; Esc = 0x1B; Z = 0x5A; X = 0x58; V = 0x56; F3 = 0x72 }
+$VK = @{ Up = 0x26; Down = 0x28; Left = 0x25; Right = 0x27; Return = 0x0D; Back = 0x08; Esc = 0x1B; Z = 0x5A; X = 0x58; V = 0x56; F3 = 0x72; Space = 0x20; LShift = 0xA0 }
 function Get-Rfe { Get-Process retrofe -ErrorAction SilentlyContinue | Where-Object { $_.Path -and $_.Path.StartsWith($Root, [StringComparison]::OrdinalIgnoreCase) } | Select-Object -First 1 }
 function Focus-Rfe { $p = Get-Rfe; if (-not $p) { throw 'the frontend is not running' }; [void][AmPerfInput]::Focus([AmPerfInput]::MainWindow($p.Id)) }
 function Tap([string]$k, [int]$holdMs = 60) { [AmPerfInput]::Key($VK[$k], $false); Start-Sleep -Milliseconds $holdMs; [AmPerfInput]::Key($VK[$k], $true) }
@@ -100,7 +100,7 @@ function Send-Link([string]$cmd) { $u = New-Object Net.Sockets.UdpClient; try { 
 # a menu action: through the link port ("press <controls.conf action>", fork e396759+, needs linkEvents = yes) when the
 # frontend has it - no keyboard focus needed - else the key. RetroFE drops a command while the menu is still moving, so
 # it is sent again until log.txt shows "[Link] press <action>". The lines read meanwhile are kept for the frame numbers.
-$KeyOf = @{ letterDown = 'Z'; letterUp = 'X'; nextPlaylist = 'Right'; prevPlaylist = 'Left'; favPlaylist = 'V'; select = 'Return'; back = 'Back'; up = 'Up'; down = 'Down' }
+$KeyOf = @{ letterDown = 'Z'; letterUp = 'X'; nextPlaylist = 'Right'; prevPlaylist = 'Left'; favPlaylist = 'V'; select = 'Return'; back = 'Back'; up = 'Up'; down = 'Down'; nextCyclePlaylist = 'LShift'; prevCyclePlaylist = 'Space' }
 $script:pressOk = $null; $script:kept = New-Object Collections.Generic.List[string]
 function Invoke-Action([string]$action) {
   if ($script:pressOk -ne $false) {
@@ -130,14 +130,17 @@ function Stop-Disk { if ($disk) { [Math]::Round([Math]::Min(100, $disk.NextValue
 $res.disk = "$diskInst"
 
 # --- RetroFE's log, read from where we last were (it is rewritten at every start)
-$script:logPos = 0L
+$script:logPos = 0L; $script:allHitches = New-Object Collections.Generic.List[string]
 function Read-NewLog {
   if (-not (Test-Path -LiteralPath $rlog)) { return @() }
   $fs = New-Object IO.FileStream($rlog, 'Open', 'Read', 'ReadWrite, Delete')
   try {
     if ($fs.Length -lt $script:logPos) { $script:logPos = 0 }
     [void]$fs.Seek($script:logPos, 'Begin'); $sr = New-Object IO.StreamReader($fs); $txt = $sr.ReadToEnd(); $script:logPos = $fs.Length
-    @($txt -split "`r?`n" | Where-Object { $_ })
+    $new = @($txt -split "`r?`n" | Where-Object { $_ })
+    # every hitch (a frame over 33 ms: logic / draw / present, state, item) of the run, for the report
+    foreach ($l in $new) { if ($l -match '\[Perf\] hitch ') { $script:allHitches.Add(($l -replace '^\[\d{4}-\d\d-\d\d (\S+)\] \[INFO\] \[Perf\] ', '$1 ')) } }
+    $new
   } finally { $fs.Close() }
 }
 function Get-LogTime([string]$l) { if ($l -match '^\[(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d\.\d+)\]') { [datetime]::ParseExact($Matches[1], 'yyyy-MM-dd HH:mm:ss.fff', $null) } }
@@ -189,7 +192,7 @@ try {
     while (-not $p -and (Get-Date) -lt $until) { Start-Sleep -Milliseconds 200; $p = Get-Rfe; if ($lp.HasExited) { throw 'the launcher ended before RetroFE started (see arcademaster-launcher.log)' } }
     if (-not $p) { throw 'RetroFE did not start within 10 minutes' }
     $rStart = $p.StartTime; $prepIdle = Stop-Disk; Start-Disk
-    $script:logPos = 0L
+    $script:logPos = 0L; $script:allHitches = New-Object Collections.Generic.List[string]
     $ready = $null; $seenMain = $false; $until = (Get-Date).AddSeconds(120)
     while (-not $ready -and (Get-Date) -lt $until) {
       foreach ($l in Read-NewLog) {
@@ -253,7 +256,7 @@ try {
   Start-Sleep -Milliseconds 1500
   $res.scroll = Get-Frames (Read-NewLog); $res.scroll.diskIdle = Stop-Disk
   Say ("scroll: p99 {0} ms, max {1} ms, windows with a frame over 25 ms: {2} (disk idle {3}%)" -f $res.scroll.p99, $res.scroll.max, $res.scroll.over25, $res.scroll.diskIdle)
-  foreach ($act in @(@{ name = 'letterJump'; keys = @('letterDown', 'letterDown', 'letterDown', 'letterDown', 'letterDown', 'letterDown', 'letterUp', 'letterUp', 'letterUp', 'letterUp') }, @{ name = 'filter'; keys = @('nextPlaylist', 'nextPlaylist', 'nextPlaylist', 'prevPlaylist', 'prevPlaylist', 'prevPlaylist') }, @{ name = 'favourites'; keys = @('favPlaylist', 'favPlaylist', 'favPlaylist', 'favPlaylist') })) {
+  foreach ($act in @(@{ name = 'letterJump'; keys = @('letterDown', 'letterDown', 'letterDown', 'letterDown', 'letterDown', 'letterDown', 'letterUp', 'letterUp', 'letterUp', 'letterUp') }, @{ name = 'filter'; keys = @('nextPlaylist', 'nextPlaylist', 'nextPlaylist', 'prevPlaylist', 'prevPlaylist', 'prevPlaylist') }, @{ name = 'favourites'; keys = @('favPlaylist', 'favPlaylist', 'favPlaylist', 'favPlaylist') }, @{ name = 'listSwitch'; keys = @('nextCyclePlaylist', 'nextCyclePlaylist', 'nextCyclePlaylist', 'prevCyclePlaylist', 'prevCyclePlaylist', 'prevCyclePlaylist') })) {
     Focus-Rfe; Start-Sleep -Seconds 2; [void](Read-NewLog); $script:kept.Clear(); Start-Disk
     foreach ($k in $act.keys) { Invoke-Action $k; Start-Sleep -Milliseconds 1500 }
     Start-Sleep -Milliseconds 1200
@@ -312,7 +315,7 @@ try {
 }
 
 # ---------------- report
-$res.finished = (Get-Date).ToString('s')
+$res.hitches = @($script:allHitches); $res.finished = (Get-Date).ToString('s')
 $json = Join-Path $Out "perf-$stamp.json"; [IO.File]::WriteAllText($json, ($res | ConvertTo-Json -Depth 6), (New-Object Text.UTF8Encoding $false))
 $md = New-Object Collections.Generic.List[string]
 $md.Add("# Performance, $env:COMPUTERNAME, $(Get-Date -Format 'yyyy-MM-dd HH:mm')"); $md.Add('')
@@ -320,9 +323,11 @@ $md.Add('| Measure | Target | Measured | Disk idle |'); $md.Add('|---|---|---|--
 if ($res.boot) { $md.Add("| Boot prep (before RetroFE) | - | $($res.boot.prepSec) s | $($res.boot.prepDiskIdle)% |"); $md.Add("| Boot to menu ready | < 3 s | $($res.boot.toMenuSec) s$(if ($res.boot.hyperlistImport) { ' (hyperlists re-imported)' }) | $($res.boot.toMenuDiskIdle)% |") }
 foreach ($o in $res.lists) { $md.Add("| Open $($o.list) ($($o.kind)) | < 50 ms | $($o.ms) ms | $($o.diskIdle)% |") }
 if ($res.scroll) { $md.Add("| Scroll (held + fast taps) | 60 fps, no frame > 25 ms | p99 $($res.scroll.p99) ms, max $($res.scroll.max) ms, $($res.scroll.over25) window(s) > 25 ms | $($res.scroll.diskIdle)% |") }
-foreach ($k in 'letterJump', 'filter', 'favourites') { if ($res[$k]) { $md.Add("| $k | < 50 ms | slowest frame $($res[$k].max) ms ($($res[$k].presses) presses) | $($res[$k].diskIdle)% |") } }
+foreach ($k in 'letterJump', 'filter', 'favourites', 'listSwitch') { if ($res[$k]) { $md.Add("| $k | < 50 ms | slowest frame $($res[$k].max) ms ($($res[$k].presses) presses) | $($res[$k].diskIdle)% |") } }
 if ($res.search) { $md.Add("| Search per keystroke | < 100 ms | median $($res.search.medianMs) ms, max $($res.search.maxMs) ms ($($res.search.games) games) | $($res.search.diskIdle)% |") }
 if ($res.backFromGame -and $res.backFromGame.emulatorGoneToMenuMs) { $md.Add("| Back from a game | < 1 s | $($res.backFromGame.emulatorGoneToMenuMs) ms ($Game) | $($res.backFromGame.diskIdle)% |") }
+$md.Add(''); $md.Add("Hitches (frames over 33 ms) during the run: $($script:allHitches.Count)")
+foreach ($h in $script:allHitches) { $md.Add("- $h") }
 $mdf = Join-Path $Out "perf-$stamp.md"; [IO.File]::WriteAllLines($mdf, $md)
 $md | ForEach-Object { Write-Host $_ }
 Write-Host "results: $json"
