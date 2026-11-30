@@ -395,6 +395,9 @@ else {
 # Not for the self-test's temporary frontends.
 Emit @{ type = 'step'; id = 'updates'; label = $checks.updates; status = 'run' }
 if ($RetroFE.StartsWith($env:TEMP, [StringComparison]::OrdinalIgnoreCase)) { Add-Result 'updates' $checks.updates 'OK' 'temporary frontend - not checked' }
+# a release install (no git clone) updates from GitHub releases when ArcadeMaster.exe starts (Update-Release.ps1): no
+# git-pull task is scheduled behind the user's back, and its absence is no warning
+elseif (-not (Test-Path -LiteralPath (Join-Path (Split-Path $PSScriptRoot) '.git'))) { Add-Result 'updates' $checks.updates 'OK' 'release install: updates come from GitHub releases at each start' }
 else {
   $uDid = @(); $uWarn = @()
   $task = Get-ScheduledTask -TaskName 'ArcadeMaster Update' -ErrorAction SilentlyContinue
