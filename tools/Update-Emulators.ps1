@@ -20,7 +20,7 @@ param(
   [Parameter(Mandatory)][string]$RetroFE,
   [string]$ManifestDir = 'D:\ArcadeMaster\manifest',
   [string]$Update,
-  [string]$DownloadDir = 'D:\ArcadeMaster\_downloads\emulators',
+  [string]$DownloadDir = [IO.Path]::Combine((Split-Path $ManifestDir), '_downloads\emulators'),   # next to the manifest (was a fixed D:\ - Tools > Emulator Updates failed on a PC without D:)
   [string]$Catalog,
   # the central emulators folder (<ArcadeMaster>\emulators, next to the manifest): what the lists' direct launchers,
   # Configure-Emulators and Set-EmulatorPanelKeys use. Checked as well as <RetroFE>\emulators, and new installs go there.

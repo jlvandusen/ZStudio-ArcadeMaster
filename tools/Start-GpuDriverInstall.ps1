@@ -44,7 +44,7 @@ Say 'graphics driver install: the frontend steps aside so Windows'' admin prompt
 $front = @(Get-FrontendWindows)
 foreach ($h in $front) { [void][GpuWin]::ShowWindow($h, 6) }   # SW_MINIMIZE
 try {
-  $o = & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'Update-GpuDriver.ps1') -Install 2>&1 | Out-String
+  $o = & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'Update-GpuDriver.ps1') -Install -DownloadDir ([IO.Path]::Combine((Split-Path $ManifestDir), '_downloads\drivers')) 2>&1 | Out-String
   foreach ($l in ($o -split "`r?`n" | Where-Object { $_.Trim() })) { Say "  $l" }
   & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'Update-GpuDriver.ps1') -Cache (Join-Path $ManifestDir 'gpu-driver.json') 2>&1 | Out-Null
   $gd = Get-Content (Join-Path $ManifestDir 'gpu-driver.json') -Raw | ConvertFrom-Json
