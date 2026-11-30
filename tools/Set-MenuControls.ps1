@@ -41,13 +41,16 @@ if (Test-Path -LiteralPath $cab) { $c = (Get-Content -LiteralPath $cab -Raw | Co
 $actions = 'playlistUp playlistDown playlistLeft playlistRight collectionUp collectionDown collectionLeft collectionRight pageDown pageUp letterDown letterUp favPlaylist nextPlaylist prevPlaylist cyclePlaylist nextCyclePlaylist prevCyclePlaylist addPlaylist removePlaylist togglePlaylist random menu reboot saveFirstPlaylist kiosk showFps cycleCollection prevCycleCollection toggleGameInfo toggleCollectionInfo toggleBuildInfo settings quickPlaylist jbFastForward1m jbFastRewind1m jbFastForward5p jbFastRewind5p jbPause jbRestart up down left right select back quit' -split ' '
 
 # the shared tokens, and which action owns each
-$want = [ordered]@{}; $owner = @{}; $dropOnPanel = @{}
+$want = [ordered]@{}; $owner = @{}; $dropOnPanel = @{}; $panelLetters = @()
 foreach ($p in $roles.PSObject.Properties) {
   $t = @($p.Value.keys) + @($p.Value.joy); if (-not $pedals) { $t += @($p.Value.joyNoPedals) }
   if (-not $panel) { $t += @($p.Value.letters) }   # letter shortcuts only where no keyboard-wired panel sends letters for player 2
   $t = @($t | Where-Object { $_ })
   $want[$p.Name] = $t
   if ($panel) { $dropOnPanel[$p.Name] = @($p.Value.letters | Where-Object { $_ } | ForEach-Object { $_.ToLower() }) }
+  # every shortcut letter, whichever action a frontend's own controls.conf put it on: on a panel cabinet it is a
+  # player-2 key (the release template had F on favPlaylist too: player 2 pulling the stick down opened Favourites)
+  if ($panel) { $panelLetters += @($p.Value.letters | Where-Object { $_ } | ForEach-Object { $_.ToLower() }) }
   # a token can belong to several actions (Left = left AND prevPlaylist: in a vertical list the cross axis needs both, patch 0018)
   foreach ($x in $t) { $k = $x.ToLower(); if (-not $owner.ContainsKey($k)) { $owner[$k] = @() }; $owner[$k] += $p.Name }
 }
@@ -66,7 +69,7 @@ for ($i = 0; $i -lt $lines.Count; $i++) {
     $o = $owner[$t.ToLower()]
     if ($o -and $o -notcontains $act) { $changes += "${act}: '$t' removed (the shared layout puts it on $($o -join ' / '))"; continue }
     if ($script:AmMenuDropped -contains "$act|$($t.ToLower())") { $changes += "${act}: '$t' removed (this cabinet's menu-controls-local.json)"; continue }
-    if ($dropOnPanel.Contains($act) -and $dropOnPanel[$act] -contains $t.ToLower()) { $changes += "${act}: '$t' removed (a keyboard-wired panel sends it for player 2)"; continue }
+    if (($dropOnPanel.Contains($act) -and $dropOnPanel[$act] -contains $t.ToLower()) -or $panelLetters -contains $t.ToLower()) { $changes += "${act}: '$t' removed (a keyboard-wired panel sends it for player 2)"; continue }
     if (-not $lower.ContainsKey($t.ToLower())) { $new.Add($t); $lower[$t.ToLower()] = 1 }
   }
   $line = if ($new.Count) { "$act = " + ($new -join ',') } else { "# $act = (no button for this on this cabinet)" }
