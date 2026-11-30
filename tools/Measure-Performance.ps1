@@ -41,7 +41,8 @@ param(
   [switch]$NoBoot,                     # measure the frontend that is running now (no restart: no boot or cold numbers)
   [switch]$NoGame,
   [switch]$LeaveRunning,
-  [int]$DeferredWaitSec = 600,         # after the menu is up, wait for the boot's after-the-menu work (it uses the disk)
+  [int]$DeferredWaitSec = 600,        # after the menu is up, wait for the boot's after-the-menu work (it uses the disk)
+  [string]$Launcher = (Join-Path $PSScriptRoot 'Start-ArcadeMaster.ps1'),   # the boot script to time (a copy under test)
   [string]$Out
 )
 $ErrorActionPreference = 'Stop'
@@ -163,9 +164,9 @@ try {
     Say 'starting the frontend (tools\Start-ArcadeMaster.ps1)'
     $llogLen = if (Test-Path -LiteralPath $llog) { (Get-Item -LiteralPath $llog).Length } else { 0 }
     Start-Disk; $t0 = Get-Date
-    $launcher = Start-Process powershell -ArgumentList @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-File', "`"$(Join-Path $PSScriptRoot 'Start-ArcadeMaster.ps1')`"", '-Root', "`"$Root`"", '-ManifestDir', "`"$ManifestDir`"") -WindowStyle Hidden -PassThru
+    $lp = Start-Process powershell -ArgumentList @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-File', "`"$Launcher`"", '-Root', "`"$Root`"", '-ManifestDir', "`"$ManifestDir`"") -WindowStyle Hidden -PassThru
     $p = $null; $until = (Get-Date).AddMinutes(10)
-    while (-not $p -and (Get-Date) -lt $until) { Start-Sleep -Milliseconds 200; $p = Get-Rfe; if ($launcher.HasExited) { throw 'the launcher ended before RetroFE started (see arcademaster-launcher.log)' } }
+    while (-not $p -and (Get-Date) -lt $until) { Start-Sleep -Milliseconds 200; $p = Get-Rfe; if ($lp.HasExited) { throw 'the launcher ended before RetroFE started (see arcademaster-launcher.log)' } }
     if (-not $p) { throw 'RetroFE did not start within 10 minutes' }
     $rStart = $p.StartTime; $prepIdle = Stop-Disk; Start-Disk
     $script:logPos = 0L

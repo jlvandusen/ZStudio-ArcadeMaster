@@ -598,7 +598,7 @@ function Start-ThemeConfirm([int]$id) {
 if (-not $env:RETROFE_THREADPOOL_SIZE) { $env:RETROFE_THREADPOOL_SIZE = "$([Math]::Max(3, [Math]::Min(8, [int]([Environment]::ProcessorCount / 2))))" }
 Write-Log ('boot prep {0:N1}s: {1}' -f $bootClock.Elapsed.TotalSeconds, ($script:timings -join ', '))
 # what the menu does not need, after it is up (see the synopsis): a second copy of this script, low priority
-$deferredSteps = @($(if ($deferShuffle) { 'shuffle' }), $healthDeferred, $(if ($meta -and -not $meta.lock) { "metastamp:$($meta.newest)" })) | Where-Object { $_ }
+$afterSteps = @($(if ($deferShuffle) { 'shuffle' }), $healthDeferred, $(if ($meta -and -not $meta.lock) { "metastamp:$($meta.newest)" })) | Where-Object { $_ }
 $deferredStarted = $false
 while ($true) {
   Write-Log "starting RetroFE ($($env:RETROFE_THREADPOOL_SIZE) picture threads)"
@@ -608,7 +608,7 @@ while ($true) {
     $deferredStarted = $true
     try {
       $da = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $PSCommandPath, '-Root', $Root, '-ManifestDir', $ManifestDir, '-Layout', $Layout, '-Deferred', '-RetroFEPid', "$($p.Id)", '-StartedTicks', "$($startedAt.Ticks)")
-      if ($deferredSteps) { $da += @('-DeferredSteps', ($deferredSteps -join ',')) }
+      if ($afterSteps) { $da += @('-DeferredSteps', ($afterSteps -join ',')) }
       if ($NoDeviceCheck) { $da += '-NoDeviceCheck' }; if ($NoShuffle) { $da += '-NoShuffle' }
       $dq = $da | ForEach-Object { if ($_ -match '[\s"]') { '"' + ($_ -replace '"', '\"') + '"' } else { $_ } }
       $dp = Start-Process powershell -ArgumentList ($dq -join ' ') -WindowStyle Hidden -PassThru; try { $dp.PriorityClass = 'BelowNormal' } catch { }
