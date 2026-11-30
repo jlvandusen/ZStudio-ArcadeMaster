@@ -97,6 +97,51 @@ Styles change the pictures; these change the **arrangement**. Each is a complete
   - It does not touch `settings.conf`.
 - **Tested** on the LEGENDS-am copy (2026-11-24): RetroFE started on each theme with `firstCollection = Arcades` and loaded every layout file with no errors in `log.txt`. `settings.conf` was restored byte for byte afterwards. One quirk on that machine: the 4K primary is display 0 at 200 %, and parts of the second-screen layout show on the primary. Stock ArcadeMaster does the same, so the new layouts don't cause it.
 
+## Drive-In and Big Type, and animations for every theme (2026-11-29)
+
+Two more arrangements from `tools\New-ArcadeThemes.py`, the two idea mock-ups that had no theme yet
+(`Z:\ArcadeMaster\reports\themes\2026-11-27-ideas\theme-4-drive-in`, `theme-6-big-type`):
+
+| Layout | What you see |
+|---|---|
+| **AM-DriveIn** (Drive-In) | The video on a big outdoor screen (a steel frame on two posts, NOW SHOWING on top) over the game's own art. The list is a row of tickets along the bottom; the chosen game sits in a marquee sign whose bulbs chase round it. Every 12 s an INTERMISSION card slides over the screen with the controls card, then the film comes back. Logo, year, maker, genre and players on the left; the story on a board on the right. |
+| **AM-BigType** (Big Type) | The games' names are the list, in big bold words (DejaVu Sans Bold, free licence, `fonts\LICENSE_DEJAVU`) that glide as you scroll; the chosen one sits over a faint poster-size copy of itself that drifts slowly. The logo slides in from the right, the year rises in huge type, then players, genre and the controls card, one after another. Very long names are cut at the edge of the list. |
+
+Both have the main menu (the shared hero show; Drive-In puts the chosen collection in a marquee sign with chasing
+bulbs, Big Type writes its name poster-size behind the show; their characters flicker on like a projector lamp /
+glide up), the boot intro, the second screen and every piece of per-game media the other themes show.
+
+**Animations added everywhere** (`build_extras` for the AM-* themes, the same pieces in `layouts\ArcadeMaster`):
+- attract mode: two black cinema bars slide in with PRESS ANY BUTTON TO PLAY (`onAttractEnter` / `onAttractExit`);
+- the chosen list item breathes (its own `onIdle`, alpha only);
+- easings: the fork knows linear, quadratic, cubic, quartic, quintic, sine, exponential and circular (in / out /
+  in-out). `easeOutBack`, `easeInBack` and `easeOutBounce`, used in 595 places, silently ran LINEAR; they are now
+  `easeOutQuintic` / `easeInCubic`.
+
+**Rules learnt on the real build** (Surface, `D:\ArcadeMaster\build\retrofe-surface`):
+- `onMenuIdle` is not an event. It is what a component plays when it has nothing to do and no `onIdle`, and it
+  replays for as long as the list stands still. A `from=` in it restarts the fade every cycle (things blink); keep
+  the start state in the attributes and in `onMenuScroll`. A component that has `onIdle` never plays `onMenuIdle`.
+- `<set delay="..">` holds the start values while it waits.
+- An `<item>`'s `onMenuEnter` does not play when a list opens (the page settles before the first frame), so a
+  staggered list entrance is not possible that way; an `<item>`'s `onIdle` does play.
+- `onAttract` is sent every frame during attract mode, so an animation there never gets past its first frame; use
+  `onAttractEnter` / `onAttractExit`.
+- A component on **layer 20 or higher is never drawn** (the log says "Component layer too large"); keep layers 0-19
+  (the pedestal, 2026-11-29).
+- **`useTextureCache="true"` only on short lists** (playlist banners, system tiles), never on a game list. The cache
+  (`Image::textureCache_`) is one global table with no limit, emptied only when a game starts, at shutdown or on a
+  theme reload. Browsing, and attract mode running all night without starting a game, keep adding every picture shown:
+  on an 11,000-game list, gigabytes of graphics memory. A cap needs reference counting, because pictures on screen
+  borrow the cached texture directly. It does remove the short stall when a list's covers load (the pedestal's Gallery:
+  87-135 ms down to 0 ms), so it is worth it where the list is short.
+
+**Tested** on a demo frontend made with `tools\New-FrontendSkeleton.py` and 30 made-up games with generated art and
+colour-bar clips (nothing from the cabinets): main menu, game list, scrolling, the intermission, attract mode and
+launch, at 1920x1080 and 1280x720. With `perfLog = 2` on the Surface (i7-11370H, RTX 3050 Ti, 60 Hz): p50 16.7 ms,
+p95 at most 19 ms while scrolling and idling, and one frame over 25 ms in about 30 s (26-30 ms, the same as the
+default layout's own odd spike).
+
 ## 3. BigBox themes: two routes
 
 BigBox themes are WPF / XAML, which RetroFE can't run.

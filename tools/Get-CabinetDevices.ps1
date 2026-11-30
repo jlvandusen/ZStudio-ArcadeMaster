@@ -54,7 +54,15 @@ foreach ($b in $blocks) {
 $mice = @([regex]::Matches($text, 'HID#VID_([0-9A-F]{4})&PID_([0-9A-F]{4})') | ForEach-Object { "$($_.Groups[1].Value):$($_.Groups[2].Value)" } | Sort-Object -Unique)
 $xinput = if ($text -match 'XInput pads connected:\s*none') { 0 } else { ([regex]::Matches($text, '(?m)^\s+XInput\s*\d')).Count }
 
-$flightDevs = @($devices | Where-Object { $_.role -eq 'throttle' -or ($_.role -notmatch 'wheel|handbrake|pedals|throttle|gun' -and $_.type -ne 'Driving' -and $_.id -notmatch 'VID_(D209|0079)' -and $_.name -notmatch '(?i)ultra-?stik|servostik|i-?pac|arcade|xin-?mo|zero delay|dragonrise' -and ($_.role -eq 'stick' -or $_.type -eq 'Flight' -or ($_.type -eq 'Joystick' -and @($_.axes).Count -ge 3) -or ($_.id -match 'VID_(044F|06A3|0738)' -and @($_.axes).Count -ge 2))) })
+# hand-held pads, never flight sticks, whatever they report: DragonRise (0079: N64 / SNES-style clones, "Generic USB
+# Joystick" with 5 axes made the 2P stand-up a flight cabinet, 2026-11-29), Sony, Microsoft, Nintendo, 8BitDo, PDP,
+# PowerA, Hori, ShanWan, Mayflash and similar (the name says gamepad / controller too)
+$padVids = 'VID_(0079|054C|045E|057E|2DC8|0E6F|24C6|0F0D|2563|0810|11FF|20D6|33DF|0583|0925)'
+# never a pad or a player's stick: foot pedal boxes (PCsensor 1A86:E026 calls itself "2 axis 8 button gamepad") and
+# arcade-panel encoders (Xinmotek, Zero Delay, I-PAC, UltraStik) - they made the 2P stand-up count 10 players
+$notPad = 'VID_1A86&PID_E026'
+$notPadName = '(?i)xin-?mo|zero ?delay|i-?pac|ultra-?stik|servostik|foot ?switch|pedal'
+$flightDevs = @($devices | Where-Object { $_.role -eq 'throttle' -or ($_.role -notmatch 'wheel|handbrake|pedals|throttle|gun' -and $_.type -ne 'Driving' -and $_.id -notmatch 'VID_D209' -and $_.id -notmatch $padVids -and $_.name -notmatch '(?i)ultra-?stik|servostik|i-?pac|arcade|xin-?mo|zero delay|dragonrise|game ?pad|controller' -and ($_.role -eq 'stick' -or $_.type -eq 'Flight' -or ($_.type -eq 'Joystick' -and @($_.axes).Count -ge 3) -or ($_.id -match 'VID_(044F|06A3|0738)' -and @($_.axes).Count -ge 2))) })
 $guns = @($mice | ForEach-Object { $id = $_; $vid = $id.Split(':')[0]; $hit = $gunIds.Keys | Where-Object { $id -like "$_*" -or $_ -eq $id } | Select-Object -First 1; if ($hit) { $gunIds[$hit] } })
 $wheel = @($devices | Where-Object { $_.role -eq 'wheel' -or $_.type -eq 'Driving' })
 $allAxes = ($devices | ForEach-Object { $_.axes }) -join '|'
@@ -69,13 +77,12 @@ $cap = [ordered]@{
   # A flight stick: named as one (role 'stick' from WheelMap: HOTAS, T.Flight, X52/X56, Extreme 3D ...), or a DirectInput
   # Flight device, a Joystick with 3+ axes (a 2-axis "USB Joystick" is an arcade-panel encoder), or any 2+ axis non-wheel device from a flight-only maker (Thrustmaster 044F, Saitek/Logitech
   # flight 06A3, Mad Catz X56 0738) - PlayStation HOTAS sets can report as a joystick with no telling type.
-  # Ultimarc (VID D209: UltraStik, ServoStik, encoders) and other arcade-panel sticks are NOT flight sticks, and neither
-  # is DragonRise (VID 0079: zero-delay encoders, cheap pads - "Generic USB Joystick" with 4 axes put a Flight menu on
-  # the pedestal when a pad was plugged in, 2026-11-29).
+  # Ultimarc (VID D209: UltraStik, ServoStik, encoders) and other arcade-panel sticks are NOT flight sticks.
   flightStick  = @($flightDevs | Where-Object { $_.role -ne 'throttle' }).Count -gt 0
   # a separate throttle (HOTAS throttle half, TWCS, throttle quadrant): flight controls, but not a stick on its own
   throttle     = @($devices | Where-Object { $_.role -eq 'throttle' }).Count -gt 0
-  gamepads     = $xinput + @($devices | Where-Object { $_.type -eq 'Gamepad' -and $flightDevs -notcontains $_ }).Count
+  # pads: typed Gamepad, or a known pad maker's device that reports itself as a plain Joystick (the DragonRise / PS3 pads)
+  gamepads     = $xinput + @($devices | Where-Object { $_.id -notmatch $notPad -and $_.name -notmatch $notPadName -and ($_.type -eq 'Gamepad' -or ($_.id -match $padVids -and $_.type -eq 'Joystick' -and $_.role -notmatch 'gun' -and $_.id -notmatch 'VID_057E&PID_0306')) -and $flightDevs -notcontains $_ }).Count   # DolphinBar slots: counted as Wii Remotes (capabilities.wii)
   lightguns    = $guns.Count
   lightgunModels = $guns
   trackball    = @($mice | Where-Object { $trackballVids.ContainsKey($_.Split(':')[0]) }).Count -gt 0
@@ -88,18 +95,6 @@ $ultraStiks = @($devices | Where-Object { $_.id -match 'VID_D209&PID_05' -or $_.
 $cap['controlPanel'] = ($encoders.Count -gt 0) -or ($ultraStiks.Count -gt 0)
 $cap['encoders'] = @($encoders | ForEach-Object { ([regex]::Match($_.InstanceId, 'VID_D209&PID_([0-9A-F]{4})')).Groups[1].Value } | Select-Object -Unique).Count   # distinct I-PAC boards
 $cap['arcadeSticks'] = $ultraStiks.Count
-# the device menus (Rollerball / Spinner / Twin Stick ...) show only with their device. A spinner (dial) and a
-# rollerball wired to an I-PAC are both "a mouse on the I-PAC" to Windows, so the cabinet's panel profile says which
-# it has (tools\panels\<PC>.json "spinner" / "twinStick", as James described the panel); the mouse must be plugged in.
-$panelProfile = $null
-foreach ($pf in @((Join-Path $PSScriptRoot "panels\$env:COMPUTERNAME.json"))) { if (Test-Path $pf) { try { $panelProfile = Get-Content $pf -Raw | ConvertFrom-Json } catch { } } }
-$spinTrak = @($mice | Where-Object { $_ -match '^D209:(10|11)' }).Count -gt 0   # Ultimarc SpinTrak / U-Trak on their own USB
-$cap['spinner'] = $spinTrak -or ([bool]$cap.trackball -and $panelProfile -and [bool]$panelProfile.spinner)
-# twin stick: two sticks side by side (Robotron, Smash TV) - two UltraStiks / panel sticks
-$cap['twinStick'] = ($ultraStiks.Count -ge 2) -or ($panelProfile -and [bool]$panelProfile.twinStick -and [bool]$cap.controlPanel)
-# flight-stick handles on the panel (the pedestal's P1 / P2 sticks, digital): the Flight Stick device menu, not the
-# flight mode (that needs an analog flight stick / HOTAS, flightStick above)
-$cap['panelFlightStick'] = [bool]($panelProfile -and $panelProfile.flightStick -and [bool]$cap.controlPanel)
 # displays + touch digitizers (pedestal / marquee touchscreens become RetroFE screen 1)
 Add-Type -AssemblyName System.Windows.Forms
 # which graphics adapter drives each display: a USB display (DisplayLink / MCT / SiliconMotion / Fresco ...) is the
@@ -161,7 +156,8 @@ $cap['gamepads'] = [int]$cap.gamepads + [int]$nintendo.wiiUPro + [int]$nintendo.
 # incl. UltraStiks (panel sticks), not flight sticks, and not light guns: an AimTrak / Sinden / Gun4IR also shows up
 # as a joystick ("ATRAK Device #1"), which made the 2P stand-up's two guns count as two more players
 $gunVidPid = @($gunIds.Keys | ForEach-Object { 'VID_' + $_.Replace(':', '&PID_') })
-$sticks = @($devices | Where-Object { $d = $_; $_.type -match 'Joystick|Gamepad' -and $_.role -notmatch 'wheel|handbrake' -and $flightDevs -notcontains $_ -and -not ($gunVidPid | Where-Object { $d.id -like "$_*" }) }).Count
+# pads (counted above as gamepads) are not counted again as sticks; foot pedals and panel encoders are neither
+$sticks = @($devices | Where-Object { $d = $_; $_.type -match 'Joystick|Gamepad' -and $_.role -notmatch 'wheel|handbrake' -and $flightDevs -notcontains $_ -and -not ($gunVidPid | Where-Object { $d.id -like "$_*" }) -and $_.id -notmatch $padVids -and $_.id -notmatch $notPad -and $_.name -notmatch $notPadName -and $_.type -ne 'Gamepad' }).Count
 # each I-PAC board serves 2 players (an I-PAC 4 / two I-PAC 2s = 4-player pedestal)
 $cap['players'] = if ($Players -gt 0) { $Players } elseif ($cap.encoders -ge 2) { [Math]::Max(4, 2 * $cap.encoders) } else { [Math]::Max(1, [Math]::Max($sticks + $cap.gamepads, [Math]::Max($cap.lightguns, $(if ($cap.controlPanel) { 2 } else { 1 })))) }
 # flight only with real flight controls (a stick): a wheel does not fly

@@ -33,7 +33,9 @@
     <item xOffset="160" yOffset="-240" width="260" maxHeight="76" alpha="0.51"/>
     <item xOffset="-160" yOffset="-160" width="260" maxHeight="76" alpha="0.64"/>
     <item xOffset="160" yOffset="-80" width="260" maxHeight="76" alpha="0.77"/>
-    <item selected="true" xOffset="-160" yOffset="0" width="330" maxHeight="92" alpha="1"/>
+    <item selected="true" xOffset="-160" yOffset="0" width="330" maxHeight="92" alpha="1">
+      <onIdle><set duration="1.6"><animate type="alpha" to=".8" algorithm="easeInOutSine"/></set><set duration="1.6"><animate type="alpha" to="1" algorithm="easeInOutSine"/></set></onIdle>
+    </item>
     <item xOffset="160" yOffset="80" width="260" maxHeight="76" alpha="0.77"/>
     <item xOffset="-160" yOffset="160" width="260" maxHeight="76" alpha="0.64"/>
     <item xOffset="160" yOffset="240" width="260" maxHeight="76" alpha="0.51"/>
@@ -87,7 +89,7 @@
   </reloadableScrollingText>
   <reloadableImage type="am_hint" x="1330" y="100" xOrigin="center" yOrigin="center" width="980" height="92" alpha="0" layer="17">
     <onMenuScroll><set duration=".05"><animate type="alpha" to="0"/><animate type="y" to="100"/></set></onMenuScroll>
-    <onMenuIdle><set duration="1.1"><animate type="nop"/></set><set duration=".25"><animate type="alpha" to="1" algorithm="easeOutCubic"/><animate type="y" to="110" algorithm="easeOutBounce"/></set></onMenuIdle>
+    <onMenuIdle><set duration="1.1"><animate type="nop"/></set><set duration=".25"><animate type="alpha" to="1" algorithm="easeOutCubic"/><animate type="y" to="110" algorithm="easeOutQuintic"/></set></onMenuIdle>
     <onIdle><set duration="1.2"><animate type="alpha" to=".8" algorithm="easeInOutSine"/></set><set duration="1.2"><animate type="alpha" to="1" algorithm="easeInOutSine"/></set></onIdle>
     <onGameEnter><set duration=".15"><animate type="alpha" to="0"/></set></onGameEnter>
     <onMenuExit><set duration=".1"><animate type="alpha" to="0"/></set></onMenuExit>
@@ -117,5 +119,20 @@
     <onExit><set duration=".12"><animate type="alpha" to="1"/></set></onExit>
     <onMenuEnter><set duration=".2"><animate type="alpha" to="0"/></set></onMenuEnter>
     <onEnter><set duration=".2"><animate type="alpha" to="0"/></set></onEnter>
+  </text>
+  <image src="images/black.png" x="0" y="-92" width="1920" height="92" alpha="1" layer="17">
+    <onAttractEnter><set duration=".7"><animate type="y" to="0" algorithm="easeOutQuintic"/></set></onAttractEnter>
+    <onAttractExit><set duration=".35"><animate type="y" to="-92" algorithm="easeInCubic"/></set></onAttractExit>
+    <onGameEnter><set duration=".01"><animate type="y" to="-92"/></set></onGameEnter>
+  </image>
+  <image src="images/black.png" x="0" y="1080" width="1920" height="92" alpha="1" layer="17">
+    <onAttractEnter><set duration=".7"><animate type="y" to="988" algorithm="easeOutQuintic"/></set></onAttractEnter>
+    <onAttractExit><set duration=".35"><animate type="y" to="1080" algorithm="easeInCubic"/></set></onAttractExit>
+    <onGameEnter><set duration=".01"><animate type="y" to="1080"/></set></onGameEnter>
+  </image>
+  <text value="PRESS ANY BUTTON TO PLAY" x="960" y="1034" xOrigin="center" yOrigin="center" fontSize="34" loadFontSize="34" fontColor="ffe259" alpha="0" layer="17">
+    <onAttractEnter><set duration=".5" delay=".6"><animate type="alpha" from="0" to="1" algorithm="easeOutCubic"/></set></onAttractEnter>
+    <onAttractExit><set duration=".15"><animate type="alpha" to="0"/></set></onAttractExit>
+    <onGameEnter><set duration=".01"><animate type="alpha" to="0"/></set></onGameEnter>
   </text>
 </layout>

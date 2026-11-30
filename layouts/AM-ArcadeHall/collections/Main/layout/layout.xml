@@ -116,13 +116,13 @@
   <reloadableImage useTextureCache="true" menuScrollReload="true" type="am_hero_char1" mode="layout" x="1480" y="1560" xOrigin="center" yOrigin="bottom" maxWidth="860" maxHeight="760" alpha="0" layer="12">
     <onMenuScroll><set duration=".1"><animate type="alpha" to="0"/></set></onMenuScroll>
     <onIdle>
-      <set duration=".6"><animate type="y" from="1560" to="775" algorithm="easeOutBack"/><animate type="alpha" from="0" to="1" algorithm="easeOutCubic"/></set>
+      <set duration=".6"><animate type="y" from="1560" to="775" algorithm="easeOutQuintic"/><animate type="alpha" from="0" to="1" algorithm="easeOutCubic"/></set>
       <set duration=".18"><animate type="y" to="740" algorithm="easeOutQuadratic"/><animate type="angle" to="-7" algorithm="easeOutQuadratic"/></set>
       <set duration=".18"><animate type="y" to="775" algorithm="easeInQuadratic"/><animate type="angle" to="6" algorithm="easeInOutSine"/></set>
       <set duration=".22"><animate type="angle" to="-5" algorithm="easeInOutSine"/></set>
       <set duration=".22"><animate type="angle" to="0" algorithm="easeInOutSine"/></set>
       <set duration="2.8"><animate type="nop"/></set>
-      <set duration=".6"><animate type="y" to="1560" algorithm="easeInBack"/><animate type="alpha" to="0" algorithm="easeInCubic"/></set>
+      <set duration=".6"><animate type="y" to="1560" algorithm="easeInCubic"/><animate type="alpha" to="0" algorithm="easeInCubic"/></set>
       <set duration=".2"><animate type="nop"/></set>
       <set duration="115"><animate type="nop"/></set>
     </onIdle>
@@ -131,13 +131,13 @@
     <onMenuScroll><set duration=".1"><animate type="alpha" to="0"/></set></onMenuScroll>
     <onIdle>
       <set duration="5"><animate type="nop"/></set>
-      <set duration=".6"><animate type="y" from="1560" to="775" algorithm="easeOutBack"/><animate type="alpha" from="0" to="1" algorithm="easeOutCubic"/></set>
+      <set duration=".6"><animate type="y" from="1560" to="775" algorithm="easeOutQuintic"/><animate type="alpha" from="0" to="1" algorithm="easeOutCubic"/></set>
       <set duration=".18"><animate type="y" to="740" algorithm="easeOutQuadratic"/><animate type="angle" to="-7" algorithm="easeOutQuadratic"/></set>
       <set duration=".18"><animate type="y" to="775" algorithm="easeInQuadratic"/><animate type="angle" to="6" algorithm="easeInOutSine"/></set>
       <set duration=".22"><animate type="angle" to="-5" algorithm="easeInOutSine"/></set>
       <set duration=".22"><animate type="angle" to="0" algorithm="easeInOutSine"/></set>
       <set duration="2.8"><animate type="nop"/></set>
-      <set duration=".6"><animate type="y" to="1560" algorithm="easeInBack"/><animate type="alpha" to="0" algorithm="easeInCubic"/></set>
+      <set duration=".6"><animate type="y" to="1560" algorithm="easeInCubic"/><animate type="alpha" to="0" algorithm="easeInCubic"/></set>
       <set duration=".2"><animate type="nop"/></set>
       <set duration="110"><animate type="nop"/></set>
     </onIdle>
@@ -146,13 +146,13 @@
     <onMenuScroll><set duration=".1"><animate type="alpha" to="0"/></set></onMenuScroll>
     <onIdle>
       <set duration="10"><animate type="nop"/></set>
-      <set duration=".6"><animate type="y" from="1560" to="775" algorithm="easeOutBack"/><animate type="alpha" from="0" to="1" algorithm="easeOutCubic"/></set>
+      <set duration=".6"><animate type="y" from="1560" to="775" algorithm="easeOutQuintic"/><animate type="alpha" from="0" to="1" algorithm="easeOutCubic"/></set>
       <set duration=".18"><animate type="y" to="740" algorithm="easeOutQuadratic"/><animate type="angle" to="-7" algorithm="easeOutQuadratic"/></set>
       <set duration=".18"><animate type="y" to="775" algorithm="easeInQuadratic"/><animate type="angle" to="6" algorithm="easeInOutSine"/></set>
       <set duration=".22"><animate type="angle" to="-5" algorithm="easeInOutSine"/></set>
       <set duration=".22"><animate type="angle" to="0" algorithm="easeInOutSine"/></set>
       <set duration="2.8"><animate type="nop"/></set>
-      <set duration=".6"><animate type="y" to="1560" algorithm="easeInBack"/><animate type="alpha" to="0" algorithm="easeInCubic"/></set>
+      <set duration=".6"><animate type="y" to="1560" algorithm="easeInCubic"/><animate type="alpha" to="0" algorithm="easeInCubic"/></set>
       <set duration=".2"><animate type="nop"/></set>
       <set duration="105"><animate type="nop"/></set>
     </onIdle>
@@ -161,13 +161,13 @@
     <onMenuScroll><set duration=".1"><animate type="alpha" to="0"/></set></onMenuScroll>
     <onIdle>
       <set duration="15"><animate type="nop"/></set>
-      <set duration=".6"><animate type="y" from="1560" to="775" algorithm="easeOutBack"/><animate type="alpha" from="0" to="1" algorithm="easeOutCubic"/></set>
+      <set duration=".6"><animate type="y" from="1560" to="775" algorithm="easeOutQuintic"/><animate type="alpha" from="0" to="1" algorithm="easeOutCubic"/></set>
       <set duration=".18"><animate type="y" to="740" algorithm="easeOutQuadratic"/><animate type="angle" to="-7" algorithm="easeOutQuadratic"/></set>
       <set duration=".18"><animate type="y" to="775" algorithm="easeInQuadratic"/><animate type="angle" to="6" algorithm="easeInOutSine"/></set>
       <set duration=".22"><animate type="angle" to="-5" algorithm="easeInOutSine"/></set>
       <set duration=".22"><animate type="angle" to="0" algorithm="easeInOutSine"/></set>
       <set duration="2.8"><animate type="nop"/></set>
-      <set duration=".6"><animate type="y" to="1560" algorithm="easeInBack"/><animate type="alpha" to="0" algorithm="easeInCubic"/></set>
+      <set duration=".6"><animate type="y" to="1560" algorithm="easeInCubic"/><animate type="alpha" to="0" algorithm="easeInCubic"/></set>
       <set duration=".2"><animate type="nop"/></set>
       <set duration="100"><animate type="nop"/></set>
     </onIdle>
@@ -176,13 +176,13 @@
     <onMenuScroll><set duration=".1"><animate type="alpha" to="0"/></set></onMenuScroll>
     <onIdle>
       <set duration="20"><animate type="nop"/></set>
-      <set duration=".6"><animate type="y" from="1560" to="775" algorithm="easeOutBack"/><animate type="alpha" from="0" to="1" algorithm="easeOutCubic"/></set>
+      <set duration=".6"><animate type="y" from="1560" to="775" algorithm="easeOutQuintic"/><animate type="alpha" from="0" to="1" algorithm="easeOutCubic"/></set>
       <set duration=".18"><animate type="y" to="740" algorithm="easeOutQuadratic"/><animate type="angle" to="-7" algorithm="easeOutQuadratic"/></set>
       <set duration=".18"><animate type="y" to="775" algorithm="easeInQuadratic"/><animate type="angle" to="6" algorithm="easeInOutSine"/></set>
       <set duration=".22"><animate type="angle" to="-5" algorithm="easeInOutSine"/></set>
       <set duration=".22"><animate type="angle" to="0" algorithm="easeInOutSine"/></set>
       <set duration="2.8"><animate type="nop"/></set>
-      <set duration=".6"><animate type="y" to="1560" algorithm="easeInBack"/><animate type="alpha" to="0" algorithm="easeInCubic"/></set>
+      <set duration=".6"><animate type="y" to="1560" algorithm="easeInCubic"/><animate type="alpha" to="0" algorithm="easeInCubic"/></set>
       <set duration=".2"><animate type="nop"/></set>
       <set duration="95"><animate type="nop"/></set>
     </onIdle>
@@ -191,13 +191,13 @@
     <onMenuScroll><set duration=".1"><animate type="alpha" to="0"/></set></onMenuScroll>
     <onIdle>
       <set duration="25"><animate type="nop"/></set>
-      <set duration=".6"><animate type="y" from="1560" to="775" algorithm="easeOutBack"/><animate type="alpha" from="0" to="1" algorithm="easeOutCubic"/></set>
+      <set duration=".6"><animate type="y" from="1560" to="775" algorithm="easeOutQuintic"/><animate type="alpha" from="0" to="1" algorithm="easeOutCubic"/></set>
       <set duration=".18"><animate type="y" to="740" algorithm="easeOutQuadratic"/><animate type="angle" to="-7" algorithm="easeOutQuadratic"/></set>
       <set duration=".18"><animate type="y" to="775" algorithm="easeInQuadratic"/><animate type="angle" to="6" algorithm="easeInOutSine"/></set>
       <set duration=".22"><animate type="angle" to="-5" algorithm="easeInOutSine"/></set>
       <set duration=".22"><animate type="angle" to="0" algorithm="easeInOutSine"/></set>
       <set duration="2.8"><animate type="nop"/></set>
-      <set duration=".6"><animate type="y" to="1560" algorithm="easeInBack"/><animate type="alpha" to="0" algorithm="easeInCubic"/></set>
+      <set duration=".6"><animate type="y" to="1560" algorithm="easeInCubic"/><animate type="alpha" to="0" algorithm="easeInCubic"/></set>
       <set duration=".2"><animate type="nop"/></set>
       <set duration="90"><animate type="nop"/></set>
     </onIdle>
@@ -206,13 +206,13 @@
     <onMenuScroll><set duration=".1"><animate type="alpha" to="0"/></set></onMenuScroll>
     <onIdle>
       <set duration="30"><animate type="nop"/></set>
-      <set duration=".6"><animate type="y" from="1560" to="775" algorithm="easeOutBack"/><animate type="alpha" from="0" to="1" algorithm="easeOutCubic"/></set>
+      <set duration=".6"><animate type="y" from="1560" to="775" algorithm="easeOutQuintic"/><animate type="alpha" from="0" to="1" algorithm="easeOutCubic"/></set>
       <set duration=".18"><animate type="y" to="740" algorithm="easeOutQuadratic"/><animate type="angle" to="-7" algorithm="easeOutQuadratic"/></set>
       <set duration=".18"><animate type="y" to="775" algorithm="easeInQuadratic"/><animate type="angle" to="6" algorithm="easeInOutSine"/></set>
       <set duration=".22"><animate type="angle" to="-5" algorithm="easeInOutSine"/></set>
       <set duration=".22"><animate type="angle" to="0" algorithm="easeInOutSine"/></set>
       <set duration="2.8"><animate type="nop"/></set>
-      <set duration=".6"><animate type="y" to="1560" algorithm="easeInBack"/><animate type="alpha" to="0" algorithm="easeInCubic"/></set>
+      <set duration=".6"><animate type="y" to="1560" algorithm="easeInCubic"/><animate type="alpha" to="0" algorithm="easeInCubic"/></set>
       <set duration=".2"><animate type="nop"/></set>
       <set duration="85"><animate type="nop"/></set>
     </onIdle>
@@ -221,13 +221,13 @@
     <onMenuScroll><set duration=".1"><animate type="alpha" to="0"/></set></onMenuScroll>
     <onIdle>
       <set duration="35"><animate type="nop"/></set>
-      <set duration=".6"><animate type="y" from="1560" to="775" algorithm="easeOutBack"/><animate type="alpha" from="0" to="1" algorithm="easeOutCubic"/></set>
+      <set duration=".6"><animate type="y" from="1560" to="775" algorithm="easeOutQuintic"/><animate type="alpha" from="0" to="1" algorithm="easeOutCubic"/></set>
       <set duration=".18"><animate type="y" to="740" algorithm="easeOutQuadratic"/><animate type="angle" to="-7" algorithm="easeOutQuadratic"/></set>
       <set duration=".18"><animate type="y" to="775" algorithm="easeInQuadratic"/><animate type="angle" to="6" algorithm="easeInOutSine"/></set>
       <set duration=".22"><animate type="angle" to="-5" algorithm="easeInOutSine"/></set>
       <set duration=".22"><animate type="angle" to="0" algorithm="easeInOutSine"/></set>
       <set duration="2.8"><animate type="nop"/></set>
-      <set duration=".6"><animate type="y" to="1560" algorithm="easeInBack"/><animate type="alpha" to="0" algorithm="easeInCubic"/></set>
+      <set duration=".6"><animate type="y" to="1560" algorithm="easeInCubic"/><animate type="alpha" to="0" algorithm="easeInCubic"/></set>
       <set duration=".2"><animate type="nop"/></set>
       <set duration="80"><animate type="nop"/></set>
     </onIdle>
@@ -236,13 +236,13 @@
     <onMenuScroll><set duration=".1"><animate type="alpha" to="0"/></set></onMenuScroll>
     <onIdle>
       <set duration="40"><animate type="nop"/></set>
-      <set duration=".6"><animate type="y" from="1560" to="775" algorithm="easeOutBack"/><animate type="alpha" from="0" to="1" algorithm="easeOutCubic"/></set>
+      <set duration=".6"><animate type="y" from="1560" to="775" algorithm="easeOutQuintic"/><animate type="alpha" from="0" to="1" algorithm="easeOutCubic"/></set>
       <set duration=".18"><animate type="y" to="740" algorithm="easeOutQuadratic"/><animate type="angle" to="-7" algorithm="easeOutQuadratic"/></set>
       <set duration=".18"><animate type="y" to="775" algorithm="easeInQuadratic"/><animate type="angle" to="6" algorithm="easeInOutSine"/></set>
       <set duration=".22"><animate type="angle" to="-5" algorithm="easeInOutSine"/></set>
       <set duration=".22"><animate type="angle" to="0" algorithm="easeInOutSine"/></set>
       <set duration="2.8"><animate type="nop"/></set>
-      <set duration=".6"><animate type="y" to="1560" algorithm="easeInBack"/><animate type="alpha" to="0" algorithm="easeInCubic"/></set>
+      <set duration=".6"><animate type="y" to="1560" algorithm="easeInCubic"/><animate type="alpha" to="0" algorithm="easeInCubic"/></set>
       <set duration=".2"><animate type="nop"/></set>
       <set duration="75"><animate type="nop"/></set>
     </onIdle>
@@ -251,13 +251,13 @@
     <onMenuScroll><set duration=".1"><animate type="alpha" to="0"/></set></onMenuScroll>
     <onIdle>
       <set duration="45"><animate type="nop"/></set>
-      <set duration=".6"><animate type="y" from="1560" to="775" algorithm="easeOutBack"/><animate type="alpha" from="0" to="1" algorithm="easeOutCubic"/></set>
+      <set duration=".6"><animate type="y" from="1560" to="775" algorithm="easeOutQuintic"/><animate type="alpha" from="0" to="1" algorithm="easeOutCubic"/></set>
       <set duration=".18"><animate type="y" to="740" algorithm="easeOutQuadratic"/><animate type="angle" to="-7" algorithm="easeOutQuadratic"/></set>
       <set duration=".18"><animate type="y" to="775" algorithm="easeInQuadratic"/><animate type="angle" to="6" algorithm="easeInOutSine"/></set>
       <set duration=".22"><animate type="angle" to="-5" algorithm="easeInOutSine"/></set>
       <set duration=".22"><animate type="angle" to="0" algorithm="easeInOutSine"/></set>
       <set duration="2.8"><animate type="nop"/></set>
-      <set duration=".6"><animate type="y" to="1560" algorithm="easeInBack"/><animate type="alpha" to="0" algorithm="easeInCubic"/></set>
+      <set duration=".6"><animate type="y" to="1560" algorithm="easeInCubic"/><animate type="alpha" to="0" algorithm="easeInCubic"/></set>
       <set duration=".2"><animate type="nop"/></set>
       <set duration="70"><animate type="nop"/></set>
     </onIdle>
@@ -266,13 +266,13 @@
     <onMenuScroll><set duration=".1"><animate type="alpha" to="0"/></set></onMenuScroll>
     <onIdle>
       <set duration="50"><animate type="nop"/></set>
-      <set duration=".6"><animate type="y" from="1560" to="775" algorithm="easeOutBack"/><animate type="alpha" from="0" to="1" algorithm="easeOutCubic"/></set>
+      <set duration=".6"><animate type="y" from="1560" to="775" algorithm="easeOutQuintic"/><animate type="alpha" from="0" to="1" algorithm="easeOutCubic"/></set>
       <set duration=".18"><animate type="y" to="740" algorithm="easeOutQuadratic"/><animate type="angle" to="-7" algorithm="easeOutQuadratic"/></set>
       <set duration=".18"><animate type="y" to="775" algorithm="easeInQuadratic"/><animate type="angle" to="6" algorithm="easeInOutSine"/></set>
       <set duration=".22"><animate type="angle" to="-5" algorithm="easeInOutSine"/></set>
       <set duration=".22"><animate type="angle" to="0" algorithm="easeInOutSine"/></set>
       <set duration="2.8"><animate type="nop"/></set>
-      <set duration=".6"><animate type="y" to="1560" algorithm="easeInBack"/><animate type="alpha" to="0" algorithm="easeInCubic"/></set>
+      <set duration=".6"><animate type="y" to="1560" algorithm="easeInCubic"/><animate type="alpha" to="0" algorithm="easeInCubic"/></set>
       <set duration=".2"><animate type="nop"/></set>
       <set duration="65"><animate type="nop"/></set>
     </onIdle>
@@ -281,13 +281,13 @@
     <onMenuScroll><set duration=".1"><animate type="alpha" to="0"/></set></onMenuScroll>
     <onIdle>
       <set duration="55"><animate type="nop"/></set>
-      <set duration=".6"><animate type="y" from="1560" to="775" algorithm="easeOutBack"/><animate type="alpha" from="0" to="1" algorithm="easeOutCubic"/></set>
+      <set duration=".6"><animate type="y" from="1560" to="775" algorithm="easeOutQuintic"/><animate type="alpha" from="0" to="1" algorithm="easeOutCubic"/></set>
       <set duration=".18"><animate type="y" to="740" algorithm="easeOutQuadratic"/><animate type="angle" to="-7" algorithm="easeOutQuadratic"/></set>
       <set duration=".18"><animate type="y" to="775" algorithm="easeInQuadratic"/><animate type="angle" to="6" algorithm="easeInOutSine"/></set>
       <set duration=".22"><animate type="angle" to="-5" algorithm="easeInOutSine"/></set>
       <set duration=".22"><animate type="angle" to="0" algorithm="easeInOutSine"/></set>
       <set duration="2.8"><animate type="nop"/></set>
-      <set duration=".6"><animate type="y" to="1560" algorithm="easeInBack"/><animate type="alpha" to="0" algorithm="easeInCubic"/></set>
+      <set duration=".6"><animate type="y" to="1560" algorithm="easeInCubic"/><animate type="alpha" to="0" algorithm="easeInCubic"/></set>
       <set duration=".2"><animate type="nop"/></set>
       <set duration="60"><animate type="nop"/></set>
     </onIdle>
@@ -296,13 +296,13 @@
     <onMenuScroll><set duration=".1"><animate type="alpha" to="0"/></set></onMenuScroll>
     <onIdle>
       <set duration="60"><animate type="nop"/></set>
-      <set duration=".6"><animate type="y" from="1560" to="775" algorithm="easeOutBack"/><animate type="alpha" from="0" to="1" algorithm="easeOutCubic"/></set>
+      <set duration=".6"><animate type="y" from="1560" to="775" algorithm="easeOutQuintic"/><animate type="alpha" from="0" to="1" algorithm="easeOutCubic"/></set>
       <set duration=".18"><animate type="y" to="740" algorithm="easeOutQuadratic"/><animate type="angle" to="-7" algorithm="easeOutQuadratic"/></set>
       <set duration=".18"><animate type="y" to="775" algorithm="easeInQuadratic"/><animate type="angle" to="6" algorithm="easeInOutSine"/></set>
       <set duration=".22"><animate type="angle" to="-5" algorithm="easeInOutSine"/></set>
       <set duration=".22"><animate type="angle" to="0" algorithm="easeInOutSine"/></set>
       <set duration="2.8"><animate type="nop"/></set>
-      <set duration=".6"><animate type="y" to="1560" algorithm="easeInBack"/><animate type="alpha" to="0" algorithm="easeInCubic"/></set>
+      <set duration=".6"><animate type="y" to="1560" algorithm="easeInCubic"/><animate type="alpha" to="0" algorithm="easeInCubic"/></set>
       <set duration=".2"><animate type="nop"/></set>
       <set duration="55"><animate type="nop"/></set>
     </onIdle>
@@ -311,13 +311,13 @@
     <onMenuScroll><set duration=".1"><animate type="alpha" to="0"/></set></onMenuScroll>
     <onIdle>
       <set duration="65"><animate type="nop"/></set>
-      <set duration=".6"><animate type="y" from="1560" to="775" algorithm="easeOutBack"/><animate type="alpha" from="0" to="1" algorithm="easeOutCubic"/></set>
+      <set duration=".6"><animate type="y" from="1560" to="775" algorithm="easeOutQuintic"/><animate type="alpha" from="0" to="1" algorithm="easeOutCubic"/></set>
       <set duration=".18"><animate type="y" to="740" algorithm="easeOutQuadratic"/><animate type="angle" to="-7" algorithm="easeOutQuadratic"/></set>
       <set duration=".18"><animate type="y" to="775" algorithm="easeInQuadratic"/><animate type="angle" to="6" algorithm="easeInOutSine"/></set>
       <set duration=".22"><animate type="angle" to="-5" algorithm="easeInOutSine"/></set>
       <set duration=".22"><animate type="angle" to="0" algorithm="easeInOutSine"/></set>
       <set duration="2.8"><animate type="nop"/></set>
-      <set duration=".6"><animate type="y" to="1560" algorithm="easeInBack"/><animate type="alpha" to="0" algorithm="easeInCubic"/></set>
+      <set duration=".6"><animate type="y" to="1560" algorithm="easeInCubic"/><animate type="alpha" to="0" algorithm="easeInCubic"/></set>
       <set duration=".2"><animate type="nop"/></set>
       <set duration="50"><animate type="nop"/></set>
     </onIdle>
@@ -326,13 +326,13 @@
     <onMenuScroll><set duration=".1"><animate type="alpha" to="0"/></set></onMenuScroll>
     <onIdle>
       <set duration="70"><animate type="nop"/></set>
-      <set duration=".6"><animate type="y" from="1560" to="775" algorithm="easeOutBack"/><animate type="alpha" from="0" to="1" algorithm="easeOutCubic"/></set>
+      <set duration=".6"><animate type="y" from="1560" to="775" algorithm="easeOutQuintic"/><animate type="alpha" from="0" to="1" algorithm="easeOutCubic"/></set>
       <set duration=".18"><animate type="y" to="740" algorithm="easeOutQuadratic"/><animate type="angle" to="-7" algorithm="easeOutQuadratic"/></set>
       <set duration=".18"><animate type="y" to="775" algorithm="easeInQuadratic"/><animate type="angle" to="6" algorithm="easeInOutSine"/></set>
       <set duration=".22"><animate type="angle" to="-5" algorithm="easeInOutSine"/></set>
       <set duration=".22"><animate type="angle" to="0" algorithm="easeInOutSine"/></set>
       <set duration="2.8"><animate type="nop"/></set>
-      <set duration=".6"><animate type="y" to="1560" algorithm="easeInBack"/><animate type="alpha" to="0" algorithm="easeInCubic"/></set>
+      <set duration=".6"><animate type="y" to="1560" algorithm="easeInCubic"/><animate type="alpha" to="0" algorithm="easeInCubic"/></set>
       <set duration=".2"><animate type="nop"/></set>
       <set duration="45"><animate type="nop"/></set>
     </onIdle>
@@ -341,13 +341,13 @@
     <onMenuScroll><set duration=".1"><animate type="alpha" to="0"/></set></onMenuScroll>
     <onIdle>
       <set duration="75"><animate type="nop"/></set>
-      <set duration=".6"><animate type="y" from="1560" to="775" algorithm="easeOutBack"/><animate type="alpha" from="0" to="1" algorithm="easeOutCubic"/></set>
+      <set duration=".6"><animate type="y" from="1560" to="775" algorithm="easeOutQuintic"/><animate type="alpha" from="0" to="1" algorithm="easeOutCubic"/></set>
       <set duration=".18"><animate type="y" to="740" algorithm="easeOutQuadratic"/><animate type="angle" to="-7" algorithm="easeOutQuadratic"/></set>
       <set duration=".18"><animate type="y" to="775" algorithm="easeInQuadratic"/><animate type="angle" to="6" algorithm="easeInOutSine"/></set>
       <set duration=".22"><animate type="angle" to="-5" algorithm="easeInOutSine"/></set>
       <set duration=".22"><animate type="angle" to="0" algorithm="easeInOutSine"/></set>
       <set duration="2.8"><animate type="nop"/></set>
-      <set duration=".6"><animate type="y" to="1560" algorithm="easeInBack"/><animate type="alpha" to="0" algorithm="easeInCubic"/></set>
+      <set duration=".6"><animate type="y" to="1560" algorithm="easeInCubic"/><animate type="alpha" to="0" algorithm="easeInCubic"/></set>
       <set duration=".2"><animate type="nop"/></set>
       <set duration="40"><animate type="nop"/></set>
     </onIdle>
@@ -356,13 +356,13 @@
     <onMenuScroll><set duration=".1"><animate type="alpha" to="0"/></set></onMenuScroll>
     <onIdle>
       <set duration="80"><animate type="nop"/></set>
-      <set duration=".6"><animate type="y" from="1560" to="775" algorithm="easeOutBack"/><animate type="alpha" from="0" to="1" algorithm="easeOutCubic"/></set>
+      <set duration=".6"><animate type="y" from="1560" to="775" algorithm="easeOutQuintic"/><animate type="alpha" from="0" to="1" algorithm="easeOutCubic"/></set>
       <set duration=".18"><animate type="y" to="740" algorithm="easeOutQuadratic"/><animate type="angle" to="-7" algorithm="easeOutQuadratic"/></set>
       <set duration=".18"><animate type="y" to="775" algorithm="easeInQuadratic"/><animate type="angle" to="6" algorithm="easeInOutSine"/></set>
       <set duration=".22"><animate type="angle" to="-5" algorithm="easeInOutSine"/></set>
       <set duration=".22"><animate type="angle" to="0" algorithm="easeInOutSine"/></set>
       <set duration="2.8"><animate type="nop"/></set>
-      <set duration=".6"><animate type="y" to="1560" algorithm="easeInBack"/><animate type="alpha" to="0" algorithm="easeInCubic"/></set>
+      <set duration=".6"><animate type="y" to="1560" algorithm="easeInCubic"/><animate type="alpha" to="0" algorithm="easeInCubic"/></set>
       <set duration=".2"><animate type="nop"/></set>
       <set duration="35"><animate type="nop"/></set>
     </onIdle>
@@ -371,13 +371,13 @@
     <onMenuScroll><set duration=".1"><animate type="alpha" to="0"/></set></onMenuScroll>
     <onIdle>
       <set duration="85"><animate type="nop"/></set>
-      <set duration=".6"><animate type="y" from="1560" to="775" algorithm="easeOutBack"/><animate type="alpha" from="0" to="1" algorithm="easeOutCubic"/></set>
+      <set duration=".6"><animate type="y" from="1560" to="775" algorithm="easeOutQuintic"/><animate type="alpha" from="0" to="1" algorithm="easeOutCubic"/></set>
       <set duration=".18"><animate type="y" to="740" algorithm="easeOutQuadratic"/><animate type="angle" to="-7" algorithm="easeOutQuadratic"/></set>
       <set duration=".18"><animate type="y" to="775" algorithm="easeInQuadratic"/><animate type="angle" to="6" algorithm="easeInOutSine"/></set>
       <set duration=".22"><animate type="angle" to="-5" algorithm="easeInOutSine"/></set>
       <set duration=".22"><animate type="angle" to="0" algorithm="easeInOutSine"/></set>
       <set duration="2.8"><animate type="nop"/></set>
-      <set duration=".6"><animate type="y" to="1560" algorithm="easeInBack"/><animate type="alpha" to="0" algorithm="easeInCubic"/></set>
+      <set duration=".6"><animate type="y" to="1560" algorithm="easeInCubic"/><animate type="alpha" to="0" algorithm="easeInCubic"/></set>
       <set duration=".2"><animate type="nop"/></set>
       <set duration="30"><animate type="nop"/></set>
     </onIdle>
@@ -386,13 +386,13 @@
     <onMenuScroll><set duration=".1"><animate type="alpha" to="0"/></set></onMenuScroll>
     <onIdle>
       <set duration="90"><animate type="nop"/></set>
-      <set duration=".6"><animate type="y" from="1560" to="775" algorithm="easeOutBack"/><animate type="alpha" from="0" to="1" algorithm="easeOutCubic"/></set>
+      <set duration=".6"><animate type="y" from="1560" to="775" algorithm="easeOutQuintic"/><animate type="alpha" from="0" to="1" algorithm="easeOutCubic"/></set>
       <set duration=".18"><animate type="y" to="740" algorithm="easeOutQuadratic"/><animate type="angle" to="-7" algorithm="easeOutQuadratic"/></set>
       <set duration=".18"><animate type="y" to="775" algorithm="easeInQuadratic"/><animate type="angle" to="6" algorithm="easeInOutSine"/></set>
       <set duration=".22"><animate type="angle" to="-5" algorithm="easeInOutSine"/></set>
       <set duration=".22"><animate type="angle" to="0" algorithm="easeInOutSine"/></set>
       <set duration="2.8"><animate type="nop"/></set>
-      <set duration=".6"><animate type="y" to="1560" algorithm="easeInBack"/><animate type="alpha" to="0" algorithm="easeInCubic"/></set>
+      <set duration=".6"><animate type="y" to="1560" algorithm="easeInCubic"/><animate type="alpha" to="0" algorithm="easeInCubic"/></set>
       <set duration=".2"><animate type="nop"/></set>
       <set duration="25"><animate type="nop"/></set>
     </onIdle>
@@ -401,13 +401,13 @@
     <onMenuScroll><set duration=".1"><animate type="alpha" to="0"/></set></onMenuScroll>
     <onIdle>
       <set duration="95"><animate type="nop"/></set>
-      <set duration=".6"><animate type="y" from="1560" to="775" algorithm="easeOutBack"/><animate type="alpha" from="0" to="1" algorithm="easeOutCubic"/></set>
+      <set duration=".6"><animate type="y" from="1560" to="775" algorithm="easeOutQuintic"/><animate type="alpha" from="0" to="1" algorithm="easeOutCubic"/></set>
       <set duration=".18"><animate type="y" to="740" algorithm="easeOutQuadratic"/><animate type="angle" to="-7" algorithm="easeOutQuadratic"/></set>
       <set duration=".18"><animate type="y" to="775" algorithm="easeInQuadratic"/><animate type="angle" to="6" algorithm="easeInOutSine"/></set>
       <set duration=".22"><animate type="angle" to="-5" algorithm="easeInOutSine"/></set>
       <set duration=".22"><animate type="angle" to="0" algorithm="easeInOutSine"/></set>
       <set duration="2.8"><animate type="nop"/></set>
-      <set duration=".6"><animate type="y" to="1560" algorithm="easeInBack"/><animate type="alpha" to="0" algorithm="easeInCubic"/></set>
+      <set duration=".6"><animate type="y" to="1560" algorithm="easeInCubic"/><animate type="alpha" to="0" algorithm="easeInCubic"/></set>
       <set duration=".2"><animate type="nop"/></set>
       <set duration="20"><animate type="nop"/></set>
     </onIdle>
@@ -416,13 +416,13 @@
     <onMenuScroll><set duration=".1"><animate type="alpha" to="0"/></set></onMenuScroll>
     <onIdle>
       <set duration="100"><animate type="nop"/></set>
-      <set duration=".6"><animate type="y" from="1560" to="775" algorithm="easeOutBack"/><animate type="alpha" from="0" to="1" algorithm="easeOutCubic"/></set>
+      <set duration=".6"><animate type="y" from="1560" to="775" algorithm="easeOutQuintic"/><animate type="alpha" from="0" to="1" algorithm="easeOutCubic"/></set>
       <set duration=".18"><animate type="y" to="740" algorithm="easeOutQuadratic"/><animate type="angle" to="-7" algorithm="easeOutQuadratic"/></set>
       <set duration=".18"><animate type="y" to="775" algorithm="easeInQuadratic"/><animate type="angle" to="6" algorithm="easeInOutSine"/></set>
       <set duration=".22"><animate type="angle" to="-5" algorithm="easeInOutSine"/></set>
       <set duration=".22"><animate type="angle" to="0" algorithm="easeInOutSine"/></set>
       <set duration="2.8"><animate type="nop"/></set>
-      <set duration=".6"><animate type="y" to="1560" algorithm="easeInBack"/><animate type="alpha" to="0" algorithm="easeInCubic"/></set>
+      <set duration=".6"><animate type="y" to="1560" algorithm="easeInCubic"/><animate type="alpha" to="0" algorithm="easeInCubic"/></set>
       <set duration=".2"><animate type="nop"/></set>
       <set duration="15"><animate type="nop"/></set>
     </onIdle>
@@ -431,13 +431,13 @@
     <onMenuScroll><set duration=".1"><animate type="alpha" to="0"/></set></onMenuScroll>
     <onIdle>
       <set duration="105"><animate type="nop"/></set>
-      <set duration=".6"><animate type="y" from="1560" to="775" algorithm="easeOutBack"/><animate type="alpha" from="0" to="1" algorithm="easeOutCubic"/></set>
+      <set duration=".6"><animate type="y" from="1560" to="775" algorithm="easeOutQuintic"/><animate type="alpha" from="0" to="1" algorithm="easeOutCubic"/></set>
       <set duration=".18"><animate type="y" to="740" algorithm="easeOutQuadratic"/><animate type="angle" to="-7" algorithm="easeOutQuadratic"/></set>
       <set duration=".18"><animate type="y" to="775" algorithm="easeInQuadratic"/><animate type="angle" to="6" algorithm="easeInOutSine"/></set>
       <set duration=".22"><animate type="angle" to="-5" algorithm="easeInOutSine"/></set>
       <set duration=".22"><animate type="angle" to="0" algorithm="easeInOutSine"/></set>
       <set duration="2.8"><animate type="nop"/></set>
-      <set duration=".6"><animate type="y" to="1560" algorithm="easeInBack"/><animate type="alpha" to="0" algorithm="easeInCubic"/></set>
+      <set duration=".6"><animate type="y" to="1560" algorithm="easeInCubic"/><animate type="alpha" to="0" algorithm="easeInCubic"/></set>
       <set duration=".2"><animate type="nop"/></set>
       <set duration="10"><animate type="nop"/></set>
     </onIdle>
@@ -446,13 +446,13 @@
     <onMenuScroll><set duration=".1"><animate type="alpha" to="0"/></set></onMenuScroll>
     <onIdle>
       <set duration="110"><animate type="nop"/></set>
-      <set duration=".6"><animate type="y" from="1560" to="775" algorithm="easeOutBack"/><animate type="alpha" from="0" to="1" algorithm="easeOutCubic"/></set>
+      <set duration=".6"><animate type="y" from="1560" to="775" algorithm="easeOutQuintic"/><animate type="alpha" from="0" to="1" algorithm="easeOutCubic"/></set>
       <set duration=".18"><animate type="y" to="740" algorithm="easeOutQuadratic"/><animate type="angle" to="-7" algorithm="easeOutQuadratic"/></set>
       <set duration=".18"><animate type="y" to="775" algorithm="easeInQuadratic"/><animate type="angle" to="6" algorithm="easeInOutSine"/></set>
       <set duration=".22"><animate type="angle" to="-5" algorithm="easeInOutSine"/></set>
       <set duration=".22"><animate type="angle" to="0" algorithm="easeInOutSine"/></set>
       <set duration="2.8"><animate type="nop"/></set>
-      <set duration=".6"><animate type="y" to="1560" algorithm="easeInBack"/><animate type="alpha" to="0" algorithm="easeInCubic"/></set>
+      <set duration=".6"><animate type="y" to="1560" algorithm="easeInCubic"/><animate type="alpha" to="0" algorithm="easeInCubic"/></set>
       <set duration=".2"><animate type="nop"/></set>
       <set duration="5"><animate type="nop"/></set>
     </onIdle>
@@ -461,13 +461,13 @@
     <onMenuScroll><set duration=".1"><animate type="alpha" to="0"/></set></onMenuScroll>
     <onIdle>
       <set duration="115"><animate type="nop"/></set>
-      <set duration=".6"><animate type="y" from="1560" to="775" algorithm="easeOutBack"/><animate type="alpha" from="0" to="1" algorithm="easeOutCubic"/></set>
+      <set duration=".6"><animate type="y" from="1560" to="775" algorithm="easeOutQuintic"/><animate type="alpha" from="0" to="1" algorithm="easeOutCubic"/></set>
       <set duration=".18"><animate type="y" to="740" algorithm="easeOutQuadratic"/><animate type="angle" to="-7" algorithm="easeOutQuadratic"/></set>
       <set duration=".18"><animate type="y" to="775" algorithm="easeInQuadratic"/><animate type="angle" to="6" algorithm="easeInOutSine"/></set>
       <set duration=".22"><animate type="angle" to="-5" algorithm="easeInOutSine"/></set>
       <set duration=".22"><animate type="angle" to="0" algorithm="easeInOutSine"/></set>
       <set duration="2.8"><animate type="nop"/></set>
-      <set duration=".6"><animate type="y" to="1560" algorithm="easeInBack"/><animate type="alpha" to="0" algorithm="easeInCubic"/></set>
+      <set duration=".6"><animate type="y" to="1560" algorithm="easeInCubic"/><animate type="alpha" to="0" algorithm="easeInCubic"/></set>
       <set duration=".2"><animate type="nop"/></set>
     </onIdle>
   </reloadableImage>
@@ -482,9 +482,9 @@
   <reloadableImage useTextureCache="true" menuScrollReload="true" type="am_hero_fact1" mode="layout" x="960" y="-80" xOrigin="center" yOrigin="center" alpha="0" layer="13">
     <onMenuScroll><set duration=".1"><animate type="alpha" to="0"/><animate type="y" to="-80"/></set></onMenuScroll>
     <onIdle>
-      <set duration=".5"><animate type="y" from="-80" to="190" algorithm="easeOutBack"/><animate type="alpha" from="0" to="1" algorithm="easeOutCubic"/></set>
+      <set duration=".5"><animate type="y" from="-80" to="190" algorithm="easeOutQuintic"/><animate type="alpha" from="0" to="1" algorithm="easeOutCubic"/></set>
       <set duration="4.5"><animate type="nop"/></set>
-      <set duration=".5"><animate type="y" to="-80" algorithm="easeInBack"/><animate type="alpha" to="0" algorithm="easeInCubic"/></set>
+      <set duration=".5"><animate type="y" to="-80" algorithm="easeInCubic"/><animate type="alpha" to="0" algorithm="easeInCubic"/></set>
       <set duration=".6"><animate type="nop"/></set>
       <set duration="30.5"><animate type="nop"/></set>
     </onIdle>
@@ -493,9 +493,9 @@
     <onMenuScroll><set duration=".1"><animate type="alpha" to="0"/><animate type="y" to="-80"/></set></onMenuScroll>
     <onIdle>
       <set duration="6.1"><animate type="nop"/></set>
-      <set duration=".5"><animate type="y" from="-80" to="190" algorithm="easeOutBack"/><animate type="alpha" from="0" to="1" algorithm="easeOutCubic"/></set>
+      <set duration=".5"><animate type="y" from="-80" to="190" algorithm="easeOutQuintic"/><animate type="alpha" from="0" to="1" algorithm="easeOutCubic"/></set>
       <set duration="4.5"><animate type="nop"/></set>
-      <set duration=".5"><animate type="y" to="-80" algorithm="easeInBack"/><animate type="alpha" to="0" algorithm="easeInCubic"/></set>
+      <set duration=".5"><animate type="y" to="-80" algorithm="easeInCubic"/><animate type="alpha" to="0" algorithm="easeInCubic"/></set>
       <set duration=".6"><animate type="nop"/></set>
       <set duration="24.4"><animate type="nop"/></set>
     </onIdle>
@@ -504,9 +504,9 @@
     <onMenuScroll><set duration=".1"><animate type="alpha" to="0"/><animate type="y" to="-80"/></set></onMenuScroll>
     <onIdle>
       <set duration="12.2"><animate type="nop"/></set>
-      <set duration=".5"><animate type="y" from="-80" to="190" algorithm="easeOutBack"/><animate type="alpha" from="0" to="1" algorithm="easeOutCubic"/></set>
+      <set duration=".5"><animate type="y" from="-80" to="190" algorithm="easeOutQuintic"/><animate type="alpha" from="0" to="1" algorithm="easeOutCubic"/></set>
       <set duration="4.5"><animate type="nop"/></set>
-      <set duration=".5"><animate type="y" to="-80" algorithm="easeInBack"/><animate type="alpha" to="0" algorithm="easeInCubic"/></set>
+      <set duration=".5"><animate type="y" to="-80" algorithm="easeInCubic"/><animate type="alpha" to="0" algorithm="easeInCubic"/></set>
       <set duration=".6"><animate type="nop"/></set>
       <set duration="18.3"><animate type="nop"/></set>
     </onIdle>
@@ -515,9 +515,9 @@
     <onMenuScroll><set duration=".1"><animate type="alpha" to="0"/><animate type="y" to="-80"/></set></onMenuScroll>
     <onIdle>
       <set duration="18.3"><animate type="nop"/></set>
-      <set duration=".5"><animate type="y" from="-80" to="190" algorithm="easeOutBack"/><animate type="alpha" from="0" to="1" algorithm="easeOutCubic"/></set>
+      <set duration=".5"><animate type="y" from="-80" to="190" algorithm="easeOutQuintic"/><animate type="alpha" from="0" to="1" algorithm="easeOutCubic"/></set>
       <set duration="4.5"><animate type="nop"/></set>
-      <set duration=".5"><animate type="y" to="-80" algorithm="easeInBack"/><animate type="alpha" to="0" algorithm="easeInCubic"/></set>
+      <set duration=".5"><animate type="y" to="-80" algorithm="easeInCubic"/><animate type="alpha" to="0" algorithm="easeInCubic"/></set>
       <set duration=".6"><animate type="nop"/></set>
       <set duration="12.2"><animate type="nop"/></set>
     </onIdle>
@@ -526,9 +526,9 @@
     <onMenuScroll><set duration=".1"><animate type="alpha" to="0"/><animate type="y" to="-80"/></set></onMenuScroll>
     <onIdle>
       <set duration="24.4"><animate type="nop"/></set>
-      <set duration=".5"><animate type="y" from="-80" to="190" algorithm="easeOutBack"/><animate type="alpha" from="0" to="1" algorithm="easeOutCubic"/></set>
+      <set duration=".5"><animate type="y" from="-80" to="190" algorithm="easeOutQuintic"/><animate type="alpha" from="0" to="1" algorithm="easeOutCubic"/></set>
       <set duration="4.5"><animate type="nop"/></set>
-      <set duration=".5"><animate type="y" to="-80" algorithm="easeInBack"/><animate type="alpha" to="0" algorithm="easeInCubic"/></set>
+      <set duration=".5"><animate type="y" to="-80" algorithm="easeInCubic"/><animate type="alpha" to="0" algorithm="easeInCubic"/></set>
       <set duration=".6"><animate type="nop"/></set>
       <set duration="6.1"><animate type="nop"/></set>
     </onIdle>
@@ -537,9 +537,9 @@
     <onMenuScroll><set duration=".1"><animate type="alpha" to="0"/><animate type="y" to="-80"/></set></onMenuScroll>
     <onIdle>
       <set duration="30.5"><animate type="nop"/></set>
-      <set duration=".5"><animate type="y" from="-80" to="190" algorithm="easeOutBack"/><animate type="alpha" from="0" to="1" algorithm="easeOutCubic"/></set>
+      <set duration=".5"><animate type="y" from="-80" to="190" algorithm="easeOutQuintic"/><animate type="alpha" from="0" to="1" algorithm="easeOutCubic"/></set>
       <set duration="4.5"><animate type="nop"/></set>
-      <set duration=".5"><animate type="y" to="-80" algorithm="easeInBack"/><animate type="alpha" to="0" algorithm="easeInCubic"/></set>
+      <set duration=".5"><animate type="y" to="-80" algorithm="easeInCubic"/><animate type="alpha" to="0" algorithm="easeInCubic"/></set>
       <set duration=".6"><animate type="nop"/></set>
     </onIdle>
   </reloadableImage>

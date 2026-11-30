@@ -7,6 +7,7 @@
     Set-CabinetMode         main menu: modes and device menus shown / hidden       first, so the menus follow at once
     touch                   controls.conf mouseTouchScreens (Set-RetroFEScreens)   when the touch boards changed
     light guns              Set-GunControls.py, then TeknoParrot's gun games       when the mice / guns changed
+    Set-PadCards            the console lists' controls cards follow the pad        when the pads changed
     Set-DolphinControllers  Dolphin + Cemu follow what is plugged in               when the controllers changed
     Repair-EmulatorDevices  MAME / Supermodel / Model 2 / Cemu follow a new id      when the controllers changed
     New-ControllerChoices   which games ask "which controller?"                    when the kinds of controller changed
@@ -86,6 +87,12 @@ if ($py -and (Changed 'guns' ([ordered]@{ mice = @($nowCab.rawMice); guns = @($n
     [void](Step 'tp-guns' { & (Join-Path $t 'Set-TeknoParrotControls.ps1') -RetroFE $RetroFE -Apply })
     $notes += "light guns set up again in every emulator ($(([regex]::Matches($gc, '(?m)^\s+gun P')).Count) gun(s))"
   }
+}
+# 3b. the console lists' controls cards follow the hand-held pad plugged in now (PS3 / Xbox / generic, or the panel's
+#     own cards when none) - live, not at the next start. Set-PadCards writes nothing when the pad kind is the same.
+if (Changed 'padcards' ([ordered]@{ pads = @($devs | Where-Object { $_.t -notmatch 'Driving|Flight' }); n = $now.gamepads })) {
+  $pc = Step 'padcards' { & (Join-Path $t 'Set-PadCards.ps1') -RetroFE $RetroFE }
+  if ($pc -match 'shown on|are back') { $notes += (($pc -split "`r?`n" | Where-Object { $_ -match 'pad cards' } | ForEach-Object { $_.Trim() }) -join ' ') }
 }
 
 # 4. Dolphin + Cemu, and the MAME / Supermodel / Model 2 / Cemu device numbers: only when the controllers changed

@@ -217,12 +217,17 @@ try {
   }
 } catch { Write-Log "controls cards failed: $($_.Exception.Message)" }
 
+# the backgrounds are dealt in their own PowerShell while the rest of the boot runs (cabinet mode, hooks, intro, health
+# check write other files); the boot waits for it just before RetroFE starts. Inline it was 14 s of every start on the
+# 2P stand-up (2026-11-29). The menu never sees a half-dealt set: RetroFE is not running yet.
+$shuffleProc = $null; $shuffleClock = $null
 if (-not $NoShuffle) {
   try {
-    $sw = [Diagnostics.Stopwatch]::StartNew()
-    & (Join-Path $PSScriptRoot 'Set-LayoutThemes.ps1') -LayoutDir (Join-Path $Root "layouts\$Layout") -CollectionsDir (Join-Path $Root 'collections') -ManifestDir $ManifestDir -Shuffle -BackgroundsOnly | Out-Null
-    $script:timings.Add(('Shuffle {0:N1}s' -f $sw.Elapsed.TotalSeconds)); Write-Log 'backgrounds shuffled'
-  } catch { Write-Log "shuffle failed: $($_.Exception.Message)" }   # never block boot on cosmetics
+    $shArgs = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $PSScriptRoot 'Set-LayoutThemes.ps1'), '-LayoutDir', (Join-Path $Root "layouts\$Layout"), '-CollectionsDir', (Join-Path $Root 'collections'), '-ManifestDir', $ManifestDir, '-Shuffle', '-BackgroundsOnly') | ForEach-Object { if ($_ -match '[\s"]') { '"' + ($_ -replace '"', '\"') + '"' } else { $_ } }
+    $shuffleClock = [Diagnostics.Stopwatch]::StartNew()
+    $shuffleProc = Start-Process powershell -ArgumentList ($shArgs -join ' ') -WindowStyle Hidden -PassThru
+    [void]$shuffleProc.Handle
+  } catch { Write-Log "shuffle failed to start: $($_.Exception.Message)" }   # never block boot on cosmetics
 }
 
 # boot intro: render the cabinet-type title card (settings.conf cabinetType, auto = detected hardware)
@@ -275,6 +280,15 @@ if ((Test-Path $jtk) -and -not (Get-Process JoyToKey -ErrorAction SilentlyContin
 
 # self-healing: check (and conservatively repair) the install before every boot
 try { $h = Invoke-Tool 'Repair-ArcadeHealth.ps1' @('-RetroFE', $Root, '-ManifestDir', $ManifestDir); Write-Log ((($h -split "`r?`n") | Where-Object { $_ -match 'FIXED|WARN|health:' } | ForEach-Object { $_.Trim() }) -join ' | ') } catch { Write-Log "health check failed: $($_.Exception.Message)" }
+
+# the backgrounds dealt in parallel (above) must be complete before RetroFE reads them
+if ($shuffleProc) {
+  $sw = [Diagnostics.Stopwatch]::StartNew()
+  if ($shuffleProc.WaitForExit(90000)) {
+    if ($shuffleProc.ExitCode) { Write-Log "shuffle failed (exit $($shuffleProc.ExitCode))" } else { Write-Log 'backgrounds shuffled' }
+  } else { Write-Log 'shuffle still running after 90 s - starting RetroFE anyway' }
+  $script:timings.Add(('Shuffle {0:N1}s in parallel, waited {1:N1}s' -f $shuffleClock.Elapsed.TotalSeconds, $sw.Elapsed.TotalSeconds))
+}
 
 # every cabinet gets the same generated content (game stories, missing art, tiles, system stories, search index):
 # in the background, low priority, at most once a day - RACE2 had no stories because only RACE1 ever ran the tool

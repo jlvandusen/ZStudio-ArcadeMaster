@@ -1,0 +1,10 @@
+{
+  "name": "AM-DriveIn",
+  "label": "Drive-In",
+  "about": "a drive-in at night: the game's video on a big outdoor screen lit by its own art, the list a row of tickets with the chosen game in a marquee sign of chasing bulbs, an intermission card with the controls",
+  "idea": "a night at the drive-in: the movie screen, the marquee sign at the gate, the tickets in the window",
+  "keys": "UP / DOWN: previous / next ticket (the row is sideways, the menu is vertical)   LEFT / RIGHT: playlists",
+  "madeBy": "tools/New-ArcadeThemes.py",
+  "resolution": "1920x1080",
+  "monitors": 2
+}

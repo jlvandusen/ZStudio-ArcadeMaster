@@ -275,6 +275,11 @@ menu:
 | Spin Wheel | A curved logo wheel on the right, big preview left, story ticker at the bottom |
 | Showcase | A stage: light beams sweep over the game's drifting art, its video glows in a double neon frame with a passing glint, the logo drops in, box art fans out on a lit floor |
 | Arcade Hall | A games room: the chosen game is a lit arcade cabinet (its marquee flickering on top, its video on the screen, its controls on the deck), the list a stack of glowing marquees |
+| Drive-In | A drive-in at night: the preview plays on a big outdoor screen lit by the game's own art, the list is a row of tickets with the chosen game in a marquee sign of chasing bulbs, and every 12 seconds an INTERMISSION card shows the controls on the screen |
+| Big Type | Huge bold words: the games' names are the list, the chosen one sits over a faint poster-size copy of itself, and the logo, year, maker, players and controls card rise in one after another |
+
+**Moving parts in every theme:** the chosen game breathes gently while you look at it; in attract mode (the list
+playing itself) black cinema bars slide in with PRESS ANY BUTTON TO PLAY, and slide away at the first touch.
 
 A theme you pick has to be **kept**: after the restart, press START or button 1 within 15 seconds. If you don't,
 ArcadeMaster goes back to the last one that worked.

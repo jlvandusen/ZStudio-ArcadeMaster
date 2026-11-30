@@ -17,6 +17,15 @@ ENTRIES = {
     "Atari": ("ATARI", "ff6a00"), "NEC": ("NEC", "ffb000"), "SNK": ("SNK", "2ec8ff"), "Computers": ("COMPUTERS", "7cf0c8"),
     "Home Computers": ("COMPUTERS", "7cf0c8"),
     "Arcade Boards": ("ARCADE BOARDS", "ff2fa0"), "Other Systems": ("MORE SYSTEMS", "9aa3b2"),
+    # the genre and device menus (New-RetroFECollections.ps1, 2026-11-29)
+    "Genres": ("GENRES", "ffb000"), "Trackball": ("TRACKBALL", "3ddc84"),
+}
+# the genres inside the Genres menu: drawn into collections\Genres\medium_artwork\logo\<genre>.png
+GENRES = {
+    "Fighting": ("FIGHTING", "ff3b3b"), "Beat 'em Up": ("BEAT 'EM UP", "ff6a00"), "Shooters": ("SHOOTERS", "2ec8ff"),
+    "Sports": ("SPORTS", "3ddc84"), "Puzzle": ("PUZZLE", "c77dff"), "Platform": ("PLATFORM", "ffe259"),
+    "Maze": ("MAZE", "ff2fa0"), "Pinball": ("PINBALL", "9be7ff"), "Quiz & Board": ("QUIZ & BOARD", "7cf0c8"),
+    "Adventure": ("ADVENTURE", "ffb000"),
 }
 
 
@@ -84,6 +93,22 @@ def main():
                 continue
             logo(ENTRIES[name][0], ENTRIES[name][1], p)
             made += 1
+    # the Genres menu's own entries
+    gmenu = os.path.join(a.retrofe, "collections", "Genres", "menu.txt")
+    if os.path.exists(gmenu):
+        gdirs = [os.path.join(a.retrofe, "layouts", "ArcadeMaster", "collections", "Genres", "medium_artwork", "logo")]
+        if a.repo_layout:
+            gdirs.append(os.path.join(a.repo_layout, "collections", "Genres", "medium_artwork", "logo"))
+        for d in gdirs:
+            os.makedirs(d, exist_ok=True)
+            for name in [l.strip() for l in open(gmenu)]:
+                if name not in GENRES:
+                    continue
+                p = os.path.join(d, name + ".png")
+                if os.path.exists(p) and not a.force:
+                    continue
+                logo(GENRES[name][0], GENRES[name][1], p)
+                made += 1
     missing = [n for n in wanted if n and not any(os.path.exists(os.path.join(t, n + ".png")) for t in targets[:1])]
     print("menu logos: %d made%s" % (made, (", still none for: " + ", ".join(missing)) if missing else ""))
 

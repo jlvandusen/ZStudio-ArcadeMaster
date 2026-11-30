@@ -10,7 +10,22 @@ BIOS files, emulators or game art.
 
 Merged after v0.1.20261129.2.
 
+### Themes
+- Two new themes: **Drive-In** (the preview on a big outdoor screen, the list a row of tickets with the chosen game in
+  a marquee sign of chasing bulbs, an intermission card with the controls) and **Big Type** (the games' names in huge
+  bold words over the game's own art). Install them with `tools\New-ArcadeThemes.py --install`.
+- Attract mode slides black cinema bars in with PRESS ANY BUTTON TO PLAY, in every theme; the chosen game breathes
+  gently while the list stands still.
+- Slide-ins that were meant to bounce or overshoot moved at a constant speed (the frontend does not know those curves);
+  they now ease out smoothly.
+
 ### Games and controls
+- Attract mode set to OFF is really off: an idle main menu no longer moves into the game list by itself.
+- The game list's dark overlay loads 64 times faster, with no visible difference, so the list draws its first
+  frame sooner.
+- Opening a big game list is much faster: 11,000 games open from the menu in about 0.15 s instead of 1-2.5 s. The
+  frontend no longer checks each game against every other one, sorts without copying titles, skips needless database
+  work, only looks up artwork for the games on screen, and only reads info files that exist.
 - On a panel cabinet, player 2 pulling the stick down no longer opens the Favourites list (#496).
 - Attract mode starts after 60 seconds on every cabinet, the race cabinets too. Cabinet Settings > ATTRACT MODE can
   change it for one cabinet, and shows "(this cabinet)" or "(shared)" (#499).
@@ -23,6 +38,8 @@ Merged after v0.1.20261129.2.
 - The printed Leap Motion holder for the stand-up has no finger notch any more (#491).
 
 ### Install and updates
+- The game database is no longer rebuilt at every start. The frontend checked the wrong program file, found none, and
+  re-imported every game list each time: on a busy hard disk that was most of a 7-minute start (fork PR 32).
 - ArcadeMaster finds Python wherever it is installed, including python.org's new Install Manager, and no longer
   installs a second Python. AmPanel and the launcher are no longer rebuilt at every start on a PC without git. A release
   unpacked on E: works, and nothing is written to a Z: drive that isn't ours (#497).

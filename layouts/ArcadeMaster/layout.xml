@@ -64,7 +64,9 @@
     <item yOffset="-390" width="330" maxHeight="90"  alpha=".12"/>
     <item yOffset="-260" width="370" maxHeight="100" alpha=".45"/>
     <item yOffset="-140" width="410" maxHeight="115" alpha=".7"/>
-    <item selected="true" width="520" maxHeight="140" alpha="1"/>
+    <item selected="true" width="520" maxHeight="140" alpha="1">
+      <onIdle><set duration="1.6"><animate type="alpha" to=".8" algorithm="easeInOutSine"/></set><set duration="1.6"><animate type="alpha" to="1" algorithm="easeInOutSine"/></set></onIdle>
+    </item>
     <item yOffset="140"  width="410" maxHeight="115" alpha=".7"/>
     <item yOffset="260"  width="370" maxHeight="100" alpha=".45"/>
     <item yOffset="390"  width="330" maxHeight="90"  alpha=".25"/>
@@ -296,7 +298,7 @@
     <onMenuIdle>
       <set duration="1.1"><animate type="nop"/></set>
       <set duration=".18"><animate type="alpha" to="1"/><animate type="width" to="1060" algorithm="easeOutCubic"/><animate type="height" to="100" algorithm="easeOutCubic"/></set>
-      <set duration=".3"><animate type="width" to="980" algorithm="easeOutBounce"/><animate type="height" to="92" algorithm="easeOutBounce"/></set>
+      <set duration=".3"><animate type="width" to="980" algorithm="easeOutQuintic"/><animate type="height" to="92" algorithm="easeOutQuintic"/></set>
     </onMenuIdle>
     <onIdle>
       <set duration="1.1"><animate type="width" to="1004" algorithm="easeInOutSine"/><animate type="height" to="95" algorithm="easeInOutSine"/></set>
@@ -603,5 +605,21 @@
     <onExit><set duration=".12"><animate type="alpha" to="1"/></set></onExit>
     <onMenuEnter><set duration=".2"><animate type="alpha" to="0"/></set></onMenuEnter>
     <onEnter><set duration=".2"><animate type="alpha" to="0"/></set></onEnter>
+  </text>
+  <!-- ================= ATTRACT MODE: cinema bars + PRESS ANY BUTTON while the list plays itself (tools/New-ArcadeThemes.py x_attract) ================= -->
+  <image src="images/black.png" x="0" y="-92" width="1920" height="92" alpha="1" layer="17">
+    <onAttractEnter><set duration=".7"><animate type="y" to="0" algorithm="easeOutQuintic"/></set></onAttractEnter>
+    <onAttractExit><set duration=".35"><animate type="y" to="-92" algorithm="easeInCubic"/></set></onAttractExit>
+    <onGameEnter><set duration=".01"><animate type="y" to="-92"/></set></onGameEnter>
+  </image>
+  <image src="images/black.png" x="0" y="1080" width="1920" height="92" alpha="1" layer="17">
+    <onAttractEnter><set duration=".7"><animate type="y" to="988" algorithm="easeOutQuintic"/></set></onAttractEnter>
+    <onAttractExit><set duration=".35"><animate type="y" to="1080" algorithm="easeInCubic"/></set></onAttractExit>
+    <onGameEnter><set duration=".01"><animate type="y" to="1080"/></set></onGameEnter>
+  </image>
+  <text value="PRESS ANY BUTTON TO PLAY" x="960" y="1034" xOrigin="center" yOrigin="center" fontSize="34" loadFontSize="34" fontColor="ffe259" alpha="0" layer="17">
+    <onAttractEnter><set duration=".5" delay=".6"><animate type="alpha" from="0" to="1" algorithm="easeOutCubic"/></set></onAttractEnter>
+    <onAttractExit><set duration=".15"><animate type="alpha" to="0"/></set></onAttractExit>
+    <onGameEnter><set duration=".01"><animate type="alpha" to="0"/></set></onGameEnter>
   </text>
 </layout>

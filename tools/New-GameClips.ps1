@@ -12,13 +12,14 @@
 param(
   [string]$Catalog,
   [string]$ClipsDir = 'D:\ArcadeMaster\media\clips',
-  [string]$FFmpeg = 'D:\ArcadeMaster\_tools\ffmpeg\ffmpeg.exe',
+  [string]$FFmpeg,                     # default: tools\lib\AmFFmpeg.ps1 (PATH, winget, Program Files, <root>\_tools)
   [int]$Seconds = 45,
   [switch]$Force
 )
 $ErrorActionPreference = 'Stop'
 if (-not $Catalog) { $Catalog = Join-Path (Split-Path $PSScriptRoot) 'catalog\art-aliases.json' }
-if (-not (Test-Path $FFmpeg)) { $c = Get-Command ffmpeg -ErrorAction SilentlyContinue; if ($c) { $FFmpeg = $c.Source } else { throw "ffmpeg not found ($FFmpeg)" } }
+if (-not $FFmpeg -or -not (Test-Path $FFmpeg)) { . (Join-Path $PSScriptRoot 'lib\AmFFmpeg.ps1'); $FFmpeg = Find-AmFFmpeg -Root (Split-Path $ClipsDir | Split-Path) }
+if (-not $FFmpeg) { throw 'ffmpeg not found (PATH, winget, Program Files, <ArcadeMaster>\_tools\ffmpeg)' }
 $clips = (Get-Content $Catalog -Raw | ConvertFrom-Json).clips
 if (-not $clips) { Write-Host 'no clips in the catalog'; return }
 $made = 0; $same = 0; $missing = 0; $failed = 0
