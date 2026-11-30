@@ -745,7 +745,7 @@ if ($free -lt 5) { Add-Result 'disk' $checks.disk 'WARN' "only $free GB free on 
 # devices: what AmPanel's hot-plug listener sees (manifest\devices-live.json, written within a second of a plug / pull),
 # the last change and the failed USB devices it healed today. A device still failed after its heals is a cable or port.
 Emit @{ type = 'step'; id = 'devices'; label = $checks.devices; status = 'run' }
-$dl = Join-Path $ManifestDir 'devices-live.json'; $dv = $null; if (Test-Path $dl) { try { $dv = Get-Content $dl -Raw -Encoding UTF8 | ConvertFrom-Json } catch { }   # AmPanel writes UTF-8 without a BOM (device names in Chinese ...) }
+$dl = Join-Path $ManifestDir 'devices-live.json'; $dv = $null; if (Test-Path $dl) { try { $dv = Get-Content $dl -Raw -Encoding UTF8 | ConvertFrom-Json } catch { } }   # AmPanel writes UTF-8 without a BOM (device names in Chinese ...)
 if (-not $dv) { Add-Result 'devices' $checks.devices 'OK' 'no live device list yet (AmPanel writes it when it starts)' }
 else {
   $kinds = @($dv.present | ForEach-Object { ($_ -split ':')[0] } | Group-Object | ForEach-Object { "$($_.Count) $($_.Name)" })
