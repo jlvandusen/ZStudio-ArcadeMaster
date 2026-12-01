@@ -1683,13 +1683,24 @@ def main(argv=None):
     t_render = time.time()
     # NTFS allows 1023 hard links per file: popular signatures spill into shards <sig>~2.png, <sig>~3.png ...
     ours_ino = {}                         # inode -> signature key (main card or shard)
+    ours_hash = set()                     # sha1 of every card we rendered: a copy of one is still ours (below)
     shards: dict[str, list] = {}
     for p in sorted(cards_dir.glob('*.png')):
         st = os.stat(p)
         k = p.stem.split('~')[0]
         ours_ino[st.st_ino] = k
+        ours_hash.add(hashlib.sha1(p.read_bytes()).hexdigest())
         shards.setdefault(k, []).append([p, st.st_nlink])
     cards_dev = os.stat(cards_dir).st_dev
+
+    def copy_of_ours(path) -> bool:
+        """an am_controls file that is a byte-for-byte copy of one of our cards: the install was copied or moved to
+        another drive (robocopy, a backup restore - 2026-12-01, the move to E: turned 21,329 links into copies and
+        every card was then 'not ours' and frozen). A hand-made card never matches, so it stays protected."""
+        try:
+            return os.path.getsize(path) > 0 and hashlib.sha1(open(path, 'rb').read()).hexdigest() in ours_hash
+        except OSError:
+            return False
 
     def link_card(key, dst) -> bool:
         """hard-link dst to a shard of key with room; False when linking is impossible (other volume)"""
@@ -1736,7 +1747,7 @@ def main(argv=None):
                     already += 1
                     continue
                 cp = copies.get(str(dst).lower())
-                mine = ino in ours_ino or cp is not None
+                mine = ino in ours_ino or cp is not None or copy_of_ours(e.path)
                 if cp == key and not a.force and os.stat(e.path).st_dev != cards_dev:
                     already += 1              # a copy because the art lives on another volume: still right
                     continue
@@ -1766,7 +1777,7 @@ def main(argv=None):
             if name in planned:
                 continue
             try:
-                if e.inode() in ours_ino or str(adir / e.name).lower() in copies:
+                if e.inode() in ours_ino or str(adir / e.name).lower() in copies or copy_of_ours(e.path):
                     if not a.dry_run:
                         os.unlink(e.path)
                         copies.pop(str(adir / e.name).lower(), None)
@@ -1794,7 +1805,7 @@ def main(argv=None):
             if e is not None:
                 if ours_ino.get(e.inode()) == hk:
                     continue
-                if e.inode() not in ours_ino and not a.force:
+                if e.inode() not in ours_ino and not a.force and not copy_of_ours(e.path):
                     continue
                 if not a.dry_run:
                     os.unlink(e.path)
@@ -1807,7 +1818,7 @@ def main(argv=None):
                 shutil.copyfile(cards_dir / f'{hk}.png', dst)
             hints_linked += 1
         for low, e in existing.items():
-            if low not in wanted and e.inode() in ours_ino:
+            if low not in wanted and (e.inode() in ours_ino or copy_of_ours(e.path)):
                 if not a.dry_run:
                     os.unlink(e.path)
                 hints_stale += 1

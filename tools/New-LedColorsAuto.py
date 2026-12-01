@@ -98,11 +98,17 @@ def system_lights(retrofe, out):
         lc = os.path.join(launchers, "AM_DL_%s.conf" % m.group(1))
         exe = ""
         if os.path.exists(lc):
-            e = re.search(r"^executable\s*=\s*(.+)$", open(lc, encoding="latin-1").read(), re.M)
+            lt = open(lc, encoding="latin-1").read()
+            e = re.search(r"^executable\s*=\s*(.+)$", lt, re.M)
             exe = os.path.basename(e.group(1).strip()).lower() if e else ""
+            if exe == "cmd.exe":
+                # a wrapper (Wii U: cmd /C emulators\cemu\am-wiiu.bat): the emulator is the folder it runs in
+                cd = re.search(r"^currentDirectory\s*=\s*(.+)$", lt, re.M)
+                folder = os.path.basename(cd.group(1).strip().rstrip("\\/")).lower() if cd else ""
+                exe = {"cemu": "cemu.exe"}.get(folder, exe)
         if exe == "retroarch.exe":
             players = (1, 2)              # the panel's 4p keys are all mapped; light the two main seats
-        elif exe in ("cemu.exe", "pcsx2-qt.exe", "pcsx2-qtx64.exe", "xemu.exe", "xenia_canary.exe", "xenia.exe",
+        elif exe in ("cemu.exe", "pcsx2-qt.exe", "pcsx2-qtx64.exe", "xemu.exe", "xenia_canary.exe", "xenia_edge.exe", "xenia.exe",
                      "dolphin.exe", "ppssppwindows64.exe", "citra-qt.exe", "azahar.exe", "yuzu.exe", "suyu.exe", "supermodel.exe"):
             players = (1,)                # player 1's keys written by New-DirectLaunchers / Set-EmulatorPanelKeys
         else:
