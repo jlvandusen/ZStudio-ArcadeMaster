@@ -1368,31 +1368,35 @@
  },
  "NFL Blitz (USA)": {
   "buttons": {
-   "A": "Snap / Pass",
-   "B": "Switch Player"
+   "Z": "Turbo",
+   "B": "Jump / Tackle",
+   "A": "Pass / Switch"
   },
-  "conf": "low"
+  "conf": "medium"
  },
  "NFL Blitz - Special Edition (USA)": {
   "buttons": {
-   "A": "Snap / Pass",
-   "B": "Switch Player"
+   "Z": "Turbo",
+   "B": "Jump / Tackle",
+   "A": "Pass / Switch"
   },
-  "conf": "low"
+  "conf": "medium"
  },
  "NFL Blitz 2000 (USA)": {
   "buttons": {
-   "A": "Snap / Pass",
-   "B": "Switch Player"
+   "Z": "Turbo",
+   "B": "Jump / Tackle",
+   "A": "Pass / Switch"
   },
-  "conf": "low"
+  "conf": "medium"
  },
  "NFL Blitz 2001 (USA)": {
   "buttons": {
-   "A": "Snap / Pass",
-   "B": "Switch Player"
+   "Z": "Turbo",
+   "B": "Jump / Tackle",
+   "A": "Pass / Switch"
   },
-  "conf": "low"
+  "conf": "medium"
  },
  "NFL Quarterback Club 2000 (USA)": {
   "buttons": {

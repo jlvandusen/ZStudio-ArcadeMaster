@@ -289,9 +289,12 @@
  },
  "Axelay (USA)": {
   "buttons": {
-   "Y": "Fire"
+   "B": "Air Shot",
+   "A": "Ground Shot",
+   "L": "Weapon Prev",
+   "R": "Weapon Next"
   },
-  "conf": "low"
+  "conf": "medium"
  },
  "B.O.B. (USA)": {
   "buttons": {
@@ -1390,9 +1393,12 @@
  },
  "Axelay": {
   "buttons": {
-   "Y": "Fire"
+   "B": "Air Shot",
+   "A": "Ground Shot",
+   "L": "Weapon Prev",
+   "R": "Weapon Next"
   },
-  "conf": "low"
+  "conf": "medium"
  },
  "Batman Returns": {
   "buttons": {
@@ -3677,9 +3683,10 @@
  "Pocky & Rocky (USA)": {
   "buttons": {
    "Y": "Shoot",
-   "B": "Attack"
+   "A": "Shoot",
+   "B": "Melee / Specia"
   },
-  "conf": "low"
+  "conf": "medium"
  },
  "Pocky & Rocky 2 (USA)": {
   "buttons": {
@@ -4144,10 +4151,10 @@
  "Secret of Mana (USA)": {
   "buttons": {
    "B": "Attack",
-   "A": "Talk / Confirm",
-   "X": "Ring Menu"
+   "Y": "Hero Menu",
+   "X": "Ally Menu"
   },
-  "conf": "low"
+  "conf": "medium"
  },
  "Shadow, The (USA) (Proto)": {
   "buttons": {
@@ -4296,9 +4303,11 @@
  "Soul Blazer (USA)": {
   "buttons": {
    "B": "Attack",
-   "Y": "Magic"
+   "Y": "Magic",
+   "X": "Menu",
+   "A": "Status"
   },
-  "conf": "low"
+  "conf": "medium"
  },
  "Space Ace (USA)": {
   "buttons": {
@@ -4627,9 +4636,10 @@
  "Pocky Rocky I": {
   "buttons": {
    "Y": "Shoot",
-   "B": "Attack"
+   "A": "Shoot",
+   "B": "Melee / Specia"
   },
-  "conf": "low"
+  "conf": "medium"
  },
  "Pocky Rocky II": {
   "buttons": {

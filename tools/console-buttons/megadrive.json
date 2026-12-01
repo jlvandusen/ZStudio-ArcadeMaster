@@ -17,11 +17,11 @@
  },
  "Aaahh!!! Real Monsters (USA)": {
   "buttons": {
-   "B": "Attack",
-   "C": "Jump",
-   "A": "Switch"
+   "A": "Scare",
+   "B": "Throw Trash",
+   "C": "Jump"
   },
-  "conf": "low"
+  "conf": "medium"
  },
  "Addams Family Values (Europe) (En,Fr,De)": {
   "buttons": {
@@ -139,10 +139,11 @@
  },
  "Air Diver (USA)": {
   "buttons": {
-   "B": "Fire",
-   "C": "Missile"
+   "A": "Vulcan",
+   "B": "Missile",
+   "C": "Afterburner"
   },
-  "conf": "low"
+  "conf": "medium"
  },
  "Aladdin (USA)": {
   "buttons": {
@@ -255,10 +256,11 @@
  },
  "Aquatic Games Starring James Pond and the Aquabats, The (USA, Europe)": {
   "buttons": {
-   "B": "Action",
+   "A": "Bubble",
+   "B": "Bubble",
    "C": "Jump"
   },
-  "conf": "low"
+  "conf": "medium"
  },
  "Arcade Classics (USA, Europe)": {
   "buttons": {
@@ -276,10 +278,11 @@
  },
  "Arcus Odyssey (USA)": {
   "buttons": {
-   "B": "Attack",
-   "C": "Magic"
+   "C": "Attack / Guard",
+   "B": "Use Item / Mag",
+   "A": "Item Window"
   },
-  "conf": "low"
+  "conf": "medium"
  },
  "Ariel the Little Mermaid (USA, Europe) (1992-10-10) (Sega Channel)": {
   "buttons": {
@@ -305,11 +308,11 @@
  },
  "Art Alive (World)": {
   "buttons": {
-   "A": "Select",
-   "B": "Tool",
-   "C": "Cancel"
+   "B": "Confirm",
+   "A": "Switch Canvas",
+   "C": "Tool Speed"
   },
-  "conf": "low"
+  "conf": "medium"
  },
  "Art of Fighting (USA)": {
   "buttons": {
@@ -335,10 +338,10 @@
  },
  "Atomic Robo-Kid (USA)": {
   "buttons": {
-   "B": "Shoot",
-   "C": "Weapon Swap"
+   "A": "Shoot",
+   "B": "Weapon / Jump"
   },
-  "conf": "low"
+  "conf": "medium"
  },
  "Atomic Runner (USA)": {
   "buttons": {
@@ -364,10 +367,11 @@
  },
  "Awesome Possum... ...Kicks Dr. Machino's Butt (USA)": {
   "buttons": {
-   "C": "Jump",
-   "B": "Spin"
+   "A": "Jump",
+   "B": "Jump",
+   "C": "Jump"
   },
-  "conf": "low"
+  "conf": "medium"
  },
  "Ayrton Senna's Super Monaco GP II (USA) (En,Ja)": {
   "buttons": {
@@ -403,7 +407,7 @@
    "B": "Kick",
    "C": "Jump"
   },
-  "conf": "low"
+  "conf": "high"
  },
  "Barbie Super Model (USA)": {
   "buttons": {
@@ -437,17 +441,19 @@
  },
  "Barkley Shut Up and Jam! (USA, Europe)": {
   "buttons": {
-   "C": "Shoot / Block",
+   "A": "Shoot / Jump",
    "B": "Pass / Steal",
-   "A": "Turbo"
+   "C": "Power"
   },
-  "conf": "low"
+  "conf": "medium"
  },
  "Barney's Hide & Seek Game (USA)": {
   "buttons": {
-   "B": "Action"
+   "A": "Action",
+   "B": "Action",
+   "C": "Action"
   },
-  "conf": "low"
+  "conf": "medium"
  },
  "Bass Masters Classic (USA)": {
   "buttons": {
@@ -620,10 +626,11 @@
  },
  "Bimini Run (USA)": {
   "buttons": {
-   "B": "Shoot",
-   "C": "Turbo"
+   "A": "Bazooka",
+   "B": "Low Fire",
+   "C": "High Fire"
   },
-  "conf": "low"
+  "conf": "medium"
  },
  "Bio Hazard Battle (USA, Europe)": {
   "buttons": {
@@ -719,10 +726,10 @@
  },
  "Bram Stoker's Dracula (USA)": {
   "buttons": {
-   "B": "Attack",
-   "C": "Jump"
+   "A": "Attack",
+   "B": "Jump"
   },
-  "conf": "low"
+  "conf": "medium"
  },
  "Brett Hull Hockey 95 (USA)": {
   "buttons": {
@@ -830,10 +837,11 @@
  },
  "Caesars Palace (USA)": {
   "buttons": {
-   "C": "Confirm",
-   "B": "Cancel"
+   "A": "Hit",
+   "B": "Bet / Select",
+   "C": "Chip Rack"
   },
-  "conf": "low"
+  "conf": "medium"
  },
  "Cal Ripken Jr. Baseball (USA)": {
   "buttons": {
@@ -878,9 +886,11 @@
  },
  "Captain Planet and the Planeteers (Europe)": {
   "buttons": {
-   "B": "Shoot"
+   "A": "Shot",
+   "B": "Super",
+   "C": "Jump"
   },
-  "conf": "low"
+  "conf": "high"
  },
  "Castle of Illusion Starring Mickey Mouse (USA, Europe)": {
   "buttons": {
@@ -924,18 +934,19 @@
  },
  "Chakan (USA, Europe) (1992-10-06) (Sega Channel)": {
   "buttons": {
+   "A": "Weapon",
    "B": "Attack",
    "C": "Jump"
   },
-  "conf": "low"
+  "conf": "high"
  },
  "Champions World Class Soccer (World) (En,Fr,De,Es)": {
   "buttons": {
-   "C": "Shoot",
+   "A": "Shoot",
    "B": "Pass",
-   "A": "Lob"
+   "C": "Switch Player"
   },
-  "conf": "low"
+  "conf": "medium"
  },
  "Championship Bowling (USA)": {
   "buttons": {
@@ -980,17 +991,19 @@
  },
  "Chester Cheetah - Wild Wild Quest (USA)": {
   "buttons": {
-   "C": "Jump",
-   "B": "Action"
+   "A": "Jump",
+   "B": "Run",
+   "C": "Jump"
   },
-  "conf": "low"
+  "conf": "medium"
  },
  "Chi Chi's Pro Challenge Golf (USA)": {
   "buttons": {
-   "C": "Swing",
-   "B": "Cancel"
+   "A": "Swing / Select",
+   "C": "Swing / Select",
+   "B": "Back"
   },
-  "conf": "low"
+  "conf": "medium"
  },
  "Chiki Chiki Boys (USA, Europe)": {
   "buttons": {
@@ -1034,17 +1047,19 @@
  },
  "Cliffhanger (USA)": {
   "buttons": {
-   "B": "Punch",
+   "A": "Punch / Use",
+   "B": "Kick",
    "C": "Jump"
   },
-  "conf": "low"
+  "conf": "medium"
  },
  "Clue (USA)": {
   "buttons": {
-   "C": "Confirm",
-   "B": "Cancel"
+   "A": "Confirm",
+   "B": "Back",
+   "C": "View Board"
   },
-  "conf": "low"
+  "conf": "medium"
  },
  "Coach K College Basketball (USA)": {
   "buttons": {
@@ -1288,17 +1303,19 @@
  },
  "Dashin' Desperadoes (USA)": {
   "buttons": {
-   "C": "Jump",
-   "B": "Attack"
+   "A": "Roll Dash",
+   "B": "Jump Smash",
+   "C": "Throw Bomb"
   },
-  "conf": "low"
+  "conf": "high"
  },
  "David Crane's Amazing Tennis (USA)": {
   "buttons": {
-   "B": "Hit",
-   "C": "Lob"
+   "B": "Serve / Hit",
+   "C": "Swing / Select",
+   "A": "Lob"
   },
-  "conf": "low"
+  "conf": "medium"
  },
  "David Robinson's Supreme Court (USA, Europe)": {
   "buttons": {
@@ -1370,10 +1387,11 @@
  },
  "Desert Demolition Starring Road Runner and Wile E. Coyote (USA, Europe)": {
   "buttons": {
-   "C": "Jump",
-   "B": "Action"
+   "A": "Action",
+   "B": "Run / Turbo",
+   "C": "Jump"
   },
-  "conf": "low"
+  "conf": "high"
  },
  "Desert Strike - Return to the Gulf (USA, Europe)": {
   "buttons": {
@@ -1393,9 +1411,11 @@
  },
  "Devilish - The Next Possession (USA)": {
   "buttons": {
-   "B": "Flip Paddles"
+   "A": "Formation",
+   "B": "Paddle Speed",
+   "C": "Formation"
   },
-  "conf": "low"
+  "conf": "high"
  },
  "Dick Tracy (World)": {
   "buttons": {
@@ -1481,10 +1501,10 @@
  "Double Dragon 3 - The Arcade Game (USA, Europe)": {
   "buttons": {
    "A": "Punch",
-   "B": "Kick",
-   "C": "Jump"
+   "B": "Jump",
+   "C": "Kick"
   },
-  "conf": "low"
+  "conf": "high"
  },
  "Double Dragon II - The Revenge (Japan) (En)": {
   "buttons": {
@@ -1665,10 +1685,10 @@
  },
  "Ecco Jr. (USA, Australia)": {
   "buttons": {
-   "B": "Charge",
-   "A": "Sonar"
+   "A": "Sonar",
+   "B": "Sonar"
   },
-  "conf": "low"
+  "conf": "medium"
  },
  "Ecco the Dolphin (USA, Europe)": {
   "buttons": {
@@ -1813,10 +1833,11 @@
  },
  "Exile (USA)": {
   "buttons": {
-   "B": "Attack",
-   "C": "Jump"
+   "A": "Command Menu",
+   "B": "Confirm / Talk",
+   "C": "Speed Up"
   },
-  "conf": "low"
+  "conf": "medium"
  },
  "Exo Squad (USA)": {
   "buttons": {
@@ -1975,10 +1996,11 @@
  },
  "Final Zone (Japan, USA)": {
   "buttons": {
-   "B": "Shoot",
-   "C": "Weapon Swap"
+   "A": "Shoot",
+   "B": "Optional Weapo",
+   "C": "Weapon Select"
   },
-  "conf": "low"
+  "conf": "medium"
  },
  "Fire Shark (USA)": {
   "buttons": {
@@ -2066,10 +2088,11 @@
  },
  "FZ Senki Axis ~ Final Zone (Japan, USA)": {
   "buttons": {
-   "B": "Shoot",
-   "C": "Weapon Swap"
+   "A": "Shoot",
+   "B": "Optional Weapo",
+   "C": "Weapon Select"
   },
-  "conf": "low"
+  "conf": "medium"
  },
  "G-LOC - Air Battle (World) (1992-11-23) (Sega Channel)": {
   "buttons": {
@@ -2088,16 +2111,18 @@
  "Gaiares (Japan, USA)": {
   "buttons": {
    "B": "Shoot",
-   "C": "TOZ Launch"
+   "A": "Speed Change",
+   "C": "TOZ"
   },
-  "conf": "low"
+  "conf": "medium"
  },
  "Gaiares": {
   "buttons": {
    "B": "Shoot",
-   "C": "TOZ Launch"
+   "A": "Speed Change",
+   "C": "TOZ"
   },
-  "conf": "low"
+  "conf": "medium"
  },
  "Gain Ground (USA)": {
   "buttons": {
@@ -2116,9 +2141,10 @@
  "Galaxy Force II (World) (Rev B)": {
   "buttons": {
    "B": "Fire",
-   "A": "Missile"
+   "A": "Weapon",
+   "C": "Weapon"
   },
-  "conf": "low"
+  "conf": "medium"
  },
  "Garfield - Caught in the Act (USA, Europe)": {
   "buttons": {
@@ -2195,19 +2221,17 @@
  },
  "Ghostbusters (USA, Europe)": {
   "buttons": {
-   "B": "Shoot",
-   "C": "Jump",
-   "A": "Bomb"
+   "B": "Fire",
+   "A": "Throw Trap"
   },
-  "conf": "low"
+  "conf": "medium"
  },
  "Ghostbusters (World)": {
   "buttons": {
-   "B": "Shoot",
-   "C": "Jump",
-   "A": "Bomb"
+   "B": "Fire",
+   "A": "Throw Trap"
   },
-  "conf": "low"
+  "conf": "medium"
  },
  "Ghouls'n Ghosts (USA, Europe)": {
   "buttons": {
@@ -2265,23 +2289,26 @@
  "Goofy's Hysterical History Tour (USA)": {
   "buttons": {
    "C": "Jump",
-   "B": "Grabber"
+   "B": "Use Tool",
+   "A": "Select Tool"
   },
-  "conf": "low"
+  "conf": "medium"
  },
  "Granada (Japan, USA) (Rev A)": {
   "buttons": {
-   "B": "Shoot",
-   "C": "Special"
+   "A": "Shoot",
+   "B": "Aim Cannon",
+   "C": "Blast"
   },
-  "conf": "low"
+  "conf": "medium"
  },
  "Granada (Japan, USA)": {
   "buttons": {
-   "B": "Shoot",
-   "C": "Special"
+   "A": "Shoot",
+   "B": "Aim Cannon",
+   "C": "Blast"
   },
-  "conf": "low"
+  "conf": "medium"
  },
  "Great Circus Mystery Starring Mickey & Minnie, The (USA)": {
   "buttons": {
@@ -2444,10 +2471,11 @@
  },
  "Humans, The (USA)": {
   "buttons": {
-   "B": "Action",
-   "C": "Switch"
+   "A": "Switch Human",
+   "C": "Select Action",
+   "B": "Do Action"
   },
-  "conf": "low"
+  "conf": "medium"
  },
  "Hurricanes (Europe)": {
   "buttons": {
@@ -2465,10 +2493,10 @@
  },
  "Immortal, The (USA, Europe)": {
   "buttons": {
-   "B": "Attack",
-   "C": "Action"
+   "A": "Attack",
+   "C": "Dodge"
   },
-  "conf": "low"
+  "conf": "medium"
  },
  "Incredible Crash Dummies, The (USA, Europe)": {
   "buttons": {
@@ -2557,10 +2585,11 @@
  },
  "James Pond - Underwater Agent (USA, Europe)": {
   "buttons": {
-   "C": "Jump",
-   "B": "Action"
+   "A": "Bubble",
+   "B": "Bubble",
+   "C": "Jump"
   },
-  "conf": "low"
+  "conf": "medium"
  },
  "James Pond 3 (USA, Europe)": {
   "buttons": {
@@ -2881,19 +2910,19 @@
  },
  "Landstalker (USA) (1993-07-13) (Sega Channel)": {
   "buttons": {
-   "B": "Attack",
-   "C": "Jump",
-   "A": "Menu"
+   "A": "Attack / Actio",
+   "B": "Jump",
+   "C": "Attack / Actio"
   },
-  "conf": "low"
+  "conf": "medium"
  },
  "Landstalker (USA)": {
   "buttons": {
-   "B": "Attack",
-   "C": "Jump",
-   "A": "Menu"
+   "A": "Attack / Actio",
+   "B": "Jump",
+   "C": "Attack / Actio"
   },
-  "conf": "low"
+  "conf": "medium"
  },
  "Last Action Hero (USA, Europe)": {
   "buttons": {
@@ -2966,11 +2995,10 @@
  },
  "Light Crusader (USA)": {
   "buttons": {
-   "B": "Attack",
-   "C": "Jump",
-   "A": "Magic"
+   "B": "Action / Spell",
+   "C": "Jump"
   },
-  "conf": "low"
+  "conf": "medium"
  },
  "Lightening Force - Quest for the Darkstar (USA)": {
   "buttons": {
@@ -3149,9 +3177,10 @@
  "Mazin Saga - Mutant Fighter (USA)": {
   "buttons": {
    "B": "Attack",
-   "C": "Jump"
+   "C": "Jump",
+   "A": "Special / Guar"
   },
-  "conf": "low"
+  "conf": "high"
  },
  "McDonald's Treasure Land Adventure (USA)": {
   "buttons": {
@@ -3304,10 +3333,11 @@
  },
  "Midnight Resistance (USA)": {
   "buttons": {
-   "B": "Fire",
+   "A": "Fire",
+   "B": "Aim Lock",
    "C": "Jump"
   },
-  "conf": "low"
+  "conf": "medium"
  },
  "Mig-29 Fighter Pilot (USA)": {
   "buttons": {
@@ -3797,17 +3827,17 @@
  },
  "Ooze, The (Japan, USA)": {
   "buttons": {
-   "B": "Spit",
-   "C": "Grab"
+   "A": "Punch",
+   "B": "Spit"
   },
-  "conf": "low"
+  "conf": "medium"
  },
  "Ooze": {
   "buttons": {
-   "B": "Spit",
-   "C": "Grab"
+   "A": "Punch",
+   "B": "Spit"
   },
-  "conf": "low"
+  "conf": "medium"
  },
  "Operation Europe - Path to Victory 1939-45 (USA)": {
   "buttons": {
@@ -3826,10 +3856,11 @@
  },
  "Out of this World (USA)": {
   "buttons": {
-   "B": "Action",
+   "A": "Fire / Kick",
+   "B": "Run",
    "C": "Jump"
   },
-  "conf": "low"
+  "conf": "medium"
  },
  "Outlander (USA)": {
   "buttons": {
@@ -3850,9 +3881,10 @@
  "OutRun 2019 (USA)": {
   "buttons": {
    "B": "Accelerate",
-   "A": "Brake"
+   "A": "Brake",
+   "C": "Shift"
   },
-  "conf": "low"
+  "conf": "high"
  },
  "OutRunners (USA)": {
   "buttons": {
@@ -3879,10 +3911,11 @@
  },
  "Pac-Man 2 - The New Adventures (USA)": {
   "buttons": {
-   "B": "Slingshot",
+   "A": "Slingshot",
+   "B": "Power Pellet",
    "C": "Look"
   },
-  "conf": "low"
+  "conf": "high"
  },
  "Pac-Mania (USA, Europe)": {
   "buttons": {
@@ -3892,10 +3925,11 @@
  },
  "Pagemaster, The (USA)": {
   "buttons": {
+   "A": "Jump",
    "C": "Jump",
-   "B": "Action"
+   "B": "Throw Item"
   },
-  "conf": "low"
+  "conf": "medium"
  },
  "Panorama Cotton (Japan)": {
   "buttons": {
@@ -3926,10 +3960,11 @@
  },
  "Pebble Beach Golf Links (USA) (Rev A) (1994-02-14) (Sega Channel)": {
   "buttons": {
-   "C": "Swing",
-   "B": "Cancel"
+   "A": "Select",
+   "C": "Select",
+   "B": "Back"
   },
-  "conf": "low"
+  "conf": "medium"
  },
  "Pele II - World Tournament Soccer (USA, Europe)": {
   "buttons": {
@@ -4039,9 +4074,11 @@
  },
  "Phelios (USA)": {
   "buttons": {
-   "B": "Shoot"
+   "A": "Fire",
+   "B": "Fire",
+   "C": "Fire"
   },
-  "conf": "low"
+  "conf": "medium"
  },
  "Pink Goes to Hollywood (USA, Europe)": {
   "buttons": {
@@ -4066,11 +4103,11 @@
  },
  "Pirates! Gold (USA)": {
   "buttons": {
-   "C": "Confirm",
+   "A": "Select",
    "B": "Cancel",
-   "A": "Menu"
+   "C": "Cabin"
   },
-  "conf": "low"
+  "conf": "medium"
  },
  "Pit-Fighter (World) (En,Ja)": {
   "buttons": {
@@ -4256,17 +4293,19 @@
  },
  "R.B.I. Baseball '93 (USA)": {
   "buttons": {
-   "B": "Swing / Throw",
-   "C": "Bunt / Run"
+   "A": "Pitch / Swing",
+   "B": "Advance Base",
+   "C": "Bunt / Return"
   },
-  "conf": "low"
+  "conf": "medium"
  },
  "R.B.I. Baseball '94 (USA, Europe)": {
   "buttons": {
-   "B": "Swing / Throw",
-   "C": "Bunt / Run"
+   "A": "Pitch / Swing",
+   "B": "Advance Base",
+   "C": "Bunt / Return"
   },
-  "conf": "low"
+  "conf": "medium"
  },
  "R.B.I. Baseball 3 (USA)": {
   "buttons": {
@@ -4326,18 +4365,18 @@
  },
  "Ranger X (USA)": {
   "buttons": {
-   "B": "Shoot",
-   "C": "Jump / Fly",
-   "A": "Special"
+   "A": "Fire",
+   "C": "Fire",
+   "B": "Special Weapon"
   },
-  "conf": "low"
+  "conf": "high"
  },
  "Rastan Saga II (USA)": {
   "buttons": {
-   "B": "Attack",
-   "C": "Jump"
+   "A": "Attack",
+   "B": "Jump"
   },
-  "conf": "low"
+  "conf": "high"
  },
  "Red Zone (USA, Europe)": {
   "buttons": {
@@ -4393,11 +4432,10 @@
  },
  "Rings of Power (USA, Europe)": {
   "buttons": {
-   "C": "Confirm",
-   "B": "Cancel",
-   "A": "Menu"
+   "A": "Travel / Fire",
+   "B": "Zoom / Act"
   },
-  "conf": "low"
+  "conf": "medium"
  },
  "Rise of the Robots (Europe)": {
   "buttons": {
@@ -4581,9 +4619,10 @@
  "Saint Sword (USA)": {
   "buttons": {
    "B": "Attack",
-   "C": "Jump"
+   "C": "Jump",
+   "A": "Magic"
   },
-  "conf": "low"
+  "conf": "high"
  },
  "Sampras Tennis 96 (Europe) (J-Cart)": {
   "buttons": {
@@ -4846,10 +4885,11 @@
  },
  "Soldiers of Fortune (USA)": {
   "buttons": {
-   "B": "Shoot",
-   "C": "Special"
+   "A": "Shoot",
+   "B": "Special",
+   "C": "Change Special"
   },
-  "conf": "low"
+  "conf": "high"
  },
  "Sonic & Knuckles (World)": {
   "buttons": {
@@ -5162,10 +5202,11 @@
  },
  "Stormlord (USA)": {
   "buttons": {
-   "C": "Jump",
-   "B": "Fire"
+   "A": "Jump",
+   "B": "Throw Stars",
+   "C": "Pick Up"
   },
-  "conf": "low"
+  "conf": "high"
  },
  "Street Fighter II' - Special Champion Edition (USA)": {
   "buttons": {
@@ -5359,9 +5400,11 @@
  },
  "Super Smash T.V. (USA, Europe)": {
   "buttons": {
-   "B": "Fire"
+   "A": "Fire",
+   "B": "Fire Opposite",
+   "C": "Lock Fire"
   },
-  "conf": "low"
+  "conf": "medium"
  },
  "Super Street Fighter II (USA)": {
   "buttons": {
@@ -5390,10 +5433,10 @@
  "Superman (USA)": {
   "buttons": {
    "B": "Punch",
-   "C": "Jump",
-   "A": "Special"
+   "A": "Super Punch",
+   "C": "Heat Vision"
   },
-  "conf": "low"
+  "conf": "medium"
  },
  "Sword of Sodan (USA, Europe)": {
   "buttons": {
@@ -5404,25 +5447,27 @@
  },
  "Sword of Vermilion (USA, Europe) (1993-11-18) (Sega Channel)": {
   "buttons": {
-   "C": "Confirm",
+   "C": "Menu / Confirm",
    "B": "Cancel",
-   "A": "Menu"
+   "A": "Magic"
   },
-  "conf": "low"
+  "conf": "medium"
  },
  "Syd of Valis (USA)": {
   "buttons": {
-   "B": "Attack",
+   "B": "Shoot",
+   "A": "Bomb",
    "C": "Jump"
   },
-  "conf": "low"
+  "conf": "medium"
  },
  "Sylvester and Tweety in Cagey Capers ~ Sylvester & Tweety in Cagey Capers (USA, Europe)": {
   "buttons": {
-   "C": "Jump",
-   "B": "Grab"
+   "A": "Tweety Scope",
+   "B": "Action",
+   "C": "Jump"
   },
-  "conf": "low"
+  "conf": "high"
  },
  "Syndicate (USA, Europe) (En,Fr,De)": {
   "buttons": {
@@ -5675,10 +5720,11 @@
  },
  "Tinhead (USA) (Spectrum HoloByte) (October, 1995)": {
   "buttons": {
-   "C": "Jump",
-   "B": "Shoot"
+   "A": "Shot Angle",
+   "B": "Fire",
+   "C": "Jump"
   },
-  "conf": "low"
+  "conf": "high"
  },
  "Tintin in Tibet (Europe) (En,Fr,De,Es,Nl,Sv)": {
   "buttons": {
@@ -5695,10 +5741,11 @@
  },
  "Tiny Toon Adventures - Buster's Hidden Treasure (USA)": {
   "buttons": {
-   "C": "Jump",
-   "B": "Dash"
+   "A": "Helper",
+   "B": "Dash Slide",
+   "C": "Jump"
   },
-  "conf": "low"
+  "conf": "high"
  },
  "TNN Bass Tournament of Champions (USA)": {
   "buttons": {
@@ -5723,17 +5770,19 @@
  },
  "ToeJam & Earl (USA, Europe, Korea)": {
   "buttons": {
-   "C": "Present Menu",
-   "B": "Action"
+   "A": "Use Item",
+   "B": "Present Menu",
+   "C": "Map"
   },
-  "conf": "low"
+  "conf": "medium"
  },
  "ToeJam & Earl (World)": {
   "buttons": {
-   "C": "Present Menu",
-   "B": "Action"
+   "A": "Use Item",
+   "B": "Present Menu",
+   "C": "Map"
   },
-  "conf": "low"
+  "conf": "medium"
  },
  "ToeJam & Earl in Panic on Funkotron (USA) (1993-09-11) (Sega Channel)": {
   "buttons": {
@@ -5744,10 +5793,11 @@
  },
  "Toejam and Earl": {
   "buttons": {
-   "C": "Present Menu",
-   "B": "Action"
+   "A": "Use Item",
+   "B": "Present Menu",
+   "C": "Map"
   },
-  "conf": "low"
+  "conf": "medium"
  },
  "Toki - Going Ape Spit (USA, Europe)": {
   "buttons": {
@@ -5758,10 +5808,11 @@
  },
  "Tom and Jerry - Frantic Antics! (USA)": {
   "buttons": {
-   "C": "Jump",
-   "B": "Attack"
+   "A": "Run Faster",
+   "B": "Jump",
+   "C": "Throw"
   },
-  "conf": "low"
+  "conf": "high"
  },
  "Tom Mason's Dinosaurs for Hire (USA)": {
   "buttons": {
@@ -5873,11 +5924,11 @@
  },
  "True Lies (World)": {
   "buttons": {
-   "B": "Shoot",
-   "C": "Roll",
-   "A": "Weapon Swap"
+   "B": "Fire",
+   "A": "Lock Aim",
+   "C": "Weapon Swap"
   },
-  "conf": "low"
+  "conf": "high"
  },
  "Turbo OutRun (Japan, Europe)": {
   "buttons": {
@@ -6268,10 +6319,11 @@
  },
  "Wolfchild (USA)": {
   "buttons": {
-   "B": "Shoot",
-   "C": "Jump"
+   "A": "Punch / Shoot",
+   "B": "Jump",
+   "C": "Smart Bomb"
   },
-  "conf": "low"
+  "conf": "high"
  },
  "Wolverine - Adamantium Rage (USA, Europe)": {
   "buttons": {
@@ -6305,11 +6357,11 @@
  },
  "World Championship Soccer II (USA)": {
   "buttons": {
-   "C": "Shoot",
+   "A": "Shoot",
    "B": "Pass",
-   "A": "Lob"
+   "C": "Kick / Slide"
   },
-  "conf": "low"
+  "conf": "medium"
  },
  "World Class Leaderboard Golf (USA)": {
   "buttons": {
@@ -6409,10 +6461,11 @@
  },
  "WWF RAW (World)": {
   "buttons": {
-   "B": "Attack",
-   "C": "Run"
+   "A": "Run",
+   "B": "Punch",
+   "C": "Kick"
   },
-  "conf": "low"
+  "conf": "high"
  },
  "WWF Royal Rumble (World)": {
   "buttons": {
@@ -6541,9 +6594,11 @@
  },
  "Zoom! (World)": {
   "buttons": {
-   "B": "Speed Up"
+   "A": "Jump",
+   "C": "Jump",
+   "B": "Throw Balls"
   },
-  "conf": "low"
+  "conf": "high"
  },
  "Zoop (USA)": {
   "buttons": {

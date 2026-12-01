@@ -796,9 +796,10 @@
    "TRIANGLE": "Back Punch",
    "CROSS": "Front Kick",
    "CIRCLE": "Back Kick",
-   "R1": "Block"
+   "R1": "Block",
+   "L1": "Change Style"
   },
-  "conf": "low"
+  "conf": "high"
  },
  "Mortal Kombat - Shaolin Monks (USA)": {
   "buttons": {
@@ -1012,23 +1013,26 @@
  "Prince of Persia - The Sands of Time (USA) (En,Fr,Es)": {
   "buttons": {
    "CROSS": "Jump",
-   "SQUARE": "Attack"
+   "SQUARE": "Attack",
+   "CIRCLE": "Action"
   },
-  "conf": "low"
+  "conf": "medium"
  },
  "Prince of Persia - The Two Thrones (USA) (En,Fr,Es)": {
   "buttons": {
    "CROSS": "Jump",
-   "SQUARE": "Attack"
+   "SQUARE": "Attack",
+   "CIRCLE": "Action"
   },
-  "conf": "low"
+  "conf": "medium"
  },
  "Prince of Persia - Warrior Within (USA) (En,Fr,Es)": {
   "buttons": {
    "CROSS": "Jump",
-   "SQUARE": "Attack"
+   "SQUARE": "Attack",
+   "CIRCLE": "Action"
   },
-  "conf": "low"
+  "conf": "medium"
  },
  "Project Eden (USA)": {
   "buttons": {
@@ -1100,10 +1104,11 @@
  },
  "Resident Evil 4 (USA)": {
   "buttons": {
-   "R1": "Aim",
-   "CROSS": "Fire / Action"
+   "R1": "Ready Weapon",
+   "CROSS": "Fire / Action",
+   "L1": "Knife"
   },
-  "conf": "low"
+  "conf": "medium"
  },
  "Return to Castle Wolfenstein - Operation Resurrection (USA)": {
   "buttons": {
