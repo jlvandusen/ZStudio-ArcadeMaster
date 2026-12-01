@@ -6,9 +6,10 @@ https://github.com/jlvandusen/ZStudio-ArcadeMaster/releases
 A cabinet that already runs a release picks up the next one by itself at its next start. No release contains ROMs,
 BIOS files, emulators or game art.
 
-## Unreleased
+## v0.1.20261130 (30 November 2026)
 
-Merged after v0.1.20261129.2.
+### Faster start after an update
+- After a frontend update the menu comes up without reading every game list again: each list is remembered with its size and date, and only the lists that changed are read. On the test PC (41 lists, 91,000 games) the start after an update went from 4.2 s to 0.6 s; on the pedestal it was about 9 s (fork PR 37).
 
 ### Consoles on their own emulators, RetroArch only as the fallback
 - A system whose own emulator is installed now runs it instead of RetroArch: Mesen 2 for NES, SNES, Game Boy / Color / Advance, PC Engine and SuperGrafx, Master System, Game Gear, SG-1000, ColecoVision and WonderSwan; DuckStation for PlayStation; Flycast for Dreamcast, Naomi and Atomiswave. RetroArch is used only when no emulator of its own is found, or the emulator cannot open the list's games (PC Engine CD games in .chd stay on RetroArch).
@@ -26,7 +27,7 @@ Merged after v0.1.20261129.2.
 - New: `manifest\launchers-lock.json` records each list's launcher. The setup tools keep a locked list's launcher unless told to `--relock`, and System Health reports a list that moved off it (and puts it back) or one that uses RetroBat.
 
 ### Three new themes
-- **Broadcast** (sports TV graphics with a LIVE tag, score box, slanted line-up and a news ticker), **Hand of Cards** (the games fanned as a hand of cards, the chosen one raised) and **Magazine** (every game gets its own magazine cover, the list is the contents). Install with `python tools\New-StudioThemes.py --install <RetroFE root> --manifest <manifest dir>`; they then appear in Tools > Themes.
+- **Broadcast** (sports TV graphics with a LIVE tag, score box, slanted line-up and a news ticker), **Hand of Cards** (the games fanned as a hand of cards, the chosen one raised) and **Magazine** (every game gets its own magazine cover, the list is the contents). Every cabinet installs them by itself at its next update (and any theme that changes later); they then appear in Tools > Themes.
 
 ### Faster lists with playlists
 - A list with many playlists (genres, player counts, controls) opens about ten times faster: 11,000 games with 38 playlists went from about 1 s to 0.14 s on the test PC. Every playlist line used to search the whole game list; now the games are looked up in one table.
