@@ -1,0 +1,10 @@
+{
+  "name": "AM-Hand",
+  "label": "Hand of Cards",
+  "about": "the games are dealt as a fanned hand of cards along the bottom; the chosen card rises out of the fan under a warm glow, the video above it in a gold frame",
+  "idea": "holding your games like a winning hand: pick a card and play it",
+  "keys": "UP / DOWN: the next card along the fan   LEFT / RIGHT: playlists   SELECT: play   BACK: main menu",
+  "madeBy": "tools/New-ArcadeThemes.py",
+  "resolution": "1920x1080",
+  "monitors": 2
+}

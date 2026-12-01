@@ -33,6 +33,7 @@ param(
   [switch]$DeployOnly,
   [switch]$NoPull,
   [switch]$NoBuild,
+  [switch]$NoThemes,                   # skip step 1c (installing the repo's generated AM-* themes)
   [switch]$Install,
   [int]$EveryMinutes = 15
 )
@@ -167,6 +168,35 @@ try {
         Say "layout: $($changes.Count) file(s) from main installed$(if (Test-Path $bk) { " (replaced files kept in $bk)" })"
         if ($syncKey -notmatch '^\|') { Set-Content -LiteralPath $syncFile $syncKey -Encoding ascii }
       }
+    }
+  }
+
+  # 1c. the generated AM-* themes: a theme in main that this cabinet lacks, or whose layout.xml changed, is installed by
+  #     its own script (--install --no-build: copy, banners, intro, hero links, preview, themes.json) - so a new theme
+  #     reaches every cabinet with nobody at it (James 2026-11-30, remote: "You will have to do it"). settings.conf is
+  #     never changed; the theme on screen is skipped while the frontend runs and done on a later run.
+  if ($onMain -and -not $NoThemes -and -not $DeployOnly) {   # not at boot: keep the start fast
+    $gens = [ordered]@{
+      'New-ArcadeThemes.py'   = @('Wall', 'Marquee', 'Wheel', 'Showcase', 'ArcadeHall', 'DriveIn', 'BigType')
+      'New-MarathonThemes.py' = @('Orbit', 'Gallery', 'Cinema')
+      'New-StudioThemes.py'   = @('Broadcast', 'Hand', 'Magazine')
+    }
+    $active = ''; $tsc = Join-Path $Root 'settings.conf'
+    if (Test-Path -LiteralPath $tsc) { $lm = Select-String -LiteralPath $tsc -Pattern '^\s*layout\s*=\s*(\S+)' | Select-Object -Last 1; if ($lm) { $active = $lm.Matches[0].Groups[1].Value } }
+    foreach ($g in $gens.Keys) {
+      $want = @($gens[$g] | Where-Object {
+        $tsrc = Join-Path $repo "layouts\AM-$_\layout.xml"; $tdst = Join-Path $Root "layouts\AM-$_\layout.xml"
+        (Test-Path -LiteralPath $tsrc) -and -not ($running -and $active -eq "AM-$_") -and
+          (-not (Test-Path -LiteralPath $tdst) -or [IO.File]::ReadAllText($tsrc).Replace("`r", '') -ne [IO.File]::ReadAllText($tdst).Replace("`r", ''))   # line endings differ by checkout
+      })
+      if (-not $want) { continue }
+      if (-not $py) { . (Join-Path $PSScriptRoot 'lib\AmPython.ps1'); $py = Find-AmPython }
+      if (-not $py) { Say "themes: $($want -join ', ') waiting - no Python found"; break }
+      $ErrorActionPreference = 'Continue'
+      $o = & $py (Join-Path $PSScriptRoot $g) --no-build --no-score --only ($want -join ',') --install $Root --manifest $ManifestDir 2>&1
+      $ErrorActionPreference = 'Stop'
+      if ($LASTEXITCODE) { Say "themes: installing $($want -join ', ') FAILED: $((($o | Out-String).Trim() -split "`r?`n")[-1])" }
+      else { Say "themes: installed $(($want | ForEach-Object { "AM-$_" }) -join ', ')" }
     }
   }
 
