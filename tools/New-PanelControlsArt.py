@@ -44,6 +44,9 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import system_buttons as SB  # noqa: E402  one table with the emulator configs (Set-EmulatorPanelKeys.py, New-DirectLaunchers.py)
+
 # ------------------------------------------------------------------ style (tools/lib/AmVisual.ps1 AmPal)
 BG, CARD, CARD2 = (8, 9, 14), (20, 22, 31), (28, 31, 44)
 MAGENTA, CYAN, AMBER = (255, 47, 160), (46, 200, 255), (255, 176, 0)
@@ -92,10 +95,11 @@ TWIN_FIXED = {'cclimber': ('Left Arm', 'Right Arm', False), 'cclimberj': ('Left 
 
 
 class Sig:
-    __slots__ = ('players', 'alt', 'stick', 'buttons', 'extras', 'labels', 'emu', 'leds', 'roles', 'pedals')
+    __slots__ = ('players', 'alt', 'stick', 'buttons', 'extras', 'labels', 'emu', 'leds', 'roles', 'pedals', 'pad')
 
     def __init__(self, players=0, alt=False, stick=None, buttons=0, extras=(), labels=(), emu=''):
         self.emu = emu
+        self.pad = ()       # a console / board played through its pad layout: pad_sig() (labels = one per panel button)
         self.pedals = ()    # light-gun games: what each of the cabinet's pedals does (left, middle, right), '' = unused
         self.roles = ()     # two-stick games: (left does, right does, left is, right is) - "LEFT TREAD" on "FLIGHT STICK 1"
         self.leds = ()      # the game's real button colours (LEDBlinky Colors.ini): (stick, b1, b2 ...) as RGB or None
@@ -136,6 +140,8 @@ class Sig:
             k += '-R' + hashlib.sha1('|'.join(self.roles).encode()).hexdigest()[:8]
         if self.pedals:
             k += '-P' + hashlib.sha1('|'.join(self.pedals).encode()).hexdigest()[:8]
+        if self.pad:
+            k += '-X' + hashlib.sha1(repr(self.pad).encode()).hexdigest()[:8]
         return k
 
     def with_emu(self, emu: str, leds=()) -> 'Sig':
@@ -365,6 +371,71 @@ def sig_from_mame(entry) -> Sig | None:
     return Sig(players, False, stick, min(buttons, 9), extras)
 
 
+# ------------------------------------------------------------------ consoles: the pad layout the emulator really has
+# A console game has no per-game control data (games.json says "default (console/PC)": a pad, 0 buttons), so its card
+# said "8-WAY STICK / NO BUTTONS" with every panel button dark (James 2026-11-30, Nintendo > Wii U: "the controls are
+# missing their correct buttons"). Its card is the SYSTEM's pad on the panel instead, from tools/system_buttons.py:
+# PAD (panel button -> retropad, RetroArch's retroarch-am.cfg) and NATIVE (retropad -> the console's button), the
+# table the emulator writers build their configs from (Set-EmulatorPanelKeys.py, Cemu in New-DirectLaunchers.py).
+# The list's system is its direct launcher's (AM_DL_<system> / AM_RB_<system>): only those lists run an emulator whose
+# keys ArcadeMaster wrote. Arcade boards keep their per-game data; FinalBurn Neo boards get FBNeo's own button order.
+FBNEO_KEYS = {'fbneo', 'cps1', 'cps2', 'cave', 'toaplan', 'kaneko', 'seibu', 'videosystem', 'technos', 'irem',
+              'segasys16', 'segaxboard', 'segayboard'}
+# boards whose emulator puts game button n on panel button n (Flycast arcade, m2emulator, MAME) - per-game data only
+ARCADE_KEYS = {'mame', 'morearcade', 'cps3', 'naomi', 'naomi2', 'atomiswave', 'model2', 'daphne', 'ports', 'pc'}
+# FBNeo's libretro default for a game's "Fire n" / "Button n" (src/burner/libretro/retro_input.cpp): B, A, Y, X, L, R
+FBNEO_ORDER = ('b', 'a', 'y', 'x', 'l', 'r')
+
+
+def system_of_launcher(launcher: str) -> str | None:
+    m = re.match(r'(?i)^AM_(?:RB|DL)_(\S+)$', launcher or '')
+    return m.group(1).lower() if m else None
+
+
+def panel_pads() -> dict:
+    """panel button index (0-based) -> retropad name, from system_buttons.PAD (B1 = b, B2 = a, ...)"""
+    out = {}
+    for pad, btn in SB.PAD.items():
+        m = re.match(r'B(\d+)$', btn)
+        if m:
+            out[int(m.group(1)) - 1] = pad
+    return out
+
+
+def pad_sig(key: str, players=1, alt=False, game_buttons=None, game_labels=()) -> Sig:
+    """the card of a console (or FBNeo board) game: each panel button labelled with the pad button it is. game_buttons
+    (FBNeo): only the game's own buttons 1..n, named from game_labels when the game has names."""
+    nb = int((PANEL.get('players') or [{}])[0].get('buttons', 6))
+    pp = panel_pads()
+    fb = key in FBNEO_KEYS
+    names = {} if fb else (SB.NATIVE.get(key) or SB.GENERIC)
+    if fb:
+        n = 6 if game_buttons is None else max(0, min(game_buttons, len(FBNEO_ORDER)))
+        for i in range(n):
+            lab = game_labels[i] if i < len(game_labels) and game_labels[i] else f'FIRE {i + 1}'
+            names[FBNEO_ORDER[i]] = lab
+    labels = [str(names.get(pp.get(i), '') or '') for i in range(nb)]
+    while labels and not labels[-1]:
+        labels.pop()
+    s = Sig(players, alt, '8', len(labels), ())
+    s.labels = tuple(labels)
+    on_panel = set(labels)
+    full = SB.FULL.get(key, [])
+    start = names.get('start', '') if not fb else 'START'
+    coin = names.get('select', '') if not fb else 'COIN'
+    missing = [b for b in full if b not in on_panel and b not in (start, coin)]
+    stick, second, mode = (SB.STICKS.get(key) or ('D-PAD' if not fb else 'JOYSTICK', None, None))
+    has_p2 = len(PANEL.get('players') or []) > 1
+    second_txt = ''
+    if second:
+        if mode == 'always' or (mode == 'solo' and not has_p2):
+            second_txt = f'P2 STICK = {second}'
+        else:
+            missing.append(second)
+    s.pad = (key, start or '', coin or '', tuple(missing), stick, second_txt, key not in SB.NATIVE and not fb)
+    return s
+
+
 # ------------------------------------------------------------------ MAME -listxml cache
 def mame_inputs(exe: Path | None, cache: Path, log) -> dict:
     if not exe or not exe.exists():
@@ -589,7 +660,7 @@ def draw_buttons(c: Card, x0, y0, sig: Sig, rows, cols, x_max=545, numbers=None)
         r_, k = divmod(i, cols)
         cx = x0 + k * gapx + (14 if r_ == 0 else 0)        # top row nudged right, like a real panel
         cy = y0 + r_ * gapy
-        lit = i < sig.buttons
+        lit = (i < len(labels) and bool(labels[i])) if sig.pad else i < sig.buttons
         col = BTN_COLORS[i % len(BTN_COLORS)]
         led = sig.leds[i + 1] if len(sig.leds) > i + 1 and sig.leds[i + 1] else None
         if led:                                   # the colour this button really lights up in for this game
@@ -775,6 +846,7 @@ def gun_sig(s, labels):
     g.buttons = len(g.labels)
     g.emu = g.emu or ''
     g.leds = ()
+    g.pad = ()
     g.roles = ()
     g.pedals = tuple(s.pedals) if s is not None and s.pedals else ()
     return g
@@ -895,6 +967,9 @@ def render_card(sig: Sig, rows: int, cols: int) -> Image.Image:
             c.d.ellipse(c.r(dx - 12, 46, dx + 12, 70), outline=FAINT + (255,), width=3 * S)
     if sig.alt:
         c.text((x1, 92), 'TAKE TURNS', font('semi', 22), AMBER + (255,), 'rm')
+    if sig.pad:
+        render_pad_facts(c, sig, x0, x1)
+        return c.finish()
     # stick + buttons lines
     if dev:
         st, scol = PANEL[dev]['name'].upper() + ' GAME', GREEN
@@ -959,6 +1034,50 @@ def render_card(sig: Sig, rows: int, cols: int) -> Image.Image:
             hint = 'ONE STICK IN EACH HAND'
         c.text((x0, y), hint, font('semi', 24), DIM + (255,), 'lm')
     return c.finish()
+
+
+def render_pad_facts(c: Card, sig: Sig, x0, x1):
+    """the right half of a console card: what the stick is, how many pad buttons the panel carries, START / COIN as
+    the pad's own buttons, the second stick, and every pad control the panel does NOT have"""
+    key, start, coin, missing, stick, second, bypos = sig.pad
+    pills = []
+    for label, col, y in ((('START = ' + start) if start and start != 'START' else 'START', TEXT, 128),
+                          (('COIN = ' + coin) if coin and coin != 'COIN' else 'COIN', AMBER if coin else FAINT, 176)):
+        f = font('bold', 22)
+        wdt = c.width(label, f) + 30
+        c.d.rounded_rectangle(c.r(x1 - wdt, y - 19, x1, y + 19), radius=19 * S, outline=col + (255,), width=3 * S)
+        c.text((x1 - wdt / 2, y + 1), label, f, col + (255,), 'mm')
+        pills.append(wdt)
+    room = x1 - x0 - max(pills) - 18
+    st = 'STICK = ' + stick
+    fs = 32
+    while fs > 20 and c.width(st, font('black', fs)) > room:
+        fs -= 2
+    c.text((x0, 128), st, font('black', fs), CYAN + (255,), 'lm', glow=CYAN + (90,))
+    n = sum(1 for x in sig.labels if x)
+    bt = f'{n} PAD BUTTON' + ('S' if n != 1 else '') if key not in FBNEO_KEYS else f'{n} BUTTON' + ('S' if n != 1 else '')
+    fs = 32
+    while fs > 20 and c.width(bt, font('black', fs)) > room:
+        fs -= 2
+    c.text((x0, 176), bt, font('black', fs), MAGENTA + (255,), 'lm', glow=MAGENTA + (90,))
+    y = 216
+    if second:
+        c.text((x0, y), fit_label(c, second, x1 - x0, 20), font('semi', 20), TEXT + (255,), 'lm')
+        y += 28
+    if missing:
+        c.text((x0, y), fit_label(c, 'NOT ON THE PANEL:  ' + '  '.join(missing), x1 - x0, 20), font('semi', 20),
+               AMBER + (255,), 'lm')
+    elif bypos:
+        c.text((x0, y), 'NAMED BY PAD POSITION (NO TABLE YET)', font('semi', 20), DIM + (255,), 'lm')
+    elif key in FBNEO_KEYS:
+        c.text((x0, y), "IN FINALBURN NEO'S BUTTON ORDER", font('semi', 20), DIM + (255,), 'lm')
+    elif not second:
+        c.text((x0, y), 'EVERY PAD BUTTON IS ON THE PANEL', font('semi', 20), DIM + (255,), 'lm')
+    if sig.emu:
+        f = font('semi', 20)
+        c.text((x0, 276), 'RUNS ON', f, DIM + (255,), 'lm')
+        c.text((x0 + c.width('RUNS ON', f) + 12, 276), fit_label(c, sig.emu, x1 - x0 - 110, 20), font('semi', 20),
+               TEXT + (255,), 'lm')
 
 
 # ------------------------------------------------------------------ special-control reminder (am_hint)
@@ -1396,7 +1515,13 @@ def main(argv=None):
     mtypes = {c: read_conf(fe.cdir / c / 'settings.conf').get('metadata.type', c).replace('%ITEM_COLLECTION_NAME%', c)
               for c in cols}
     mame = {}
-    if any(v.lower() == 'mame' for v in mtypes.values()):
+    syskey = {}
+
+    def system_of(c):
+        if c not in syskey:
+            syskey[c] = system_of_launcher(read_conf(fe.cdir / c / 'settings.conf').get('launcher', ''))
+        return syskey[c]
+    if any(v.lower() == 'mame' for v in mtypes.values()) or any(system_of(c) in FBNEO_KEYS | ARCADE_KEYS for c in cols):
         exe = a.mame
         if not exe:
             lc = read_conf(root / 'launchers.windows' / 'mame.conf').get('executable')
@@ -1410,7 +1535,7 @@ def main(argv=None):
     # ---- resolve every item to a signature
     plan: dict[str, list] = {}           # collection -> [(item, sigkey)]
     sigs: dict[str, Sig] = {}
-    src_count = {'games.json': 0, 'meta.db': 0, 'mame': 0}
+    src_count = {'games.json': 0, 'meta.db': 0, 'mame': 0, 'pad': 0}
     unknown: dict[str, int] = {}
     unknown_examples: dict[str, list] = {}
     def mtype_of(c):
@@ -1453,6 +1578,27 @@ def main(argv=None):
                     s = None
             if (s is None or not s.known()) and mt == 'mame' and k in mame:
                 s, src = sig_from_mame(mame[k]), 'mame'
+            sk = system_of(scol)
+            if sk and not ov and (scol.lower(), k) not in gun_items:
+                if sk in FBNEO_KEYS:
+                    # FinalBurn Neo: the game's own buttons (its data, else MAME's), placed where FBNeo puts them
+                    base = s if (s is not None and s.buttons) else (sig_from_mame(mame[k]) if k in mame else None)
+                    special = base is not None and set(base.extras) & {'trackball', 'spinner', 'paddle', 'lightgun',
+                                                                      'wheel', 'keypad', 'twinstick', 'flightstick'}
+                    if base is not None and base.buttons and not special:
+                        s, src = pad_sig(sk, base.players, base.alt, base.buttons,
+                                         base.labels or leds.labels_of(it, base.buttons)), 'pad'
+                    elif base is None or not (base.buttons or special):
+                        s, src = pad_sig(sk, s.players if s else 1, s.alt if s else False), 'pad'
+                    elif base is not s:
+                        s, src = base, 'mame'
+                elif sk in ARCADE_KEYS:
+                    if (s is None or not s.buttons) and k in mame:
+                        ms = sig_from_mame(mame[k])
+                        if ms is not None and ms.known():
+                            s, src = ms, 'mame'
+                else:
+                    s, src = pad_sig(sk, s.players if s else 1, s.alt if s else False), 'pad'
             if (scol.lower(), k) in gun_items:
                 s = gun_sig(s, gun_labels(root, scol, it))      # a light-gun game shows the gun, whatever else is known
             if s is None or not s.known():
@@ -1484,7 +1630,8 @@ def main(argv=None):
                         fs = PANEL.get('flightStick', {}).get('name', 'Flight stick')
                         s.roles = (ld, rd, f'{fs} 1', f'{fs} 2') if tread else (ld, rd, PANEL['twinStick']['left'], PANEL['twinStick']['right'])
             src_count[src] += 1
-            s = s.with_emu(emus.item(scol, it), leds.of(it, s.buttons))
+            # a pad card's buttons are the pad's, not the arcade game's LEDBlinky colours
+            s = s.with_emu(emus.item(scol, it), () if s.pad else leds.of(it, s.buttons))
             if not s.labels and 'wheel' not in s.extras:          # the game's own button names (Fire, Light Punch ...)
                 nm = leds.labels_of(it, s.buttons)
                 if nm:

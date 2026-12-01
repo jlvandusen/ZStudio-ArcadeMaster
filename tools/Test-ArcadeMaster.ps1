@@ -207,6 +207,19 @@ try {
 } finally { Remove-AmTree $lt }
 Report 'launchers' $bad 'no tool writes an AM_RB_ / emulatorLauncher launcher; first run keeps direct lists; the launcher lock holds (Python + PowerShell)'
 
+# ---- buttons: the controls cards and the emulator configs read one table (tools/system_buttons.py) ----
+# 2026-11-30, Wii U: every console card said "NO BUTTONS" while Cemu had the panel on the Wii U pad. The test checks
+# that every emulator's button map, Cemu's ids and the console card agree with the table (tools\tests\test_buttons.py).
+$bad = @()
+if (-not $lpy) { $bad += 'Python 3 not found - tools\tests\test_buttons.py not run' }
+else {
+  $eap = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
+  $bo = @(& $lpy -u (Join-Path $repo 'tools\tests\test_buttons.py') 2>&1 | ForEach-Object { "$_" })
+  $bcode = $LASTEXITCODE; $ErrorActionPreference = $eap
+  if ($bcode) { $bad += @($bo | Where-Object { $_ -match '^FAIL|Error' }); if (-not $bad) { $bad += "test_buttons.py exit $bcode" } }
+}
+Report 'buttons' $bad 'controls cards, Cemu and every emulator key map are built from tools\system_buttons.py and agree'
+
 # ---- deletes: never through a folder link (James's rule: never delete game data) ----
 # Windows PowerShell 5.1's Remove-Item -Recurse can follow a junction and delete what it points to, and ArcadeMaster
 # links users' RetroBat / game folders into its tree. Folders are deleted with Remove-AmTree (tools\lib\AmFs.ps1).

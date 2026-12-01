@@ -148,6 +148,31 @@ from `tools\emulators\catalog.json` (`mesen`, `duckstation`, `flycast` ...). The
     XInput pad keeps Flycast's own mapping on port 1.
   - **Exit:** AmPanel's exit guard (Esc) as for every emulator (`tools\exit-rules.json`: Mesen = WM_CLOSE at once,
     Flycast quits on Esc itself, DuckStation = WM_CLOSE). No emulator has Esc on anything else.
+  - **One table for keys and cards (2026-11-30).** Which panel button is which console button lives only in
+    `tools/system_buttons.py`: `PAD` (panel button -> retropad) and `NATIVE` (retropad -> the console's button). Each
+    writer builds its own button map from it with `emu_fields(<emulator>)` - PCSX2, DuckStation, PPSSPP, xemu, Xenia,
+    Dolphin (GameCube pad, Wii Remote + Nunchuk), Citra, Yuzu, Flycast's Dreamcast map, Mesen 2's fields and Cemu's
+    ids in `New-DirectLaunchers.py`; `EMU_NAMES` holds only each emulator's own name for each console button. The
+    per-game controls card of a console game (`New-PanelControlsArt.py pad_sig`) reads the same table, so changing a
+    layout in `NATIVE` moves the emulator and the card together. `tools/tests/test_buttons.py` (Test-ArcadeMaster
+    line `buttons`) fails when an emulator map, Cemu's ids or the card disagree with the table.
+
+**Controls card of a console game.** A console game has no per-game control data (`games.json` controls say
+`default (console/PC)`: a pad, 0 buttons), and until 2026-11-30 its card read "8-WAY STICK / NO BUTTONS" with every
+panel button dark (Nintendo > Wii U on the pedestal; 9,593 such cards in all). Now every game of a list on a direct
+launcher (`AM_DL_<system>`) gets its system's pad: each panel button lit and named with the pad button the emulator
+gets (Wii U: B1 = B, B2 = A, B3 = R, B4 = ZR, B5 = Y, B6 = X, B7 = L, B8 = ZL), START / COIN as the pad's own (PLUS /
+MINUS), what the stick drives (`STICKS`: D-pad + left stick ...), where player 2's stick goes (Wii U / Switch / Xbox /
+3DS: the right stick or C-stick) and, in amber, every control of the pad the panel does not carry (`FULL`: L3, R3,
+HOME; the PS2 right stick and GameCube C-stick when the panel has a player 2, since those keys are player 2's). A
+system with no `NATIVE` table gets its buttons named by pad position (BOTTOM / RIGHT / LEFT / TOP) and says so.
+FinalBurn Neo lists (Final Burn and the board lists; Neo Geo has its own A-D table) light the game's own buttons (its data, else MAME's
+`-listxml`) where FBNeo puts them: button 1-6 = retropad B, A, Y, X, L, R = panel B1, B2, B5, B6, B7, B3. Arcade
+boards whose emulator puts button n on panel button n (MAME, Flycast arcade, Model 2) keep their per-game cards, filled
+from MAME's `-listxml` when `games.json` had no buttons. Not covered: the button's job in each game (Jump / Attack) -
+no per-game data source for console games exists in the repo; lists that run another build's emulator with its own
+configs (LEGENDS' MAME-driven Genesis / SNES / C64 / PS1 lists, WinUAE Amiga, RetroArchPlus N64 / GameCube / PSP,
+Daphne) keep their old cards.
 - **Updates:** both are in `catalog\emulators.json` (System Health line `emulators`, Tools > Emulator Updates):
   `mesen2` (SourMesen/Mesen2 releases, keeps `settings.json`, `Firmware`, saves) and `duckstation` (stenzek/duckstation's
   rolling `latest` release: its version reads `latest-<publish date>`, the new `"dated": true` in `latest`; keeps
