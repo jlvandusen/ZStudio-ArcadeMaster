@@ -12,6 +12,9 @@ check), or alone:  python -u tools/tests/test_launchers.py
      - skip a system with no direct launcher recipe and say so
      - keep a locked list's launcher
      - leave no list on AM_RB_ and no used launcher that runs emulatorLauncher
+4. standalone first: a found standalone emulator (Mesen) wins over the RetroArch core; one inside a RetroBat folder is
+   never used; a list whose games the emulator cannot open (PC Engine CD .chd) and a system the cabinet set to
+   {"prefer": "retroarch"} in systems-cabinet.json stay on RetroArch
 Exit 0 = all passed; 1 = the failures are printed.
 """
 import glob
@@ -170,6 +173,44 @@ try:
     for sc in glob.glob(os.path.join(cols, "*", "settings.conf")):
         check(not am_launchers.FORBIDDEN_NAME.match(am_launchers.launcher_of(open(sc, encoding="latin-1").read()) or ""),
               "a list is on an AM_RB_ launcher: %s" % os.path.basename(os.path.dirname(sc)))
+
+    # ---- 4. standalone first, RetroArch the fallback (James 2026-11-30: "Reduce need for RetroArch") ----
+    import importlib.util
+    sys.path.insert(0, TOOLS)
+    spec =importlib.util.spec_from_file_location("am_dl", os.path.join(TOOLS, "New-DirectLaunchers.py"))
+    dl = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(dl)
+    rb_mesen = os.path.join(rb, "emulators", "mesen", "Mesen.exe")
+    put(rb_mesen, "MZ")
+    put(os.path.join(own_ra, "cores", "mednafen_pce_fast_libretro.dll"), "MZ")
+    disc = json.load(open(os.path.join(man, "discovery.json")))
+    disc["emulators"].append({"emulator": "mesen", "exe": rb_mesen, "version": "2.1.1"})
+    json.dump(disc, open(os.path.join(man, "discovery.json"), "w"))
+    ctx = dl.load(fe, man, bezels="none", dry_run=True)
+    r = dl.direct_conf(ctx, "nes")
+    check(r and "RetroBat" not in r[0][0] and "retroarch.exe" in r[0][0],
+          "a standalone emulator inside a RetroBat folder was used (or no RetroArch fallback): %s" % (r and r[0][0]))
+    own_mesen = os.path.join(root, "emulators", "mesen2", "Mesen.exe")
+    put(own_mesen, "MZ")
+    disc["emulators"].append({"emulator": "mesen", "exe": own_mesen, "version": "2.1.1"})
+    json.dump(disc, open(os.path.join(man, "discovery.json"), "w"))
+    ctx = dl.load(fe, man, bezels="none", dry_run=True)
+    for s in ("nes", "snes", "gb"):
+        r = dl.direct_conf(ctx, s)
+        check(r and r[0][0] == "executable = %s" % own_mesen and "--fullscreen" in r[0][1],
+              "%s: the standalone emulator (Mesen) did not win over the RetroArch core: %s" % (s, r and r[0][:2]))
+    cd = os.path.join(tmp, "pcecd")
+    put(os.path.join(cd, "Game.chd"), "x")
+    r = dl.direct_conf(ctx, "pcenginecd", (), cd)
+    check(r and "mednafen_pce_fast" in r[1], "PC Engine CD .chd games did not fall back to RetroArch (Mesen opens .cue only): %s" % (r and r[1]))
+    put(os.path.join(cd, "Game.cue"), "x")
+    r = dl.direct_conf(ctx, "pcenginecd", (), cd)
+    check(r and r[0][0] == "executable = %s" % own_mesen, "PC Engine CD .cue games did not go to Mesen: %s" % (r and r[1]))
+    json.dump({"gb": {"prefer": "retroarch"}, "snes": {"emulator": "x", "core": "y"}}, open(os.path.join(man, "systems-cabinet.json"), "w"))
+    r = dl.direct_conf(ctx, "gb")
+    check(r and "gambatte" in r[1], "systems-cabinet.json {\"gb\": {\"prefer\": \"retroarch\"}} did not keep RetroArch: %s" % (r and r[1]))
+    r = dl.direct_conf(ctx, "snes")
+    check(r and r[0][0] == "executable = %s" % own_mesen, "an Import-RetroBatSystems pick in systems-cabinet.json changed the choice: %s" % (r and r[1]))
 finally:
     shutil.rmtree(tmp, ignore_errors=True)
 
@@ -178,4 +219,4 @@ if fails:
         print("FAIL " + f)
     sys.exit(1)
 print("ok: no tool writes an AM_RB_ / emulatorLauncher launcher; first run keeps direct lists, moves AM_RB_ ones, skips "
-      "systems without a recipe, honours the lock, uses ArcadeMaster's RetroArch")
+      "systems without a recipe, honours the lock, uses ArcadeMaster's RetroArch; standalone first, RetroArch the fallback")

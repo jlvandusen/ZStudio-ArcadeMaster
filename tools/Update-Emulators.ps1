@@ -63,6 +63,8 @@ function Get-Latest($e) {
     $j = Get-Json "https://api.github.com/repos/$($l.github)/releases/latest"
     $v = [string]$j.tag_name
     if ($l.tagRx) { $m = [regex]::Match($v, $l.tagRx); if ($m.Success -and $l.tagFormat) { $v = $l.tagFormat -replace '\{1\}', $m.Groups[1].Value -replace '\{2\}', $m.Groups[2].Value } }
+    # a rolling release that keeps one tag (DuckStation's "latest"): the tag + its publish date (UTC) is the version
+    if ($l.dated) { $pd = $j.published_at; $v = "$v-" + $(if ($pd -is [datetime]) { $pd.ToUniversalTime().ToString('yyyy-MM-dd') } else { ([string]$pd).Substring(0, 10) }) }
     $asset = $null; if ($e.asset) { $asset = @($j.assets | Where-Object { $_.name -match $e.asset }) | Select-Object -First 1 }
     return @{ version = ($v -replace '^v', ''); tag = $j.tag_name; date = $j.published_at; asset = $asset }
   }

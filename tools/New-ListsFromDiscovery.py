@@ -147,7 +147,7 @@ def main():
         if ctx is None:
             ctx = dl.load(a.retrofe, a.manifest, dry_run=a.dry_run)
         hook_paths = [os.path.join(ctx.launchers, lname + ".conf"), os.path.join(ctx.launchers, "AM_RB_%s.conf" % system)]
-        r = dl.direct_conf(ctx, system, hook_paths)
+        r = dl.direct_conf(ctx, system, hook_paths, folder)
         if not r:
             print("  %-12s no direct launcher for %s: skipped" % (system, system))
             continue

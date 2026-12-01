@@ -55,6 +55,9 @@ James, 2026-11-30: *"WE DO NOT WANT TO USE RETROBAT"*. The rule from that day on
   it has the core: the executable, the `-L` core and `currentDirectory` all come from there. Only otherwise is another
   install used, and never one inside a RetroBat folder while ArcadeMaster's exists (2026-11-30: lists had pointed at a
   second, stale `R:\RetroBat\emulators\retroarch`).
+- **Standalone first, RetroArch the fallback** (James 2026-11-30: *"Reduce need for RetroArch"*). A system whose own
+  emulator is on this PC runs it; RetroArch + a core only when none is found, when the emulator cannot open the list's
+  game files, or when the cabinet says so. See "Standalone first" below.
 - **The launcher lock**, `<manifest>\launchers-lock.json`, records the launcher each list uses. Every tool that writes a
   list's `launcher =` line (Import-RetroBatSystems, New-DirectLaunchers, New-ListsFromDiscovery, Import-GamePacks,
   Import-TeknoParrot, New-PipmickLists, New-RetroFECollections, New-CabinetToolsCollection) goes through one helper per
@@ -77,6 +80,95 @@ ran; the setup was stopped before the step that turns them back. The window sat 
 `Invoke-FirstRun.ps1` collected each step's output and showed only its last 25 lines at the end. Now every Python step
 runs with `-u`, prints one line per system as it goes (`[12/52] snes: 734 games, direct launcher AM_DL_snes ...`), and
 each line reaches AmPanel's setup window and `first-run.log` as it is printed.
+
+## Standalone first, RetroArch the fallback (2026-11-30)
+
+James, 2026-11-30: *"Reduce need for RetroArch"*. `New-DirectLaunchers.py` (and the list makers that share its
+`direct_conf()`) now picks, per system:
+
+1. the cabinet's choice in `<manifest>\systems-cabinet.json`, when it has one;
+2. else the first **standalone** emulator from the `STANDALONE` table that is found on this PC (`discovery.json`,
+   ArcadeMaster's own `<root>\emulators` first; never a program inside a RetroBat folder or an `am-update-backup` copy)
+   and can open the list's game files;
+3. else **RetroArch** + the first core from the `CORES` table, as before (ArcadeMaster's own RetroArch, bezels).
+
+| Systems | Standalone emulator | How it starts | Notes |
+|---|---|---|---|
+| NES, SNES, Game Boy, Game Boy Color, GBA, PC Engine, SuperGrafx, Master System, Game Gear, SG-1000, ColecoVision, WonderSwan (Color) | Mesen 2.1.1 (`emulators\mesen2\Mesen.exe`) | `--fullscreen --doNotSaveSettings "<game>"` | PC Engine CD only for `.cue` games: Mesen 2.1.1 does not open `.chd`, so a `.chd` list stays on RetroArch |
+| PlayStation | DuckStation (`emulators\duckstation`) | `-batch -fullscreen -- "<game>"` | its own border overlay carries the bezel |
+| Dreamcast, Naomi, Naomi 2, Atomiswave | Flycast (`emulators\flycast`) | `-config window:fullscreen=yes "<game>"` | |
+
+What each was checked against (not guessed): Mesen's systems are `Core/Shared/RomInfo.h` (RomFormat) and the 2.1.0 /
+2.1.1 release notes; its switches `UI/Utilities/CommandLineHelper.cs` at tag 2.1.1 (`--fullscreen`,
+`--doNotSaveSettings`; a game is any argument that is an existing file); its file types
+`UI/Utilities/FileDialogHelper.cs`. DuckStation's switches are its own `-help`.
+
+**The cabinet's choice**, `<manifest>\systems-cabinet.json` (one entry per system; other keys in an entry - the
+`emulator` / `core` that `Import-RetroBatSystems.py` records - are left alone):
+
+```json
+{ "saturn": { "prefer": "retroarch" },
+  "psx":    { "prefer": "retroarch", "core": "swanstation" },
+  "nes":    { "prefer": "mesen" } }
+```
+
+`prefer` = `retroarch` (RetroArch + its core, or the `core` named), `standalone` (the default) or an emulator name
+from `tools\emulators\catalog.json` (`mesen`, `duckstation`, `flycast` ...). Then run
+`python -u tools/New-DirectLaunchers.py --retrofe <frontend> --manifest <manifest> --systems <system> --relock`
+(a locked list changes only with `--relock`).
+
+**Set-up each emulator gets** (portable, beside its exe; every file is kept once as `.am-bak` first):
+
+- **BIOS** from `<root>\bios` by `tools\Set-EmulatorBios.ps1 -Root <root> -Apply` (hard links on the same drive):
+  DuckStation `bios\` = every 512 KB `scph*.bin` and `psxonpsp660.bin`; Mesen 2 `Firmware\` = `syscard3.pce`
+  (PC Engine CD), `gexpress.pce` as `gecard.pce`, `gba_bios.bin`, `colecovision.rom` as `bios.col`, `disksys.rom`
+  (names from Mesen's `UI/Interop/FirmwareTypeExtensions.cs`).
+- **Keys** by `tools/Set-EmulatorPanelKeys.py` (New-DirectLaunchers runs it at the end, the boot runs it too), in the
+  same "bottom row" layout RetroArch has (`retroarch-am.cfg`, `system_buttons.PAD`: B1 = B / Cross, B2 = A / Circle,
+  B5 = Y / Square, B6 = X / Triangle, B7 = L1, B3 = R1, B8 = L2, B4 = R2, start, coin = select), players 1-4 with the
+  same stick keys:
+  - **Mesen 2** `settings.json` - its presence is Mesen's portable mode (`UI/Config/ConfigManager.cs`). Each console's
+    port N: `Mapping1` = player N's panel keys, `Mapping2` = XInput pad N in Mesen's own Xbox layout. Port 2 is
+    connected (Mesen leaves it empty). Players 3-4 sit on the multitap ports (SNES `Port1A-D` / `Port2A-C`, NES Four
+    Score `Port1A-D`, PC Engine TurboTap `Port1A-D`) and play when a game's multitap is switched on in Mesen. WonderSwan:
+    the Y pad is player 2's stick. Every Mesen shortcut is cleared (Esc paused it; Alt + 1-9 - P1 B2 with a start /
+    coin key - resized the window; F1-F8 are player 3 / 4 buttons and loaded save states). No update check, no single
+    instance, menu bar hidden in full screen. Launchers start it with `--doNotSaveSettings`, so this file stays as
+    written.
+  - **DuckStation** `portable.txt` + `settings.ini`: `[Pad1]`-`[Pad2]` = players 1-2 (and the first pad, `SDL-0`, on
+    pad 1; the stick keys drive the D-pad and the left stick), `[Pad3]`-`[Pad4]` = players 3-4, used when
+    `[ControllerPorts] MultitapMode` is on (multitap slots 1B / 1C). `[Hotkeys]` emptied (Space paused, Esc opened its
+    menu, F1-F4 save states, Tab fast forward). Setup wizard, update check, power-off question and save state on exit
+    off. `[BorderOverlay]` = the bezel (below).
+  - **Flycast** `mappings\SDL_Keyboard.cfg` (Dreamcast: B1 A, B2 B, B5 X, B6 Y, B8 / B4 the triggers) and
+    `SDL_Keyboard_arcade.cfg` (Naomi / Atomiswave: buttons 1-6, start, coin = button D, F3 / F4 service / test) for
+    players 1-4, and `emu.cfg [input] maple_sdl_keyboard = 4`: Flycast's "all ports" mode, the only way one keyboard
+    drives ports 2-4. Before this, player 2's keys were written for port 3 (a trailing `2` is the third port in
+    `core/input/mapping.cpp`) and the keyboard drove port 1 only, so player 2 had no keys in Naomi games. The first
+    XInput pad keeps Flycast's own mapping on port 1.
+  - **Exit:** AmPanel's exit guard (Esc) as for every emulator (`tools\exit-rules.json`: Mesen = WM_CLOSE at once,
+    Flycast quits on Esc itself, DuckStation = WM_CLOSE). No emulator has Esc on anything else.
+- **Updates:** both are in `catalog\emulators.json` (System Health line `emulators`, Tools > Emulator Updates):
+  `mesen2` (SourMesen/Mesen2 releases, keeps `settings.json`, `Firmware`, saves) and `duckstation` (stenzek/duckstation's
+  rolling `latest` release: its version reads `latest-<publish date>`, the new `"dated": true` in `latest`; keeps
+  `settings.ini`, `portable.txt`, `bios`, memory cards, states). Discovery (`tools\Find-Emulators.py`) finds Mesen
+  as `mesen` (`tools\emulators\catalog.json`); DuckStation was already listed.
+
+**Bezels.** RetroArch draws the bezel set (`<root>\decorations\default_unglazed`) round every console game. Of the
+standalone emulators only **DuckStation** has its own: `[BorderOverlay] PresetName = Custom`, `ImagePath` = the set's
+`psx.png`, `DisplayStart/End` = the picture's window from `psx.info` (DuckStation `src/core/video_presenter.cpp`),
+written by `New-DirectLaunchers.py` when PlayStation goes to DuckStation. **Mesen 2.1.1 and Flycast have no overlay
+setting** (neither source has one), so NES / SNES / GB / GBC / GBA / PC Engine / SuperGrafx / Master System / Game
+Gear / SG-1000 / ColecoVision / WonderSwan and Dreamcast lose the bezel they have under RetroArch. Naomi and Atomiswave
+have none under RetroArch either (`NO_BEZEL`). Until a bezel layer exists outside the emulators, a cabinet that wants
+the bezels keeps those systems on RetroArch with `{"<system>": {"prefer": "retroarch"}}`.
+
+**On the pedestal (2026-11-30):** Mesen 2.1.1 and DuckStation installed in `R:\ArcadeMaster\emulators`, set up and
+test-launched one game per system with the launcher's exact command; **the live lists were not switched** (James: not
+before the bezel question is settled). Switching later: back up, then
+`python -u tools/New-DirectLaunchers.py --retrofe R:\ArcadeMaster\frontend\LEGENDS-am --manifest R:\ArcadeMaster\manifest --systems psx --relock`
+(and the others when wanted). Mesen 2 can take up to about 20 s to show its window the first time after a boot (seen
+on the pedestal; later starts take 1-2 s).
 
 The sections below are the history of how the systems were first brought in through emulatorLauncher (2026-11-25).
 Where they say a list launches through emulatorLauncher, that is no longer done.

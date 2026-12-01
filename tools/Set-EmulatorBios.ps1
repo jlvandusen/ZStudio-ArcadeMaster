@@ -5,6 +5,9 @@
   without copying files by hand (James 2026-11-29: "How do we automate and centralize this like a first time install?").
     Flycast  <emu>\flycast\data      dc_boot.bin, dc_flash.bin, naomi*.zip, awbios.zip ... from bios\dc
     PCSX2    <emu>\pcsx2\bios        every PS2 BIOS (scph*.bin and its .MEC / .nvm) from bios
+    DuckStation <emu>\duckstation\bios  every PS1 BIOS (scph*.bin of 512 KB, psxonpsp660.bin) from bios
+    Mesen 2  <emu>\mesen2\Firmware   syscard3.pce (PC Engine CD), gexpress.pce as gecard.pce, gba_bios.bin,
+                                     colecovision.rom as bios.col, disksys.rom (Famicom Disk System)
     xemu     <emu>\xemu\xemu.toml    bootrom / flashrom / eeprom / hdd paths, only where the current path is missing
     RPCS3    <emu>\rpcs3\dev_flash   the PS3 firmware (bios\PS3UPDAT.PUP), installed by RPCS3 itself (--installfw)
   A file is hard-linked when the emulator is on the same drive (no extra space), else copied. Nothing already there is
@@ -22,8 +25,9 @@ $bios = Join-Path $Root 'bios'; $emu = Join-Path $Root 'emulators'; $saves = Joi
 if (-not (Test-Path -LiteralPath $bios)) { Write-Host "no BIOS folder at $bios - nothing to do"; return }
 $done = 0; $missing = @()
 
-function Give([string]$src, [string]$dstDir) {
-  $dst = Join-Path $dstDir (Split-Path $src -Leaf)
+function Give([string]$src, [string]$dstDir, [string]$name) {
+  if (-not $name) { $name = Split-Path $src -Leaf }
+  $dst = Join-Path $dstDir $name
   if (Test-Path -LiteralPath $dst) { return }
   if (-not $Apply) { Write-Host "  would add $dst"; $script:done++; return }
   New-Item -ItemType Directory -Force $dstDir | Out-Null
@@ -52,6 +56,28 @@ if (Test-Path -LiteralPath (Join-Path $emu 'pcsx2\pcsx2-qt.exe')) {
   $files = @($ps2) + @(Get-ChildItem -LiteralPath $bios -File | Where-Object { $_.Extension -match '^\.(mec|nvm)$' -and $names -contains $_.BaseName.ToLower() })
   if (-not $ps2) { $missing += 'PCSX2: no PS2 BIOS (scph*.bin, 4 MB) in bios' }
   foreach ($f in $files) { Give $f.FullName (Join-Path $emu 'pcsx2\bios') }
+}
+
+# ---- DuckStation: the PS1 BIOS in its portable bios folder (portable.txt beside the exe: <emu>\duckstation\bios)
+if (Test-Path -LiteralPath (Join-Path $emu 'duckstation\duckstation-qt-x64-ReleaseLTCG.exe')) {
+  Write-Host 'DuckStation'
+  # a PS1 BIOS is 512 KB (the 4 MB scph*.bin are PS2 BIOS, PCSX2's)
+  $ps1 = @(Get-ChildItem -LiteralPath $bios -File | Where-Object { $_.Name -match '^(scph[0-9a-z]+|psxonpsp660)\.bin$' -and $_.Length -eq 512KB })
+  if (-not $ps1) { $missing += 'DuckStation: no PS1 BIOS (scph*.bin, 512 KB) in bios' }
+  foreach ($f in $ps1) { Give $f.FullName (Join-Path $emu 'duckstation\bios') }
+}
+
+# ---- Mesen 2: its Firmware folder (portable: settings.json beside Mesen.exe, written by Set-EmulatorPanelKeys.py),
+# under the names Mesen 2.1.1 looks for (UI/Interop/FirmwareTypeExtensions.cs)
+if (Test-Path -LiteralPath (Join-Path $emu 'mesen2\Mesen.exe')) {
+  Write-Host 'Mesen 2'
+  $fw = Join-Path $emu 'mesen2\Firmware'
+  $want = [ordered]@{ 'syscard3.pce' = 'syscard3.pce'; 'gexpress.pce' = 'gecard.pce'; 'gba_bios.bin' = 'gba_bios.bin'
+                      'colecovision.rom' = 'bios.col'; 'disksys.rom' = 'disksys.rom' }
+  foreach ($k in $want.Keys) {
+    $f = Join-Path $bios $k
+    if (Test-Path -LiteralPath $f) { Give $f $fw $want[$k] } elseif ($k -eq 'syscard3.pce') { $missing += 'Mesen 2: no syscard3.pce in bios (PC Engine CD)' }
+  }
 }
 
 # ---- xemu: its paths in xemu.toml, only where the file it names is not there
