@@ -1,0 +1,10 @@
+{
+  "name": "AM-Magazine",
+  "label": "Magazine",
+  "about": "an editorial cover: the game's own art is the cover photo, the masthead across the top, the title as the cover line, the box art tilted like a pasted-in photo, the video as an inset print, the list as the contents",
+  "idea": "every game gets its own magazine cover, and the list is the table of contents",
+  "keys": "UP / DOWN: the contents   LEFT / RIGHT: playlists   SELECT: play   BACK: main menu",
+  "madeBy": "tools/New-ArcadeThemes.py",
+  "resolution": "1920x1080",
+  "monitors": 2
+}

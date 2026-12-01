@@ -239,3 +239,24 @@ run was repeated. The remaining 25 to 30 ms frames come with a new preview video
 `python tools\New-MarathonThemes.py --install <RetroFE root> --manifest <manifest dir>`. It copies each theme, adds
 the cabinet's playlist banners and intro, links the hero main-menu art (junctions, like `New-MenuHeroArt.py`) and
 registers the theme in `themes.json`, so Tools > Themes lists it.
+
+## Three more themes: Broadcast, Hand, Magazine (2026-11-30)
+
+James, 2026-11-30: "lets paint some beautiful themes please and swap between them with legit example games". Three
+more layouts made by `tools\New-StudioThemes.py`. It loads `New-MarathonThemes.py` read-only (which loads
+`New-ArcadeThemes.py`), so the drawing kit, shared parts, build, install and registry are the same.
+
+| Layout | Idea | What moves |
+|---|---|---|
+| **AM-Broadcast** | Sports / esports TV graphics: the video in a chamfered frame with a pulsing LIVE tag and a score box (year, players), the list a stack of slanted glass bars on the right, the title in a lower third, the story as a news ticker along the bottom. | The chosen bar is a magenta gradient that steps out, flares on every scroll and breathes. The frame's edge light breathes, a light sweeps the lower third, a slanted wipe crosses the screen on a playlist change, and the panels slide at different distances. |
+| **AM-Hand** | The games are dealt as a fanned hand of cards along the bottom (eleven slots on an arc). The chosen card stands upright, raised, under a warm glow. The video sits above in a gold frame; marquee and details on the left, controls card and story on the right. | Menu items carry `angle`, so the logos turn with the fan as they move from card to card. On a playlist change the whole hand drops away and is dealt back in, the outer cards last. A glint crosses the gold frame. |
+| **AM-Magazine** | An editorial cover: the game's own fanart is the cover photo at full strength, the masthead across the top, the genre as a kicker, the title as the cover line (DM Serif Display), the box art pasted in at 5 degrees, the video as an inset print, the list as the table of contents with page numbers. | The box art drops onto the cover with its shadow when you stop, the FREE PLAY burst turns slowly, the contents underline flares on scroll, and a light sweeps across like a turning page on a playlist change. |
+
+- **Fonts:** Bebas Neue, Rajdhani, DM Serif Display (all SIL Open Font License, already in `tools\theme-fonts\`).
+- **Fork facts used:** `angle` works on menu items and on plain images (the hand of cards, the tilted box art, the
+  slanted wipe); a tween between slots moves the angle with position and size.
+- **Tested** on the Surface's theme-test frontend with today's RetroFE build (d56c439): a "Classics" list of 25 real
+  arcade games with their real logos, marquees, box art, fanart and gameplay videos from `Z:\ArcadeMaster\art`, 1920 x
+  1080. All 14 themes were captured on Pac-Man, 1942 and R-Type for a side-by-side page.
+- **Install** like the others:
+  `python tools\New-StudioThemes.py --install <RetroFE root> --manifest <manifest dir>`.
