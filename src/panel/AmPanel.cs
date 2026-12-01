@@ -112,6 +112,9 @@ static class AmPanel
             }
             return 0;
         }
+        // AmPanel.exe --bezel-test <layer.json> <launcher> <seconds> <exe> "<arguments>": the bezel layer round one emulator
+        // started directly (tools\Test-BezelLayer.ps1) - no tray, no pipe, the running AmPanel is not touched
+        if (args.Length >= 5 && args[0] == "--bezel-test") return BezelLayer.Test(args);
         // AmPanel.exe choose <item> [collection]: asked by the frontend right before a game starts, and WAITS for the
         // answer. Prints the choice id (empty = no question for this game); exit code 0 = answered / nothing to ask.
         if (args.Length >= 2 && args[0] == "choose")
@@ -230,6 +233,9 @@ static class AmPanel
         // Batman went windowed; anything on top of an exclusive-fullscreen game while it starts is a risk)
         loadingOff = string.Equals(Str(cfg, "LoadingScreen"), "off", StringComparison.OrdinalIgnoreCase);
         padKeysOff = string.Equals(Str(cfg, "PadKeys"), "off", StringComparison.OrdinalIgnoreCase);
+        // AmPanel.json "BezelLayer": "off" - no bezel round standalone emulators (BezelLayer.cs): an emulator started
+        // windowed for its bezel is made borderless over the whole main screen instead
+        bezelLayerOff = string.Equals(Str(cfg, "BezelLayer"), "off", StringComparison.OrdinalIgnoreCase);
         if (manifestDir == null)
         {
             // the launcher's config (ArcadeMaster.config.json) next to this exe or one folder up
@@ -432,6 +438,31 @@ static class AmPanel
     // ---------------------------------------------------------------- the LOADING screen (LoadingScreen.cs)
     static LoadingScreen loading;
     static bool loadingOff;             // AmPanel.json "LoadingScreen": "off"
+    static bool bezelLayerOff;          // AmPanel.json "BezelLayer": "off"
+    // ---------------------------------------------------------------- the bezel layer (BezelLayer.cs)
+    // a game started from a list in <manifest>\emulators\bezels\layer.json (a standalone emulator started windowed for
+    // its bezel): the bezel goes up round it once its window is there, and the LOADING card goes. With "BezelLayer":
+    // "off" the window fills the main screen, no bezel.
+    static void StartBezelLayer(string game)
+    {
+        BezelLayer.Stop();
+        if (manifestDir == null || string.IsNullOrEmpty(game) || game.StartsWith("__")) return;
+        string launcher = Convert.ToString(State.ContainsKey("emulator") ? State["emulator"] : null);
+        if (string.IsNullOrEmpty(launcher) || launcher == "am_tools") return;
+        var e = BezelLayer.Find(BezelLayer.LayerFile(manifestDir), launcher);
+        if (e == null) return;
+        // the switch is read again at every game (Tools > Cabinet Settings changes it while AmPanel runs)
+        try
+        {
+            string exeDir = AppDomain.CurrentDomain.BaseDirectory;
+            var cfg = ReadJson(Path.Combine(exeDir, "AmPanel.json")) ?? ReadJson(Path.Combine(Path.GetDirectoryName(exeDir.TrimEnd('\\')) ?? exeDir, "AmPanel.json"));
+            if (cfg != null) bezelLayerOff = string.Equals(Str(cfg, "BezelLayer"), "off", StringComparison.OrdinalIgnoreCase);
+        }
+        catch { }
+        LoadingScreen.LayerOwns = BezelLayer.Owns;
+        BezelLayer.Start(e, delegate { lock (Gate) return State.ContainsKey("playing") && State["playing"] is bool && (bool)State["playing"]; }, Log,
+                         delegate { CloseLoading(); }, LoadingScreen.GiveUpMs, bezelLayerOff);
+    }
     static int loadingSeq;
     // settings.conf "gameHandOff = true": RetroFE (ZStudio fork, GameHandOff.cpp) keeps the game on the main screen,
     // brings it forward and minimises the frontend itself - AmPanel's LoadingScreen.KeepGameOnMainScreen steps aside
@@ -495,7 +526,7 @@ static class AmPanel
             try
             {
                 ui.BeginInvoke((MethodInvoker)delegate {
-                    if (seq != loadingSeq || loading != null) return;
+                    if (seq != loadingSeq || loading != null || BezelLayer.Placed) return;   // the game is in its bezel already
                     try
                     {
                         LoadingScreen.Log = Log;
@@ -726,6 +757,7 @@ static class AmPanel
             // the LOADING screen for slow starts (TeknoParrot ...): only when the game has no window of its own yet
             if (what == "game start")
             {
+                StartBezelLayer(c);
                 ShowLoadingLater(c);
                 // Recently Played (any system): the game's own collection, as the frontend's link last reported it
                 if (gameLink != null && !string.Equals(Convert.ToString(State.ContainsKey("emulator") ? State["emulator"] : ""), "am_tools", StringComparison.OrdinalIgnoreCase))
@@ -739,6 +771,7 @@ static class AmPanel
             else if (what == "game stop" || what == "frontend start" || what == "frontend quit")
             {
                 CloseLoading();
+                BezelLayer.Stop();
                 LoadingScreen.RestoreFrontend();
                 // with gameHandOff = true the frontend's end hook (Record-GamePlay.ps1) runs the self-heal instead
                 if (what == "game stop" && healGame != null) HealAfterGame(healGame, healCollection, healEmulator, (DateTime.Now - healStarted).TotalSeconds);

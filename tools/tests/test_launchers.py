@@ -15,6 +15,9 @@ check), or alone:  python -u tools/tests/test_launchers.py
 4. standalone first: a found standalone emulator (Mesen) wins over the RetroArch core; one inside a RetroBat folder is
    never used; a list whose games the emulator cannot open (PC Engine CD .chd) and a system the cabinet set to
    {"prefer": "retroarch"} in systems-cabinet.json stay on RetroArch
+5. the bezel layer: a standalone emulator on a system with a bezel goes into <manifest>\emulators\bezels\layer.json
+   with the right picture area (1080p and 4K); a system with no bezel, {"bezel": false}, or back on RetroArch does not;
+   PCSX2 / Flycast / Dolphin / Supermodel have a windowed start; DuckStation (own bezel) never uses the layer
 Exit 0 = all passed; 1 = the failures are printed.
 """
 import glob
@@ -211,6 +214,49 @@ try:
     check(r and "gambatte" in r[1], "systems-cabinet.json {\"gb\": {\"prefer\": \"retroarch\"}} did not keep RetroArch: %s" % (r and r[1]))
     r = dl.direct_conf(ctx, "snes")
     check(r and r[0][0] == "executable = %s" % own_mesen, "an Import-RetroBatSystems pick in systems-cabinet.json changed the choice: %s" % (r and r[1]))
+
+    # ---- 5. the bezel layer (James 2026-11-30): a standalone emulator with no overlay of its own starts windowed and
+    # its system goes into layer.json, where AmPanel finds the bezel to draw round it ----
+    deco = os.path.join(tmp, "deco")
+    put(os.path.join(deco, "snes.png"), "png")
+    put(os.path.join(deco, "snes.info"), json.dumps({"width": 1920, "height": 1080, "top": 14, "left": 250, "bottom": 16, "right": 265}))
+    put(os.path.join(deco, "gb.png"), "png")
+    put(os.path.join(deco, "gb.info"), "default_4_3.info")
+    put(os.path.join(deco, "default_4_3.info"), json.dumps({"width": 1920, "height": 1080, "top": 0, "left": 240, "bottom": 0, "right": 240}))
+    json.dump({}, open(os.path.join(man, "systems-cabinet.json"), "w"))
+    ctx = dl.load(fe, man, bezels="none", dry_run=False)
+    ctx.deco, ctx.screen = deco, (1920, 1080)
+    lf = dl.layer_file(man)
+
+    def layer():
+        try:
+            return json.load(open(lf, encoding="utf-8")).get("systems", {})
+        except (OSError, ValueError):
+            return {}
+    r = dl.direct_conf(ctx, "snes")
+    check(r and r[0][0] == "executable = %s" % own_mesen and r[1].endswith("+bezel layer"),
+          "snes with a bezel: Mesen did not go to the bezel layer: %s" % (r and r[0][:2]))
+    e = layer().get("snes") or {}
+    check(e.get("process") == ["Mesen"] and e.get("image") == os.path.join(deco, "snes.png") and e.get("left") == 250 and e.get("launcher") == "AM_DL_snes",
+          "layer.json has no right entry for snes: %s" % e)
+    check(dl.viewport(e, (1920, 1080)) == (250, 14, 1405, 1050) if e else False, "the bezel's picture area is wrong: %s" % (dl.viewport(e, (1920, 1080)) if e else None,))
+    check(dl.viewport(e, (3840, 2160)) == (500, 28, 2810, 2100) if e else False, "the picture area does not scale to a 4K screen")
+    r = dl.direct_conf(ctx, "gba")
+    check(r and not r[1].endswith("+bezel layer") and "gba" not in layer(), "gba has no bezel image but went to the layer: %s" % (r and r[0][:2]))
+    json.dump({"snes": {"bezel": False}}, open(os.path.join(man, "systems-cabinet.json"), "w"))
+    r = dl.direct_conf(ctx, "snes")
+    check(r and not r[1].endswith("+bezel layer") and "--fullscreen" in r[0][1] and "snes" not in layer(), "systems-cabinet.json {\"snes\": {\"bezel\": false}} did not turn the layer off: %s" % (r and r[0][:2]))
+    json.dump({}, open(os.path.join(man, "systems-cabinet.json"), "w"))
+    r = dl.direct_conf(ctx, "gb")
+    check(r and r[1].endswith("+bezel layer") and "gb" in layer(), "gb (bezel through default_4_3.info) did not go to the layer: %s" % (r and r[0][:2]))
+    json.dump({"gb": {"prefer": "retroarch"}}, open(os.path.join(man, "systems-cabinet.json"), "w"))
+    r = dl.direct_conf(ctx, "gb")
+    check(r and "gambatte" in r[1] and "gb" not in layer(), "a system moved back to RetroArch stayed in layer.json: %s" % (r and r[1]))
+    for s, emu in (("ps2", "pcsx2-qt.exe"), ("dreamcast", "flycast.exe"), ("gamecube", "Dolphin.exe"), ("model3", "supermodel.exe")):
+        rec = [x for x in dl.STANDALONE[s] if x[1] == emu][0]
+        win = rec[3].get("window", "") if len(rec) > 3 else ""
+        check(win and "fullscreen=yes" not in win and "-fullscreen" not in win, "%s: %s has no windowed start for the bezel layer" % (s, emu))
+    check(not any(len(x) > 3 and x[3].get("window") for x in dl.STANDALONE["psx"]), "psx: DuckStation draws its own bezel - it must not use the layer")
 finally:
     shutil.rmtree(tmp, ignore_errors=True)
 

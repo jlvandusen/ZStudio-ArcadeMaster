@@ -104,6 +104,16 @@ $S.videoVolume = @{ group = 'SCREEN AND SOUND'; label = 'VIDEO VOLUME'; detail =
 $S.menuSounds = @{ group = 'SCREEN AND SOUND'; label = 'MENU SOUNDS'; detail = 'Clicks and swooshes when you move and select in the menus'; kind = 'switch'; default = $true
   get = { [bool](Read-AmUi $ManifestDir).menuSounds }
   set = { param($on) 'layout updated' + (SetUi 'menuSounds' $on) } }
+# the bezel layer (src\panel\BezelLayer.cs): AmPanel draws the system's bezel round standalone emulators (Mesen 2,
+# Flycast, PCSX2, Dolphin, Supermodel). AmPanel.json "BezelLayer": "off" = the game fills the screen instead; read at
+# every game start. One system off: systems-cabinet.json {"<system>": {"bezel": false}} (docs/15-emulators.md).
+$S.bezelLayer = @{ group = 'SCREEN AND SOUND'; label = 'BEZELS ROUND STANDALONE EMULATORS'; detail = 'The console''s bezel round Mesen, Flycast, PCSX2, Dolphin and Supermodel games, as RetroArch games have'; kind = 'switch'; default = $true
+  get = { $v = $null; $f = Join-Path (Split-Path $ManifestDir) 'AmPanel.json'; if (Test-Path $f) { $v = (Get-Content $f -Raw | ConvertFrom-Json).BezelLayer }; "$v" -ne 'off' }
+  set = { param($on)
+    $f = Join-Path (Split-Path $ManifestDir) 'AmPanel.json'
+    $cfg = [ordered]@{}; if (Test-Path $f) { foreach ($p in (Get-Content $f -Raw | ConvertFrom-Json).PSObject.Properties) { $cfg[$p.Name] = $p.Value } }
+    $cfg['BezelLayer'] = $(if ($on) { 'on' } else { 'off' }); $cfg | ConvertTo-Json | Set-Content $f -Encoding ascii
+    'from the next game' } }
 
 $S.story = @{ group = 'MENUS'; label = 'GAME STORY PANEL'; detail = 'After 8 s on a game, its story scrolls over the video'; kind = 'switch'; default = $true
   get = { [bool](Read-AmUi $ManifestDir).story }
