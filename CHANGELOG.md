@@ -13,6 +13,14 @@ BIOS files, emulators or game art.
 - Tools > Cabinet Settings > BEZELS ROUND STANDALONE EMULATORS turns it off for the cabinet (the game then fills the screen); `{"snes": {"bezel": false}}` in `manifest\systems-cabinet.json` turns it off for one console.
 - Consoles held on RetroArch only for their bezel can now move to their own emulator; each cabinet decides when (docs/15-emulators.md).
 
+## Unreleased
+
+### Console controls cards show the real buttons
+- The controls card of every console game now shows which panel button is which button of that console's pad, as the emulator really has it: Wii U (B = button 1, A = 2, R = 3, ZR = 4, Y = 5, X = 6, L = 7, ZL = 8, PLUS = start, MINUS = coin), GameCube, Wii, PS2, PlayStation, PSP, Xbox, Xbox 360, Switch, 3DS, Dreamcast, SNES, Genesis and the other RetroArch, Mesen 2, DuckStation and Flycast systems. Before, every one of them read "8-WAY STICK / NO BUTTONS" with all panel buttons dark.
+- The card also says what the stick drives (D-pad and left stick), where player 2's stick goes (the right stick or C-stick on Wii U, Switch, Xbox and 3DS) and lists in amber every pad control the panel does not have (L3, R3, HOME; the PS2 right stick and GameCube C-stick on a two-player panel).
+- FinalBurn Neo games (the Final Burn list) light their own buttons where FinalBurn Neo puts them: button 3 is panel button 5, button 4 is panel button 6.
+- The emulators' key settings and the cards are now made from one button table, so they cannot disagree. The 3DS card now shows ZL / ZR, which Citra already had on panel buttons 8 and 4.
+
 ## v0.1.20261130 (30 November 2026)
 
 ### Faster start after an update

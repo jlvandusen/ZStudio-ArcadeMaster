@@ -23,7 +23,7 @@ import os
 import re
 import shutil
 
-from system_buttons import PAD
+from system_buttons import PAD, emu_fields, pad_of   # emu_fields: each emulator's buttons, built from NATIVE
 
 DIRS1 = {"up": "UP", "down": "DOWN", "left": "LEFT", "right": "RIGHT"}     # player 1's stick: the arrow keys
 DIRS2 = {"up": "R", "down": "F", "left": "D", "right": "G"}                # player 2's stick (I-PAC defaults)
@@ -86,8 +86,7 @@ def mesen_pad(n, name):
 # which Mesen KeyMapping fields each console uses, as retropad names: A / B = the console's A / B (PC Engine I / II,
 # Master System 2 / 1 - Core/SMS/Input/SmsController.h, Core/PCE/Input/PceController.h). The panel layout is
 # system_buttons.PAD (B1 = b, B2 = a, B5 = y, B6 = x, B7 = l, B3 = r), the one RetroArch and the controls cards use.
-MESEN_FIELDS = {"snes": {"A": "a", "B": "b", "X": "x", "Y": "y", "L": "l", "R": "r"}, "gba": {"A": "a", "B": "b", "L": "l", "R": "r"},
-                "basic": {"A": "a", "B": "b"}}
+MESEN_FIELDS = {"snes": emu_fields("mesen-snes"), "gba": emu_fields("mesen-gba"), "basic": emu_fields("mesen-basic")}
 # config section -> (port -> player), controller type for a port that has none, field set
 MESEN_PORTS = {
     "Snes": ({"Port1": 1, "Port2": 2, "Port1A": 1, "Port1B": 2, "Port1C": 3, "Port1D": 4, "Port2A": 2, "Port2B": 3, "Port2C": 4},
@@ -160,7 +159,7 @@ DUCK_KEY = {"LCONTROL": "LeftControl", "RCONTROL": "RightControl", "LALT": "Left
             "EQUALS": "Equal", "MINUS": "Minus", "COMMA": "Comma", "PERIOD": "Period", "STOP": "Period", "COLON": "Semicolon",
             "QUOTE": "Quote", "UP": "UpArrow", "DOWN": "DownArrow", "LEFT": "LeftArrow", "RIGHT": "RightArrow"}
 # PlayStation pad = the controls card's layout (system_buttons.NATIVE["psx"])
-DUCK_PAD = {"Cross": "b", "Circle": "a", "Square": "y", "Triangle": "x", "L1": "l", "R1": "r", "L2": "l2", "R2": "r2"}
+DUCK_PAD = emu_fields("duckstation")
 # the first pad (SDL-0, src/util/sdl_input_source.cpp Xbox names)
 DUCK_SDL = {"Cross": "A", "Circle": "B", "Square": "X", "Triangle": "Y", "L1": "LeftShoulder", "R1": "RightShoulder",
             "L2": "+LeftTrigger", "R2": "+RightTrigger", "L3": "LeftStick", "R3": "RightStick", "Start": "Start",
@@ -421,8 +420,7 @@ def main():
         arcade += ["%d:btn_dpad2_up" % 60, "%d:btn_dpad2_down" % 61, "41:btn_escape"]   # F3 service, F4 test, Esc quits
         # Dreamcast: the controls card's layout (system_buttons.NATIVE["dreamcast"]), as RetroArch's Flycast core had it
         # on the panel: B1 = A, B2 = B, B5 = X, B6 = Y, B8 / B4 = the L / R triggers
-        dc = flycast_map([(PAD["b"], "btn_a"), (PAD["a"], "btn_b"), (PAD["y"], "btn_x"), (PAD["x"], "btn_y"),
-                          (PAD["l2"], "btn_trigger_left"), (PAD["r2"], "btn_trigger_right"), ("START", "btn_start")], None)
+        dc = flycast_map([(PAD[pad], nm) for nm, pad in emu_fields("flycast-dc").items()] + [("START", "btn_start")], None)
         dc += ["41:btn_escape"]
         for fname, binds in (("SDL_Keyboard_arcade.cfg", arcade), ("SDL_Keyboard.cfg", dc)):
             text = "[emulator]\nmapping_name = ArcadeMaster panel (tools/Set-EmulatorPanelKeys.py)\nversion = 3\n\n[digital]\n" + \
@@ -490,7 +488,7 @@ def main():
     # ---- PS2: PCSX2 (button layout = system_buttons.NATIVE["ps2"])
     p = os.path.join(E, "pcsx2", "inis", "PCSX2.ini")
     if os.path.exists(p):
-        m = {"Cross": "b", "Circle": "a", "Square": "y", "Triangle": "x", "L1": "l", "R1": "r", "L2": "l2", "R2": "r2", "Start": "start", "Select": "select"}
+        m = emu_fields("pcsx2")
         # player 2 on the panel's P2 keys (2P stand-up audit 2026-11-29: PCSX2 had no Pad2); with a player 2, player 1's
         # right stick no longer sits on P2's stick keys (R F D G moved both)
         p2pcsx = next((pp for pp in panel["players"] if pp.get("position") == "P2"), None)
@@ -526,7 +524,7 @@ def main():
     # ---- Xbox: xemu (SDL scancodes)
     p = os.path.join(E, "xemu", "xemu.toml")
     if os.path.exists(p):
-        m = {"a": "b", "b": "a", "x": "y", "y": "x", "white": "l", "black": "r", "ltrigger": "l2", "rtrigger": "r2", "start": "start", "back": "select"}
+        m = emu_fields("xemu")
         v = {n: sdl(key[pad]) for n, pad in m.items() if key.get(pad)}
         for d, k in DIRS1.items():
             v["dpad_" + d] = sdl(k); v["lstick_" + d] = sdl(k)
@@ -554,7 +552,7 @@ def main():
         p = os.path.join(E, name, cfg + ".config.toml")
         if not os.path.exists(p):
             continue
-        m = {"a": "b", "b": "a", "x": "y", "y": "x", "left_shoulder": "l", "right_shoulder": "r", "left_trigger": "l2", "right_trigger": "r2", "start": "start", "back": "select"}
+        m = emu_fields("xenia")
         v = {"keybind_" + n: vk(key[pad]) for n, pad in m.items() if key.get(pad)}
         for d, k in DIRS1.items():
             v["keybind_dpad_" + d] = vk(k); v["keybind_left_thumb_" + d] = vk(k)
@@ -584,7 +582,7 @@ def main():
         wheel = False
     for dol in ([] if wheel else [d for d in dols if d]):
         p = os.path.join(dol, "User", "Config", "GCPadNew.ini")
-        m = {"Buttons/A": "b", "Buttons/B": "y", "Buttons/X": "a", "Buttons/Y": "x", "Buttons/Z": "r", "Triggers/L": "l2", "Triggers/R": "r2", "Buttons/Start": "start"}
+        m = emu_fields("dolphin-gc")
         # RetroBat's analog-trigger and modifier keys sat on Home / End / Insert / Delete: off
         drop = lambda k, l: k in ("Triggers/L-Analog", "Triggers/R-Analog", "Main Stick/Modifier", "C-Stick/Modifier")
         text = None
@@ -672,13 +670,13 @@ def main():
     # emulated Wii Remote + Nunchuk on the panel (layout = system_buttons.NATIVE["wii"]), the trackball / mouse as pointer
     p = os.path.join(E, "dolphin-emu", "User", "Config", "WiimoteNew.ini")
     if os.path.exists(os.path.join(E, "dolphin-emu")) and not real_wiimote():
-        m = {"Buttons/A": "b", "Buttons/B": "a", "Buttons/1": "r", "Buttons/2": "r2", "Nunchuk/Buttons/C": "y",
-             "Nunchuk/Buttons/Z": "x", "Buttons/Home": "l2", "Buttons/+": "start", "Buttons/-": "select"}
+        m = emu_fields("dolphin-wii")
         v = {"Source": "1", "Device": "DInput/0/Keyboard Mouse", "Extension": "Nunchuk"}
         v.update({n: dinput(key[pad]) for n, pad in m.items() if key.get(pad)})
-        if key.get("l"):
+        shake = pad_of("wii", "SHAKE")
+        if key.get(shake):
             for axis in ("X", "Y", "Z"):
-                v["Shake/" + axis] = dinput(key["l"])
+                v["Shake/" + axis] = dinput(key[shake])
         for d, k in DIRS1.items():
             v["D-Pad/" + d.capitalize()] = dinput(k); v["Nunchuk/Stick/" + d.capitalize()] = dinput(k)
         v.update({"IR/Up": "`Cursor Y-`", "IR/Down": "`Cursor Y+`", "IR/Left": "`Cursor X-`", "IR/Right": "`Cursor X+`"})
@@ -693,7 +691,7 @@ def main():
             or not os.path.exists(os.path.join(E, "ppsspp", "installed.txt"))
         mem = local if portable else os.path.join(os.path.expanduser("~"), "Documents", "PPSSPP")
         p = os.path.join(mem, "PSP", "SYSTEM", "controls.ini")
-        m = {"Cross": "b", "Circle": "a", "Square": "y", "Triangle": "x", "L": "l", "R": "r", "Start": "start", "Select": "select"}
+        m = emu_fields("ppsspp")
         v = {n: "1-%d" % nk(key[pad]) for n, pad in m.items() if key.get(pad)}
         for d, k in DIRS1.items():
             v[d.capitalize()] = "1-%d" % nk(k); v["An." + d.capitalize()] = "1-%d" % nk(k)
@@ -704,7 +702,7 @@ def main():
         p = os.path.join(E, name, "user", "config", "qt-config.ini")
         if not os.path.exists(p):
             continue
-        m = {"button_a": "a", "button_b": "b", "button_x": "x", "button_y": "y", "button_l": "l", "button_r": "r", "button_zl": "l2", "button_zr": "r2", "button_start": "start", "button_select": "select"}
+        m = emu_fields("citra")
         v = {n: qt(key[pad]) for n, pad in m.items() if key.get(pad)}
         for d, k in DIRS1.items():
             v["button_" + d] = qt(k)
@@ -721,7 +719,7 @@ def main():
         p = os.path.join(E, name, "user", "config", "qt-config.ini")
         if not os.path.exists(p):
             continue
-        m = {"button_a": "a", "button_b": "b", "button_x": "x", "button_y": "y", "button_l": "l", "button_r": "r", "button_zl": "l2", "button_zr": "r2", "button_plus": "start", "button_minus": "select"}
+        m = emu_fields("yuzu")
         v = {n: qt(key[pad]) for n, pad in m.items() if key.get(pad)}
         for d, k in {"dup": "UP", "ddown": "DOWN", "dleft": "LEFT", "dright": "RIGHT"}.items():
             v["button_" + d] = qt(k)
