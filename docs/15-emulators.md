@@ -36,7 +36,52 @@ Many other folders (winuae, hatari, mednafen, dosbox, ...) are empty placeholder
 
 **Real game counts:** the "RetroBat games" column above counted every file under a system's folder, including its scraped images and videos. `Import-RetroBatSystems.py` counts only games in the system's extensions: Xbox 36, Wii 7, Wii U 27, GameCube 103, NES 50, SNES 150, Mega Drive 151, Master System 25, PC Engine 11, PS1 68, N64 73, Saturn 57, Dreamcast 54, Amiga 500 50, C64 30, Atari 2600 23. 47 of RetroBat's 237 systems have games, and all 47 have an installed emulator.
 
-## How to support every system dynamically
+## Launching: direct launchers only, never RetroBat (2026-11-30)
+
+James, 2026-11-30: *"WE DO NOT WANT TO USE RETROBAT"*. The rule from that day on:
+
+- **No list runs RetroBat's `emulatorLauncher.exe`, and nothing needs RetroBat installed.** A RetroBat folder is only a
+  source of files: its `es_systems.cfg` (which systems exist and their file types), its games, scraped art,
+  `gamelist.xml`, emulators and BIOS. Those are read, linked or moved (`Move-OffRetroBat.py`), never run.
+- **Every list uses a direct launcher**, `launchers.windows\AM_DL_<system>.conf`, made from `tools/New-DirectLaunchers.py`'s
+  recipes (RetroArch + a core, or a standalone emulator). `Import-RetroBatSystems.py` and `New-ListsFromDiscovery.py`
+  call those recipes when they make a list, so a new list is direct from its first line. A system with no recipe is
+  skipped and named in the output (`no direct launcher for <system>: skipped`); there is no fallback to emulatorLauncher.
+- **A list that exists with any launcher other than `AM_RB_*` is left exactly as it is** - not one line of its
+  settings.conf changes. A list still on an old `AM_RB_*` launcher is moved to its direct launcher. Every file the
+  importer rewrites is first copied to `<manifest>\backups\first-run-<time>\` (frontend files under `frontend\`, manifest
+  files under `manifest\`).
+- **RetroArch is ArcadeMaster's own** `<root>\emulators\retroarch` (root = two levels above the frontend folder) whenever
+  it has the core: the executable, the `-L` core and `currentDirectory` all come from there. Only otherwise is another
+  install used, and never one inside a RetroBat folder while ArcadeMaster's exists (2026-11-30: lists had pointed at a
+  second, stale `R:\RetroBat\emulators\retroarch`).
+- **The launcher lock**, `<manifest>\launchers-lock.json`, records the launcher each list uses. Every tool that writes a
+  list's `launcher =` line (Import-RetroBatSystems, New-DirectLaunchers, New-ListsFromDiscovery, Import-GamePacks,
+  Import-TeknoParrot, New-PipmickLists, New-RetroFECollections, New-CabinetToolsCollection) goes through one helper per
+  language - `tools/lib/am_launchers.py` and `tools\lib\AmLaunchers.ps1` - and leaves a locked list's launcher alone
+  (`locked: <list> keeps <launcher>`) unless it runs with `--relock` / `-Relock`, which also updates the lock. The same
+  helpers refuse, `--relock` or not, any launcher .conf that runs emulatorLauncher and any list pointed at `AM_RB_*`.
+  Seed or refresh the lock from the lists as they are now:
+  `python tools/lib/am_launchers.py --retrofe <frontend> --manifest <manifest> --relock` (without `--relock` it lists
+  the problems). The pedestal's lock was seeded on 2026-11-30 from its 84 lists (56 on `AM_DL_*`).
+- **Guard rails:** System Health's `launchlock` check (Repair-ArcadeHealth) reports as an ERROR a list off its locked
+  launcher, on emulatorLauncher, or on a program / core inside a RetroBat folder, and with fixes on puts a list back on
+  its locked launcher (settings.conf backed up to `<manifest>\backups\launcher-lock-<time>\`). The first run's last step
+  fails (exit 1) when any list is on `AM_RB_*` or a launcher a list uses runs emulatorLauncher. `Test-ArcadeMaster.ps1`'s
+  `launchers` check runs `tools\tests\test_launchers.py`: no tool may write such a launcher, and a first run on a
+  throw-away tree must keep direct lists byte for byte. `New-DirectLaunchers.py --revert` is refused.
+
+What went wrong on 2026-11-30: AmPanel's **Set up this PC** ran `Import-RetroBatSystems.py --all`, which rewrote 52
+lists from their direct `AM_DL_*` launchers back to `AM_RB_*` (emulatorLauncher), with no backup and no output while it
+ran; the setup was stopped before the step that turns them back. The window sat on `--- lists` for six minutes because
+`Invoke-FirstRun.ps1` collected each step's output and showed only its last 25 lines at the end. Now every Python step
+runs with `-u`, prints one line per system as it goes (`[12/52] snes: 734 games, direct launcher AM_DL_snes ...`), and
+each line reaches AmPanel's setup window and `first-run.log` as it is printed.
+
+The sections below are the history of how the systems were first brought in through emulatorLauncher (2026-11-25).
+Where they say a list launches through emulatorLauncher, that is no longer done.
+
+## How to support every system dynamically (2026-11-25 plan, launching part superseded above)
 
 RetroBat has already solved per-emulator setup. `emulatorLauncher.exe -system <s> -emulator <e> -core <c> -rom <file>` writes that emulator's config fresh for this PC at every launch: paths, BIOS, controllers, shaders, fullscreen. It then starts the emulator and waits. `es_systems.cfg` lists about 150 systems with their file extensions and emulator / core choices.
 
@@ -48,7 +93,7 @@ RetroBat has already solved per-emulator setup. `emulatorLauncher.exe -system <s
 So the plan is to **generate**, not hand-build:
 
 1. **`tools/Import-RetroBatSystems.py`** (to write) reads `es_systems.cfg` and records, for each system: its name, full name, extensions, emulators and cores, which emulators are actually installed (exe present), and its ROM folder with the game count. Output: `<manifest>\systems.json`.
-2. For every system with games **and** an installed emulator, it writes a RetroFE collection: `list.path` = the RetroBat ROM folder, `list.extensions` from es_systems, artwork from RetroBat's `gamelist.xml` / `downloaded_images`. The collection gets a launcher: `emulatorLauncher.exe -system <s> -emulator <e> -core <c> -rom "%ITEM_FILEPATH%"`.
+2. For every system with games **and** a direct launcher recipe, it writes a RetroFE collection: `list.path` = the library's or RetroBat's ROM folder, `list.extensions` from es_systems, artwork from RetroBat's `gamelist.xml` / `downloaded_images`. The collection gets a direct launcher, `AM_DL_<system>` (until 2026-11-30 it got `emulatorLauncher.exe -system <s> ...`; see the section above).
 3. The emulator / core choice is per cabinet in `<manifest>\systems-cabinet.json`, the same pattern as stick-maps-cabinet.json. A Tools screen picks it.
 4. Systems feed the existing machinery:
    - `games.json` (controls per system: a C64 joystick on port 2, the Amiga mouse on the trackball);
@@ -106,6 +151,7 @@ Adding a system later is then only a matter of putting its ROMs in a RetroBat fo
    - `--all` imports all 47 systems that have games.
    - `New-RetroFECollections.ps1` keeps `Main\am-extra-menu.txt` entries in the main menu.
    - Real titles, year, maker, genre and players come from RetroBat's `gamelist.xml` (`meta\hyperlist\<collection>.xml`), and meta.db is rebuilt. All 865 games in the 16 systems are titled.
-2. Controller config pass-through to emulatorLauncher, and a panel-to-XInput bridge (ViGEm) for Xbox / PS2 / Wii U / GameCube.
-3. Exit and the hot-plug / AmPanel game events for emulatorLauncher games (game start / stop, lights, stick maps).
+2. ~~Controller config pass-through to emulatorLauncher~~ (dropped 2026-11-30: no list uses emulatorLauncher); a panel-to-XInput bridge (ViGEm) for Xbox / PS2 / Wii U / GameCube.
+3. Exit and the hot-plug / AmPanel game events for direct-launcher games (game start / stop, lights, stick maps).
+5. **Done (2026-11-30):** direct launchers only, the launcher lock and its guard rails (section "Launching: direct launchers only").
 4. xemu per-game compatibility and performance list on the pedestal and RACE1.

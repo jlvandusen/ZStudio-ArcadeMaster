@@ -10,6 +10,13 @@ BIOS files, emulators or game art.
 
 Merged after v0.1.20261129.2.
 
+### Set up this PC never uses RetroBat
+- Set up this PC no longer points any game list at RetroBat's emulatorLauncher, and RetroBat does not have to be installed: a RetroBat folder is only where games, art, emulators and BIOS files are taken from. Before, it could switch lists that already started their emulator directly back to RetroBat.
+- A list that already has its own launcher is left exactly as it is. A system with no direct launcher yet is skipped and named. Every file the setup rewrites is copied to `manifest\backups\first-run-<time>` first.
+- RetroArch games run from ArcadeMaster's own RetroArch folder whenever it has the core, never from a second copy inside a RetroBat folder.
+- The setup window shows each step's lines as they happen, one line per system, instead of sitting on one line for minutes. It ends with a check that no list would start RetroBat, and says STOPPED WITH A PROBLEM if one would.
+- New: `manifest\launchers-lock.json` records each list's launcher. The setup tools keep a locked list's launcher unless told to `--relock`, and System Health reports a list that moved off it (and puts it back) or one that uses RetroBat.
+
 ### Three new themes
 - **Broadcast** (sports TV graphics with a LIVE tag, score box, slanted line-up and a news ticker), **Hand of Cards** (the games fanned as a hand of cards, the chosen one raised) and **Magazine** (every game gets its own magazine cover, the list is the contents). Install with `python tools\New-StudioThemes.py --install <RetroFE root> --manifest <manifest dir>`; they then appear in Tools > Themes.
 

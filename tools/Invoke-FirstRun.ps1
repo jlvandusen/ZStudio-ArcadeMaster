@@ -5,11 +5,17 @@
   configure"; "find all the stuff and do the same thing to each thus not effecting another frontend").
   DRY RUN by default: every step reports what it would do and nothing changes. -Apply does it.
 
+  RetroBat is NEVER used to run anything (James 2026-11-30: "WE DO NOT WANT TO USE RETROBAT"): no list runs its
+  emulatorLauncher.exe and nothing needs RetroBat installed. A RetroBat folder is only a source of files - its system
+  list, games, art, emulators and BIOS - that are read, linked or moved.
   1. discovery    Find-Emulators.py: every emulator, RetroArch core and game folder on the local drives (read-only)
-  2. lists        Import-RetroBatSystems.py: a game list per system that has games and an emulator (from RetroBat
-                  when there is one; its maker menus either way)
-  3. launchers    New-DirectLaunchers.py: each list runs its emulator directly (no RetroBat), bezels, pads, and the
-                  panel's keys in every emulator (Set-EmulatorPanelKeys.py)
+  2. lists        Import-RetroBatSystems.py: a game list per system that has games and a DIRECT launcher recipe
+                  (systems, games and art read from a RetroBat folder when there is one; its maker menus either way).
+                  A list that exists with a direct launcher is left exactly as it is; a system with no recipe is
+                  skipped and named. Every file it rewrites is backed up to <manifest>\backups\first-run-<time>.
+  3. launchers    New-DirectLaunchers.py: each list runs its emulator directly (ArcadeMaster's own <root>\emulators
+                  first), bezels, pads, and the panel's keys in every emulator (Set-EmulatorPanelKeys.py)
+  Lists in <manifest>\launchers-lock.json keep their launcher (tools\lib\am_launchers.py; tools take --relock).
   4. links        Move-OffRetroBat.py: folder links in ArcadeMaster's tree to the emulators, BIOS, saves and game
                   folders another frontend owns; that frontend keeps working (-Move: move them in instead)
   4a. emulators   Update-Emulators.ps1 -All: every emulator in catalog\emulators.json this PC lacks (xemu, Xenia-Edge,
@@ -19,6 +25,8 @@
   5. content      Update-CabinetContent.ps1 -Force: stories, art, tiles, hero menus, controls cards, search index;
                   New-LedColorsAuto.py: the button lights
   6. check        Test-ArcadeMaster.ps1 -Cabinet
+  7. no RetroBat  FAILS (exit 1) when any list names an AM_RB_ launcher or a launcher a list uses runs emulatorLauncher.exe
+  Every step's lines appear as they come (python -u), in the console, AmPanel's setup window and the log.
   Log: <manifest>\first-run.log. Safe to run again: every step only adds or refreshes what is ArcadeMaster's own.
 .EXAMPLE
   tools\Invoke-FirstRun.ps1 -RetroFE R:\ArcadeMaster\frontend\LEGENDS-am -ManifestDir R:\ArcadeMaster\manifest
@@ -43,13 +51,17 @@ $log = Join-Path $ManifestDir 'first-run.log'
 function Say([string]$m) { Write-Host $m; Add-Content $log ("[{0:yyyy-MM-dd HH:mm:ss}] {1}" -f (Get-Date), $m) -Encoding UTF8 }
 . (Join-Path $tools 'lib\AmPython.ps1'); $py = Find-AmPython   # also python.org's Install Manager Python (an alias in WindowsApps)
 if (-not $py) { throw 'Python 3 not found - run tools\Install-Prerequisites.ps1 first' }
+. (Join-Path $tools 'lib\AmLaunchers.ps1')   # the launcher lock + guard rails (the last step's check)
+$env:PYTHONUNBUFFERED = '1'                    # every Python step prints as it goes, not at its end
 function Step([string]$name, [string]$exe, [string[]]$argv) {
   Say "--- $name"
   # a tool's error text is logged, never a stop (PowerShell 5.1 turns a native program's stderr into errors)
   $ErrorActionPreference = 'Continue'
-  $out = & $exe @argv 2>&1 | ForEach-Object { "$_" }
+  # each line is shown and logged the moment the tool prints it (2026-11-30: the setup window sat on "--- lists" for
+  # six minutes while the importer's output was collected to show only its last 25 lines at the end)
+  if ($exe -eq $py) { $argv = @('-u') + $argv }
+  & $exe @argv 2>&1 | ForEach-Object { Say "    $_" }
   $code = $LASTEXITCODE
-  foreach ($l in ($out | Select-Object -Last 25)) { Say "    $l" }
   if ($code) { Say "    (exit $code)" }
 }
 Say ("=== first run on {0}: {1}" -f $env:COMPUTERNAME, $(if ($Apply) { 'APPLY' } else { 'dry run - nothing changes; -Apply to do it' }))
@@ -86,19 +98,16 @@ if (-not $SkipDiscovery -or -not (Test-Path (Join-Path $ManifestDir 'discovery.j
   Step 'discovery' $py @((Join-Path $tools 'Find-Emulators.py'), '--manifest', $ManifestDir)
 }
 
-# RetroBat: given; else the one this frontend's lists already use (a PC can hold several); else the first one on a
-# local fixed drive (X:\RetroBat, X:\*\RetroBat, X:\*\*\RetroBat)
-if (-not $RetroBat) {
-  $rb = Get-ChildItem (Join-Path $RetroFE 'launchers.windows') -Filter 'AM_RB_*.conf' -ErrorAction SilentlyContinue | Select-Object -First 1
-  if ($rb) { $m = Select-String -LiteralPath $rb.FullName -Pattern '^executable\s*=\s*(.+?)\\emulationstation\\emulatorLauncher\.exe' | Select-Object -First 1; if ($m) { $RetroBat = $m.Matches[0].Groups[1].Value.Trim() } }
-}
+# A RetroBat folder to take files from (only read, linked or moved - never run): given; else the first one on a local
+# fixed drive (X:\RetroBat, X:\*\RetroBat, X:\*\*\RetroBat) that has a system list (emulationstation\.emulationstation\
+# es_systems.cfg) - RetroBat itself (emulatorLauncher.exe) does not have to be there
 if (-not $RetroBat) {
   # every RetroBat on the local drives; the one with the most systems that hold games wins (a PC can keep an old or empty
   # one - the pedestal has R:\RetroBat next to the real R:\CP78\RetroBat): the most games, then the most systems
   $found = @()
   foreach ($d in (Get-CimInstance Win32_LogicalDisk -Filter 'DriveType=3' | ForEach-Object { $_.DeviceID })) {
     foreach ($pat in "$d\RetroBat", "$d\*\RetroBat", "$d\*\*\RetroBat") {
-      foreach ($hit in @(Get-Item $pat -ErrorAction SilentlyContinue | Where-Object { Test-Path (Join-Path $_.FullName 'emulationstation\emulatorLauncher.exe') })) {
+      foreach ($hit in @(Get-Item $pat -ErrorAction SilentlyContinue | Where-Object { Test-Path (Join-Path $_.FullName 'emulationstation\.emulationstation\es_systems.cfg') })) {
         $sys = 0; $games = 0
         foreach ($rd in @(Get-ChildItem (Join-Path $hit.FullName 'roms') -Directory -ErrorAction SilentlyContinue)) {
           $g = @(Get-ChildItem $rd.FullName -File -ErrorAction SilentlyContinue | Where-Object { $_.Name -notmatch '^(gamelist\.xml|_info\.txt)$' }).Count
@@ -114,7 +123,7 @@ if (-not $RetroBat) {
     if ($found.Count -gt 1) { Say ("RetroBat installs: " + (($found | ForEach-Object { "$($_.Path) ($($_.Games) games in $($_.Systems) systems)" }) -join ', ') + " - using the first; -RetroBat picks another") }
   }
 }
-Say $(if ($RetroBat) { "RetroBat found: $RetroBat (its emulators and games are used; RetroBat itself is never changed)" } else { 'no RetroBat: lists come from the frontend''s own systems' })
+Say $(if ($RetroBat) { "RetroBat folder found: $RetroBat - only a source of files (its systems, games, art, emulators and BIOS are read, linked or moved); RetroBat is never run and never changed, no list uses its emulatorLauncher" } else { 'no RetroBat folder: lists come from the frontend''s own systems and what discovery found' })
 
 $dry = if ($Apply) { @() } else { @('--dry-run') }
 # the panel's keys: learned from LEDBlinky on a cabinet; a new PC gets the standard I-PAC / MAME keyboard layout
@@ -131,7 +140,7 @@ Step 'lists' $py $imp
 Step 'lists (found)' $py (@((Join-Path $tools 'New-ListsFromDiscovery.py'), '--retrofe', $RetroFE, '--manifest', $ManifestDir) + $dry)
 # 3. launchers (+ panel keys in every emulator)
 Step 'launchers' $py (@((Join-Path $tools 'New-DirectLaunchers.py'), '--retrofe', $RetroFE, '--manifest', $ManifestDir) + $dry)
-if (-not $Apply) { Say '    (a dry run counts only the lists that exist already: with -Apply every list above gets its launcher)' }
+if (-not $Apply) { Say '    (a dry run counts only the lists that exist already; new lists get their direct launcher when step 2 makes them)' }
 # 4. links (or moves)
 if ($RetroBat) {
   $mv = @((Join-Path $tools 'Move-OffRetroBat.py'), '--retrobat', $RetroBat, '--dest', $root, '--retrofe', $RetroFE, '--manifest', $ManifestDir, '--mode', $(if ($Move) { 'move' } else { 'link' }))
@@ -178,4 +187,14 @@ else {
 }
 # 6. check
 Step 'check' 'powershell' @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $tools 'Test-ArcadeMaster.ps1'), '-Cabinet')
+# 7. no list may run RetroBat (James 2026-11-30): a list on an AM_RB_ launcher, or a launcher a list uses that runs
+#    emulatorLauncher.exe, fails the whole setup
+Say '--- no RetroBat launchers'
+$rbBad = @(Get-AmLauncherAudit -RetroFE $RetroFE -ManifestDir $ManifestDir | Where-Object { $_.kind -in 'rbname', 'emulatorlauncher' })
+if ($rbBad) {
+  foreach ($b in $rbBad) { Say "    FAILED  $($b.collection): $($b.why)" }
+  Say ("=== FAILED: {0} list(s) would run RetroBat's emulatorLauncher.exe - nothing may. Run tools\New-DirectLaunchers.py for them, or restore the backup in {1}. Log: {2}" -f $rbBad.Count, (Join-Path $ManifestDir 'backups'), $log)
+  exit 1
+}
+Say '    ok: no list uses an AM_RB_ launcher or RetroBat''s emulatorLauncher.exe'
 Say "=== done. Log: $log"

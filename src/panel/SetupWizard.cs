@@ -94,10 +94,16 @@ class SetupWizard : Form
         running = new Process { StartInfo = psi, EnableRaisingEvents = true };
         running.OutputDataReceived += (s, e) => { if (e.Data != null) Add(e.Data); };
         running.ErrorDataReceived += (s, e) => { if (e.Data != null) Add("! " + e.Data); };
+        // every line is shown as the script prints it (OutputDataReceived, line by line; the Python steps run with -u)
         running.Exited += delegate {
+            int code = 0;
+            // the last lines can still be on their way when Exited fires: WaitForExit() without a timeout also waits
+            // for the redirected output to be read to its end, so the closing line comes after them
+            try { running.WaitForExit(); code = running.ExitCode; } catch { }
             BeginInvoke((MethodInvoker)delegate {
                 if (!doApply) checkedOnce = true;
-                Add(doApply ? "Done. Restart the frontend (or the PC) to see the new lists." : "Check finished. Nothing was changed. Press 2. SET IT UP to do it.");
+                if (code != 0) Add("STOPPED WITH A PROBLEM (exit " + code + ") - read the FAILED lines above (the full log: manifest\\first-run.log).");
+                else Add(doApply ? "Done. Restart the frontend (or the PC) to see the new lists." : "Check finished. Nothing was changed. Press 2. SET IT UP to do it.");
                 check.Enabled = true; apply.Enabled = checkedOnce; rescan.Checked = false;
             });
         };

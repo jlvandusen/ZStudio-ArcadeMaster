@@ -1,0 +1,181 @@
+r"""Repo test: no tool may point a list at RetroBat's emulatorLauncher (James 2026-11-30: "WE DO NOT WANT TO USE
+RETROBAT"; "this regression shite needs protection measures"). Run by tools\Test-ArcadeMaster.ps1 (the 'launchers'
+check), or alone:  python -u tools/tests/test_launchers.py
+
+1. static: no code line in tools\ writes an AM_RB_ launcher or a launcher text with emulatorLauncher in it
+2. the guard rails (tools/lib/am_launchers.py) refuse both, and the lock keeps a locked list's launcher
+3. a first run in a throw-away tree (a fake RetroBat folder, ArcadeMaster's own RetroArch, a second RetroArch inside
+   RetroBat): Import-RetroBatSystems.py, New-ListsFromDiscovery.py and New-DirectLaunchers.py must
+     - leave a list with a direct launcher byte for byte as it was
+     - move a list off AM_RB_ to its direct launcher, with a backup of the old settings.conf
+     - give a new list a direct launcher on ArcadeMaster's RetroArch (never the one inside RetroBat)
+     - skip a system with no direct launcher recipe and say so
+     - keep a locked list's launcher
+     - leave no list on AM_RB_ and no used launcher that runs emulatorLauncher
+Exit 0 = all passed; 1 = the failures are printed.
+"""
+import glob
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+TOOLS = os.path.dirname(HERE)
+sys.path.insert(0, os.path.join(TOOLS, "lib"))
+import am_launchers  # noqa: E402
+
+fails = []
+
+
+def check(ok, what):
+    if not ok:
+        fails.append(what)
+
+
+# ---- 1. static ----
+GUARDS = {os.path.normcase(os.path.join(TOOLS, "lib", "am_launchers.py")), os.path.normcase(os.path.join(TOOLS, "lib", "AmLaunchers.ps1")),
+          os.path.normcase(os.path.abspath(__file__)), os.path.normcase(os.path.join(TOOLS, "Test-ArcadeMaster.ps1"))}   # the guards and their tests
+WRITE = re.compile(r"(\.write\(|write_conf\(|Set-Content|Add-Content|Out-File|WriteAllText|Write-AmLauncherConf)", re.I)
+for f in glob.glob(os.path.join(TOOLS, "**", "*.py"), recursive=True) + glob.glob(os.path.join(TOOLS, "**", "*.ps1"), recursive=True):
+    if os.path.normcase(f) in GUARDS:
+        continue
+    txt = open(f, encoding="utf-8-sig", errors="replace").read()
+    # code only: no docstrings / comment blocks / comment lines
+    txt = re.sub(r'(?s)[rR]?(""".*?"""|\'\'\'.*?\'\'\')', "", txt) if f.endswith(".py") else re.sub(r"(?s)<#.*?#>", "", txt)
+    for n, line in enumerate(txt.splitlines(), 1):
+        code = re.sub(r"\s#\s.*$", "", line)
+        if re.match(r"^\s*#", code):
+            continue
+        rel = os.path.relpath(f, os.path.dirname(TOOLS))
+        if re.search(r"launcher\s*=\s*AM_RB_", code) and not re.search(r"re\.(search|compile|match|sub)|-match|Select-String", code):
+            fails.append("%s: a line writes 'launcher = AM_RB_...': %s" % (rel, line.strip()[:120]))
+        if WRITE.search(code) and re.search(r"emulatorLauncher|\"AM_RB_\"\s*\+|'AM_RB_'\s*\+|\(\s*os\.path\.join\([^)]*\"AM_RB_", code):
+            fails.append("%s: a line writes an emulatorLauncher / AM_RB_ launcher: %s" % (rel, line.strip()[:120]))
+
+# ---- 2. guard rails ----
+for bad in ("executable = X:\\RetroBat\\emulationstation\\emulatorLauncher.exe\n",):
+    try:
+        am_launchers.check_conf(bad, "AM_DL_x")
+        fails.append("am_launchers.check_conf let an emulatorLauncher launcher through")
+    except am_launchers.LauncherRefused:
+        pass
+for name in ("AM_RB_snes",):
+    try:
+        am_launchers.check_name(name)
+        fails.append("am_launchers.check_name let %s through" % name)
+    except am_launchers.LauncherRefused:
+        pass
+    try:
+        am_launchers.set_launcher("launcher = AM_DL_snes\n", name)
+        fails.append("am_launchers.set_launcher wrote %s" % name)
+    except am_launchers.LauncherRefused:
+        pass
+
+# ---- 3. a first run in a throw-away tree ----
+tmp = tempfile.mkdtemp(prefix="am-launchers-test-")
+try:
+    root = os.path.join(tmp, "AM")
+    fe = os.path.join(root, "frontend", "build")
+    man = os.path.join(root, "manifest")
+    cols = os.path.join(fe, "collections")
+    lw = os.path.join(fe, "launchers.windows")
+    rb = os.path.join(tmp, "Games", "RetroBat")
+    for d in (os.path.join(cols, "Main"), lw, man, os.path.join(rb, "emulationstation", ".emulationstation")):
+        os.makedirs(d, exist_ok=True)
+
+    def put(p, text, mode="w"):
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        with open(p, mode, newline="") as f:
+            f.write(text)
+    put(os.path.join(rb, "emulationstation", "emulatorLauncher.exe"), "MZ")
+    systems = [("snes", "Super Nintendo", ".sfc", "snes9x"), ("nes", "Nintendo Entertainment System", ".nes", "mesen"),
+               ("megadrive", "Mega Drive", ".md", "genesis_plus_gx"), ("gb", "Game Boy", ".gb", "gambatte"),
+               ("weirdbox", "Weird Box", ".wbx", "nothing")]
+    es = "<systemList>" + "".join(
+        "<system><name>%s</name><fullname>%s</fullname><extension>%s</extension><emulators><emulator name=\"libretro\">"
+        "<cores><core>%s</core></cores></emulator></emulators></system>" % s for s in systems) + "</systemList>"
+    put(os.path.join(rb, "emulationstation", ".emulationstation", "es_systems.cfg"), es)
+    for sysname, _, ext, _ in systems:
+        put(os.path.join(rb, "roms", sysname, "Game One" + ext), "x")
+    # ArcadeMaster's own RetroArch, and an older-looking but NEWER-timestamped one inside RetroBat (must not win)
+    own_ra = os.path.join(root, "emulators", "retroarch")
+    rb_ra = os.path.join(rb, "emulators", "retroarch")
+    cores = ["snes9x", "mesen", "genesis_plus_gx", "gambatte"]
+    for d in (own_ra, rb_ra):
+        put(os.path.join(d, "retroarch.exe"), "MZ")
+        for c in cores:
+            put(os.path.join(d, "cores", c + "_libretro.dll"), "MZ")
+    for c in cores:
+        os.utime(os.path.join(rb_ra, "cores", c + "_libretro.dll"), (2e9, 2e9))
+    json.dump({"emulators": [{"emulator": "retroarch", "exe": os.path.join(rb_ra, "retroarch.exe"), "cores": cores}], "systems": {}},
+              open(os.path.join(man, "discovery.json"), "w"))
+    # a list with a direct launcher (hand-repaired): must not change by one byte
+    snes_sc = os.path.join(cols, "Super Nintendo", "settings.conf")
+    put(snes_sc, "# hand-made\r\nlist.path = X\r\nlauncher = AM_DL_snes\r\n")
+    put(os.path.join(cols, "Super Nintendo", "am-retrobat.txt"), "system=snes\n")
+    snes_lc = os.path.join(lw, "AM_DL_snes.conf")
+    put(snes_lc, "executable = C:\\hand\\retroarch.exe\r\npreexecutable = hook.exe\r\n")
+    before = {p: open(p, "rb").read() for p in (snes_sc, snes_lc)}
+    # a list still on RetroBat's launcher: moved to the direct one, backed up
+    nes_sc = os.path.join(cols, "Nintendo Entertainment System", "settings.conf")
+    put(nes_sc, "list.path = X\r\nlauncher = AM_RB_nes\r\n")
+    put(os.path.join(cols, "Nintendo Entertainment System", "am-retrobat.txt"), "system=nes\n")
+    put(os.path.join(lw, "AM_RB_nes.conf"), "executable = %s\r\npostexecutable = hook.exe\r\n" % os.path.join(rb, "emulationstation", "emulatorLauncher.exe"))
+    # a locked list: Game Boy is locked to another launcher
+    am_launchers.write_lock(man, {"Game Boy": "AM_DL_gb_custom", "Super Nintendo": "AM_DL_snes"}, "test")
+
+    py = sys.executable
+    out = subprocess.run([py, "-u", os.path.join(TOOLS, "Import-RetroBatSystems.py"), "--retrofe", fe, "--manifest", man, "--retrobat", rb,
+                          "--library", os.path.join(root, "library"), "--all", "--no-db"], capture_output=True, text=True)
+    log = out.stdout + out.stderr
+    check(out.returncode == 0, "Import-RetroBatSystems.py exit %d:\n%s" % (out.returncode, log[-2000:]))
+    out2 = subprocess.run([py, "-u", os.path.join(TOOLS, "New-ListsFromDiscovery.py"), "--retrofe", fe, "--manifest", man], capture_output=True, text=True)
+    check(out2.returncode == 0, "New-ListsFromDiscovery.py exit %d:\n%s" % (out2.returncode, (out2.stdout + out2.stderr)[-2000:]))
+    out3 = subprocess.run([py, "-u", os.path.join(TOOLS, "New-DirectLaunchers.py"), "--retrofe", fe, "--manifest", man, "--no-panel-keys", "--bezels", "none"],
+                          capture_output=True, text=True)
+    check(out3.returncode == 0, "New-DirectLaunchers.py exit %d:\n%s" % (out3.returncode, (out3.stdout + out3.stderr)[-2000:]))
+    out4 = subprocess.run([py, "-u", os.path.join(TOOLS, "New-DirectLaunchers.py"), "--retrofe", fe, "--manifest", man, "--revert"], capture_output=True, text=True)
+    check(out4.returncode != 0 and "refused" in out4.stdout, "New-DirectLaunchers.py --revert was not refused")
+
+    for p, b in before.items():
+        check(open(p, "rb").read() == b, "a list with a direct launcher was changed: %s" % os.path.relpath(p, tmp))
+    nes = open(nes_sc, encoding="latin-1").read()
+    check(am_launchers.launcher_of(nes) == "AM_DL_nes", "the AM_RB_nes list was not moved to AM_DL_nes (%s)" % am_launchers.launcher_of(nes))
+    check(glob.glob(os.path.join(man, "backups", "first-run-*", "frontend", "collections", "Nintendo Entertainment System", "settings.conf")),
+          "no backup of the rewritten settings.conf under <manifest>\\backups\\first-run-*")
+    check(os.path.exists(os.path.join(cols, "Mega Drive", "settings.conf")) and
+          am_launchers.launcher_of(open(os.path.join(cols, "Mega Drive", "settings.conf")).read()) == "AM_DL_megadrive",
+          "the new Mega Drive list was not made on AM_DL_megadrive")
+    check("no direct launcher for weirdbox: skipped" in log, "a system with no recipe was not reported as skipped")
+    check(not os.path.exists(os.path.join(cols, "Weird Box")), "a list was made for a system with no direct launcher")
+    check("locked: Game Boy keeps AM_DL_gb_custom" in log, "the locked Game Boy list was not refused")
+    check(not os.path.exists(os.path.join(cols, "Game Boy", "settings.conf")), "a locked list's settings.conf was written")
+    check("changed: 0 of" in log, "the importer's summary does not say no AM_DL list changed")
+    for name in ("AM_DL_nes", "AM_DL_megadrive"):
+        p = os.path.join(lw, name + ".conf")
+        t = open(p, encoding="latin-1").read() if os.path.exists(p) else "(%s.conf missing)" % name
+        check(os.path.join(own_ra, "retroarch.exe") in t and ("-L \"%s" % os.path.join(own_ra, "cores")) in t
+              and ("currentDirectory = %s" % own_ra) in t, "%s does not use ArcadeMaster's own RetroArch:\n%s" % (name, t))
+        check("hook.exe" in t if name == "AM_DL_nes" else True, "AM_DL_nes lost the game hooks of the old launcher")
+    for c, ln, why, _ in am_launchers.audit(fe, man):
+        if "lock" not in why or c != "Game Boy":
+            fails.append("after the first run: %s: %s" % (c, why))
+    for f in glob.glob(os.path.join(lw, "*.conf")):
+        if not os.path.basename(f).startswith("AM_RB_"):   # the fixture's old one stays on disk, unused
+            check("emulatorLauncher" not in open(f, encoding="latin-1").read(), "a launcher runs emulatorLauncher: %s" % os.path.basename(f))
+    for sc in glob.glob(os.path.join(cols, "*", "settings.conf")):
+        check(not am_launchers.FORBIDDEN_NAME.match(am_launchers.launcher_of(open(sc, encoding="latin-1").read()) or ""),
+              "a list is on an AM_RB_ launcher: %s" % os.path.basename(os.path.dirname(sc)))
+finally:
+    shutil.rmtree(tmp, ignore_errors=True)
+
+if fails:
+    for f in fails:
+        print("FAIL " + f)
+    sys.exit(1)
+print("ok: no tool writes an AM_RB_ / emulatorLauncher launcher; first run keeps direct lists, moves AM_RB_ ones, skips "
+      "systems without a recipe, honours the lock, uses ArcadeMaster's RetroArch")
