@@ -19,7 +19,9 @@
     back from game a MAME game started from the list and left with Esc: emulator gone -> RetroFE's 'Execution
                    completed' (it draws the menu again from the next frame), and the same game still selected
   Lists are opened through the cabinet link's command port ('show <list>', patch 0028, the same command the search uses),
-  so the test does not depend on where a list sits in the menus.
+  so the test does not depend on where a list sits in the menus. Each measured open starts from another page (-AwayList,
+  Tools): 'show' does nothing when the frontend is already in that list. A list something else opened first (the
+  cabinet's start page, attract mode, the cabinet link) is reported as its cold open, with the time it happened.
 
   It stops a running frontend (exit.request + close) and starts it again through tools\Start-ArcadeMaster.ps1, as the
   shortcut does (without ArcadeMaster.exe's own update check). At the end the frontend is closed again if it was not
@@ -34,6 +36,9 @@ param(
   [string]$ManifestDir = (Join-Path (Split-Path (Split-Path $Root)) 'manifest'),
   [string[]]$List = @('Arcade'),       # the lists opened (the first one is also scrolled, jumped and filtered); the biggest first
   [int]$Opens = 3,                     # opens of each list: the first after a start is cold, the rest warm
+  [string]$AwayList = 'Tools',         # a small list opened before each measured open: "show <list>" does nothing when
+                                       # the frontend is already in that list (patch 0028), and Back from a start page
+                                       # stays there, so every measured open must start from another page
   [string]$GameList = 'Arcades',       # back from a game: this list, this game (a MAME set that starts in seconds)
   [string]$Game = 'pacman',
   [int]$GameSec = 8,
@@ -130,7 +135,7 @@ function Stop-Disk { if ($disk) { [Math]::Round([Math]::Min(100, $disk.NextValue
 $res.disk = "$diskInst"
 
 # --- RetroFE's log, read from where we last were (it is rewritten at every start)
-$script:logPos = 0L; $script:allHitches = New-Object Collections.Generic.List[string]
+$script:logPos = 0L; $script:allHitches = New-Object Collections.Generic.List[string]; $script:opens = New-Object Collections.Generic.List[object]
 function Read-NewLog {
   if (-not (Test-Path -LiteralPath $rlog)) { return @() }
   $fs = New-Object IO.FileStream($rlog, 'Open', 'Read', 'ReadWrite, Delete')
@@ -140,6 +145,8 @@ function Read-NewLog {
     $new = @($txt -split "`r?`n" | Where-Object { $_ })
     # every hitch (a frame over 33 ms: logic / draw / present, state, item) of the run, for the report
     foreach ($l in $new) { if ($l -match '\[Perf\] hitch ') { $script:allHitches.Add(($l -replace '^\[\d{4}-\d\d-\d\d (\S+)\] \[INFO\] \[Perf\] ', '$1 ')) } }
+    # every list open of the run, whoever asked for it (the boot's start page, attract mode, the cabinet link, the test)
+    foreach ($l in $new) { if ($l -match '\[Perf\] open (.+?): ([\d.]+) ms') { $script:opens.Add([pscustomobject]@{ list = $Matches[1]; ms = [double]$Matches[2]; at = (Get-LogTime $l); line = $l }) } }
     $new
   } finally { $fs.Close() }
 }
@@ -192,7 +199,7 @@ try {
     while (-not $p -and (Get-Date) -lt $until) { Start-Sleep -Milliseconds 200; $p = Get-Rfe; if ($lp.HasExited) { throw 'the launcher ended before RetroFE started (see arcademaster-launcher.log)' } }
     if (-not $p) { throw 'RetroFE did not start within 10 minutes' }
     $rStart = $p.StartTime; $prepIdle = Stop-Disk; Start-Disk
-    $script:logPos = 0L; $script:allHitches = New-Object Collections.Generic.List[string]
+    $script:logPos = 0L; $script:allHitches = New-Object Collections.Generic.List[string]; $script:opens.Clear()
     $ready = $null; $seenMain = $false; $until = (Get-Date).AddSeconds(120)
     while (-not $ready -and (Get-Date) -lt $until) {
       foreach ($l in Read-NewLog) {
@@ -236,18 +243,38 @@ try {
   Focus-Rfe
 
   # ---------------- 2. open lists (cold = the first open after the start)
+  # "show <list>", sent again every 4 s (RetroFE drops a command while the menu moves) until its '[Perf] open' line
+  # comes; a resend after the open has started is harmless (already there = nothing happens)
+  function Open-List([string]$name, [int]$sec) {
+    $pat = "\[Perf\] open " + [regex]::Escape($name) + ': [\d.]+ ms'
+    $until = (Get-Date).AddSeconds($sec); $next = Get-Date
+    while ((Get-Date) -lt $until) {
+      if ((Get-Date) -ge $next) { Send-Link "show`t$name"; $next = (Get-Date).AddSeconds(4) }
+      foreach ($l in Read-NewLog) { if ($l -match $pat) { return $l } }
+      Start-Sleep -Milliseconds 100
+    }
+    return $null
+  }
   $res.lists = @()
   foreach ($ls in $List) {
+    # a list opened before the test (the cabinet's start page, attract mode, the link) took the cold open: report that one
+    $early = @($script:opens | Where-Object { $_.list -eq $ls }) | Select-Object -First 1
+    if ($early -and -not $NoBoot) {
+      $res.lists += [ordered]@{ list = $ls; open = 0; kind = 'cold (before the test)'; ms = $early.ms; parts = $(if ($early.line -match ' ms = (.*)$') { $Matches[1] } else { '' }); diskIdle = $null; at = $early.at.ToString('HH:mm:ss') }
+      Say ("open {0} cold, before the test at {1:HH:mm:ss}: {2} ms" -f $ls, $early.at, $early.ms)
+    }
     for ($i = 1; $i -le $Opens; $i++) {
-      Focus-Rfe; [void](Read-NewLog); Start-Disk
-      Send-Link "show`t$ls"
-      $l = Wait-Log ("\[Perf\] open " + [regex]::Escape($ls) + ': ([\d.]+) ms') 60
+      Focus-Rfe
+      if (-not (Open-List $AwayList 20)) { Say "  (no open line for '$AwayList' - already there, or it did not open)" }
+      Start-Sleep -Seconds 2; [void](Read-NewLog)
+      $cold = -not $NoBoot -and -not @($script:opens | Where-Object { $_.list -eq $ls })
+      Start-Disk
+      $l = Open-List $ls 60
       $idle = Stop-Disk
-      $ms = if ($l -and $l -match ': ([\d.]+) ms = (.*)$') { [double]$Matches[1] } else { $null }
-      $res.lists += [ordered]@{ list = $ls; open = $i; kind = $(if ($i -eq 1 -and -not $NoBoot) { 'cold' } else { 'warm' }); ms = $ms; parts = $(if ($l -match ' ms = (.*)$') { $Matches[1] } else { 'no [Perf] open line (perfLog off, or the list did not open)' }); diskIdle = $idle }
-      Say ("open {0} #{1}: {2} ms (disk idle {3}%)" -f $ls, $i, $ms, $idle)
+      $ms = if ($l -and $l -match ': ([\d.]+) ms') { [double]$Matches[1] } else { $null }
+      $res.lists += [ordered]@{ list = $ls; open = $i; kind = $(if ($cold) { 'cold' } else { 'warm' }); ms = $ms; parts = $(if ($l -match ' ms = (.*)$') { $Matches[1] } else { 'no [Perf] open line (perfLog off, or the list did not open)' }); diskIdle = $idle }
+      Say ("open {0} #{1} ({2}): {3} ms (disk idle {4}%)" -f $ls, $i, $(if ($cold) { 'cold' } else { 'warm' }), $ms, $idle)
       Start-Sleep -Seconds 3
-      if ($i -lt $Opens) { Invoke-Action 'back'; Start-Sleep -Seconds 3 }
     }
   }
 
@@ -327,7 +354,7 @@ $md = New-Object Collections.Generic.List[string]
 $md.Add("# Performance, $env:COMPUTERNAME, $(Get-Date -Format 'yyyy-MM-dd HH:mm')"); $md.Add('')
 $md.Add('| Measure | Target | Measured | Disk idle |'); $md.Add('|---|---|---|---|')
 if ($res.boot) { $md.Add("| Boot prep (before RetroFE) | - | $($res.boot.prepSec) s | $($res.boot.prepDiskIdle)% |"); $md.Add("| Boot to menu ready | < 3 s | $($res.boot.toMenuSec) s$(if ($res.boot.hyperlistImport) { ' (hyperlists re-imported)' }) | $($res.boot.toMenuDiskIdle)% |") }
-foreach ($o in $res.lists) { $md.Add("| Open $($o.list) ($($o.kind)) | < 50 ms | $($o.ms) ms | $($o.diskIdle)% |") }
+foreach ($o in $res.lists) { $md.Add("| Open $($o.list) ($($o.kind)$(if ($o.at) { ', ' + $o.at })) | < 50 ms | $(if ($null -ne $o.ms) { "$($o.ms) ms" } else { 'no open line' }) | $(if ($null -ne $o.diskIdle) { "$($o.diskIdle)%" } else { '-' }) |") }
 if ($res.scroll) { $md.Add("| Scroll (held + fast taps) | 60 fps, no frame > 25 ms | p99 $($res.scroll.p99) ms, max $($res.scroll.max) ms, $($res.scroll.over25) window(s) > 25 ms | $($res.scroll.diskIdle)% |") }
 foreach ($k in 'letterJump', 'filter', 'favourites', 'listSwitch') { if ($res[$k]) { $md.Add("| $k | < 50 ms | slowest frame $($res[$k].max) ms ($($res[$k].presses) presses) | $($res[$k].diskIdle)% |") } }
 if ($res.search) { $md.Add("| Search per keystroke | < 100 ms | median $($res.search.medianMs) ms, max $($res.search.maxMs) ms ($($res.search.games) games) | $($res.search.diskIdle)% |") }
