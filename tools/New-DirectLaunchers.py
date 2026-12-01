@@ -126,7 +126,7 @@ def screen_size():
 
 # RetroBat's "bottom row" panel layout: retropad button -> panel button (1-8, START, COIN); shared with the controls
 # cards and the button lights
-from system_buttons import PAD
+from system_buttons import PAD, emu_fields
 
 # bezels (James 2026-11-27: "Snes needs bezels"): RetroBat's decoration sets, a png per system and a .info that says
 # where the game's picture goes. Not for arcade lists (vertical games would sit in a sideways frame).
@@ -268,7 +268,8 @@ def bezel_cfg(manifest, deco, sysname, screen):
 
 
 # Cemu (Wii U GamePad) button ids, from Cemu's VPADController
-CEMU_IDS = {"a": 1, "b": 2, "x": 3, "y": 4, "l": 5, "r": 6, "l2": 7, "r2": 8, "start": 9, "select": 10}
+# retropad -> Cemu mapping id, built from system_buttons.NATIVE["wiiu"] (the controls card reads the same table)
+CEMU_IDS = {pad: mid for mid, pad in emu_fields("cemu").items()}
 CEMU_DIRS = {"up": (11, 17), "down": (12, 18), "left": (13, 19), "right": (14, 20)}   # d-pad and left stick
 CEMU_RSTICK = {"up": 21, "down": 22, "left": 23, "right": 24}
 # panel.json key names -> Windows virtual-key codes (Cemu stores those; it tells left and right Ctrl / Alt / Shift apart)
