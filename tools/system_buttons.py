@@ -2,6 +2,9 @@ r"""One table for what each panel button is on each console: the controls card (
 configs (New-DirectLaunchers.py) and the button lights (New-LedColorsAuto.py) all read it, so the screen, the
 emulator and the lit buttons always agree.
 """
+import json
+import os
+import re
 
 # RetroBat's keyboard layout for the panel (es_input.cfg, 2026-11-26 "bottom row"): retropad button -> panel button
 PANEL = [("b", "B1"), ("a", "B2"), ("r", "B3"), ("r2", "B4"), ("y", "B5"), ("x", "B6"), ("l", "B7"), ("l2", "B8"),
@@ -156,6 +159,62 @@ GENERIC = {"b": "BOTTOM", "a": "RIGHT", "y": "LEFT", "x": "TOP", "l": "L", "r": 
 # the card's chip colours; the lights use the same ones
 CHIP = {"B1": "ff3b3b", "B2": "ffb000", "B3": "2ec8ff", "B4": "3ddc84", "B5": "ff2fa0", "B6": "7b5cff", "B7": "9be7ff",
         "B8": "ffe259", "START": "ffffff", "COIN": "ffe259"}
+
+
+# ------------------------------------------------------------------ per-game buttons (James 2026-12-01, Wii U: "these
+# game systems don't use all 8 buttons"). tools/console-buttons/<system>.json: { "<item>": {"buttons": {"<console
+# button>": "<what it does>"}, "conf": "high|medium|low"} }. A game listed there lights and labels only its own
+# buttons; a game not listed keeps the system's whole pad. Tested by tools/tests/test_console_buttons.py.
+_GAMES = None
+_TAGS = re.compile(r"\s*[\(\[][^\)\]]*[\)\]]")
+
+
+def title_key(item):
+    """'Bayonetta 2 (USA) (v16)' -> 'bayonetta 2': regions / revisions / discs share one answer"""
+    return re.sub(r"[^a-z0-9]+", " ", _TAGS.sub("", item).lower()).strip()
+
+
+def _games():
+    global _GAMES
+    if _GAMES is None:
+        _GAMES = {}
+        d = os.path.join(os.path.dirname(os.path.abspath(__file__)), "console-buttons")
+        for f in (sorted(os.listdir(d)) if os.path.isdir(d) else []):
+            if not f.endswith(".json"):
+                continue
+            data = json.load(open(os.path.join(d, f), encoding="utf-8"))
+            m = {}
+            for item, v in data.items():
+                if item.startswith("_") or not isinstance(v, dict):
+                    continue
+                m[item.lower()] = v
+                m.setdefault("~" + title_key(item), v)
+            _GAMES[f[:-5].lower()] = m
+    return _GAMES
+
+
+def game_entry(system, item):
+    """the raw console-buttons entry of one game, or None"""
+    m = _games().get((system or "").lower())
+    if not m or not item:
+        return None
+    return m.get(item.lower()) or m.get("~" + title_key(item))
+
+
+def game_buttons(system, item):
+    """{retropad: what the button does} for the buttons one console game really uses, in NATIVE's names - or None
+    when the game has no entry (then the whole pad of the system stands). A console button NATIVE does not put on the
+    panel is dropped: the panel cannot press it."""
+    v = game_entry(system, item)
+    if v is None:
+        return None
+    by_native = {nv.upper(): k for k, nv in NATIVE.get(system.lower(), {}).items() if k not in ("start", "select")}
+    out = {}
+    for native, action in (v.get("buttons") or {}).items():
+        pad = by_native.get(str(native).upper())
+        if pad:
+            out[pad] = str(action or "")
+    return out
 
 
 def led_rgb(panel_button):

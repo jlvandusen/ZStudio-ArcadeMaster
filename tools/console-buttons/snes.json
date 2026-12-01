@@ -1,0 +1,6303 @@
+{
+ "2020 Super Baseball (USA)": {
+  "buttons": {
+   "B": "Swing / Pitch",
+   "A": "Throw"
+  },
+  "conf": "low"
+ },
+ "3 Ninjas Kick Back (USA)": {
+  "buttons": {
+   "Y": "Attack",
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "7th Saga, The (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel",
+   "X": "Menu"
+  },
+  "conf": "medium"
+ },
+ "90 Minutes - European Prime Goal (Europe)": {
+  "buttons": {
+   "B": "Shoot",
+   "A": "Pass"
+  },
+  "conf": "low"
+ },
+ "A.S.P. - Air Strike Patrol (USA)": {
+  "buttons": {
+   "B": "Fire",
+   "A": "Missile"
+  },
+  "conf": "low"
+ },
+ "Aaahh!!! Real Monsters (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "ABC Monday Night Football (USA)": {
+  "buttons": {
+   "B": "Snap / Switch",
+   "A": "Pass / Dive"
+  },
+  "conf": "low"
+ },
+ "ACME Animation Factory (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "ActRaiser (USA)": {
+  "buttons": {
+   "Y": "Attack",
+   "B": "Jump",
+   "A": "Magic"
+  },
+  "conf": "medium"
+ },
+ "ActRaiser 2 (USA)": {
+  "buttons": {
+   "Y": "Attack",
+   "B": "Jump"
+  },
+  "conf": "medium"
+ },
+ "Addams Family Values (USA)": {
+  "buttons": {
+   "B": "Attack",
+   "A": "Use Item"
+  },
+  "conf": "low"
+ },
+ "Addams Family, The (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Run"
+  },
+  "conf": "low"
+ },
+ "Addams Family, The - Pugsley's Scavenger Hunt (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Run"
+  },
+  "conf": "low"
+ },
+ "Adventures of Batman & Robin, The (USA)": {
+  "buttons": {
+   "Y": "Attack",
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "Adventures of Dr. Franken, The (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "Adventures of Kid Kleets, The (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Kick"
+  },
+  "conf": "low"
+ },
+ "Adventures of Rocky and Bullwinkle and Friends, The (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "Adventures of Yogi Bear (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Run"
+  },
+  "conf": "low"
+ },
+ "Aero Fighters (USA)": {
+  "buttons": {
+   "B": "Shoot",
+   "A": "Bomb"
+  },
+  "conf": "medium"
+ },
+ "Aero the Acro-Bat (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "Aero the Acro-Bat 2 (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "Aerobiz (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "medium"
+ },
+ "Aerobiz Supersonic (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "medium"
+ },
+ "Air Cavalry (USA)": {
+  "buttons": {
+   "B": "Fire",
+   "A": "Missile"
+  },
+  "conf": "low"
+ },
+ "Al Unser Jr.'s Road to the Top (USA)": {
+  "buttons": {
+   "B": "Accelerate",
+   "Y": "Brake"
+  },
+  "conf": "low"
+ },
+ "Aladdin (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Throw Apple"
+  },
+  "conf": "medium"
+ },
+ "Alien 3 (USA)": {
+  "buttons": {
+   "Y": "Shoot",
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "Alien vs. Predator (USA)": {
+  "buttons": {
+   "Y": "Attack",
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "American Gladiators (USA)": {
+  "buttons": {
+   "B": "Action"
+  },
+  "conf": "low"
+ },
+ "American Tail, An - Fievel Goes West (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Shoot"
+  },
+  "conf": "low"
+ },
+ "Andre Agassi Tennis (USA)": {
+  "buttons": {
+   "B": "Hit",
+   "A": "Lob"
+  },
+  "conf": "low"
+ },
+ "Animaniacs (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "Arcade's Greatest Hits (USA)": {
+  "buttons": {
+   "B": "Fire"
+  },
+  "conf": "low"
+ },
+ "Arcade's Greatest Hits - The Atari Collection 1 (USA)": {
+  "buttons": {
+   "B": "Fire"
+  },
+  "conf": "low"
+ },
+ "Arcana (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel",
+   "X": "Menu"
+  },
+  "conf": "medium"
+ },
+ "Archer Maclean's Super Dropzone (Europe)": {
+  "buttons": {
+   "B": "Fire",
+   "A": "Smart Bomb"
+  },
+  "conf": "low"
+ },
+ "Ardy Lightfoot (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "Arkanoid - Doh It Again (USA)": {
+  "buttons": {
+   "B": "Launch / Fire"
+  },
+  "conf": "medium"
+ },
+ "Art of Fighting (USA)": {
+  "buttons": {
+   "Y": "Punch",
+   "B": "Kick",
+   "A": "Throw",
+   "X": "Taunt"
+  },
+  "conf": "medium"
+ },
+ "Asterix & Obelix (Europe)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Punch"
+  },
+  "conf": "low"
+ },
+ "Asterix (Europe)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Punch"
+  },
+  "conf": "low"
+ },
+ "Axelay (USA)": {
+  "buttons": {
+   "Y": "Fire"
+  },
+  "conf": "low"
+ },
+ "B.O.B. (USA)": {
+  "buttons": {
+   "Y": "Shoot",
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "Ballz 3D - Fighting at Its Ballziest (USA)": {
+  "buttons": {
+   "Y": "Punch",
+   "B": "Kick"
+  },
+  "conf": "low"
+ },
+ "Barbie Super Model (USA)": {
+  "buttons": {
+   "B": "Action"
+  },
+  "conf": "low"
+ },
+ "Barbie Vacation Adventure (USA) (Proto)": {
+  "buttons": {
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "Barkley Shut Up and Jam! (USA)": {
+  "buttons": {
+   "Y": "Shoot",
+   "B": "Pass"
+  },
+  "conf": "low"
+ },
+ "BASS Masters Classic (USA)": {
+  "buttons": {
+   "A": "Cast / Reel",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "BASS Masters Classic - Pro Edition (USA)": {
+  "buttons": {
+   "A": "Cast / Reel",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "Bassin's Black Bass (USA)": {
+  "buttons": {
+   "A": "Cast / Reel",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "Batman Forever (USA)": {
+  "buttons": {
+   "Y": "Attack",
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "Batman Returns (USA)": {
+  "buttons": {
+   "Y": "Attack",
+   "B": "Jump"
+  },
+  "conf": "medium"
+ },
+ "Battle Blaze (USA)": {
+  "buttons": {
+   "Y": "Punch",
+   "B": "Kick"
+  },
+  "conf": "low"
+ },
+ "Battle Cars (USA)": {
+  "buttons": {
+   "B": "Accelerate",
+   "Y": "Fire"
+  },
+  "conf": "low"
+ },
+ "Battle Clash (USA)": {
+  "buttons": {
+   "B": "Fire"
+  },
+  "conf": "low"
+ },
+ "Battle Grand Prix (USA)": {
+  "buttons": {
+   "B": "Accelerate",
+   "Y": "Brake"
+  },
+  "conf": "low"
+ },
+ "Battletoads & Double Dragon (USA)": {
+  "buttons": {
+   "Y": "Attack",
+   "B": "Jump"
+  },
+  "conf": "medium"
+ },
+ "Battletoads in Battlemaniacs (USA)": {
+  "buttons": {
+   "Y": "Attack",
+   "B": "Jump"
+  },
+  "conf": "medium"
+ },
+ "Bazooka Blitzkrieg (USA)": {
+  "buttons": {
+   "B": "Fire"
+  },
+  "conf": "low"
+ },
+ "Beauty and the Beast (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "Beavis and Butt-Head (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "Bebe's Kids (USA)": {
+  "buttons": {
+   "Y": "Attack",
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "Beethoven - The Ultimate Canine Caper! (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Bark"
+  },
+  "conf": "low"
+ },
+ "Best of the Best - Championship Karate (USA)": {
+  "buttons": {
+   "Y": "Punch",
+   "B": "Kick"
+  },
+  "conf": "low"
+ },
+ "Big Sky Trooper (USA)": {
+  "buttons": {
+   "B": "Fire",
+   "A": "Confirm"
+  },
+  "conf": "low"
+ },
+ "Biker Mice from Mars (USA)": {
+  "buttons": {
+   "B": "Accelerate",
+   "Y": "Fire"
+  },
+  "conf": "low"
+ },
+ "Bill Laimbeer's Combat Basketball (USA)": {
+  "buttons": {
+   "Y": "Shoot",
+   "B": "Pass"
+  },
+  "conf": "low"
+ },
+ "Bill Walsh College Football (USA)": {
+  "buttons": {
+   "B": "Snap / Switch",
+   "A": "Pass / Dive"
+  },
+  "conf": "low"
+ },
+ "BioMetal (USA)": {
+  "buttons": {
+   "B": "Shoot"
+  },
+  "conf": "low"
+ },
+ "Blackthorne (USA)": {
+  "buttons": {
+   "Y": "Shoot",
+   "B": "Jump",
+   "A": "Use Item"
+  },
+  "conf": "low"
+ },
+ "BlaZeon - The Bio-Cyborg Challenge (USA)": {
+  "buttons": {
+   "B": "Shoot"
+  },
+  "conf": "low"
+ },
+ "Blues Brothers, The (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Throw"
+  },
+  "conf": "low"
+ },
+ "Bobby's World (USA) (Proto)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "Bonkers (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "Boogerman - A Pick and Flick Adventure (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Flick"
+  },
+  "conf": "low"
+ },
+ "Boxing Legends of the Ring (USA)": {
+  "buttons": {
+   "Y": "Left Punch",
+   "B": "Right Punch"
+  },
+  "conf": "low"
+ },
+ "Brain Lord (USA)": {
+  "buttons": {
+   "Y": "Attack",
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "Brainies, The (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "Bram Stoker's Dracula (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "Brandish (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "Brawl Brothers (USA)": {
+  "buttons": {
+   "Y": "Attack",
+   "B": "Jump"
+  },
+  "conf": "medium"
+ },
+ "BreakThru! (USA)": {
+  "buttons": {
+   "B": "Shoot"
+  },
+  "conf": "low"
+ },
+ "Breath of Fire (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel",
+   "X": "Menu"
+  },
+  "conf": "medium"
+ },
+ "Breath of Fire II (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel",
+   "X": "Menu"
+  },
+  "conf": "medium"
+ },
+ "Brett Hull Hockey '95 (USA)": {
+  "buttons": {
+   "B": "Shoot",
+   "A": "Pass"
+  },
+  "conf": "low"
+ },
+ "Brett Hull Hockey (USA)": {
+  "buttons": {
+   "B": "Shoot",
+   "A": "Pass"
+  },
+  "conf": "low"
+ },
+ "Bronkie the Bronchiasaurus (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "Brunswick World Tournament of Champions (USA)": {
+  "buttons": {
+   "A": "Throw Ball"
+  },
+  "conf": "low"
+ },
+ "Brutal - Paws of Fury (USA)": {
+  "buttons": {
+   "Y": "Punch",
+   "B": "Kick"
+  },
+  "conf": "low"
+ },
+ "Bubsy II (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Run"
+  },
+  "conf": "low"
+ },
+ "Bubsy in Claws Encounters of the Furred Kind (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Run"
+  },
+  "conf": "medium"
+ },
+ "Bugs Bunny - Rabbit Rampage (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "Bulls vs Blazers and the NBA Playoffs (USA)": {
+  "buttons": {
+   "Y": "Shoot",
+   "B": "Pass"
+  },
+  "conf": "low"
+ },
+ "Bust-A-Move (USA)": {
+  "buttons": {
+   "B": "Shoot"
+  },
+  "conf": "medium"
+ },
+ "Cacoma Knight in Bizyland (USA)": {
+  "buttons": {
+   "B": "Draw"
+  },
+  "conf": "low"
+ },
+ "Cal Ripken Jr. Baseball (USA)": {
+  "buttons": {
+   "B": "Swing / Pitch",
+   "A": "Throw"
+  },
+  "conf": "low"
+ },
+ "California Games II (USA)": {
+  "buttons": {
+   "B": "Action"
+  },
+  "conf": "low"
+ },
+ "Cannon Fodder (Europe)": {
+  "buttons": {
+   "B": "Fire",
+   "A": "Grenade"
+  },
+  "conf": "low"
+ },
+ "Cannondale Cup (USA)": {
+  "buttons": {
+   "B": "Accelerate",
+   "Y": "Brake"
+  },
+  "conf": "low"
+ },
+ "Capcom's MVP Football (USA)": {
+  "buttons": {
+   "B": "Snap / Switch",
+   "A": "Pass / Dive"
+  },
+  "conf": "low"
+ },
+ "Capcom's Soccer Shootout (USA)": {
+  "buttons": {
+   "B": "Shoot",
+   "A": "Pass"
+  },
+  "conf": "low"
+ },
+ "Captain America and the Avengers (USA)": {
+  "buttons": {
+   "Y": "Attack",
+   "B": "Jump"
+  },
+  "conf": "medium"
+ },
+ "Captain Commando (USA)": {
+  "buttons": {
+   "Y": "Attack",
+   "B": "Jump"
+  },
+  "conf": "medium"
+ },
+ "Captain Novolin (USA)": {
+  "buttons": {
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "Carrier Aces (USA)": {
+  "buttons": {
+   "B": "Fire",
+   "A": "Missile"
+  },
+  "conf": "low"
+ },
+ "Casper (USA)": {
+  "buttons": {
+   "B": "Action"
+  },
+  "conf": "low"
+ },
+ "Castlevania - Dracula X (USA)": {
+  "buttons": {
+   "Y": "Whip",
+   "B": "Jump"
+  },
+  "conf": "medium"
+ },
+ "Champions - World Class Soccer (USA)": {
+  "buttons": {
+   "B": "Shoot",
+   "A": "Pass"
+  },
+  "conf": "low"
+ },
+ "Championship Pool (USA)": {
+  "buttons": {
+   "A": "Shoot",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "Championship Soccer '94 (USA)": {
+  "buttons": {
+   "B": "Shoot",
+   "A": "Pass"
+  },
+  "conf": "low"
+ },
+ "Chavez (USA)": {
+  "buttons": {
+   "Y": "Left Punch",
+   "B": "Right Punch"
+  },
+  "conf": "low"
+ },
+ "Chavez II (USA)": {
+  "buttons": {
+   "Y": "Left Punch",
+   "B": "Right Punch"
+  },
+  "conf": "low"
+ },
+ "Chessmaster, The (USA)": {
+  "buttons": {
+   "A": "Select",
+   "B": "Cancel"
+  },
+  "conf": "medium"
+ },
+ "Chester Cheetah - Too Cool to Fool (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "Chester Cheetah - Wild Wild Quest (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "Choplifter III - Rescue & Survive (USA)": {
+  "buttons": {
+   "B": "Fire"
+  },
+  "conf": "low"
+ },
+ "Chrono Trigger (USA)": {
+  "buttons": {
+   "A": "Confirm / Talk",
+   "B": "Cancel / Dash",
+   "X": "Menu"
+  },
+  "conf": "high"
+ },
+ "Chuck Rock (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "Civilization (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "medium"
+ },
+ "Clay Fighter (USA)": {
+  "buttons": {
+   "Y": "Light Punch",
+   "X": "Medium Punch",
+   "L": "Heavy Punch",
+   "B": "Light Kick",
+   "A": "Medium Kick",
+   "R": "Heavy Kick"
+  },
+  "conf": "medium"
+ },
+ "Clay Fighter - Tournament Edition (USA)": {
+  "buttons": {
+   "Y": "Light Punch",
+   "X": "Medium Punch",
+   "L": "Heavy Punch",
+   "B": "Light Kick",
+   "A": "Medium Kick",
+   "R": "Heavy Kick"
+  },
+  "conf": "medium"
+ },
+ "Clay Fighter 2 - Judgment Clay (USA)": {
+  "buttons": {
+   "Y": "Light Punch",
+   "X": "Medium Punch",
+   "L": "Heavy Punch",
+   "B": "Light Kick",
+   "A": "Medium Kick",
+   "R": "Heavy Kick"
+  },
+  "conf": "medium"
+ },
+ "Claymates (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "Cliffhanger (USA)": {
+  "buttons": {
+   "Y": "Attack",
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "Clue (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "medium"
+ },
+ "College Football USA '97 - The Road to New Orleans (USA)": {
+  "buttons": {
+   "B": "Snap / Switch",
+   "A": "Pass / Dive"
+  },
+  "conf": "low"
+ },
+ "College Slam (USA)": {
+  "buttons": {
+   "Y": "Shoot / Block",
+   "B": "Pass / Steal",
+   "A": "Turbo"
+  },
+  "conf": "medium"
+ },
+ "Combatribes, The (USA)": {
+  "buttons": {
+   "Y": "Attack",
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "Congo's Caper (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "Contra III - The Alien Wars (USA)": {
+  "buttons": {
+   "Y": "Fire",
+   "B": "Jump",
+   "X": "Bomb",
+   "A": "Switch Weapon"
+  },
+  "conf": "medium"
+ },
+ "Cool Spot (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Shoot"
+  },
+  "conf": "medium"
+ },
+ "Cool World (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Shoot"
+  },
+  "conf": "low"
+ },
+ "Cutthroat Island (USA)": {
+  "buttons": {
+   "Y": "Attack",
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "Cyber Spin (USA)": {
+  "buttons": {
+   "B": "Accelerate",
+   "Y": "Brake"
+  },
+  "conf": "low"
+ },
+ "Cybernator (USA)": {
+  "buttons": {
+   "Y": "Fire",
+   "B": "Jump",
+   "A": "Dash"
+  },
+  "conf": "medium"
+ },
+ "D-Force (USA)": {
+  "buttons": {
+   "B": "Shoot",
+   "A": "Bomb"
+  },
+  "conf": "low"
+ },
+ "Daffy Duck - The Marvin Missions (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Shoot"
+  },
+  "conf": "low"
+ },
+ "Darius Twin (USA)": {
+  "buttons": {
+   "B": "Shoot"
+  },
+  "conf": "low"
+ },
+ "David Crane's Amazing Tennis (USA)": {
+  "buttons": {
+   "B": "Hit",
+   "A": "Lob"
+  },
+  "conf": "low"
+ },
+ "Daze Before Christmas (Europe)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "Death and Return of Superman, The (USA)": {
+  "buttons": {
+   "Y": "Punch",
+   "B": "Jump"
+  },
+  "conf": "medium"
+ },
+ "Demolition Man (USA)": {
+  "buttons": {
+   "Y": "Shoot",
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "Demon's Crest (USA)": {
+  "buttons": {
+   "Y": "Fire",
+   "B": "Jump"
+  },
+  "conf": "medium"
+ },
+ "Dennis the Menace (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Squirt"
+  },
+  "conf": "low"
+ },
+ "Desert Strike - Return to the Gulf (USA)": {
+  "buttons": {
+   "B": "Gun",
+   "A": "Missile"
+  },
+  "conf": "low"
+ },
+ "Dig & Spike Volleyball (USA)": {
+  "buttons": {
+   "B": "Hit",
+   "A": "Jump"
+  },
+  "conf": "low"
+ },
+ "Dino City (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "Dino Dini's Soccer! (Europe)": {
+  "buttons": {
+   "B": "Shoot",
+   "A": "Pass"
+  },
+  "conf": "low"
+ },
+ "Dirt Racer (Europe)": {
+  "buttons": {
+   "B": "Accelerate",
+   "Y": "Brake"
+  },
+  "conf": "low"
+ },
+ "Dirt Trax FX (USA)": {
+  "buttons": {
+   "B": "Accelerate",
+   "Y": "Brake"
+  },
+  "conf": "low"
+ },
+ "Do-Re-Mi Fantasy - Milon no Dokidoki Daibouken (Japan)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Bubble"
+  },
+  "conf": "low"
+ },
+ "Donkey Kong Country (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Roll / Run",
+   "A": "Switch Kong"
+  },
+  "conf": "high"
+ },
+ "Donkey Kong Country 2 - Diddy's Kong Quest (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack / Run",
+   "A": "Team Up"
+  },
+  "conf": "high"
+ },
+ "Donkey Kong Country 3 - Dixie Kong's Double Trouble! (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack / Run",
+   "A": "Team Up"
+  },
+  "conf": "high"
+ },
+ "Doom (USA)": {
+  "buttons": {
+   "Y": "Fire",
+   "A": "Open",
+   "L": "Strafe Left",
+   "R": "Strafe Right"
+  },
+  "conf": "medium"
+ },
+ "Doomsday Warrior (USA)": {
+  "buttons": {
+   "Y": "Punch",
+   "B": "Kick"
+  },
+  "conf": "low"
+ },
+ "Double Dragon V - The Shadow Falls (USA)": {
+  "buttons": {
+   "Y": "Punch",
+   "B": "Kick"
+  },
+  "conf": "low"
+ },
+ "Dragon - The Bruce Lee Story (USA)": {
+  "buttons": {
+   "Y": "Punch",
+   "B": "Kick"
+  },
+  "conf": "low"
+ },
+ "Dragon View (USA)": {
+  "buttons": {
+   "B": "Attack",
+   "A": "Confirm"
+  },
+  "conf": "low"
+ },
+ "Dragon's Lair (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "Drakkhen (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "Dream TV (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "Duel, The - Test Drive II (USA)": {
+  "buttons": {
+   "B": "Accelerate",
+   "Y": "Brake"
+  },
+  "conf": "low"
+ },
+ "Dungeon Master (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "E.V.O. - Search for Eden (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Bite"
+  },
+  "conf": "medium"
+ },
+ "Earth Defense Force (USA)": {
+  "buttons": {
+   "B": "Shoot"
+  },
+  "conf": "low"
+ },
+ "EarthBound (USA)": {
+  "buttons": {
+   "A": "Confirm / Talk",
+   "B": "Cancel"
+  },
+  "conf": "medium"
+ },
+ "Earthworm Jim (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Shoot",
+   "A": "Whip"
+  },
+  "conf": "medium"
+ },
+ "Earthworm Jim 2 (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Shoot",
+   "A": "Whip"
+  },
+  "conf": "medium"
+ },
+ "Eek! The Cat (USA)": {
+  "buttons": {
+   "B": "Action"
+  },
+  "conf": "low"
+ },
+ "Elite Soccer (USA)": {
+  "buttons": {
+   "B": "Shoot",
+   "A": "Pass"
+  },
+  "conf": "low"
+ },
+ "Emmitt Smith Football (USA)": {
+  "buttons": {
+   "B": "Snap / Switch",
+   "A": "Pass / Dive"
+  },
+  "conf": "low"
+ },
+ "Equinox (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "ESPN Baseball Tonight (USA)": {
+  "buttons": {
+   "B": "Swing / Pitch",
+   "A": "Throw"
+  },
+  "conf": "low"
+ },
+ "ESPN National Hockey Night (USA)": {
+  "buttons": {
+   "B": "Shoot",
+   "A": "Pass"
+  },
+  "conf": "low"
+ },
+ "ESPN Speedworld (USA)": {
+  "buttons": {
+   "B": "Accelerate",
+   "Y": "Brake"
+  },
+  "conf": "low"
+ },
+ "ESPN Sunday Night NFL (USA)": {
+  "buttons": {
+   "B": "Snap / Switch",
+   "A": "Pass / Dive"
+  },
+  "conf": "low"
+ },
+ "Exertainment Mountain Bike Rally & Speed Racer (USA)": {
+  "buttons": {
+   "B": "Accelerate",
+   "Y": "Brake"
+  },
+  "conf": "low"
+ },
+ "Exertainment Mountain Bike Rally (USA)": {
+  "buttons": {
+   "B": "Accelerate",
+   "Y": "Brake"
+  },
+  "conf": "low"
+ },
+ "Extra Innings (USA)": {
+  "buttons": {
+   "B": "Swing / Pitch",
+   "A": "Throw"
+  },
+  "conf": "low"
+ },
+ "Eye of the Beholder (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "F-Zero (USA)": {
+  "buttons": {
+   "B": "Accelerate",
+   "Y": "Brake",
+   "A": "Boost",
+   "L": "Lean Left",
+   "R": "Lean Right"
+  },
+  "conf": "high"
+ },
+ "F1 Pole Position (USA)": {
+  "buttons": {
+   "B": "Accelerate",
+   "Y": "Brake"
+  },
+  "conf": "low"
+ },
+ "F1 Pole Position 2 (Europe)": {
+  "buttons": {
+   "B": "Accelerate",
+   "Y": "Brake"
+  },
+  "conf": "low"
+ },
+ "F1 ROC - Race of Champions (USA)": {
+  "buttons": {
+   "B": "Accelerate",
+   "Y": "Brake"
+  },
+  "conf": "low"
+ },
+ "F1 ROC II - Race of Champions (USA)": {
+  "buttons": {
+   "B": "Accelerate",
+   "Y": "Brake"
+  },
+  "conf": "low"
+ },
+ "F1 World Championship Edition (Europe)": {
+  "buttons": {
+   "B": "Accelerate",
+   "Y": "Brake"
+  },
+  "conf": "low"
+ },
+ "Faceball 2000 (USA)": {
+  "buttons": {
+   "B": "Shoot"
+  },
+  "conf": "low"
+ },
+ "Family Dog (USA)": {
+  "buttons": {
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "Family Feud (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "Fatal Fury (USA)": {
+  "buttons": {
+   "Y": "Punch",
+   "B": "Kick",
+   "A": "Throw"
+  },
+  "conf": "medium"
+ },
+ "Fatal Fury 2 (USA)": {
+  "buttons": {
+   "Y": "Light Punch",
+   "X": "Heavy Punch",
+   "B": "Light Kick",
+   "A": "Heavy Kick"
+  },
+  "conf": "medium"
+ },
+ "Fatal Fury Special (USA)": {
+  "buttons": {
+   "Y": "Light Punch",
+   "X": "Heavy Punch",
+   "B": "Light Kick",
+   "A": "Heavy Kick"
+  },
+  "conf": "medium"
+ },
+ "ActRaiser": {
+  "buttons": {
+   "Y": "Attack",
+   "B": "Jump",
+   "A": "Magic"
+  },
+  "conf": "medium"
+ },
+ "Aladdin": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Throw Apple"
+  },
+  "conf": "medium"
+ },
+ "Alien III": {
+  "buttons": {
+   "Y": "Shoot",
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "Axelay": {
+  "buttons": {
+   "Y": "Fire"
+  },
+  "conf": "low"
+ },
+ "Batman Returns": {
+  "buttons": {
+   "Y": "Attack",
+   "B": "Jump"
+  },
+  "conf": "medium"
+ },
+ "Battletoads and Double Dragon": {
+  "buttons": {
+   "Y": "Attack",
+   "B": "Jump"
+  },
+  "conf": "medium"
+ },
+ "Battletoads in Battlemaniacs": {
+  "buttons": {
+   "Y": "Attack",
+   "B": "Jump"
+  },
+  "conf": "medium"
+ },
+ "Biker Mice from Mars": {
+  "buttons": {
+   "B": "Accelerate",
+   "Y": "Fire"
+  },
+  "conf": "low"
+ },
+ "Castlevania Dracula X": {
+  "buttons": {
+   "Y": "Whip",
+   "B": "Jump"
+  },
+  "conf": "medium"
+ },
+ "Contra III": {
+  "buttons": {
+   "Y": "Fire",
+   "B": "Jump",
+   "X": "Bomb",
+   "A": "Switch Weapon"
+  },
+  "conf": "medium"
+ },
+ "Death and Return of Superman": {
+  "buttons": {
+   "Y": "Punch",
+   "B": "Jump"
+  },
+  "conf": "medium"
+ },
+ "Demons Crest": {
+  "buttons": {
+   "Y": "Fire",
+   "B": "Jump"
+  },
+  "conf": "medium"
+ },
+ "Donkey Kong Country (USA) (Competition Edition)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Roll / Run",
+   "A": "Switch Kong"
+  },
+  "conf": "high"
+ },
+ "Donkey Kong Country I": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Roll / Run",
+   "A": "Switch Kong"
+  },
+  "conf": "high"
+ },
+ "Donkey Kong Country 2 - Diddy's Kong Quest (USA) (En,Fr)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack / Run",
+   "A": "Team Up"
+  },
+  "conf": "high"
+ },
+ "Donkey Kong Country II": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack / Run",
+   "A": "Team Up"
+  },
+  "conf": "high"
+ },
+ "Donkey Kong Country III": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack / Run",
+   "A": "Team Up"
+  },
+  "conf": "high"
+ },
+ "E.V.O": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Bite"
+  },
+  "conf": "medium"
+ },
+ "Earthworm Jim (Europe) (GamesMaster Special Edition)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Shoot",
+   "A": "Whip"
+  },
+  "conf": "medium"
+ },
+ "F Zero": {
+  "buttons": {
+   "B": "Accelerate",
+   "Y": "Brake",
+   "A": "Boost",
+   "L": "Lean Left",
+   "R": "Lean Right"
+  },
+  "conf": "high"
+ },
+ "FIFA 98 - Road to World Cup (Europe)": {
+  "buttons": {
+   "B": "Shoot",
+   "A": "Pass"
+  },
+  "conf": "low"
+ },
+ "FIFA International Soccer (USA)": {
+  "buttons": {
+   "B": "Shoot",
+   "A": "Pass"
+  },
+  "conf": "low"
+ },
+ "FIFA Soccer 96 (USA)": {
+  "buttons": {
+   "B": "Shoot",
+   "A": "Pass"
+  },
+  "conf": "low"
+ },
+ "FIFA Soccer 97 - Gold Edition (USA)": {
+  "buttons": {
+   "B": "Shoot",
+   "A": "Pass"
+  },
+  "conf": "low"
+ },
+ "Fighter's History (USA)": {
+  "buttons": {
+   "Y": "Light Punch",
+   "X": "Medium Punch",
+   "L": "Heavy Punch",
+   "B": "Light Kick",
+   "A": "Medium Kick",
+   "R": "Heavy Kick"
+  },
+  "conf": "medium"
+ },
+ "Final Fantasy - Mystic Quest (USA)": {
+  "buttons": {
+   "A": "Confirm / Talk",
+   "B": "Cancel / Jump",
+   "Y": "Use Weapon",
+   "X": "Menu"
+  },
+  "conf": "medium"
+ },
+ "Final Fantasy II (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel / Run",
+   "X": "Menu"
+  },
+  "conf": "high"
+ },
+ "Final Fantasy III (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel / Run",
+   "X": "Menu"
+  },
+  "conf": "high"
+ },
+ "Final Fight (USA)": {
+  "buttons": {
+   "Y": "Attack",
+   "B": "Jump"
+  },
+  "conf": "high"
+ },
+ "Final Fight 2 (USA)": {
+  "buttons": {
+   "Y": "Attack",
+   "B": "Jump"
+  },
+  "conf": "high"
+ },
+ "Final Fight 3 (USA)": {
+  "buttons": {
+   "Y": "Attack",
+   "B": "Jump"
+  },
+  "conf": "medium"
+ },
+ "Fire Striker (USA)": {
+  "buttons": {
+   "B": "Swing"
+  },
+  "conf": "low"
+ },
+ "Firemen, The (Europe)": {
+  "buttons": {
+   "B": "Spray Water"
+  },
+  "conf": "low"
+ },
+ "Firepower 2000 (USA)": {
+  "buttons": {
+   "B": "Shoot",
+   "A": "Bomb"
+  },
+  "conf": "low"
+ },
+ "First Samurai (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "Flashback - The Quest for Identity (USA)": {
+  "buttons": {
+   "Y": "Action",
+   "B": "Jump",
+   "A": "Draw Gun"
+  },
+  "conf": "low"
+ },
+ "Flintstones, The (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "Flintstones, The - The Treasure of Sierra Madrock (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "Football Fury (USA)": {
+  "buttons": {
+   "B": "Snap / Switch",
+   "A": "Pass / Dive"
+  },
+  "conf": "low"
+ },
+ "Foreman For Real (USA)": {
+  "buttons": {
+   "Y": "Left Punch",
+   "B": "Right Punch"
+  },
+  "conf": "low"
+ },
+ "Frank Thomas Big Hurt Baseball (USA)": {
+  "buttons": {
+   "B": "Swing / Pitch",
+   "A": "Throw"
+  },
+  "conf": "low"
+ },
+ "Frantic Flea (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "Frogger (USA)": {
+  "buttons": {},
+  "conf": "medium"
+ },
+ "Full Throttle - All-American Racing (USA)": {
+  "buttons": {
+   "B": "Accelerate",
+   "Y": "Brake"
+  },
+  "conf": "low"
+ },
+ "Fun 'n Games (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "Gemfire (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "medium"
+ },
+ "Genghis Khan II - Clan of the Gray Wolf (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "medium"
+ },
+ "George Foreman's KO Boxing (USA)": {
+  "buttons": {
+   "Y": "Left Punch",
+   "B": "Right Punch"
+  },
+  "conf": "low"
+ },
+ "Ghoul Patrol (USA)": {
+  "buttons": {
+   "Y": "Shoot",
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "Goal! (USA)": {
+  "buttons": {
+   "B": "Shoot",
+   "A": "Pass"
+  },
+  "conf": "low"
+ },
+ "Gods (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "Goof Troop (USA)": {
+  "buttons": {
+   "Y": "Use Item",
+   "B": "Lift / Throw"
+  },
+  "conf": "low"
+ },
+ "GP-1 (USA)": {
+  "buttons": {
+   "B": "Accelerate",
+   "Y": "Brake"
+  },
+  "conf": "low"
+ },
+ "GP-1 - Part II (USA)": {
+  "buttons": {
+   "B": "Accelerate",
+   "Y": "Brake"
+  },
+  "conf": "low"
+ },
+ "Gradius III (USA)": {
+  "buttons": {
+   "B": "Shoot",
+   "A": "Power Up"
+  },
+  "conf": "low"
+ },
+ "Great Circus Mystery Starring Mickey & Minnie, The (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "Great Waldo Search, The (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "GunForce - Battle Fire Engulfed Terror Island (USA)": {
+  "buttons": {
+   "Y": "Shoot",
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "Hagane - The Final Conflict (USA)": {
+  "buttons": {
+   "Y": "Attack",
+   "B": "Jump"
+  },
+  "conf": "medium"
+ },
+ "HAL's Hole in One Golf (USA)": {
+  "buttons": {
+   "A": "Swing",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "Hammerlock Wrestling (USA)": {
+  "buttons": {
+   "Y": "Attack",
+   "B": "Grapple"
+  },
+  "conf": "low"
+ },
+ "HardBall III (USA)": {
+  "buttons": {
+   "B": "Swing / Pitch",
+   "A": "Throw"
+  },
+  "conf": "low"
+ },
+ "Harley's Humongous Adventure (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "Harvest Moon (USA)": {
+  "buttons": {
+   "Y": "Use Tool",
+   "A": "Talk / Lift",
+   "B": "Cancel",
+   "X": "Menu"
+  },
+  "conf": "medium"
+ },
+ "Head-On Soccer (USA)": {
+  "buttons": {
+   "B": "Shoot",
+   "A": "Pass"
+  },
+  "conf": "low"
+ },
+ "Hebereke's Popoitto (Europe)": {
+  "buttons": {
+   "B": "Rotate",
+   "A": "Rotate"
+  },
+  "conf": "low"
+ },
+ "Hebereke's Popoon (Europe)": {
+  "buttons": {
+   "B": "Rotate",
+   "A": "Rotate"
+  },
+  "conf": "low"
+ },
+ "Hit the Ice (USA)": {
+  "buttons": {
+   "B": "Shoot",
+   "A": "Pass"
+  },
+  "conf": "low"
+ },
+ "Home Alone (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "Home Alone 2 - Lost in New York (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "Home Improvement (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "Hook (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "Humans, The (Europe)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "Hungry Dinosaurs (Europe)": {
+  "buttons": {
+   "B": "Action"
+  },
+  "conf": "low"
+ },
+ "Hunt for Red October, The (USA)": {
+  "buttons": {
+   "B": "Fire",
+   "A": "Missile"
+  },
+  "conf": "low"
+ },
+ "Hurricanes (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "Hyper V-Ball (USA)": {
+  "buttons": {
+   "B": "Hit",
+   "A": "Jump"
+  },
+  "conf": "low"
+ },
+ "HyperZone (USA)": {
+  "buttons": {
+   "B": "Shoot"
+  },
+  "conf": "low"
+ },
+ "Ignition Factor, The (USA)": {
+  "buttons": {
+   "B": "Spray Water"
+  },
+  "conf": "low"
+ },
+ "Illusion of Gaia (USA)": {
+  "buttons": {
+   "Y": "Attack",
+   "A": "Talk / Use"
+  },
+  "conf": "low"
+ },
+ "Imperium (USA)": {
+  "buttons": {
+   "B": "Shoot",
+   "A": "Bomb"
+  },
+  "conf": "low"
+ },
+ "Incantation (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "Incredible Crash Dummies, The (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "Incredible Hulk, The (USA)": {
+  "buttons": {
+   "Y": "Attack",
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "Indiana Jones' Greatest Adventures (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Whip"
+  },
+  "conf": "low"
+ },
+ "Inindo - Way of the Ninja (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel",
+   "X": "Menu"
+  },
+  "conf": "medium"
+ },
+ "Inspector Gadget (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "International Superstar Soccer (USA)": {
+  "buttons": {
+   "B": "Shoot",
+   "A": "Pass"
+  },
+  "conf": "low"
+ },
+ "International Superstar Soccer Deluxe (USA)": {
+  "buttons": {
+   "B": "Shoot",
+   "A": "Pass"
+  },
+  "conf": "low"
+ },
+ "International Tennis Tour (USA)": {
+  "buttons": {
+   "B": "Hit",
+   "A": "Lob"
+  },
+  "conf": "low"
+ },
+ "Irem Skins Game, The (USA)": {
+  "buttons": {
+   "A": "Swing",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "Itchy & Scratchy Game, The (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "Izzy's Quest for the Olympic Rings (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "J.R.R. Tolkien's The Lord of the Rings - Volume 1 (USA)": {
+  "buttons": {
+   "B": "Attack",
+   "A": "Action"
+  },
+  "conf": "low"
+ },
+ "Jack Nicklaus Golf (USA)": {
+  "buttons": {
+   "A": "Swing",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "James Bond Jr (USA)": {
+  "buttons": {
+   "Y": "Shoot",
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "Jammit (USA)": {
+  "buttons": {
+   "Y": "Shoot",
+   "B": "Pass"
+  },
+  "conf": "low"
+ },
+ "Jelly Boy (Europe)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "Jeopardy! (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "Jeopardy! - Deluxe Edition (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "Jeopardy! - Sports Edition (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "Jetsons, The - Invasion of the Planet Pirates (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "Jim Lee's WildC.A.T.S - Covert Action Teams (USA)": {
+  "buttons": {
+   "Y": "Attack",
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "Jim Power - The Lost Dimension in 3D (USA)": {
+  "buttons": {
+   "Y": "Shoot",
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "Jimmy Connors Pro Tennis Tour (USA)": {
+  "buttons": {
+   "B": "Hit",
+   "A": "Lob"
+  },
+  "conf": "low"
+ },
+ "Jimmy Houston's Bass Tournament U.S.A. (USA)": {
+  "buttons": {
+   "A": "Cast / Reel",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "Joe & Mac (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "Joe & Mac 2 - Lost in the Tropics (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "John Madden Football '93 (USA)": {
+  "buttons": {
+   "B": "Snap / Switch",
+   "A": "Pass / Dive"
+  },
+  "conf": "low"
+ },
+ "John Madden Football (USA)": {
+  "buttons": {
+   "B": "Snap / Switch",
+   "A": "Pass / Dive"
+  },
+  "conf": "low"
+ },
+ "Judge Dredd (USA)": {
+  "buttons": {
+   "Y": "Shoot",
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "Jungle Book, The (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Throw"
+  },
+  "conf": "low"
+ },
+ "Jungle Strike (USA)": {
+  "buttons": {
+   "B": "Gun",
+   "A": "Missile"
+  },
+  "conf": "low"
+ },
+ "Jurassic Park (USA)": {
+  "buttons": {
+   "Y": "Fire",
+   "B": "Action"
+  },
+  "conf": "low"
+ },
+ "Jurassic Park II - The Chaos Continues (USA)": {
+  "buttons": {
+   "Y": "Shoot",
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "Justice League Task Force (USA)": {
+  "buttons": {
+   "Y": "Punch",
+   "B": "Kick"
+  },
+  "conf": "low"
+ },
+ "Kablooey (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "Kawasaki Caribbean Challenge (USA)": {
+  "buttons": {
+   "B": "Accelerate",
+   "Y": "Brake"
+  },
+  "conf": "low"
+ },
+ "Kawasaki Superbike Challenge (USA)": {
+  "buttons": {
+   "B": "Accelerate",
+   "Y": "Brake"
+  },
+  "conf": "low"
+ },
+ "Ken Griffey Jr. Presents Major League Baseball (USA)": {
+  "buttons": {
+   "B": "Swing / Pitch",
+   "A": "Throw"
+  },
+  "conf": "low"
+ },
+ "Ken Griffey Jr.'s Winning Run (USA)": {
+  "buttons": {
+   "B": "Swing / Pitch",
+   "A": "Throw"
+  },
+  "conf": "low"
+ },
+ "Kendo Rage (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "Kevin Keegan's Player Manager (Europe)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "Kick Off (Europe)": {
+  "buttons": {
+   "B": "Shoot",
+   "A": "Pass"
+  },
+  "conf": "low"
+ },
+ "Kick Off 3 - European Challenge (Europe)": {
+  "buttons": {
+   "B": "Shoot",
+   "A": "Pass"
+  },
+  "conf": "low"
+ },
+ "Kid Klown in Crazy Chase (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "Killer Instinct (USA)": {
+  "buttons": {
+   "Y": "Light Punch",
+   "X": "Medium Punch",
+   "L": "Heavy Punch",
+   "B": "Light Kick",
+   "A": "Medium Kick",
+   "R": "Heavy Kick"
+  },
+  "conf": "medium"
+ },
+ "King Arthur & The Knights of Justice (USA)": {
+  "buttons": {
+   "Y": "Attack",
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "King Arthur's World (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "King of Dragons, The (USA)": {
+  "buttons": {
+   "Y": "Attack",
+   "B": "Jump"
+  },
+  "conf": "medium"
+ },
+ "King of the Monsters (USA)": {
+  "buttons": {
+   "Y": "Attack",
+   "B": "Grapple"
+  },
+  "conf": "low"
+ },
+ "King of the Monsters 2 (USA)": {
+  "buttons": {
+   "Y": "Attack",
+   "B": "Grapple"
+  },
+  "conf": "low"
+ },
+ "Kirby Super Star (USA)": {
+  "buttons": {
+   "Y": "Inhale/Attack",
+   "B": "Jump",
+   "A": "Make Helper"
+  },
+  "conf": "medium"
+ },
+ "Kirby's Avalanche (USA)": {
+  "buttons": {
+   "B": "Rotate",
+   "A": "Rotate"
+  },
+  "conf": "medium"
+ },
+ "Kirby's Dream Course (USA)": {
+  "buttons": {
+   "A": "Confirm / Hit",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "Kirby's Dream Land 3 (USA)": {
+  "buttons": {
+   "Y": "Inhale",
+   "B": "Jump"
+  },
+  "conf": "medium"
+ },
+ "Knights of the Round (USA)": {
+  "buttons": {
+   "Y": "Attack",
+   "B": "Jump"
+  },
+  "conf": "medium"
+ },
+ "Krusty's Super Fun House (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Throw"
+  },
+  "conf": "low"
+ },
+ "Kyle Petty's No Fear Racing (USA)": {
+  "buttons": {
+   "B": "Accelerate",
+   "Y": "Brake"
+  },
+  "conf": "low"
+ },
+ "Lagoon (USA)": {
+  "buttons": {
+   "A": "Attack"
+  },
+  "conf": "low"
+ },
+ "Lamborghini American Challenge (USA)": {
+  "buttons": {
+   "B": "Accelerate",
+   "Y": "Brake"
+  },
+  "conf": "low"
+ },
+ "Last Action Hero (USA)": {
+  "buttons": {
+   "Y": "Attack",
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "Lawnmower Man, The (USA)": {
+  "buttons": {
+   "Y": "Shoot",
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "Legend (USA)": {
+  "buttons": {
+   "Y": "Attack",
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "Legend of the Mystical Ninja, The (USA)": {
+  "buttons": {
+   "Y": "Attack",
+   "B": "Jump"
+  },
+  "conf": "medium"
+ },
+ "Legend of Zelda, The - A Link to the Past (USA)": {
+  "buttons": {
+   "B": "Sword",
+   "Y": "Use Item",
+   "A": "Lift / Dash",
+   "X": "Map"
+  },
+  "conf": "high"
+ },
+ "Lemmings (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "Lemmings 2 - The Tribes (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "Lester the Unlikely (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "Lethal Enforcers (USA)": {
+  "buttons": {
+   "B": "Fire"
+  },
+  "conf": "low"
+ },
+ "Lethal Weapon (USA)": {
+  "buttons": {
+   "Y": "Shoot",
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "Liberty or Death (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "medium"
+ },
+ "Lion King, The (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Roar"
+  },
+  "conf": "low"
+ },
+ "Lock On (USA)": {
+  "buttons": {
+   "B": "Fire",
+   "A": "Missile"
+  },
+  "conf": "low"
+ },
+ "Looney Tunes B-Ball (USA)": {
+  "buttons": {
+   "Y": "Shoot",
+   "B": "Pass"
+  },
+  "conf": "low"
+ },
+ "Lost Vikings, The (USA)": {
+  "buttons": {
+   "B": "Ability 1",
+   "A": "Ability 2",
+   "L": "Prev Viking",
+   "R": "Next Viking"
+  },
+  "conf": "low"
+ },
+ "Lost Vikings 2 (USA)": {
+  "buttons": {
+   "B": "Ability 1",
+   "A": "Ability 2",
+   "L": "Prev Viking",
+   "R": "Next Viking"
+  },
+  "conf": "low"
+ },
+ "Lucky Luke (Europe)": {
+  "buttons": {
+   "Y": "Shoot",
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "Lufia & the Fortress of Doom (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel",
+   "X": "Menu"
+  },
+  "conf": "medium"
+ },
+ "Lufia II - Rise of the Sinistrals (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel",
+   "X": "Menu"
+  },
+  "conf": "medium"
+ },
+ "Madden NFL '94 (USA)": {
+  "buttons": {
+   "B": "Snap / Switch",
+   "A": "Pass / Dive"
+  },
+  "conf": "low"
+ },
+ "Madden NFL 95 (USA)": {
+  "buttons": {
+   "B": "Snap / Switch",
+   "A": "Pass / Dive"
+  },
+  "conf": "low"
+ },
+ "Madden NFL 96 (USA)": {
+  "buttons": {
+   "B": "Snap / Switch",
+   "A": "Pass / Dive"
+  },
+  "conf": "low"
+ },
+ "Madden NFL 97 (USA)": {
+  "buttons": {
+   "B": "Snap / Switch",
+   "A": "Pass / Dive"
+  },
+  "conf": "low"
+ },
+ "Madden NFL 98 (USA)": {
+  "buttons": {
+   "B": "Snap / Switch",
+   "A": "Pass / Dive"
+  },
+  "conf": "low"
+ },
+ "Magic Boy (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "Magic Sword (USA)": {
+  "buttons": {
+   "Y": "Attack",
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "Magical Pop'n (Japan)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "Magical Quest Starring Mickey Mouse, The (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Grab / Throw"
+  },
+  "conf": "medium"
+ },
+ "Majuu Ou (Japan)": {
+  "buttons": {
+   "Y": "Shoot",
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "Manchester United Championship Soccer (Europe)": {
+  "buttons": {
+   "B": "Shoot",
+   "A": "Pass"
+  },
+  "conf": "low"
+ },
+ "Mario Is Missing! (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "Mario Paint (Japan, USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "Mario's Early Years! - Fun with Letters (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "Mario's Early Years! - Fun with Numbers (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "Mario's Early Years! - Preschool Fun (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "Mario's Time Machine (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "Mark Davis' The Fishing Master (USA)": {
+  "buttons": {
+   "A": "Cast / Reel",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "Marko's Magic Football (Europe)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Kick"
+  },
+  "conf": "low"
+ },
+ "Marvel Super Heroes - War of the Gems (USA)": {
+  "buttons": {
+   "Y": "Attack",
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "Mary Shelley's Frankenstein (USA)": {
+  "buttons": {
+   "Y": "Attack",
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "Mask, The (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "Math Blaster - Episode 1 (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "Maui Mallard in Cold Shadow (USA)": {
+  "buttons": {
+   "Y": "Shoot",
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "Mecarobot Golf (USA)": {
+  "buttons": {
+   "A": "Swing",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "MechWarrior (USA)": {
+  "buttons": {
+   "B": "Shoot"
+  },
+  "conf": "low"
+ },
+ "MechWarrior 3050 (USA)": {
+  "buttons": {
+   "B": "Shoot"
+  },
+  "conf": "low"
+ },
+ "Mega lo Mania (Europe)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "Mega Man 7 (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Shoot",
+   "L": "Prev Weapon",
+   "R": "Next Weapon"
+  },
+  "conf": "medium"
+ },
+ "Mega Man Soccer (USA)": {
+  "buttons": {
+   "B": "Shoot",
+   "A": "Pass"
+  },
+  "conf": "low"
+ },
+ "Mega Man X (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Shoot",
+   "A": "Dash",
+   "L": "Prev Weapon",
+   "R": "Next Weapon"
+  },
+  "conf": "high"
+ },
+ "Mega Man X2 (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Shoot",
+   "A": "Dash",
+   "L": "Prev Weapon",
+   "R": "Next Weapon"
+  },
+  "conf": "high"
+ },
+ "Mega Man X3 (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Shoot",
+   "A": "Dash",
+   "L": "Prev Weapon",
+   "R": "Next Weapon"
+  },
+  "conf": "high"
+ },
+ "Final Fantasy III (USA) (Rev 1)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel / Run",
+   "X": "Menu"
+  },
+  "conf": "high"
+ },
+ "Final Fantasy VI (Japan)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel / Run",
+   "X": "Menu"
+  },
+  "conf": "high"
+ },
+ "Final Fight Guy (USA)": {
+  "buttons": {
+   "Y": "Attack",
+   "B": "Jump"
+  },
+  "conf": "high"
+ },
+ "Final Fight II": {
+  "buttons": {
+   "Y": "Attack",
+   "B": "Jump"
+  },
+  "conf": "high"
+ },
+ "Final Fight III": {
+  "buttons": {
+   "Y": "Attack",
+   "B": "Jump"
+  },
+  "conf": "medium"
+ },
+ "Firemen, The (Europe) (En,Fr,De)": {
+  "buttons": {
+   "B": "Spray Water"
+  },
+  "conf": "low"
+ },
+ "Firepower 2000": {
+  "buttons": {
+   "B": "Shoot",
+   "A": "Bomb"
+  },
+  "conf": "low"
+ },
+ "Flashback - The Quest for Identity (USA) (En,Fr,De)": {
+  "buttons": {
+   "Y": "Action",
+   "B": "Jump",
+   "A": "Draw Gun"
+  },
+  "conf": "low"
+ },
+ "Flashback": {
+  "buttons": {
+   "Y": "Action",
+   "B": "Jump",
+   "A": "Draw Gun"
+  },
+  "conf": "low"
+ },
+ "Ghoul Patrol": {
+  "buttons": {
+   "Y": "Shoot",
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "Goof Troop": {
+  "buttons": {
+   "Y": "Use Item",
+   "B": "Lift / Throw"
+  },
+  "conf": "low"
+ },
+ "Hagane": {
+  "buttons": {
+   "Y": "Attack",
+   "B": "Jump"
+  },
+  "conf": "medium"
+ },
+ "International Superstar Soccer (Europe)": {
+  "buttons": {
+   "B": "Shoot",
+   "A": "Pass"
+  },
+  "conf": "low"
+ },
+ "Jungle Book": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Throw"
+  },
+  "conf": "low"
+ },
+ "Jurassic Park (USA) (Rev 1)": {
+  "buttons": {
+   "Y": "Fire",
+   "B": "Action"
+  },
+  "conf": "low"
+ },
+ "Jurassic Park I": {
+  "buttons": {
+   "Y": "Fire",
+   "B": "Action"
+  },
+  "conf": "low"
+ },
+ "King of Dragons": {
+  "buttons": {
+   "Y": "Attack",
+   "B": "Jump"
+  },
+  "conf": "medium"
+ },
+ "Kirby Super Star": {
+  "buttons": {
+   "Y": "Inhale/Attack",
+   "B": "Jump",
+   "A": "Make Helper"
+  },
+  "conf": "medium"
+ },
+ "Knights of the Round": {
+  "buttons": {
+   "Y": "Attack",
+   "B": "Jump"
+  },
+  "conf": "medium"
+ },
+ "Legend of the Mystical Ninja": {
+  "buttons": {
+   "Y": "Attack",
+   "B": "Jump"
+  },
+  "conf": "medium"
+ },
+ "Legend of Zelda Link to the Past": {
+  "buttons": {
+   "B": "Sword",
+   "Y": "Use Item",
+   "A": "Lift / Dash",
+   "X": "Map"
+  },
+  "conf": "high"
+ },
+ "Lion King, The": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Roar"
+  },
+  "conf": "low"
+ },
+ "Lost Vikings I": {
+  "buttons": {
+   "B": "Ability 1",
+   "A": "Ability 2",
+   "L": "Prev Viking",
+   "R": "Next Viking"
+  },
+  "conf": "low"
+ },
+ "Lost Vikings II": {
+  "buttons": {
+   "B": "Ability 1",
+   "A": "Ability 2",
+   "L": "Prev Viking",
+   "R": "Next Viking"
+  },
+  "conf": "low"
+ },
+ "Magical Quest": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Grab / Throw"
+  },
+  "conf": "medium"
+ },
+ "Maui Mallard in Cold Shadow": {
+  "buttons": {
+   "Y": "Shoot",
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "Mega-lo-Mania (Europe) (En,Fr,De)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "Mega Man X1": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Shoot",
+   "A": "Dash",
+   "L": "Prev Weapon",
+   "R": "Next Weapon"
+  },
+  "conf": "high"
+ },
+ "Mega Man X2": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Shoot",
+   "A": "Dash",
+   "L": "Prev Weapon",
+   "R": "Next Weapon"
+  },
+  "conf": "high"
+ },
+ "Mega Man X3": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Shoot",
+   "A": "Dash",
+   "L": "Prev Weapon",
+   "R": "Next Weapon"
+  },
+  "conf": "high"
+ },
+ "Metal Combat - Falcon's Revenge (USA)": {
+  "buttons": {
+   "B": "Fire"
+  },
+  "conf": "low"
+ },
+ "Metal Marines (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "medium"
+ },
+ "Metal Morph (USA)": {
+  "buttons": {
+   "Y": "Shoot",
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "Metal Warriors (USA)": {
+  "buttons": {
+   "Y": "Shoot",
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "Michael Andretti's IndyCar Challenge (USA)": {
+  "buttons": {
+   "B": "Accelerate",
+   "Y": "Brake"
+  },
+  "conf": "low"
+ },
+ "Michael Jordan - Chaos in the Windy City (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Shoot"
+  },
+  "conf": "low"
+ },
+ "Mickey Mania - The Timeless Adventures of Mickey Mouse (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Throw Marble"
+  },
+  "conf": "medium"
+ },
+ "Mickey's Playtown Adventure - A Day of Discovery! (USA) (Proto)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "Mickey's Ultimate Challenge (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "Micro Machines (USA)": {
+  "buttons": {
+   "B": "Accelerate",
+   "Y": "Brake"
+  },
+  "conf": "low"
+ },
+ "Micro Machines 2 - Turbo Tournament (Europe)": {
+  "buttons": {
+   "B": "Accelerate",
+   "Y": "Brake"
+  },
+  "conf": "low"
+ },
+ "Might and Magic II - Gates to Another World (Europe)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "Might and Magic III - Isles of Terra (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "Mighty Max (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "Mighty Morphin Power Rangers (USA)": {
+  "buttons": {
+   "Y": "Attack",
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "Mighty Morphin Power Rangers - The Fighting Edition (USA)": {
+  "buttons": {
+   "Y": "Punch",
+   "B": "Kick"
+  },
+  "conf": "low"
+ },
+ "Mighty Morphin Power Rangers - The Movie (USA)": {
+  "buttons": {
+   "Y": "Attack",
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "MLBPA Baseball (USA)": {
+  "buttons": {
+   "B": "Swing / Pitch",
+   "A": "Throw"
+  },
+  "conf": "low"
+ },
+ "Mohawk & Headphone Jack (USA)": {
+  "buttons": {
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "Monopoly (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "Mortal Kombat (USA)": {
+  "buttons": {
+   "Y": "High Punch",
+   "B": "Low Punch",
+   "X": "High Kick",
+   "A": "Low Kick",
+   "R": "Block"
+  },
+  "conf": "medium"
+ },
+ "Mortal Kombat II (USA)": {
+  "buttons": {
+   "Y": "High Punch",
+   "B": "Low Punch",
+   "X": "High Kick",
+   "A": "Low Kick",
+   "R": "Block"
+  },
+  "conf": "medium"
+ },
+ "Mortal Kombat 3 (USA)": {
+  "buttons": {
+   "Y": "High Punch",
+   "B": "Low Punch",
+   "X": "High Kick",
+   "A": "Low Kick",
+   "R": "Block",
+   "L": "Run"
+  },
+  "conf": "medium"
+ },
+ "Mr. Do! (USA)": {
+  "buttons": {
+   "B": "Throw Ball"
+  },
+  "conf": "medium"
+ },
+ "Mr. Nutz (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "Ms. Pac-Man (USA)": {
+  "buttons": {},
+  "conf": "medium"
+ },
+ "Musya (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "Natsume Championship Wrestling (USA)": {
+  "buttons": {
+   "Y": "Attack",
+   "B": "Grapple"
+  },
+  "conf": "low"
+ },
+ "NBA All-Star Challenge (USA)": {
+  "buttons": {
+   "Y": "Shoot",
+   "B": "Pass"
+  },
+  "conf": "low"
+ },
+ "NBA Give 'n Go (USA)": {
+  "buttons": {
+   "Y": "Shoot",
+   "B": "Pass"
+  },
+  "conf": "low"
+ },
+ "NBA Hang Time (USA)": {
+  "buttons": {
+   "Y": "Shoot / Block",
+   "B": "Pass / Steal",
+   "A": "Turbo"
+  },
+  "conf": "medium"
+ },
+ "NBA Jam (USA)": {
+  "buttons": {
+   "Y": "Shoot / Block",
+   "B": "Pass / Steal",
+   "A": "Turbo"
+  },
+  "conf": "medium"
+ },
+ "NBA Jam - Tournament Edition (USA)": {
+  "buttons": {
+   "Y": "Shoot / Block",
+   "B": "Pass / Steal",
+   "A": "Turbo"
+  },
+  "conf": "medium"
+ },
+ "NBA Live 95 (USA)": {
+  "buttons": {
+   "Y": "Shoot",
+   "B": "Pass"
+  },
+  "conf": "low"
+ },
+ "NBA Live 96 (USA)": {
+  "buttons": {
+   "Y": "Shoot",
+   "B": "Pass"
+  },
+  "conf": "low"
+ },
+ "NBA Live 97 (USA)": {
+  "buttons": {
+   "Y": "Shoot",
+   "B": "Pass"
+  },
+  "conf": "low"
+ },
+ "NBA Live 98 (USA)": {
+  "buttons": {
+   "Y": "Shoot",
+   "B": "Pass"
+  },
+  "conf": "low"
+ },
+ "NBA Showdown (USA)": {
+  "buttons": {
+   "Y": "Shoot",
+   "B": "Pass"
+  },
+  "conf": "low"
+ },
+ "NCAA Basketball (USA)": {
+  "buttons": {
+   "Y": "Shoot",
+   "B": "Pass"
+  },
+  "conf": "low"
+ },
+ "NCAA Final Four Basketball (USA)": {
+  "buttons": {
+   "Y": "Shoot",
+   "B": "Pass"
+  },
+  "conf": "low"
+ },
+ "NCAA Football (USA)": {
+  "buttons": {
+   "B": "Snap / Switch",
+   "A": "Pass / Dive"
+  },
+  "conf": "low"
+ },
+ "New Horizons (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "Newman-Haas IndyCar featuring Nigel Mansell (USA)": {
+  "buttons": {
+   "B": "Accelerate",
+   "Y": "Brake"
+  },
+  "conf": "low"
+ },
+ "NFL Football (USA)": {
+  "buttons": {
+   "B": "Snap / Switch",
+   "A": "Pass / Dive"
+  },
+  "conf": "low"
+ },
+ "NFL Quarterback Club (USA)": {
+  "buttons": {
+   "B": "Snap / Switch",
+   "A": "Pass / Dive"
+  },
+  "conf": "low"
+ },
+ "NFL Quarterback Club 96 (USA)": {
+  "buttons": {
+   "B": "Snap / Switch",
+   "A": "Pass / Dive"
+  },
+  "conf": "low"
+ },
+ "NHL '94 (USA)": {
+  "buttons": {
+   "B": "Shoot",
+   "A": "Pass"
+  },
+  "conf": "low"
+ },
+ "NHL '95 (USA)": {
+  "buttons": {
+   "B": "Shoot",
+   "A": "Pass"
+  },
+  "conf": "low"
+ },
+ "NHL '96 (USA)": {
+  "buttons": {
+   "B": "Shoot",
+   "A": "Pass"
+  },
+  "conf": "low"
+ },
+ "NHL '97 (USA)": {
+  "buttons": {
+   "B": "Shoot",
+   "A": "Pass"
+  },
+  "conf": "low"
+ },
+ "NHL '98 (USA)": {
+  "buttons": {
+   "B": "Shoot",
+   "A": "Pass"
+  },
+  "conf": "low"
+ },
+ "NHL Stanley Cup (USA)": {
+  "buttons": {
+   "B": "Shoot",
+   "A": "Pass"
+  },
+  "conf": "low"
+ },
+ "NHLPA Hockey '93 (USA)": {
+  "buttons": {
+   "B": "Shoot",
+   "A": "Pass"
+  },
+  "conf": "low"
+ },
+ "Nickelodeon GUTS (USA)": {
+  "buttons": {
+   "B": "Action"
+  },
+  "conf": "low"
+ },
+ "Nigel Mansell's World Championship Racing (USA)": {
+  "buttons": {
+   "B": "Accelerate",
+   "Y": "Brake"
+  },
+  "conf": "low"
+ },
+ "Ninja Gaiden Trilogy (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "medium"
+ },
+ "Ninja Warriors, The (USA)": {
+  "buttons": {
+   "Y": "Attack",
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "No Escape (USA)": {
+  "buttons": {
+   "Y": "Shoot",
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "Nobunaga's Ambition (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "medium"
+ },
+ "Nobunaga's Ambition - Lord of Darkness (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "medium"
+ },
+ "Nolan Ryan's Baseball (USA)": {
+  "buttons": {
+   "B": "Swing / Pitch",
+   "A": "Throw"
+  },
+  "conf": "low"
+ },
+ "Nosferatu (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "Obitus (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "Ogre Battle - The March of the Black Queen (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "medium"
+ },
+ "Olympic Summer Games (USA)": {
+  "buttons": {
+   "B": "Action"
+  },
+  "conf": "low"
+ },
+ "On the Ball (USA)": {
+  "buttons": {
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "Operation Europe - Path to Victory 1939-45 (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "medium"
+ },
+ "Operation Logic Bomb (USA)": {
+  "buttons": {
+   "Y": "Fire"
+  },
+  "conf": "low"
+ },
+ "Operation Thunderbolt (USA)": {
+  "buttons": {
+   "B": "Fire",
+   "A": "Grenade"
+  },
+  "conf": "low"
+ },
+ "Oscar (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "Out of This World (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Action"
+  },
+  "conf": "low"
+ },
+ "Out to Lunch (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "Outlander (USA)": {
+  "buttons": {
+   "B": "Accelerate",
+   "Y": "Fire"
+  },
+  "conf": "low"
+ },
+ "P.T.O. - Pacific Theater of Operations (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "medium"
+ },
+ "P.T.O. II - Pacific Theater of Operations (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "medium"
+ },
+ "Pac-Attack (USA)": {
+  "buttons": {
+   "B": "Rotate",
+   "A": "Rotate"
+  },
+  "conf": "low"
+ },
+ "Pac-in-Time (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "Pac-Man 2 - The New Adventures (USA)": {
+  "buttons": {
+   "B": "Slingshot"
+  },
+  "conf": "low"
+ },
+ "Packy & Marlon (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "Pagemaster, The (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "Paladin's Quest (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel",
+   "X": "Menu"
+  },
+  "conf": "medium"
+ },
+ "Paperboy 2 (USA)": {
+  "buttons": {
+   "B": "Throw"
+  },
+  "conf": "low"
+ },
+ "Parodius (Europe)": {
+  "buttons": {
+   "B": "Shoot",
+   "A": "Power Up"
+  },
+  "conf": "low"
+ },
+ "Peace Keepers, The (USA)": {
+  "buttons": {
+   "Y": "Attack",
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "PGA European Tour (USA)": {
+  "buttons": {
+   "A": "Swing",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "PGA Tour 96 (USA)": {
+  "buttons": {
+   "A": "Swing",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "PGA Tour Golf (USA)": {
+  "buttons": {
+   "A": "Swing",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "Phalanx - The Enforce Fighter A-144 (USA)": {
+  "buttons": {
+   "B": "Shoot"
+  },
+  "conf": "low"
+ },
+ "Phantom 2040 (USA)": {
+  "buttons": {
+   "Y": "Shoot",
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "Pieces (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "Pilotwings (USA)": {
+  "buttons": {
+   "B": "Action"
+  },
+  "conf": "low"
+ },
+ "Pinball Dreams (USA)": {
+  "buttons": {
+   "L": "Left Flipper",
+   "R": "Right Flipper"
+  },
+  "conf": "medium"
+ },
+ "Pinball Fantasies (USA)": {
+  "buttons": {
+   "L": "Left Flipper",
+   "R": "Right Flipper"
+  },
+  "conf": "medium"
+ },
+ "Pink Goes to Hollywood (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "Pinocchio (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "Pirates of Dark Water, The (USA)": {
+  "buttons": {
+   "Y": "Attack",
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "Pit-Fighter (USA)": {
+  "buttons": {
+   "Y": "Punch",
+   "B": "Kick"
+  },
+  "conf": "low"
+ },
+ "Pitfall - The Mayan Adventure (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Whip"
+  },
+  "conf": "medium"
+ },
+ "Plok! (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Throw Fist"
+  },
+  "conf": "medium"
+ },
+ "Pocky & Rocky (USA)": {
+  "buttons": {
+   "Y": "Shoot",
+   "B": "Attack"
+  },
+  "conf": "low"
+ },
+ "Pocky & Rocky 2 (USA)": {
+  "buttons": {
+   "Y": "Shoot",
+   "B": "Attack"
+  },
+  "conf": "low"
+ },
+ "Pop'n TwinBee (Europe)": {
+  "buttons": {
+   "B": "Shoot",
+   "A": "Bomb"
+  },
+  "conf": "low"
+ },
+ "Pop'n TwinBee - Rainbow Bell Adventures (Europe)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "Populous (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "Populous II - Trials of the Olympian Gods (Europe)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "Porky Pig's Haunted Holiday (USA)": {
+  "buttons": {
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "Power Drive (Europe)": {
+  "buttons": {
+   "B": "Accelerate",
+   "Y": "Brake"
+  },
+  "conf": "low"
+ },
+ "Power Instinct (USA)": {
+  "buttons": {
+   "Y": "Punch",
+   "B": "Kick"
+  },
+  "conf": "low"
+ },
+ "Power Moves (USA)": {
+  "buttons": {
+   "Y": "Punch",
+   "B": "Kick"
+  },
+  "conf": "low"
+ },
+ "Power Piggs of the Dark Age (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "Power Rangers Zeo - Battle Racers (USA)": {
+  "buttons": {
+   "B": "Accelerate",
+   "Y": "Brake"
+  },
+  "conf": "low"
+ },
+ "PowerMonger (Europe)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "Prehistorik Man (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "Primal Rage (USA)": {
+  "buttons": {
+   "Y": "Punch",
+   "B": "Kick"
+  },
+  "conf": "low"
+ },
+ "Prince of Persia (USA)": {
+  "buttons": {
+   "Y": "Action",
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "Prince of Persia 2 - The Shadow & The Flame (USA)": {
+  "buttons": {
+   "Y": "Action",
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "Pro Quarterback (USA)": {
+  "buttons": {
+   "B": "Snap / Switch",
+   "A": "Pass / Dive"
+  },
+  "conf": "low"
+ },
+ "Pro Sport Hockey (USA)": {
+  "buttons": {
+   "B": "Shoot",
+   "A": "Pass"
+  },
+  "conf": "low"
+ },
+ "Push-Over (USA)": {
+  "buttons": {
+   "B": "Action"
+  },
+  "conf": "low"
+ },
+ "Putty Squad (Europe)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "Q-bert 3 (USA)": {
+  "buttons": {},
+  "conf": "medium"
+ },
+ "R-Type III - The Third Lightning (USA)": {
+  "buttons": {
+   "B": "Fire",
+   "A": "Force"
+  },
+  "conf": "low"
+ },
+ "R.P.M. Racing (USA)": {
+  "buttons": {
+   "B": "Accelerate",
+   "Y": "Brake"
+  },
+  "conf": "low"
+ },
+ "Race Drivin' (USA)": {
+  "buttons": {
+   "B": "Accelerate",
+   "Y": "Brake"
+  },
+  "conf": "low"
+ },
+ "Radical Rex (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "Raiden Trad (USA)": {
+  "buttons": {
+   "B": "Shoot",
+   "A": "Bomb"
+  },
+  "conf": "low"
+ },
+ "Rampart (USA)": {
+  "buttons": {
+   "B": "Place",
+   "A": "Rotate"
+  },
+  "conf": "low"
+ },
+ "Ranma 1-2 - Hard Battle (USA)": {
+  "buttons": {
+   "Y": "Punch",
+   "B": "Kick"
+  },
+  "conf": "low"
+ },
+ "Rap Jam - Volume One (USA)": {
+  "buttons": {
+   "Y": "Shoot",
+   "B": "Pass"
+  },
+  "conf": "low"
+ },
+ "Realm (USA)": {
+  "buttons": {
+   "Y": "Shoot",
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "Redline F-1 Racer (USA)": {
+  "buttons": {
+   "B": "Accelerate",
+   "Y": "Brake"
+  },
+  "conf": "low"
+ },
+ "Relief Pitcher (USA)": {
+  "buttons": {
+   "B": "Swing / Pitch",
+   "A": "Throw"
+  },
+  "conf": "low"
+ },
+ "Ren & Stimpy Show, The - Buckeroos! (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "Ren & Stimpy Show, The - Fire Dogs (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "Ren & Stimpy Show, The - Time Warp (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "Ren & Stimpy Show, The - Veediots! (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "Rendering Ranger R2 (Japan) (En)": {
+  "buttons": {
+   "Y": "Shoot",
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "Revolution X (USA)": {
+  "buttons": {
+   "B": "Shoot"
+  },
+  "conf": "low"
+ },
+ "Rex Ronan - Experimental Surgeon (USA)": {
+  "buttons": {
+   "B": "Shoot"
+  },
+  "conf": "low"
+ },
+ "Riddick Bowe Boxing (USA)": {
+  "buttons": {
+   "Y": "Left Punch",
+   "B": "Right Punch"
+  },
+  "conf": "low"
+ },
+ "Rise of the Phoenix (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "medium"
+ },
+ "Rise of the Robots (USA)": {
+  "buttons": {
+   "Y": "Punch",
+   "B": "Kick"
+  },
+  "conf": "low"
+ },
+ "Rival Turf! (USA)": {
+  "buttons": {
+   "Y": "Attack",
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "Road Riot 4WD (USA)": {
+  "buttons": {
+   "B": "Accelerate",
+   "Y": "Fire"
+  },
+  "conf": "low"
+ },
+ "Road Runner's Death Valley Rally (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Run"
+  },
+  "conf": "low"
+ },
+ "RoboCop 3 (USA)": {
+  "buttons": {
+   "Y": "Shoot",
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "RoboCop versus The Terminator (USA)": {
+  "buttons": {
+   "Y": "Shoot",
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "Robotrek (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel",
+   "X": "Menu"
+  },
+  "conf": "medium"
+ },
+ "Rock n' Roll Racing (USA)": {
+  "buttons": {
+   "B": "Accelerate",
+   "Y": "Fire"
+  },
+  "conf": "low"
+ },
+ "Rocketeer, The (USA)": {
+  "buttons": {
+   "B": "Fire",
+   "A": "Missile"
+  },
+  "conf": "low"
+ },
+ "Rockman & Forte (Japan)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Shoot",
+   "A": "Dash",
+   "L": "Prev Weapon",
+   "R": "Next Weapon"
+  },
+  "conf": "medium"
+ },
+ "Rocko's Modern Life - Spunky's Dangerous Day (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "Rocky Rodent (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "Roger Clemens' MVP Baseball (USA)": {
+  "buttons": {
+   "B": "Swing / Pitch",
+   "A": "Throw"
+  },
+  "conf": "low"
+ },
+ "Romance of the Three Kingdoms II (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "medium"
+ },
+ "Romance of the Three Kingdoms III - Dragon of Destiny (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "medium"
+ },
+ "Romance of the Three Kingdoms IV - Wall of Fire (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "medium"
+ },
+ "Run Saber (USA)": {
+  "buttons": {
+   "Y": "Attack",
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "Sink or Swim (USA)": {
+  "buttons": {
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "SOS (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Action"
+  },
+  "conf": "low"
+ },
+ "Sailor Moon (France)": {
+  "buttons": {
+   "Y": "Attack",
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "Samurai Shodown (USA)": {
+  "buttons": {
+   "Y": "Light Slash",
+   "X": "Medium Slash",
+   "B": "Light Kick",
+   "A": "Medium Kick"
+  },
+  "conf": "medium"
+ },
+ "Saturday Night Slam Masters (USA)": {
+  "buttons": {
+   "Y": "Attack",
+   "B": "Grapple"
+  },
+  "conf": "low"
+ },
+ "Scooby-Doo Mystery (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "SeaQuest DSV (USA)": {
+  "buttons": {
+   "B": "Shoot"
+  },
+  "conf": "low"
+ },
+ "Secret of Evermore (USA)": {
+  "buttons": {
+   "B": "Attack",
+   "A": "Talk / Confirm",
+   "X": "Ring Menu"
+  },
+  "conf": "low"
+ },
+ "Secret of Mana (USA)": {
+  "buttons": {
+   "B": "Attack",
+   "A": "Talk / Confirm",
+   "X": "Ring Menu"
+  },
+  "conf": "low"
+ },
+ "Shadow, The (USA) (Proto)": {
+  "buttons": {
+   "Y": "Attack",
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "Shadowrun (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "Shanghai II - Dragon's Eye (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "Shaq Fu (USA)": {
+  "buttons": {
+   "Y": "Punch",
+   "B": "Kick"
+  },
+  "conf": "low"
+ },
+ "Shien's Revenge (USA)": {
+  "buttons": {
+   "B": "Fire"
+  },
+  "conf": "low"
+ },
+ "Side Pocket (USA)": {
+  "buttons": {
+   "A": "Shoot",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "SimAnt (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "medium"
+ },
+ "SimCity (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "medium"
+ },
+ "SimCity 2000 (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "medium"
+ },
+ "SimEarth - The Living Planet (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "medium"
+ },
+ "Simpsons, The - Bart's Nightmare (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "Skuljagger - Revolt of the Westicans (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "Skyblazer (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "medium"
+ },
+ "Smart Ball (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "Smash Tennis (Europe)": {
+  "buttons": {
+   "B": "Hit",
+   "A": "Lob"
+  },
+  "conf": "low"
+ },
+ "Smurfs Travel the World, The (Europe)": {
+  "buttons": {
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "Smurfs, The (Europe)": {
+  "buttons": {
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "Snow White in Happily Ever After (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "Soldiers of Fortune (USA)": {
+  "buttons": {
+   "B": "Fire",
+   "A": "Special"
+  },
+  "conf": "low"
+ },
+ "Sonic Blast Man (USA)": {
+  "buttons": {
+   "Y": "Attack",
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "Sonic Blast Man II (USA)": {
+  "buttons": {
+   "Y": "Attack",
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "Soul Blazer (USA)": {
+  "buttons": {
+   "B": "Attack",
+   "Y": "Magic"
+  },
+  "conf": "low"
+ },
+ "Space Ace (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Shoot"
+  },
+  "conf": "low"
+ },
+ "Space Football - One on One (USA)": {
+  "buttons": {
+   "B": "Snap / Switch",
+   "A": "Pass / Dive"
+  },
+  "conf": "low"
+ },
+ "Space Invaders - The Original Game (USA)": {
+  "buttons": {
+   "B": "Fire"
+  },
+  "conf": "medium"
+ },
+ "Space Megaforce (USA)": {
+  "buttons": {
+   "B": "Shoot",
+   "A": "Bomb"
+  },
+  "conf": "low"
+ },
+ "Spanky's Quest (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "Sparkster (USA)": {
+  "buttons": {
+   "Y": "Attack",
+   "B": "Jump"
+  },
+  "conf": "medium"
+ },
+ "Spawn (USA)": {
+  "buttons": {
+   "Y": "Attack",
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "Spectre (USA)": {
+  "buttons": {
+   "B": "Accelerate",
+   "Y": "Fire"
+  },
+  "conf": "low"
+ },
+ "Speed Racer in My Most Dangerous Adventures (USA)": {
+  "buttons": {
+   "B": "Accelerate",
+   "Y": "Brake"
+  },
+  "conf": "low"
+ },
+ "Speedy Gonzales - Los Gatos Bandidos (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "Spider-Man & Venom - Maximum Carnage (USA)": {
+  "buttons": {
+   "Y": "Attack",
+   "B": "Jump"
+  },
+  "conf": "medium"
+ },
+ "Spider-Man & Venom - Separation Anxiety (USA)": {
+  "buttons": {
+   "Y": "Attack",
+   "B": "Jump"
+  },
+  "conf": "medium"
+ },
+ "Spider-Man (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "Spider-Man and the X-Men - Arcade's Revenge (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "Spindizzy Worlds (USA)": {
+  "buttons": {
+   "B": "Speed Up"
+  },
+  "conf": "low"
+ },
+ "Spirou (Europe)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "Sporting News Power Baseball, The (USA)": {
+  "buttons": {
+   "B": "Swing / Pitch",
+   "A": "Throw"
+  },
+  "conf": "low"
+ },
+ "Sports Illustrated Championship Football & Baseball (USA)": {
+  "buttons": {
+   "B": "Snap / Switch",
+   "A": "Pass / Dive"
+  },
+  "conf": "low"
+ },
+ "Star Fox (USA)": {
+  "buttons": {
+   "Y": "Fire",
+   "A": "Bomb",
+   "B": "Boost",
+   "X": "Brake",
+   "L": "Bank Left",
+   "R": "Bank Right"
+  },
+  "conf": "medium"
+ },
+ "Star Trek - Deep Space Nine - Crossroads of Time (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "Star Trek - Starfleet Academy - Starship Bridge Simulator (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "Star Trek - The Next Generation - Future's Past (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "Stargate (USA)": {
+  "buttons": {
+   "Y": "Shoot",
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "Steel Talons (USA)": {
+  "buttons": {
+   "B": "Fire",
+   "A": "Missile"
+  },
+  "conf": "low"
+ },
+ "Sterling Sharpe - End 2 End (USA)": {
+  "buttons": {
+   "B": "Snap / Switch",
+   "A": "Pass / Dive"
+  },
+  "conf": "low"
+ },
+ "Stone Protectors (USA)": {
+  "buttons": {
+   "Y": "Attack",
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "Street Combat (USA)": {
+  "buttons": {
+   "Y": "Punch",
+   "B": "Kick"
+  },
+  "conf": "low"
+ },
+ "Street Fighter Alpha 2 (USA)": {
+  "buttons": {
+   "Y": "Light Punch",
+   "X": "Medium Punch",
+   "L": "Heavy Punch",
+   "B": "Light Kick",
+   "A": "Medium Kick",
+   "R": "Heavy Kick"
+  },
+  "conf": "high"
+ },
+ "Street Fighter II (USA)": {
+  "buttons": {
+   "Y": "Light Punch",
+   "X": "Medium Punch",
+   "L": "Heavy Punch",
+   "B": "Light Kick",
+   "A": "Medium Kick",
+   "R": "Heavy Kick"
+  },
+  "conf": "high"
+ },
+ "Street Fighter II Turbo (USA)": {
+  "buttons": {
+   "Y": "Light Punch",
+   "X": "Medium Punch",
+   "L": "Heavy Punch",
+   "B": "Light Kick",
+   "A": "Medium Kick",
+   "R": "Heavy Kick"
+  },
+  "conf": "high"
+ },
+ "Street Hockey '95 (USA)": {
+  "buttons": {
+   "B": "Shoot",
+   "A": "Pass"
+  },
+  "conf": "low"
+ },
+ "Street Racer (USA)": {
+  "buttons": {
+   "B": "Accelerate",
+   "Y": "Fire"
+  },
+  "conf": "low"
+ },
+ "Strike Gunner S.T.G (USA)": {
+  "buttons": {
+   "B": "Shoot",
+   "A": "Bomb"
+  },
+  "conf": "low"
+ },
+ "Stunt Race FX (USA)": {
+  "buttons": {
+   "B": "Accelerate",
+   "Y": "Brake"
+  },
+  "conf": "low"
+ },
+ "Sunset Riders (USA)": {
+  "buttons": {
+   "Y": "Shoot",
+   "B": "Jump"
+  },
+  "conf": "medium"
+ },
+ "Super Adventure Island (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "medium"
+ },
+ "Super Adventure Island II (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "medium"
+ },
+ "Metal Marines (Europe)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "medium"
+ },
+ "Mortal Kombat II": {
+  "buttons": {
+   "Y": "High Punch",
+   "B": "Low Punch",
+   "X": "High Kick",
+   "A": "Low Kick",
+   "R": "Block"
+  },
+  "conf": "medium"
+ },
+ "NBA Jam - Tournament Edition": {
+  "buttons": {
+   "Y": "Shoot / Block",
+   "B": "Pass / Steal",
+   "A": "Turbo"
+  },
+  "conf": "medium"
+ },
+ "Ninja Warriors": {
+  "buttons": {
+   "Y": "Attack",
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "Operation Logic Bomb": {
+  "buttons": {
+   "Y": "Fire"
+  },
+  "conf": "low"
+ },
+ "Pilotwings": {
+  "buttons": {
+   "B": "Action"
+  },
+  "conf": "low"
+ },
+ "Plok": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Throw Fist"
+  },
+  "conf": "medium"
+ },
+ "Pocky Rocky I": {
+  "buttons": {
+   "Y": "Shoot",
+   "B": "Attack"
+  },
+  "conf": "low"
+ },
+ "Pocky Rocky II": {
+  "buttons": {
+   "Y": "Shoot",
+   "B": "Attack"
+  },
+  "conf": "low"
+ },
+ "R-Type III - The Third Lightning (Japan) (En)": {
+  "buttons": {
+   "B": "Fire",
+   "A": "Force"
+  },
+  "conf": "low"
+ },
+ "R-Type III": {
+  "buttons": {
+   "B": "Fire",
+   "A": "Force"
+  },
+  "conf": "low"
+ },
+ "Rock n Roll Racing": {
+  "buttons": {
+   "B": "Accelerate",
+   "Y": "Fire"
+  },
+  "conf": "low"
+ },
+ "S.O.S - Sink or Swim": {
+  "buttons": {
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "Sparkster": {
+  "buttons": {
+   "Y": "Attack",
+   "B": "Jump"
+  },
+  "conf": "medium"
+ },
+ "Spider-Man-Venom - Maximum Carnage (USA)": {
+  "buttons": {
+   "Y": "Attack",
+   "B": "Jump"
+  },
+  "conf": "medium"
+ },
+ "Star Fox (USA) (Rev 2)": {
+  "buttons": {
+   "Y": "Fire",
+   "A": "Bomb",
+   "B": "Boost",
+   "X": "Brake",
+   "L": "Bank Left",
+   "R": "Bank Right"
+  },
+  "conf": "medium"
+ },
+ "Star Fox": {
+  "buttons": {
+   "Y": "Fire",
+   "A": "Bomb",
+   "B": "Boost",
+   "X": "Brake",
+   "L": "Bank Left",
+   "R": "Bank Right"
+  },
+  "conf": "medium"
+ },
+ "Street Fighter II Turbo (Europe)": {
+  "buttons": {
+   "Y": "Light Punch",
+   "X": "Medium Punch",
+   "L": "Heavy Punch",
+   "B": "Light Kick",
+   "A": "Medium Kick",
+   "R": "Heavy Kick"
+  },
+  "conf": "high"
+ },
+ "Street Fighter II Turbo": {
+  "buttons": {
+   "Y": "Light Punch",
+   "X": "Medium Punch",
+   "L": "Heavy Punch",
+   "B": "Light Kick",
+   "A": "Medium Kick",
+   "R": "Heavy Kick"
+  },
+  "conf": "high"
+ },
+ "Super Aleste (Europe)": {
+  "buttons": {
+   "B": "Shoot",
+   "A": "Bomb"
+  },
+  "conf": "low"
+ },
+ "Super Alfred Chicken (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "Super Aquatic Games Starring the Aquabats, The (USA)": {
+  "buttons": {
+   "B": "Action"
+  },
+  "conf": "low"
+ },
+ "Super Baseball Simulator 1.000 (USA)": {
+  "buttons": {
+   "B": "Swing / Pitch",
+   "A": "Throw"
+  },
+  "conf": "low"
+ },
+ "Super Bases Loaded (USA)": {
+  "buttons": {
+   "B": "Swing / Pitch",
+   "A": "Throw"
+  },
+  "conf": "low"
+ },
+ "Super Bases Loaded 3 - License to Steal (USA)": {
+  "buttons": {
+   "B": "Swing / Pitch",
+   "A": "Throw"
+  },
+  "conf": "low"
+ },
+ "Super Bases Loaded II (USA)": {
+  "buttons": {
+   "B": "Swing / Pitch",
+   "A": "Throw"
+  },
+  "conf": "low"
+ },
+ "Super Batter Up (USA)": {
+  "buttons": {
+   "B": "Swing / Pitch",
+   "A": "Throw"
+  },
+  "conf": "low"
+ },
+ "Super Battleship (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "Super Battletank - War in the Gulf (USA)": {
+  "buttons": {
+   "B": "Fire",
+   "A": "Missile"
+  },
+  "conf": "low"
+ },
+ "Super Battletank 2 (USA)": {
+  "buttons": {
+   "B": "Fire",
+   "A": "Missile"
+  },
+  "conf": "low"
+ },
+ "Super Black Bass (USA)": {
+  "buttons": {
+   "A": "Cast / Reel",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "Super Bomberman (USA)": {
+  "buttons": {
+   "B": "Drop Bomb",
+   "A": "Special"
+  },
+  "conf": "medium"
+ },
+ "Super Bomberman 2 (USA)": {
+  "buttons": {
+   "B": "Drop Bomb",
+   "A": "Special"
+  },
+  "conf": "medium"
+ },
+ "Super Bomberman 3 (Europe)": {
+  "buttons": {
+   "B": "Drop Bomb",
+   "A": "Special"
+  },
+  "conf": "medium"
+ },
+ "Super Bonk (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Headbutt"
+  },
+  "conf": "medium"
+ },
+ "Super Bowling (USA)": {
+  "buttons": {
+   "A": "Throw Ball"
+  },
+  "conf": "low"
+ },
+ "Super Buster Bros. (USA)": {
+  "buttons": {
+   "B": "Fire"
+  },
+  "conf": "low"
+ },
+ "Super Caesars Palace (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "Super Castlevania IV (USA)": {
+  "buttons": {
+   "Y": "Whip",
+   "B": "Jump",
+   "A": "Subweapon"
+  },
+  "conf": "high"
+ },
+ "Super Chase H.Q. (USA)": {
+  "buttons": {
+   "B": "Accelerate",
+   "Y": "Brake"
+  },
+  "conf": "low"
+ },
+ "Super Conflict - The Mideast (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "medium"
+ },
+ "Super Copa (Brazil)": {
+  "buttons": {
+   "B": "Shoot",
+   "A": "Pass"
+  },
+  "conf": "low"
+ },
+ "Super Dany (France)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "Super Double Dragon (USA)": {
+  "buttons": {
+   "Y": "Punch",
+   "B": "Kick"
+  },
+  "conf": "low"
+ },
+ "Super Ghouls'n Ghosts (USA)": {
+  "buttons": {
+   "Y": "Fire",
+   "B": "Jump"
+  },
+  "conf": "high"
+ },
+ "Super Goal! 2 (USA)": {
+  "buttons": {
+   "B": "Shoot",
+   "A": "Pass"
+  },
+  "conf": "low"
+ },
+ "Super Godzilla (USA)": {
+  "buttons": {
+   "B": "Attack"
+  },
+  "conf": "low"
+ },
+ "Super High Impact (USA)": {
+  "buttons": {
+   "B": "Snap / Switch",
+   "A": "Pass / Dive"
+  },
+  "conf": "low"
+ },
+ "Super Ice Hockey (Europe)": {
+  "buttons": {
+   "B": "Shoot",
+   "A": "Pass"
+  },
+  "conf": "low"
+ },
+ "Super International Cricket (Europe)": {
+  "buttons": {
+   "B": "Bat / Bowl"
+  },
+  "conf": "low"
+ },
+ "Super James Pond (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "Super Mario All-Stars (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Run / Fire"
+  },
+  "conf": "high"
+ },
+ "Super Mario All-Stars + Super Mario World (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Run / Fire",
+   "A": "Spin Jump"
+  },
+  "conf": "high"
+ },
+ "Super Mario Kart (USA)": {
+  "buttons": {
+   "B": "Accelerate",
+   "Y": "Brake",
+   "A": "Use Item",
+   "R": "Hop / Drift"
+  },
+  "conf": "high"
+ },
+ "Super Mario RPG - Legend of the Seven Stars (USA)": {
+  "buttons": {
+   "A": "Confirm / Talk",
+   "B": "Jump / Cancel",
+   "X": "Menu"
+  },
+  "conf": "medium"
+ },
+ "Super Mario World (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Run / Grab",
+   "A": "Spin Jump",
+   "X": "Run",
+   "L": "Scroll",
+   "R": "Scroll"
+  },
+  "conf": "high"
+ },
+ "Super Mario World 2 - Yoshi's Island (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Tongue",
+   "A": "Throw Egg"
+  },
+  "conf": "high"
+ },
+ "Super Metroid (Japan, USA)": {
+  "buttons": {
+   "X": "Shoot",
+   "A": "Jump",
+   "B": "Dash",
+   "R": "Aim Up",
+   "L": "Aim Down"
+  },
+  "conf": "high"
+ },
+ "Super Morph (Europe)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "Super Ninja Boy (USA)": {
+  "buttons": {
+   "Y": "Attack",
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "Super Noah's Ark 3D (USA) (Unl)": {
+  "buttons": {
+   "Y": "Fire",
+   "A": "Open",
+   "L": "Strafe Left",
+   "R": "Strafe Right"
+  },
+  "conf": "low"
+ },
+ "Super Nova (USA)": {
+  "buttons": {
+   "B": "Shoot",
+   "A": "Bomb"
+  },
+  "conf": "low"
+ },
+ "Super Off Road (USA)": {
+  "buttons": {
+   "B": "Accelerate",
+   "A": "Nitro"
+  },
+  "conf": "medium"
+ },
+ "Super Off Road - The Baja (USA)": {
+  "buttons": {
+   "B": "Accelerate",
+   "Y": "Brake"
+  },
+  "conf": "low"
+ },
+ "Super Pinball - Behind the Mask (USA)": {
+  "buttons": {
+   "L": "Left Flipper",
+   "R": "Right Flipper"
+  },
+  "conf": "medium"
+ },
+ "Super Play Action Football (USA)": {
+  "buttons": {
+   "B": "Snap / Switch",
+   "A": "Pass / Dive"
+  },
+  "conf": "low"
+ },
+ "Super Punch-Out!! (USA)": {
+  "buttons": {
+   "Y": "Left Punch",
+   "B": "Right Punch",
+   "A": "Power Punch"
+  },
+  "conf": "medium"
+ },
+ "Super Putty (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "Super R-Type (USA)": {
+  "buttons": {
+   "B": "Fire"
+  },
+  "conf": "low"
+ },
+ "Super R.B.I. Baseball (USA)": {
+  "buttons": {
+   "B": "Swing / Pitch",
+   "A": "Throw"
+  },
+  "conf": "low"
+ },
+ "Super Scope 6 (USA)": {
+  "buttons": {
+   "B": "Fire"
+  },
+  "conf": "low"
+ },
+ "Super Slam Dunk (USA)": {
+  "buttons": {
+   "Y": "Shoot",
+   "B": "Pass"
+  },
+  "conf": "low"
+ },
+ "Super Slap Shot (USA)": {
+  "buttons": {
+   "B": "Shoot",
+   "A": "Pass"
+  },
+  "conf": "low"
+ },
+ "Super Smash T.V. (USA)": {
+  "buttons": {
+   "Y": "Shoot Left",
+   "A": "Shoot Right",
+   "X": "Shoot Up",
+   "B": "Shoot Down"
+  },
+  "conf": "medium"
+ },
+ "Super Soccer (USA)": {
+  "buttons": {
+   "B": "Shoot",
+   "A": "Pass"
+  },
+  "conf": "low"
+ },
+ "Super Soccer Champ (USA)": {
+  "buttons": {
+   "B": "Shoot",
+   "A": "Pass"
+  },
+  "conf": "low"
+ },
+ "Super Solitaire (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "Super Star Wars (USA)": {
+  "buttons": {
+   "Y": "Shoot",
+   "B": "Jump"
+  },
+  "conf": "medium"
+ },
+ "Super Star Wars - The Empire Strikes Back (USA)": {
+  "buttons": {
+   "Y": "Shoot",
+   "B": "Jump"
+  },
+  "conf": "medium"
+ },
+ "Super Star Wars - Return of the Jedi (USA)": {
+  "buttons": {
+   "Y": "Shoot",
+   "B": "Jump"
+  },
+  "conf": "medium"
+ },
+ "Super Street Fighter II (USA)": {
+  "buttons": {
+   "Y": "Light Punch",
+   "X": "Medium Punch",
+   "L": "Heavy Punch",
+   "B": "Light Kick",
+   "A": "Medium Kick",
+   "R": "Heavy Kick"
+  },
+  "conf": "high"
+ },
+ "Super Strike Eagle (USA)": {
+  "buttons": {
+   "B": "Fire",
+   "A": "Missile"
+  },
+  "conf": "low"
+ },
+ "Super Tennis (USA)": {
+  "buttons": {
+   "B": "Hit",
+   "A": "Lob"
+  },
+  "conf": "low"
+ },
+ "Super Troll Islands (USA)": {
+  "buttons": {
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "Super Turrican (USA)": {
+  "buttons": {
+   "Y": "Shoot",
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "Super Turrican 2 (USA)": {
+  "buttons": {
+   "Y": "Shoot",
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "Super Valis IV (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "Super Widget (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "Suzuka 8 Hours (USA)": {
+  "buttons": {
+   "B": "Accelerate",
+   "Y": "Brake"
+  },
+  "conf": "low"
+ },
+ "SWAT Kats - The Radical Squadron (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "Syndicate (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "Syvalion (Europe)": {
+  "buttons": {
+   "B": "Shoot"
+  },
+  "conf": "low"
+ },
+ "T2 - The Arcade Game (USA)": {
+  "buttons": {
+   "B": "Fire"
+  },
+  "conf": "low"
+ },
+ "Taz-Mania (USA)": {
+  "buttons": {
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "Tecmo Secret of the Stars (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel",
+   "X": "Menu"
+  },
+  "conf": "medium"
+ },
+ "Tecmo Super Baseball (USA)": {
+  "buttons": {
+   "B": "Swing / Pitch",
+   "A": "Throw"
+  },
+  "conf": "low"
+ },
+ "Tecmo Super Bowl (USA)": {
+  "buttons": {
+   "B": "Snap / Switch",
+   "A": "Pass / Dive"
+  },
+  "conf": "low"
+ },
+ "Tecmo Super Bowl II - Special Edition (USA)": {
+  "buttons": {
+   "B": "Snap / Switch",
+   "A": "Pass / Dive"
+  },
+  "conf": "low"
+ },
+ "Tecmo Super Bowl III - Final Edition (USA)": {
+  "buttons": {
+   "B": "Snap / Switch",
+   "A": "Pass / Dive"
+  },
+  "conf": "low"
+ },
+ "Tecmo Super NBA Basketball (USA)": {
+  "buttons": {
+   "Y": "Shoot",
+   "B": "Pass"
+  },
+  "conf": "low"
+ },
+ "Teenage Mutant Ninja Turtles - Tournament Fighters (USA)": {
+  "buttons": {
+   "Y": "Punch",
+   "B": "Kick"
+  },
+  "conf": "low"
+ },
+ "Teenage Mutant Ninja Turtles IV - Turtles in Time (USA)": {
+  "buttons": {
+   "Y": "Attack",
+   "B": "Jump"
+  },
+  "conf": "high"
+ },
+ "Terminator 2 - Judgment Day (USA)": {
+  "buttons": {
+   "Y": "Shoot",
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "Terminator, The (USA)": {
+  "buttons": {
+   "Y": "Shoot",
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "Terranigma (Europe)": {
+  "buttons": {
+   "Y": "Attack",
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "Tetris & Dr. Mario (USA)": {
+  "buttons": {
+   "B": "Rotate",
+   "A": "Rotate"
+  },
+  "conf": "medium"
+ },
+ "Tetris 2 (USA)": {
+  "buttons": {
+   "B": "Rotate",
+   "A": "Rotate"
+  },
+  "conf": "medium"
+ },
+ "Tetris Attack (USA)": {
+  "buttons": {
+   "A": "Swap",
+   "B": "Swap",
+   "R": "Raise Stack",
+   "L": "Raise Stack"
+  },
+  "conf": "medium"
+ },
+ "Theme Park (Europe)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "Thomas the Tank Engine and Friends (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "Thunder Spirits (USA)": {
+  "buttons": {
+   "B": "Shoot"
+  },
+  "conf": "low"
+ },
+ "Tick, The (USA)": {
+  "buttons": {
+   "Y": "Attack",
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "Time Slip (USA)": {
+  "buttons": {
+   "Y": "Shoot",
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "Time Trax (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "Timecop (USA)": {
+  "buttons": {
+   "Y": "Attack",
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "Timon & Pumbaa's Jungle Games (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "Tin Star (USA)": {
+  "buttons": {
+   "B": "Fire"
+  },
+  "conf": "low"
+ },
+ "Tintin - Prisoners of the Sun (Europe)": {
+  "buttons": {
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "Tintin in Tibet (Europe)": {
+  "buttons": {
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "Tiny Toon Adventures - Buster Busts Loose! (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "Tiny Toon Adventures - Wacky Sports Challenge (USA)": {
+  "buttons": {
+   "B": "Action"
+  },
+  "conf": "low"
+ },
+ "TKO Super Championship Boxing (USA)": {
+  "buttons": {
+   "Y": "Left Punch",
+   "B": "Right Punch"
+  },
+  "conf": "low"
+ },
+ "TNN Bass Tournament of Champions (USA)": {
+  "buttons": {
+   "A": "Cast / Reel",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "Tom & Jerry (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "Tommy Moe's Winter Extreme - Skiing and Snowboarding (USA)": {
+  "buttons": {
+   "B": "Action"
+  },
+  "conf": "low"
+ },
+ "Tony Meola's Sidekicks Soccer (USA)": {
+  "buttons": {
+   "B": "Shoot",
+   "A": "Pass"
+  },
+  "conf": "low"
+ },
+ "Top Gear (USA)": {
+  "buttons": {
+   "B": "Accelerate",
+   "Y": "Brake"
+  },
+  "conf": "low"
+ },
+ "Top Gear 2 (USA)": {
+  "buttons": {
+   "B": "Accelerate",
+   "Y": "Brake"
+  },
+  "conf": "low"
+ },
+ "Top Gear 3000 (USA)": {
+  "buttons": {
+   "B": "Accelerate",
+   "Y": "Brake"
+  },
+  "conf": "low"
+ },
+ "Total Carnage (USA)": {
+  "buttons": {
+   "B": "Shoot"
+  },
+  "conf": "low"
+ },
+ "Toy Story (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "Toys (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "Troddlers (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "Troy Aikman NFL Football (USA)": {
+  "buttons": {
+   "B": "Snap / Switch",
+   "A": "Pass / Dive"
+  },
+  "conf": "low"
+ },
+ "True Golf Classics - Pebble Beach Golf Links (USA)": {
+  "buttons": {
+   "A": "Swing",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "True Golf Classics - Waialae Country Club (USA)": {
+  "buttons": {
+   "A": "Swing",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "True Golf Classics - Wicked 18 (USA)": {
+  "buttons": {
+   "A": "Swing",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "True Lies (USA)": {
+  "buttons": {
+   "Y": "Shoot",
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "Tuff E Nuff (USA)": {
+  "buttons": {
+   "Y": "Punch",
+   "B": "Kick"
+  },
+  "conf": "low"
+ },
+ "Turbo Toons (Europe)": {
+  "buttons": {
+   "B": "Accelerate",
+   "Y": "Brake"
+  },
+  "conf": "low"
+ },
+ "Turn and Burn - No-Fly Zone (USA)": {
+  "buttons": {
+   "B": "Fire",
+   "A": "Missile"
+  },
+  "conf": "low"
+ },
+ "Twisted Tales of Spike McFang, The (USA)": {
+  "buttons": {
+   "Y": "Attack",
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "U.N. Squadron (USA)": {
+  "buttons": {
+   "B": "Shoot",
+   "A": "Special"
+  },
+  "conf": "medium"
+ },
+ "Ultima - Runes of Virtue II (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "Ultima VI - The False Prophet (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "Ultima VII - The Black Gate (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "Ultimate Fighter (USA)": {
+  "buttons": {
+   "Y": "Punch",
+   "B": "Kick"
+  },
+  "conf": "low"
+ },
+ "Ultimate Mortal Kombat 3 (USA)": {
+  "buttons": {
+   "Y": "High Punch",
+   "B": "Low Punch",
+   "X": "High Kick",
+   "A": "Low Kick",
+   "R": "Block",
+   "L": "Run"
+  },
+  "conf": "medium"
+ },
+ "Ultraman - Towards the Future (USA)": {
+  "buttons": {
+   "Y": "Punch",
+   "B": "Kick"
+  },
+  "conf": "low"
+ },
+ "Umihara Kawase (Japan)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Cast Line"
+  },
+  "conf": "low"
+ },
+ "Uncharted Waters (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "Uniracers (USA)": {
+  "buttons": {
+   "B": "Accelerate"
+  },
+  "conf": "low"
+ },
+ "Universal Soldier (USA) (Proto)": {
+  "buttons": {
+   "Y": "Shoot",
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "Untouchables, The (USA)": {
+  "buttons": {
+   "Y": "Shoot",
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "Urban Strike (USA)": {
+  "buttons": {
+   "B": "Gun",
+   "A": "Missile"
+  },
+  "conf": "low"
+ },
+ "Utopia - The Creation of a Nation (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "medium"
+ },
+ "Vegas Stakes (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "Virtual Bart (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "Virtual Soccer (Europe)": {
+  "buttons": {
+   "B": "Shoot",
+   "A": "Pass"
+  },
+  "conf": "low"
+ },
+ "Vortex (USA)": {
+  "buttons": {
+   "B": "Fire",
+   "A": "Missile"
+  },
+  "conf": "low"
+ },
+ "War 2410 (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "medium"
+ },
+ "War 3010 - The Revolution (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "medium"
+ },
+ "Wario's Woods (USA)": {
+  "buttons": {
+   "B": "Grab",
+   "A": "Kick"
+  },
+  "conf": "low"
+ },
+ "Warlock (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "WarpSpeed (USA)": {
+  "buttons": {
+   "B": "Shoot"
+  },
+  "conf": "low"
+ },
+ "Waterworld (Europe)": {
+  "buttons": {
+   "B": "Fire"
+  },
+  "conf": "low"
+ },
+ "Wayne Gretzky and the NHLPA All-Stars (USA)": {
+  "buttons": {
+   "B": "Shoot",
+   "A": "Pass"
+  },
+  "conf": "low"
+ },
+ "Wayne's World (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "WCW Super Brawl Wrestling (USA)": {
+  "buttons": {
+   "Y": "Attack",
+   "B": "Grapple"
+  },
+  "conf": "low"
+ },
+ "We're Back! - A Dinosaur's Story (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "WeaponLord (USA)": {
+  "buttons": {
+   "Y": "Punch",
+   "B": "Kick"
+  },
+  "conf": "low"
+ },
+ "Wheel of Fortune (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "Wheel of Fortune - Deluxe Edition (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "Where in the World Is Carmen Sandiego (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "Where in Time Is Carmen Sandiego (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "Whirlo (Europe)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "Whizz (USA)": {
+  "buttons": {
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "Wild Guns (USA)": {
+  "buttons": {
+   "Y": "Shoot",
+   "B": "Jump"
+  },
+  "conf": "medium"
+ },
+ "WildSnake (USA)": {
+  "buttons": {
+   "B": "Rotate",
+   "A": "Rotate"
+  },
+  "conf": "low"
+ },
+ "Wing Commander (USA)": {
+  "buttons": {
+   "B": "Fire",
+   "A": "Missile"
+  },
+  "conf": "low"
+ },
+ "Wing Commander - The Secret Missions (USA)": {
+  "buttons": {
+   "B": "Fire",
+   "A": "Missile"
+  },
+  "conf": "low"
+ },
+ "Wings 2 - Aces High (USA)": {
+  "buttons": {
+   "B": "Fire",
+   "A": "Missile"
+  },
+  "conf": "low"
+ },
+ "Winter Gold (Europe)": {
+  "buttons": {
+   "B": "Action"
+  },
+  "conf": "low"
+ },
+ "Winter Olympic Games - Lillehammer '94 (USA)": {
+  "buttons": {
+   "B": "Action"
+  },
+  "conf": "low"
+ },
+ "Wizard of Oz, The (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "Wizardry V - Heart of the Maelstrom (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "Wolfchild (USA)": {
+  "buttons": {
+   "Y": "Shoot",
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "Wolfenstein 3D (USA)": {
+  "buttons": {
+   "Y": "Fire",
+   "A": "Open",
+   "L": "Strafe Left",
+   "R": "Strafe Right"
+  },
+  "conf": "low"
+ },
+ "Wolverine - Adamantium Rage (USA)": {
+  "buttons": {
+   "Y": "Attack",
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "Wordtris (USA)": {
+  "buttons": {
+   "B": "Rotate",
+   "A": "Rotate"
+  },
+  "conf": "low"
+ },
+ "World Class Rugby (Europe)": {
+  "buttons": {
+   "B": "Pass",
+   "A": "Kick"
+  },
+  "conf": "low"
+ },
+ "World Cup Striker (Europe)": {
+  "buttons": {
+   "B": "Shoot",
+   "A": "Pass"
+  },
+  "conf": "low"
+ },
+ "World Cup USA 94 (USA)": {
+  "buttons": {
+   "B": "Shoot",
+   "A": "Pass"
+  },
+  "conf": "low"
+ },
+ "World Heroes (USA)": {
+  "buttons": {
+   "Y": "Punch",
+   "B": "Kick"
+  },
+  "conf": "low"
+ },
+ "World Heroes 2 (USA)": {
+  "buttons": {
+   "Y": "Punch",
+   "B": "Kick"
+  },
+  "conf": "low"
+ },
+ "World League Soccer (USA)": {
+  "buttons": {
+   "B": "Shoot",
+   "A": "Pass"
+  },
+  "conf": "low"
+ },
+ "World Masters Golf (Europe)": {
+  "buttons": {
+   "A": "Swing",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "World Soccer 94 - Road to Glory (USA)": {
+  "buttons": {
+   "B": "Shoot",
+   "A": "Pass"
+  },
+  "conf": "low"
+ },
+ "Worms (Europe)": {
+  "buttons": {
+   "B": "Fire",
+   "A": "Jump"
+  },
+  "conf": "low"
+ },
+ "WWF Raw (USA)": {
+  "buttons": {
+   "Y": "Attack",
+   "B": "Grapple"
+  },
+  "conf": "low"
+ },
+ "WWF Royal Rumble (USA)": {
+  "buttons": {
+   "Y": "Attack",
+   "B": "Grapple"
+  },
+  "conf": "low"
+ },
+ "WWF Super WrestleMania (USA)": {
+  "buttons": {
+   "Y": "Attack",
+   "B": "Grapple"
+  },
+  "conf": "low"
+ },
+ "WWF WrestleMania - The Arcade Game (USA)": {
+  "buttons": {
+   "Y": "Attack",
+   "B": "Grapple"
+  },
+  "conf": "low"
+ },
+ "X Zone (Japan, USA)": {
+  "buttons": {
+   "B": "Fire"
+  },
+  "conf": "low"
+ },
+ "X-Kaliber 2097 (USA)": {
+  "buttons": {
+   "Y": "Attack",
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "X-Men - Mutant Apocalypse (USA)": {
+  "buttons": {
+   "Y": "Attack",
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "Xardion (USA)": {
+  "buttons": {
+   "Y": "Shoot",
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "Yoshi's Cookie (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "Yoshi's Safari (USA)": {
+  "buttons": {
+   "B": "Fire"
+  },
+  "conf": "low"
+ },
+ "Young Merlin (USA)": {
+  "buttons": {
+   "B": "Action"
+  },
+  "conf": "low"
+ },
+ "Ys III - Wanderers from Ys (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "Zero the Kamikaze Squirrel (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "Zombies Ate My Neighbors (USA)": {
+  "buttons": {
+   "Y": "Use Weapon",
+   "A": "Use Item"
+  },
+  "conf": "low"
+ },
+ "Zool - Ninja of the Nth Dimension (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "Zoop (USA)": {
+  "buttons": {
+   "B": "Shoot"
+  },
+  "conf": "medium"
+ },
+ "Super Bomberman 2": {
+  "buttons": {
+   "B": "Drop Bomb",
+   "A": "Special"
+  },
+  "conf": "medium"
+ },
+ "Super Buster Bros. (USA) (Rev 1)": {
+  "buttons": {
+   "B": "Fire"
+  },
+  "conf": "low"
+ },
+ "Super Castlevania IV": {
+  "buttons": {
+   "Y": "Whip",
+   "B": "Jump",
+   "A": "Subweapon"
+  },
+  "conf": "high"
+ },
+ "Super Double Dragon": {
+  "buttons": {
+   "Y": "Punch",
+   "B": "Kick"
+  },
+  "conf": "low"
+ },
+ "Super Ghouls n Ghosts": {
+  "buttons": {
+   "Y": "Fire",
+   "B": "Jump"
+  },
+  "conf": "high"
+ },
+ "Super Mario All Stars": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Run / Fire"
+  },
+  "conf": "high"
+ },
+ "Super Mario Kart": {
+  "buttons": {
+   "B": "Accelerate",
+   "Y": "Brake",
+   "A": "Use Item",
+   "R": "Hop / Drift"
+  },
+  "conf": "high"
+ },
+ "Super Mario World 1": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Run / Grab",
+   "A": "Spin Jump",
+   "X": "Run",
+   "L": "Scroll",
+   "R": "Scroll"
+  },
+  "conf": "high"
+ },
+ "Super Mario World 2": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Tongue",
+   "A": "Throw Egg"
+  },
+  "conf": "high"
+ },
+ "Super Metroid (Japan, USA) (En,Ja)": {
+  "buttons": {
+   "X": "Shoot",
+   "A": "Jump",
+   "B": "Dash",
+   "R": "Aim Up",
+   "L": "Aim Down"
+  },
+  "conf": "high"
+ },
+ "Super Metroid": {
+  "buttons": {
+   "X": "Shoot",
+   "A": "Jump",
+   "B": "Dash",
+   "R": "Aim Up",
+   "L": "Aim Down"
+  },
+  "conf": "high"
+ },
+ "Super Ninja Boy": {
+  "buttons": {
+   "Y": "Attack",
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "Super Punch-Out!!": {
+  "buttons": {
+   "Y": "Left Punch",
+   "B": "Right Punch",
+   "A": "Power Punch"
+  },
+  "conf": "medium"
+ },
+ "Super R Type": {
+  "buttons": {
+   "B": "Fire"
+  },
+  "conf": "low"
+ },
+ "Super Star Wars (USA) (Rev 1)": {
+  "buttons": {
+   "Y": "Shoot",
+   "B": "Jump"
+  },
+  "conf": "medium"
+ },
+ "Super Star Wars": {
+  "buttons": {
+   "Y": "Shoot",
+   "B": "Jump"
+  },
+  "conf": "medium"
+ },
+ "Super Star Wars - The Empire Strikes Back (USA) (Rev 1)": {
+  "buttons": {
+   "Y": "Shoot",
+   "B": "Jump"
+  },
+  "conf": "medium"
+ },
+ "Super Star Wars II": {
+  "buttons": {
+   "Y": "Shoot",
+   "B": "Jump"
+  },
+  "conf": "medium"
+ },
+ "Super Star Wars - Return of the Jedi (USA) (Rev 1)": {
+  "buttons": {
+   "Y": "Shoot",
+   "B": "Jump"
+  },
+  "conf": "medium"
+ },
+ "Super Star Wars III": {
+  "buttons": {
+   "Y": "Shoot",
+   "B": "Jump"
+  },
+  "conf": "medium"
+ },
+ "Super Turrican I": {
+  "buttons": {
+   "Y": "Shoot",
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "Super Turrican II": {
+  "buttons": {
+   "Y": "Shoot",
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "Tetris and Dr. Mario": {
+  "buttons": {
+   "B": "Rotate",
+   "A": "Rotate"
+  },
+  "conf": "medium"
+ },
+ "Tiny Toon Adventures": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "UN Squadron": {
+  "buttons": {
+   "B": "Shoot",
+   "A": "Special"
+  },
+  "conf": "medium"
+ },
+ "Wild Guns": {
+  "buttons": {
+   "Y": "Shoot",
+   "B": "Jump"
+  },
+  "conf": "medium"
+ },
+ "Zombies Ate My Neighbors": {
+  "buttons": {
+   "Y": "Use Weapon",
+   "A": "Use Item"
+  },
+  "conf": "low"
+ }
+}

@@ -1,0 +1,1658 @@
+{
+ "24 - The Game (USA) (En,Fr,Es)": {
+  "buttons": {
+   "R1": "Fire",
+   "L1": "Aim",
+   "CROSS": "Action"
+  },
+  "conf": "low"
+ },
+ "7 Wonders of the Ancient World (USA)": {
+  "buttons": {
+   "CROSS": "Confirm"
+  },
+  "conf": "low"
+ },
+ "Adventures of Cookie & Cream, The (USA)": {
+  "buttons": {
+   "CROSS": "Jump",
+   "SQUARE": "Action"
+  },
+  "conf": "low"
+ },
+ "Aggressive Inline (USA)": {
+  "buttons": {
+   "CROSS": "Jump",
+   "SQUARE": "Flip Trick",
+   "CIRCLE": "Grab Trick",
+   "TRIANGLE": "Grind"
+  },
+  "conf": "low"
+ },
+ "AirBlade (USA)": {
+  "buttons": {
+   "CROSS": "Jump",
+   "SQUARE": "Trick"
+  },
+  "conf": "low"
+ },
+ "Amplitude (USA)": {
+  "buttons": {
+   "L1": "Left Note",
+   "R1": "Middle Note",
+   "R2": "Right Note",
+   "CROSS": "Power-up"
+  },
+  "conf": "medium"
+ },
+ "Army Men - Air Attack 2 (USA)": {
+  "buttons": {
+   "CROSS": "Fire"
+  },
+  "conf": "low"
+ },
+ "Auto Modellista (USA)": {
+  "buttons": {
+   "CROSS": "Accelerate",
+   "SQUARE": "Brake"
+  },
+  "conf": "medium"
+ },
+ "Ben 10 - Protector of Earth (USA)": {
+  "buttons": {
+   "SQUARE": "Attack",
+   "CROSS": "Jump"
+  },
+  "conf": "low"
+ },
+ "Beyond Good & Evil (USA) (En,Fr,Es)": {
+  "buttons": {
+   "SQUARE": "Attack",
+   "CROSS": "Jump / Action"
+  },
+  "conf": "low"
+ },
+ "Bigs 2, The (USA)": {
+  "buttons": {
+   "CROSS": "Swing / Pitch",
+   "CIRCLE": "Throw"
+  },
+  "conf": "low"
+ },
+ "Black (USA)": {
+  "buttons": {
+   "R1": "Fire",
+   "L1": "Aim"
+  },
+  "conf": "medium"
+ },
+ "Bully (USA)": {
+  "buttons": {
+   "SQUARE": "Attack",
+   "R1": "Lock On",
+   "CROSS": "Sprint",
+   "TRIANGLE": "Action"
+  },
+  "conf": "medium"
+ },
+ "Burnout 3 - Takedown (USA)": {
+  "buttons": {
+   "CROSS": "Accelerate",
+   "SQUARE": "Brake",
+   "R1": "Boost"
+  },
+  "conf": "medium"
+ },
+ "Burnout 3": {
+  "buttons": {
+   "CROSS": "Accelerate",
+   "SQUARE": "Brake",
+   "R1": "Boost"
+  },
+  "conf": "medium"
+ },
+ "Chaos Legion (USA) (En,Ja,Fr,Es)": {
+  "buttons": {
+   "SQUARE": "Attack",
+   "CROSS": "Jump"
+  },
+  "conf": "low"
+ },
+ "Clock Tower 3 (USA)": {
+  "buttons": {
+   "CROSS": "Action"
+  },
+  "conf": "low"
+ },
+ "Cold Winter (USA)": {
+  "buttons": {
+   "R1": "Fire",
+   "L1": "Aim"
+  },
+  "conf": "low"
+ },
+ "Colin McRae Rally 3 (USA)": {
+  "buttons": {
+   "CROSS": "Accelerate",
+   "SQUARE": "Brake",
+   "CIRCLE": "Handbrake"
+  },
+  "conf": "medium"
+ },
+ "Contra - Shattered Soldier (USA) (En,Fr,Es)": {
+  "buttons": {
+   "SQUARE": "Shoot",
+   "CROSS": "Jump"
+  },
+  "conf": "medium"
+ },
+ "Crash Bandicoot - The Wrath of Cortex (USA) (v1.01)": {
+  "buttons": {
+   "CROSS": "Jump",
+   "SQUARE": "Spin",
+   "CIRCLE": "Crouch / Slide"
+  },
+  "conf": "high"
+ },
+ "Crash Bandicoot - The Wrath of Cortex (USA)": {
+  "buttons": {
+   "CROSS": "Jump",
+   "SQUARE": "Spin",
+   "CIRCLE": "Crouch / Slide"
+  },
+  "conf": "high"
+ },
+ "Crash Tag Team Racing (USA)": {
+  "buttons": {
+   "CROSS": "Accelerate",
+   "SQUARE": "Brake",
+   "R1": "Powerslide"
+  },
+  "conf": "low"
+ },
+ "Crazy Taxi (USA)": {
+  "buttons": {
+   "R2": "Accelerate",
+   "L2": "Brake"
+  },
+  "conf": "low"
+ },
+ "Crisis Zone (Europe)": {
+  "buttons": {
+   "CROSS": "Fire",
+   "CIRCLE": "Take Cover"
+  },
+  "conf": "low"
+ },
+ "Dave Mirra Freestyle BMX 2 (USA)": {
+  "buttons": {
+   "CROSS": "Jump",
+   "SQUARE": "Trick"
+  },
+  "conf": "low"
+ },
+ "Def Jam - Fight for NY (USA)": {
+  "buttons": {
+   "SQUARE": "Punch",
+   "CROSS": "Kick",
+   "CIRCLE": "Grapple"
+  },
+  "conf": "low"
+ },
+ "Def Jam - Vendetta (USA)": {
+  "buttons": {
+   "SQUARE": "Punch",
+   "CROSS": "Kick",
+   "CIRCLE": "Grapple"
+  },
+  "conf": "low"
+ },
+ "Deus Ex - The Conspiracy (USA)": {
+  "buttons": {
+   "R1": "Fire",
+   "CROSS": "Use"
+  },
+  "conf": "low"
+ },
+ "Devil May Cry (USA)": {
+  "buttons": {
+   "TRIANGLE": "Melee",
+   "SQUARE": "Shoot",
+   "CROSS": "Jump",
+   "R1": "Lock On",
+   "L1": "Devil Trigger"
+  },
+  "conf": "medium"
+ },
+ "Devil May Cry 3 - Dante's Awakening (USA) (En,Ja) (Special Edition)": {
+  "buttons": {
+   "TRIANGLE": "Melee",
+   "SQUARE": "Shoot",
+   "CROSS": "Jump",
+   "CIRCLE": "Style",
+   "R1": "Lock On",
+   "L1": "Devil Trigger"
+  },
+  "conf": "medium"
+ },
+ "Devil May Cry 3 - Dante's Awakening - Special Edition (USA) (En,Ja)": {
+  "buttons": {
+   "TRIANGLE": "Melee",
+   "SQUARE": "Shoot",
+   "CROSS": "Jump",
+   "CIRCLE": "Style",
+   "R1": "Lock On",
+   "L1": "Devil Trigger"
+  },
+  "conf": "medium"
+ },
+ "Disgaea - Hour of Darkness (USA)": {
+  "buttons": {
+   "CROSS": "Confirm",
+   "TRIANGLE": "Cancel / Menu"
+  },
+  "conf": "low"
+ },
+ "Disney's Extreme Skate Adventure (USA)": {
+  "buttons": {
+   "CROSS": "Ollie",
+   "SQUARE": "Flip Trick",
+   "CIRCLE": "Grab Trick",
+   "TRIANGLE": "Grind"
+  },
+  "conf": "medium"
+ },
+ "Dragon Ball Z - Budokai (USA)": {
+  "buttons": {
+   "SQUARE": "Punch",
+   "TRIANGLE": "Kick",
+   "CIRCLE": "Ki Blast",
+   "CROSS": "Guard"
+  },
+  "conf": "medium"
+ },
+ "Dragon Quest VIII - Journey of the Cursed King (USA)": {
+  "buttons": {
+   "CROSS": "Confirm",
+   "CIRCLE": "Cancel",
+   "TRIANGLE": "Menu"
+  },
+  "conf": "low"
+ },
+ "Endgame (USA)": {
+  "buttons": {
+   "CROSS": "Fire"
+  },
+  "conf": "low"
+ },
+ "ESPN College Hoops 2K5 (USA)": {
+  "buttons": {
+   "CROSS": "Pass",
+   "SQUARE": "Shoot"
+  },
+  "conf": "low"
+ },
+ "ESPN NFL 2K5 (USA)": {
+  "buttons": {
+   "CROSS": "Snap / Pass",
+   "CIRCLE": "Spin",
+   "SQUARE": "Dive"
+  },
+  "conf": "low"
+ },
+ "ESPN NFL Football (USA)": {
+  "buttons": {
+   "CROSS": "Snap / Pass",
+   "CIRCLE": "Spin",
+   "SQUARE": "Dive"
+  },
+  "conf": "low"
+ },
+ "FIFA Street 2 (USA) (En,Es)": {
+  "buttons": {
+   "CROSS": "Pass",
+   "CIRCLE": "Shoot"
+  },
+  "conf": "medium"
+ },
+ "Fight Night 2004 (USA)": {
+  "buttons": {
+   "L2": "Block"
+  },
+  "conf": "low"
+ },
+ "Fight Night Round 3 (USA)": {
+  "buttons": {
+   "L2": "Block"
+  },
+  "conf": "low"
+ },
+ "Final Fantasy X (USA)": {
+  "buttons": {
+   "CROSS": "Confirm",
+   "CIRCLE": "Cancel",
+   "TRIANGLE": "Menu"
+  },
+  "conf": "high"
+ },
+ "Final Fantasy X-2 (USA)": {
+  "buttons": {
+   "CROSS": "Confirm",
+   "CIRCLE": "Cancel",
+   "TRIANGLE": "Menu"
+  },
+  "conf": "high"
+ },
+ "Final Fantasy XII (USA)": {
+  "buttons": {
+   "CROSS": "Confirm",
+   "CIRCLE": "Cancel",
+   "TRIANGLE": "Menu"
+  },
+  "conf": "high"
+ },
+ "Football Kingdom - Trial Edition (English Traslated)": {
+  "buttons": {
+   "CROSS": "Pass",
+   "CIRCLE": "Shoot"
+  },
+  "conf": "low"
+ },
+ "Galerians - Ash (USA)": {
+  "buttons": {
+   "CROSS": "Action",
+   "R1": "Aim"
+  },
+  "conf": "low"
+ },
+ "Getaway, The (USA) (En,Fr,De,Es,It)": {
+  "buttons": {
+   "R1": "Fire",
+   "L1": "Aim"
+  },
+  "conf": "low"
+ },
+ "Getaway, The - Black Monday (USA) (En,Fr,Es)": {
+  "buttons": {
+   "R1": "Fire",
+   "L1": "Aim"
+  },
+  "conf": "low"
+ },
+ "Gitaroo Man (USA)": {
+  "buttons": {
+   "CROSS": "Play",
+   "CIRCLE": "Play",
+   "SQUARE": "Play",
+   "TRIANGLE": "Play"
+  },
+  "conf": "medium"
+ },
+ "God Hand (USA)": {
+  "buttons": {
+   "SQUARE": "Attack",
+   "CROSS": "Jump"
+  },
+  "conf": "low"
+ },
+ "God of War (USA)": {
+  "buttons": {
+   "SQUARE": "Light Attack",
+   "TRIANGLE": "Heavy Attack",
+   "CROSS": "Jump",
+   "CIRCLE": "Grab",
+   "L1": "Block"
+  },
+  "conf": "high"
+ },
+ "God of War II (USA)": {
+  "buttons": {
+   "SQUARE": "Light Attack",
+   "TRIANGLE": "Heavy Attack",
+   "CROSS": "Jump",
+   "CIRCLE": "Grab",
+   "L1": "Block"
+  },
+  "conf": "high"
+ },
+ "Gradius V (USA)": {
+  "buttons": {
+   "CROSS": "Shoot",
+   "CIRCLE": "Power Up"
+  },
+  "conf": "medium"
+ },
+ "Gradius V": {
+  "buttons": {
+   "CROSS": "Shoot",
+   "CIRCLE": "Power Up"
+  },
+  "conf": "medium"
+ },
+ "Gran Turismo 3 - A-spec (Europe) (En,Fr,De,Es,It)": {
+  "buttons": {
+   "CROSS": "Accelerate",
+   "SQUARE": "Brake"
+  },
+  "conf": "medium"
+ },
+ "Gran Turismo 4 (USA)": {
+  "buttons": {
+   "CROSS": "Accelerate",
+   "SQUARE": "Brake"
+  },
+  "conf": "medium"
+ },
+ "Grand Theft Auto - San Andreas (USA) (v1.03)": {
+  "buttons": {
+   "CROSS": "Accel / Sprint",
+   "SQUARE": "Brake / Jump",
+   "TRIANGLE": "Enter / Exit",
+   "CIRCLE": "Attack",
+   "R1": "Target"
+  },
+  "conf": "medium"
+ },
+ "Grand Theft Auto - San Andreas (USA) (v3.00)": {
+  "buttons": {
+   "CROSS": "Accel / Sprint",
+   "SQUARE": "Brake / Jump",
+   "TRIANGLE": "Enter / Exit",
+   "CIRCLE": "Attack",
+   "R1": "Target"
+  },
+  "conf": "medium"
+ },
+ "Grand Theft Auto - Vice City Stories (USA)": {
+  "buttons": {
+   "CROSS": "Accel / Sprint",
+   "SQUARE": "Brake / Jump",
+   "TRIANGLE": "Enter / Exit",
+   "CIRCLE": "Attack",
+   "R1": "Target"
+  },
+  "conf": "medium"
+ },
+ "Grand Theft Auto III (USA)": {
+  "buttons": {
+   "CROSS": "Accel / Sprint",
+   "SQUARE": "Brake / Jump",
+   "TRIANGLE": "Enter / Exit",
+   "CIRCLE": "Attack",
+   "R1": "Target"
+  },
+  "conf": "medium"
+ },
+ "GrimGrimoire (USA) (En,Ja)": {
+  "buttons": {
+   "CROSS": "Confirm",
+   "CIRCLE": "Cancel"
+  },
+  "conf": "low"
+ },
+ "Guilty Gear XX Accent Core Plus": {
+  "buttons": {
+   "SQUARE": "Punch",
+   "CROSS": "Kick",
+   "TRIANGLE": "Slash",
+   "CIRCLE": "Heavy Slash",
+   "R1": "Dust"
+  },
+  "conf": "medium"
+ },
+ "Gunfighter II - Revenge of Jesse James (Europe)": {
+  "buttons": {
+   "CROSS": "Fire"
+  },
+  "conf": "low"
+ },
+ "Gungrave (USA)": {
+  "buttons": {
+   "SQUARE": "Shoot",
+   "CROSS": "Jump"
+  },
+  "conf": "low"
+ },
+ "Gungrave - Overdose (USA)": {
+  "buttons": {
+   "SQUARE": "Shoot",
+   "CROSS": "Jump"
+  },
+  "conf": "low"
+ },
+ "Half-Life (USA)": {
+  "buttons": {
+   "R1": "Fire",
+   "CROSS": "Jump"
+  },
+  "conf": "low"
+ },
+ "Headhunter (USA)": {
+  "buttons": {
+   "R1": "Fire",
+   "L1": "Aim"
+  },
+  "conf": "low"
+ },
+ "Hitman 2 - Silent Assassin (USA) (v1.01)": {
+  "buttons": {
+   "R1": "Fire",
+   "L1": "Aim"
+  },
+  "conf": "low"
+ },
+ "Hitman 2 - Silent Assassin (USA) (v3.01)": {
+  "buttons": {
+   "R1": "Fire",
+   "L1": "Aim"
+  },
+  "conf": "low"
+ },
+ "Hot Shots Golf Fore! (USA)": {
+  "buttons": {
+   "CROSS": "Swing"
+  },
+  "conf": "high"
+ },
+ "Ico (USA)": {
+  "buttons": {
+   "CROSS": "Jump",
+   "SQUARE": "Attack",
+   "R1": "Hold Hand"
+  },
+  "conf": "medium"
+ },
+ "Initial D - Special Stage (Japan) [T-En by Alexvgz v1.3] [i]": {
+  "buttons": {
+   "CROSS": "Accelerate",
+   "SQUARE": "Brake"
+  },
+  "conf": "low"
+ },
+ "Intellivision Lives! (USA)": {
+  "buttons": {
+   "CROSS": "Action"
+  },
+  "conf": "low"
+ },
+ "International Superstar Soccer 3 (Europe) (En,Fr,De,Es,It)": {
+  "buttons": {
+   "CROSS": "Pass",
+   "CIRCLE": "Shoot"
+  },
+  "conf": "low"
+ },
+ "Jak 3 (USA) (En,Fr,De,Es,It,Pt,Ru)": {
+  "buttons": {
+   "CROSS": "Jump",
+   "SQUARE": "Spin Kick",
+   "CIRCLE": "Punch",
+   "R1": "Shoot"
+  },
+  "conf": "medium"
+ },
+ "Jak and Daxter - The Lost Frontier (USA) (En,Fr,Es)": {
+  "buttons": {
+   "CROSS": "Jump",
+   "SQUARE": "Spin Kick",
+   "CIRCLE": "Punch"
+  },
+  "conf": "low"
+ },
+ "Jak and Daxter - The Precursor Legacy (USA) (En,Fr,De,Es,It) (Rev 1)": {
+  "buttons": {
+   "CROSS": "Jump",
+   "SQUARE": "Spin Kick",
+   "CIRCLE": "Punch",
+   "R1": "Crouch"
+  },
+  "conf": "medium"
+ },
+ "Katamari Damacy (USA)": {
+  "buttons": {},
+  "conf": "medium"
+ },
+ "Killer7 (USA)": {
+  "buttons": {
+   "R1": "Aim",
+   "CROSS": "Fire"
+  },
+  "conf": "low"
+ },
+ "Kingdom Hearts (USA)": {
+  "buttons": {
+   "CROSS": "Attack",
+   "CIRCLE": "Jump",
+   "TRIANGLE": "Action",
+   "SQUARE": "Guard"
+  },
+  "conf": "medium"
+ },
+ "Kingdom Hearts II (USA)": {
+  "buttons": {
+   "CROSS": "Attack",
+   "CIRCLE": "Jump",
+   "TRIANGLE": "Action",
+   "SQUARE": "Guard"
+  },
+  "conf": "medium"
+ },
+ "Klonoa 2 - Lunatea's Veil (USA)": {
+  "buttons": {
+   "SQUARE": "Wind Bullet",
+   "CROSS": "Jump"
+  },
+  "conf": "medium"
+ },
+ "Lara Croft Tomb Raider - Anniversary (USA)": {
+  "buttons": {
+   "CROSS": "Jump",
+   "SQUARE": "Action"
+  },
+  "conf": "low"
+ },
+ "Legacy of Kain - Soul Reaver 2 (USA) (v2.00)": {
+  "buttons": {
+   "CROSS": "Jump",
+   "SQUARE": "Attack",
+   "TRIANGLE": "Action",
+   "CIRCLE": "Crouch"
+  },
+  "conf": "low"
+ },
+ "Legacy of Kain - Soul Reaver 2 (USA)": {
+  "buttons": {
+   "CROSS": "Jump",
+   "SQUARE": "Attack",
+   "TRIANGLE": "Action",
+   "CIRCLE": "Crouch"
+  },
+  "conf": "low"
+ },
+ "LEGO Star Wars II - The Original Trilogy (USA)": {
+  "buttons": {
+   "CROSS": "Jump",
+   "SQUARE": "Attack",
+   "TRIANGLE": "Change Char",
+   "CIRCLE": "Action"
+  },
+  "conf": "medium"
+ },
+ "Lord of the Rings, The - The Return of the King (USA)": {
+  "buttons": {
+   "SQUARE": "Fast Attack",
+   "TRIANGLE": "Fierce Attack",
+   "CROSS": "Jump"
+  },
+  "conf": "low"
+ },
+ "Madden NFL 2004 (USA)": {
+  "buttons": {
+   "CROSS": "Snap / Pass",
+   "CIRCLE": "Spin",
+   "SQUARE": "Dive"
+  },
+  "conf": "low"
+ },
+ "Mark of Kri, The (USA)": {
+  "buttons": {
+   "CROSS": "Attack",
+   "SQUARE": "Attack",
+   "CIRCLE": "Attack"
+  },
+  "conf": "low"
+ },
+ "Marvel - Ultimate Alliance (USA)": {
+  "buttons": {
+   "SQUARE": "Attack",
+   "CROSS": "Jump"
+  },
+  "conf": "low"
+ },
+ "Max Payne (USA)": {
+  "buttons": {
+   "R1": "Fire",
+   "L1": "Bullet Time"
+  },
+  "conf": "low"
+ },
+ "Medal of Honor - Frontline (USA)": {
+  "buttons": {
+   "R1": "Fire",
+   "CROSS": "Action"
+  },
+  "conf": "low"
+ },
+ "Medal of Honor - Rising Sun (USA)": {
+  "buttons": {
+   "R1": "Fire",
+   "CROSS": "Action"
+  },
+  "conf": "low"
+ },
+ "Mega Man X8 (USA)": {
+  "buttons": {
+   "SQUARE": "Shoot",
+   "CROSS": "Jump",
+   "CIRCLE": "Dash"
+  },
+  "conf": "medium"
+ },
+ "Metal Arms - Glitch in the System (USA) [SLUS-20786]": {
+  "buttons": {
+   "R1": "Fire",
+   "CROSS": "Jump"
+  },
+  "conf": "low"
+ },
+ "Metal Arms - Glitch in the System (USA)": {
+  "buttons": {
+   "R1": "Fire",
+   "CROSS": "Jump"
+  },
+  "conf": "low"
+ },
+ "Metal Gear Solid 2 - Substance (USA)": {
+  "buttons": {
+   "SQUARE": "Use Weapon",
+   "CIRCLE": "Punch / Action",
+   "CROSS": "Crouch",
+   "TRIANGLE": "First Person",
+   "R2": "Weapon Menu",
+   "L2": "Item Menu"
+  },
+  "conf": "medium"
+ },
+ "Metal Slug Anthology (USA)": {
+  "buttons": {
+   "SQUARE": "Shoot",
+   "CROSS": "Jump",
+   "CIRCLE": "Grenade"
+  },
+  "conf": "low"
+ },
+ "Midnight Club 3 - DUB Edition Remix (USA)": {
+  "buttons": {
+   "CROSS": "Accelerate",
+   "SQUARE": "Brake"
+  },
+  "conf": "low"
+ },
+ "Mister Mosquito (USA)": {
+  "buttons": {
+   "CROSS": "Suck"
+  },
+  "conf": "low"
+ },
+ "MLB 10 - The Show (USA)": {
+  "buttons": {
+   "CROSS": "Swing / Pitch"
+  },
+  "conf": "low"
+ },
+ "Mortal Kombat - Deadly Alliance (USA)": {
+  "buttons": {
+   "SQUARE": "Front Punch",
+   "TRIANGLE": "Back Punch",
+   "CROSS": "Front Kick",
+   "CIRCLE": "Back Kick",
+   "R1": "Block"
+  },
+  "conf": "low"
+ },
+ "Mortal Kombat - Shaolin Monks (USA)": {
+  "buttons": {
+   "SQUARE": "Punch",
+   "CROSS": "Jump"
+  },
+  "conf": "low"
+ },
+ "Muppets Party Cruise, Jim Henson's (USA) [SLUS-20635]": {
+  "buttons": {
+   "CROSS": "Confirm"
+  },
+  "conf": "low"
+ },
+ "Musashi - Samurai Legend (USA)": {
+  "buttons": {
+   "SQUARE": "Attack",
+   "CROSS": "Jump"
+  },
+  "conf": "low"
+ },
+ "MVP Baseball 2005 (USA)": {
+  "buttons": {
+   "CROSS": "Swing / Pitch"
+  },
+  "conf": "low"
+ },
+ "NASCAR 2001 (USA)": {
+  "buttons": {
+   "CROSS": "Accelerate",
+   "SQUARE": "Brake"
+  },
+  "conf": "low"
+ },
+ "NBA Live 2003 (USA)": {
+  "buttons": {
+   "CROSS": "Pass",
+   "SQUARE": "Shoot"
+  },
+  "conf": "low"
+ },
+ "NBA Street V3 (USA)": {
+  "buttons": {
+   "CROSS": "Pass",
+   "SQUARE": "Shoot"
+  },
+  "conf": "low"
+ },
+ "NBA Street Vol. 2 (USA)": {
+  "buttons": {
+   "CROSS": "Pass",
+   "SQUARE": "Shoot"
+  },
+  "conf": "low"
+ },
+ "NCAA Football 07 (USA)": {
+  "buttons": {
+   "CROSS": "Snap / Pass",
+   "CIRCLE": "Spin",
+   "SQUARE": "Dive"
+  },
+  "conf": "low"
+ },
+ "Need for Speed - Carbon (USA)": {
+  "buttons": {
+   "CROSS": "Accelerate",
+   "SQUARE": "Brake"
+  },
+  "conf": "low"
+ },
+ "Need for Speed - Most Wanted - Black Edition (USA)": {
+  "buttons": {
+   "CROSS": "Accelerate",
+   "SQUARE": "Brake"
+  },
+  "conf": "low"
+ },
+ "Need for Speed - ProStreet (USA)": {
+  "buttons": {
+   "CROSS": "Accelerate",
+   "SQUARE": "Brake"
+  },
+  "conf": "low"
+ },
+ "Need for Speed - Underground (USA)": {
+  "buttons": {
+   "CROSS": "Accelerate",
+   "SQUARE": "Brake"
+  },
+  "conf": "low"
+ },
+ "Need for Speed - Underground 2 (USA)": {
+  "buttons": {
+   "CROSS": "Accelerate",
+   "SQUARE": "Brake"
+  },
+  "conf": "low"
+ },
+ "NFL Street 3 (USA)": {
+  "buttons": {
+   "CROSS": "Snap / Pass",
+   "CIRCLE": "Spin",
+   "SQUARE": "Dive"
+  },
+  "conf": "low"
+ },
+ "NHL 07 (USA)": {
+  "buttons": {
+   "CROSS": "Pass",
+   "SQUARE": "Shoot"
+  },
+  "conf": "low"
+ },
+ "NHL Hitz 2003 (USA)": {
+  "buttons": {
+   "CROSS": "Pass",
+   "SQUARE": "Shoot"
+  },
+  "conf": "low"
+ },
+ "Ninja Assault (USA)": {
+  "buttons": {
+   "CROSS": "Fire"
+  },
+  "conf": "low"
+ },
+ "Onimusha 2 - Samurai's Destiny (USA)": {
+  "buttons": {
+   "SQUARE": "Attack",
+   "CROSS": "Action"
+  },
+  "conf": "low"
+ },
+ "Ookami (USA)": {
+  "buttons": {
+   "SQUARE": "Attack",
+   "CROSS": "Jump",
+   "R1": "Brush"
+  },
+  "conf": "medium"
+ },
+ "OutRun 2006 - Coast 2 Coast (USA) (En,Fr,Es)": {
+  "buttons": {
+   "CROSS": "Accelerate",
+   "SQUARE": "Brake"
+  },
+  "conf": "medium"
+ },
+ "Outrun 2006": {
+  "buttons": {
+   "CROSS": "Accelerate",
+   "SQUARE": "Brake"
+  },
+  "conf": "medium"
+ },
+ "Pac-Man World 2 (USA) (v1.00) [SLUS-20224]": {
+  "buttons": {
+   "CROSS": "Jump",
+   "SQUARE": "Attack"
+  },
+  "conf": "low"
+ },
+ "Pac-Man World 2 (USA) (v2.00)": {
+  "buttons": {
+   "CROSS": "Jump",
+   "SQUARE": "Attack"
+  },
+  "conf": "low"
+ },
+ "Peter Jackson's King Kong - The Official Game of the Movie (USA) (En,Fr,Es)": {
+  "buttons": {
+   "R1": "Fire",
+   "CROSS": "Action"
+  },
+  "conf": "low"
+ },
+ "Pimp My Ride (USA)": {
+  "buttons": {
+   "CROSS": "Accelerate",
+   "SQUARE": "Brake"
+  },
+  "conf": "low"
+ },
+ "Pinball Hall of Fame - The Gottlieb Collection (USA)": {
+  "buttons": {
+   "L1": "Left Flipper",
+   "R1": "Right Flipper"
+  },
+  "conf": "medium"
+ },
+ "Pinball Hall of Fame - The Williams Collection (USA) [SLUS-21589]": {
+  "buttons": {
+   "L1": "Left Flipper",
+   "R1": "Right Flipper"
+  },
+  "conf": "medium"
+ },
+ "Playboy - The Mansion (USA) [SLUS-20988]": {
+  "buttons": {
+   "CROSS": "Confirm"
+  },
+  "conf": "low"
+ },
+ "Primal (USA) (En,Fr,Es)": {
+  "buttons": {
+   "CROSS": "Jump",
+   "SQUARE": "Attack"
+  },
+  "conf": "low"
+ },
+ "Prince of Persia - The Sands of Time (USA) (En,Fr,Es)": {
+  "buttons": {
+   "CROSS": "Jump",
+   "SQUARE": "Attack"
+  },
+  "conf": "low"
+ },
+ "Prince of Persia - The Two Thrones (USA) (En,Fr,Es)": {
+  "buttons": {
+   "CROSS": "Jump",
+   "SQUARE": "Attack"
+  },
+  "conf": "low"
+ },
+ "Prince of Persia - Warrior Within (USA) (En,Fr,Es)": {
+  "buttons": {
+   "CROSS": "Jump",
+   "SQUARE": "Attack"
+  },
+  "conf": "low"
+ },
+ "Project Eden (USA)": {
+  "buttons": {
+   "R1": "Fire",
+   "CROSS": "Action"
+  },
+  "conf": "low"
+ },
+ "Psi-Ops - The Mindgate Conspiracy (USA)": {
+  "buttons": {
+   "R1": "Fire",
+   "L1": "Psi Power"
+  },
+  "conf": "low"
+ },
+ "Psychonauts (USA)": {
+  "buttons": {
+   "CROSS": "Jump",
+   "SQUARE": "Attack"
+  },
+  "conf": "low"
+ },
+ "R-Type Final (USA)": {
+  "buttons": {
+   "CROSS": "Shoot",
+   "CIRCLE": "Force"
+  },
+  "conf": "low"
+ },
+ "Raiden III (USA)": {
+  "buttons": {
+   "CROSS": "Shoot",
+   "CIRCLE": "Bomb"
+  },
+  "conf": "low"
+ },
+ "Ratchet & Clank (USA) (En,Fr,De,Es,It)": {
+  "buttons": {
+   "SQUARE": "Melee",
+   "CROSS": "Jump",
+   "CIRCLE": "Fire Weapon",
+   "TRIANGLE": "Quick Select"
+  },
+  "conf": "high"
+ },
+ "Ratchet & Clank - Up Your Arsenal (USA) (En,Fr,Es)": {
+  "buttons": {
+   "SQUARE": "Melee",
+   "CROSS": "Jump",
+   "CIRCLE": "Fire Weapon",
+   "TRIANGLE": "Quick Select"
+  },
+  "conf": "high"
+ },
+ "Rayman - Raving Rabbids (USA) (En,Fr,Es)": {
+  "buttons": {
+   "CROSS": "Action"
+  },
+  "conf": "low"
+ },
+ "Resident Evil - Code - Veronica X (USA)": {
+  "buttons": {
+   "R1": "Aim",
+   "CROSS": "Fire / Action",
+   "SQUARE": "Run",
+   "CIRCLE": "Cancel"
+  },
+  "conf": "high"
+ },
+ "Resident Evil 4 (USA)": {
+  "buttons": {
+   "R1": "Aim",
+   "CROSS": "Fire / Action"
+  },
+  "conf": "low"
+ },
+ "Return to Castle Wolfenstein - Operation Resurrection (USA)": {
+  "buttons": {
+   "R1": "Fire",
+   "CROSS": "Jump"
+  },
+  "conf": "low"
+ },
+ "Ridge Racer V (USA)": {
+  "buttons": {
+   "CROSS": "Accelerate",
+   "SQUARE": "Brake"
+  },
+  "conf": "medium"
+ },
+ "Rumble Racing (USA)": {
+  "buttons": {
+   "CROSS": "Accelerate",
+   "SQUARE": "Brake"
+  },
+  "conf": "low"
+ },
+ "Samurai Warriors (USA)": {
+  "buttons": {
+   "SQUARE": "Attack",
+   "TRIANGLE": "Charge",
+   "CIRCLE": "Musou",
+   "CROSS": "Jump"
+  },
+  "conf": "medium"
+ },
+ "Samurai Warriors 2 - Empires (USA)": {
+  "buttons": {
+   "SQUARE": "Attack",
+   "TRIANGLE": "Charge",
+   "CIRCLE": "Musou",
+   "CROSS": "Jump"
+  },
+  "conf": "medium"
+ },
+ "Shadow of Destiny (USA)": {
+  "buttons": {
+   "CROSS": "Action"
+  },
+  "conf": "low"
+ },
+ "Shadow of Rome (USA)": {
+  "buttons": {
+   "SQUARE": "Attack",
+   "CROSS": "Jump"
+  },
+  "conf": "low"
+ },
+ "Shadow of the Colossus (USA)": {
+  "buttons": {
+   "TRIANGLE": "Jump",
+   "R1": "Grab",
+   "SQUARE": "Attack",
+   "CIRCLE": "Call Horse"
+  },
+  "conf": "medium"
+ },
+ "Shaun Palmer's Pro Snowboarder (USA)": {
+  "buttons": {
+   "CROSS": "Jump",
+   "SQUARE": "Trick"
+  },
+  "conf": "low"
+ },
+ "Shaun White Snowboarding (USA) [SLUS-21853]": {
+  "buttons": {
+   "CROSS": "Jump",
+   "SQUARE": "Trick"
+  },
+  "conf": "low"
+ },
+ "Shin Megami Tensei - Persona 3 FES (USA)": {
+  "buttons": {
+   "CROSS": "Confirm",
+   "CIRCLE": "Cancel",
+   "TRIANGLE": "Menu"
+  },
+  "conf": "medium"
+ },
+ "Shin Megami Tensei - Persona 4 (USA)": {
+  "buttons": {
+   "CROSS": "Confirm",
+   "CIRCLE": "Cancel",
+   "TRIANGLE": "Menu"
+  },
+  "conf": "medium"
+ },
+ "Silent Hill 2 (USA) (En,Ja,Fr,De,Es,It) (v2.01)": {
+  "buttons": {
+   "CROSS": "Action / Atk",
+   "R1": "Ready Weapon"
+  },
+  "conf": "medium"
+ },
+ "Silent Hill 2 (USA)": {
+  "buttons": {
+   "CROSS": "Action / Atk",
+   "R1": "Ready Weapon"
+  },
+  "conf": "medium"
+ },
+ "Silent Hill 3 (USA)": {
+  "buttons": {
+   "CROSS": "Action / Atk",
+   "R1": "Ready Weapon"
+  },
+  "conf": "medium"
+ },
+ "Silpheed": {
+  "buttons": {
+   "CROSS": "Shoot"
+  },
+  "conf": "low"
+ },
+ "Simpsons, The - Hit & Run (USA)": {
+  "buttons": {
+   "CROSS": "Jump",
+   "SQUARE": "Attack"
+  },
+  "conf": "low"
+ },
+ "Simpsons, The - Road Rage (USA)": {
+  "buttons": {
+   "CROSS": "Accelerate",
+   "SQUARE": "Brake"
+  },
+  "conf": "low"
+ },
+ "Simpsons, The - Skateboarding (USA) [SLUS-20114]": {
+  "buttons": {
+   "CROSS": "Jump",
+   "SQUARE": "Trick"
+  },
+  "conf": "low"
+ },
+ "Sly 2 - Band of Thieves (USA)": {
+  "buttons": {
+   "CROSS": "Jump",
+   "SQUARE": "Attack",
+   "CIRCLE": "Action"
+  },
+  "conf": "medium"
+ },
+ "Sly 3 - Honor Among Thieves (USA)": {
+  "buttons": {
+   "CROSS": "Jump",
+   "SQUARE": "Attack",
+   "CIRCLE": "Action"
+  },
+  "conf": "medium"
+ },
+ "Sly Cooper and the Thievius Raccoonus (USA)": {
+  "buttons": {
+   "CROSS": "Jump",
+   "SQUARE": "Attack",
+   "CIRCLE": "Action"
+  },
+  "conf": "medium"
+ },
+ "SOCOM 3 - U.S. Navy SEALs (USA)": {
+  "buttons": {
+   "R1": "Fire",
+   "L1": "Aim"
+  },
+  "conf": "low"
+ },
+ "Soldier of Fortune - Gold Edition (USA) [SLUS-20084]": {
+  "buttons": {
+   "R1": "Fire",
+   "L1": "Aim"
+  },
+  "conf": "low"
+ },
+ "Sonic Unleashed (USA) (En,Ja,Fr,De,Es,It)": {
+  "buttons": {
+   "CROSS": "Jump",
+   "SQUARE": "Boost"
+  },
+  "conf": "low"
+ },
+ "Soulcalibur II (USA)": {
+  "buttons": {
+   "SQUARE": "Horizontal",
+   "TRIANGLE": "Vertical",
+   "CIRCLE": "Kick",
+   "CROSS": "Guard"
+  },
+  "conf": "high"
+ },
+ "Spider-Man 2 (USA)": {
+  "buttons": {
+   "CROSS": "Jump",
+   "SQUARE": "Punch",
+   "R2": "Web Swing"
+  },
+  "conf": "low"
+ },
+ "Splashdown (USA) [SLUS-20223]": {
+  "buttons": {
+   "CROSS": "Accelerate",
+   "SQUARE": "Brake"
+  },
+  "conf": "low"
+ },
+ "SpongeBob SquarePants - The Movie (USA) [SLUS-20904]": {
+  "buttons": {
+   "CROSS": "Jump",
+   "SQUARE": "Attack"
+  },
+  "conf": "low"
+ },
+ "SpyHunter 2 (USA)": {
+  "buttons": {
+   "CROSS": "Accelerate",
+   "SQUARE": "Brake",
+   "CIRCLE": "Fire"
+  },
+  "conf": "low"
+ },
+ "Spyro - Enter the Dragonfly (USA)": {
+  "buttons": {
+   "CROSS": "Jump",
+   "CIRCLE": "Flame",
+   "SQUARE": "Charge"
+  },
+  "conf": "medium"
+ },
+ "SSX 3 (USA)": {
+  "buttons": {
+   "CROSS": "Jump",
+   "R1": "Grab"
+  },
+  "conf": "low"
+ },
+ "Star Trek - Conquest (USA) [SLUS-21630]": {
+  "buttons": {
+   "CROSS": "Confirm"
+  },
+  "conf": "low"
+ },
+ "Star Wars - Battlefront II (USA) (v2.01)": {
+  "buttons": {
+   "R1": "Fire",
+   "L1": "Aim"
+  },
+  "conf": "low"
+ },
+ "Star Wars - Battlefront II (USA)": {
+  "buttons": {
+   "R1": "Fire",
+   "L1": "Aim"
+  },
+  "conf": "low"
+ },
+ "Star Wars - Jedi Starfighter (USA)": {
+  "buttons": {
+   "R1": "Fire"
+  },
+  "conf": "low"
+ },
+ "Star Wars - Racer Revenge (USA) [SLUS-20268]": {
+  "buttons": {
+   "CROSS": "Accelerate",
+   "SQUARE": "Brake"
+  },
+  "conf": "low"
+ },
+ "Tekken 5 (USA)": {
+  "buttons": {
+   "SQUARE": "Left Punch",
+   "TRIANGLE": "Right Punch",
+   "CROSS": "Left Kick",
+   "CIRCLE": "Right Kick"
+  },
+  "conf": "high"
+ },
+ "Tekken 5": {
+  "buttons": {
+   "SQUARE": "Left Punch",
+   "TRIANGLE": "Right Punch",
+   "CROSS": "Left Kick",
+   "CIRCLE": "Right Kick"
+  },
+  "conf": "high"
+ },
+ "Tekken Tag Tournament (USA) (v2.00)": {
+  "buttons": {
+   "SQUARE": "Left Punch",
+   "TRIANGLE": "Right Punch",
+   "CROSS": "Left Kick",
+   "CIRCLE": "Right Kick",
+   "R1": "Tag"
+  },
+  "conf": "high"
+ },
+ "Tekken Tag Tournament (USA)": {
+  "buttons": {
+   "SQUARE": "Left Punch",
+   "TRIANGLE": "Right Punch",
+   "CROSS": "Left Kick",
+   "CIRCLE": "Right Kick",
+   "R1": "Tag"
+  },
+  "conf": "high"
+ },
+ "Tenchu - Wrath of Heaven (USA) (En,Ja)": {
+  "buttons": {
+   "SQUARE": "Attack",
+   "CROSS": "Jump"
+  },
+  "conf": "low"
+ },
+ "Thing, The (USA)": {
+  "buttons": {
+   "R1": "Fire",
+   "L1": "Aim"
+  },
+  "conf": "low"
+ },
+ "Thunder Force VI": {
+  "buttons": {
+   "CROSS": "Shoot"
+  },
+  "conf": "low"
+ },
+ "Tiger Woods PGA Tour 08 (USA)": {
+  "buttons": {
+   "CROSS": "Swing"
+  },
+  "conf": "low"
+ },
+ "Time Crisis 2 (USA)": {
+  "buttons": {
+   "CROSS": "Fire",
+   "CIRCLE": "Take Cover"
+  },
+  "conf": "medium"
+ },
+ "Time Crisis II (USA)": {
+  "buttons": {
+   "CROSS": "Fire",
+   "CIRCLE": "Take Cover"
+  },
+  "conf": "medium"
+ },
+ "Time Crisis III (USA)": {
+  "buttons": {
+   "CROSS": "Fire",
+   "CIRCLE": "Take Cover"
+  },
+  "conf": "medium"
+ },
+ "TimeSplitters (USA) (v2.00)": {
+  "buttons": {
+   "R1": "Fire",
+   "CROSS": "Action"
+  },
+  "conf": "low"
+ },
+ "TimeSplitters 2 (USA)": {
+  "buttons": {
+   "R1": "Fire",
+   "CROSS": "Action"
+  },
+  "conf": "low"
+ },
+ "Tokyo Xtreme Racer 3 (USA)": {
+  "buttons": {
+   "CROSS": "Accelerate",
+   "SQUARE": "Brake"
+  },
+  "conf": "low"
+ },
+ "Tom Clancy's Splinter Cell - Chaos Theory (USA) (En,Fr,Es)": {
+  "buttons": {
+   "R1": "Fire",
+   "L1": "Aim"
+  },
+  "conf": "low"
+ },
+ "Tony Hawk's American Wasteland (USA) [SLUS-21208]": {
+  "buttons": {
+   "CROSS": "Ollie",
+   "SQUARE": "Flip Trick",
+   "CIRCLE": "Grab Trick",
+   "TRIANGLE": "Grind"
+  },
+  "conf": "high"
+ },
+ "Tony Hawk's Pro Skater 3 (USA) (Alt)": {
+  "buttons": {
+   "CROSS": "Ollie",
+   "SQUARE": "Flip Trick",
+   "CIRCLE": "Grab Trick",
+   "TRIANGLE": "Grind"
+  },
+  "conf": "high"
+ },
+ "Tony Hawk's Pro Skater 3 (USA) (Rev 1)": {
+  "buttons": {
+   "CROSS": "Ollie",
+   "SQUARE": "Flip Trick",
+   "CIRCLE": "Grab Trick",
+   "TRIANGLE": "Grind"
+  },
+  "conf": "high"
+ },
+ "Tribes - Aerial Assault (USA) [SLUS-20149]": {
+  "buttons": {
+   "R1": "Fire",
+   "CROSS": "Jump"
+  },
+  "conf": "low"
+ },
+ "Twisted Metal - Black (USA)": {
+  "buttons": {
+   "R1": "Fire"
+  },
+  "conf": "low"
+ },
+ "V-Rally 3 (USA)": {
+  "buttons": {
+   "CROSS": "Accelerate",
+   "SQUARE": "Brake"
+  },
+  "conf": "low"
+ },
+ "Vampire Night (USA)": {
+  "buttons": {
+   "CROSS": "Fire",
+   "CIRCLE": "Take Cover"
+  },
+  "conf": "low"
+ },
+ "Viewtiful Joe (USA)": {
+  "buttons": {
+   "SQUARE": "Punch",
+   "CROSS": "Jump"
+  },
+  "conf": "low"
+ },
+ "Virtua Cop - Elite Edition (Europe)": {
+  "buttons": {
+   "CROSS": "Fire",
+   "CIRCLE": "Take Cover"
+  },
+  "conf": "low"
+ },
+ "Virtua Fighter 4 - Evolution (USA)": {
+  "buttons": {
+   "SQUARE": "Guard",
+   "TRIANGLE": "Punch",
+   "CIRCLE": "Kick"
+  },
+  "conf": "medium"
+ },
+ "War of the Monsters (USA)": {
+  "buttons": {
+   "SQUARE": "Attack",
+   "CROSS": "Jump"
+  },
+  "conf": "low"
+ },
+ "Warriors, The (USA) (En,Fr,De,Es,It)": {
+  "buttons": {
+   "SQUARE": "Attack",
+   "CROSS": "Action"
+  },
+  "conf": "low"
+ },
+ "Way of the Samurai (USA)": {
+  "buttons": {
+   "SQUARE": "Attack",
+   "CROSS": "Action"
+  },
+  "conf": "low"
+ },
+ "WipEout Fusion (USA)": {
+  "buttons": {
+   "CROSS": "Thrust",
+   "SQUARE": "Fire Weapon",
+   "L2": "Airbrake L",
+   "R2": "Airbrake R"
+  },
+  "conf": "medium"
+ },
+ "Wipeout": {
+  "buttons": {
+   "CROSS": "Thrust",
+   "SQUARE": "Fire Weapon",
+   "L2": "Airbrake L",
+   "R2": "Airbrake R"
+  },
+  "conf": "low"
+ },
+ "WWE SmackDown! Here Comes the Pain (USA)": {
+  "buttons": {
+   "SQUARE": "Strike",
+   "CIRCLE": "Grapple",
+   "CROSS": "Run"
+  },
+  "conf": "low"
+ },
+ "WWF SmackDown! Just Bring It (USA)": {
+  "buttons": {
+   "SQUARE": "Strike",
+   "CIRCLE": "Grapple",
+   "CROSS": "Run"
+  },
+  "conf": "low"
+ },
+ "X-Men Legends II - Rise of Apocalypse (USA)": {
+  "buttons": {
+   "SQUARE": "Attack",
+   "CROSS": "Jump"
+  },
+  "conf": "low"
+ },
+ "Yakuza (USA)": {
+  "buttons": {
+   "SQUARE": "Attack",
+   "CROSS": "Dodge"
+  },
+  "conf": "low"
+ },
+ "Ys - The Ark of Napishtim (USA) (En,Ja)": {
+  "buttons": {
+   "CROSS": "Jump",
+   "SQUARE": "Attack"
+  },
+  "conf": "low"
+ },
+ "Zone of the Enders (USA)": {
+  "buttons": {
+   "SQUARE": "Attack",
+   "CROSS": "Dash"
+  },
+  "conf": "low"
+ },
+ "Zone of the Enders - The 2nd Runner (Europe) (En,Fr,De,Es,It) (Special Edition)": {
+  "buttons": {
+   "SQUARE": "Attack",
+   "CROSS": "Dash"
+  },
+  "conf": "low"
+ }
+}

@@ -8,6 +8,11 @@ BIOS files, emulators or game art.
 
 ## Next release
 
+### Console games light only the buttons they use
+- The controls card and the panel lights of a console game now show that game's own buttons and what each one does ("B · JUMP", "ZR · DODGE"), not the console's whole pad. Before this, every Wii U game lit all 8 buttons. This covers about 3,600 games on 19 consoles: Genesis, SNES, Saturn, 32X, Sega CD, N64, GBA, DS, 3DS, GameCube, Wii, Wii U, Switch, PS1, PS2, PSP, Xbox, Xbox 360 and Dreamcast.
+- A game the table does not know yet keeps the whole pad, as before. To correct a game, edit `tools\console-buttons\<console>.json` (docs/15-emulators.md).
+- New check, `tools\Test-Controls.py`: it reports, per console list, games with no card, games with no button data, wrong lights, and emulators whose keys no longer match the panel.
+
 ### Bezels round consoles on their own emulators
 - AmPanel now draws the console's bezel round games on Mesen 2 (NES, SNES, Game Boy, PC Engine, Master System and the others), Flycast (Dreamcast), PCSX2 (PS2), Dolphin (GameCube, Wii) and Supermodel (Model 3), as RetroArch games have it: the bezel fills the main screen and the game sits in its window, sharp on a 4K screen. The game keeps the buttons, and holding Esc ends it as before. PlayStation keeps DuckStation's own bezel.
 - Tools > Cabinet Settings > BEZELS ROUND STANDALONE EMULATORS turns it off for the cabinet (the game then fills the screen); `{"snes": {"bezel": false}}` in `manifest\systems-cabinet.json` turns it off for one console.

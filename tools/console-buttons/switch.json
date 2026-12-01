@@ -1,0 +1,330 @@
+{
+ "Animal Crossing- New Horizons": {
+  "buttons": {
+   "A": "Talk / Use",
+   "B": "Run / Cancel",
+   "Y": "Pick Up",
+   "X": "Pockets"
+  },
+  "conf": "high"
+ },
+ "Astral Chain": {
+  "buttons": {
+   "Y": "Attack",
+   "B": "Jump",
+   "ZL": "Legion"
+  },
+  "conf": "low"
+ },
+ "Cadence of Hyrule Crypt of the NecroDancer": {
+  "buttons": {
+   "A": "Use Item"
+  },
+  "conf": "low"
+ },
+ "Fire Emblem- Three Houses": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "high"
+ },
+ "Hyrule Warriors- Age of Calamity": {
+  "buttons": {
+   "Y": "Attack",
+   "X": "Strong Attack",
+   "B": "Jump",
+   "A": "Special",
+   "ZR": "Dodge",
+   "ZL": "Lock On",
+   "R": "Rune"
+  },
+  "conf": "medium"
+ },
+ "Hyrule_Warriors_Age_of_Calamity": {
+  "buttons": {
+   "Y": "Attack",
+   "X": "Strong Attack",
+   "B": "Jump",
+   "A": "Special",
+   "ZR": "Dodge",
+   "ZL": "Lock On",
+   "R": "Rune"
+  },
+  "conf": "medium"
+ },
+ "Kirby and the Forgotten Land [01004D300C5AE000][v0]": {
+  "buttons": {
+   "A": "Jump",
+   "B": "Inhale / Copy",
+   "ZR": "Guard"
+  },
+  "conf": "medium"
+ },
+ "Kirby Star Allies": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Inhale / Copy",
+   "R": "Guard"
+  },
+  "conf": "medium"
+ },
+ "Legend of Zelda Links Awakening": {
+  "buttons": {
+   "B": "Sword",
+   "A": "Action",
+   "R": "Shield",
+   "Y": "Item",
+   "X": "Item"
+  },
+  "conf": "medium"
+ },
+ "Luigi's Mansion 3": {
+  "buttons": {
+   "ZR": "Vacuum",
+   "ZL": "Blow",
+   "Y": "Strobulb",
+   "A": "Slam"
+  },
+  "conf": "medium"
+ },
+ "Luigis Mansion 2 HD": {
+  "buttons": {
+   "R": "Vacuum",
+   "A": "Strobulb"
+  },
+  "conf": "low"
+ },
+ "Luigis Mansion": {
+  "buttons": {
+   "R": "Vacuum",
+   "A": "Strobulb"
+  },
+  "conf": "low"
+ },
+ "Mario + Rabbids Kingdom Battle": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel",
+   "L": "Switch Hero",
+   "R": "Switch Hero"
+  },
+  "conf": "medium"
+ },
+ "Mario Plus Rabbids Kingdom Battle": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel",
+   "L": "Switch Hero",
+   "R": "Switch Hero"
+  },
+  "conf": "medium"
+ },
+ "Mario Kart 8 Deluxe": {
+  "buttons": {
+   "A": "Accelerate",
+   "B": "Brake",
+   "R": "Hop / Drift",
+   "L": "Use Item"
+  },
+  "conf": "high"
+ },
+ "Mario Kart 8": {
+  "buttons": {
+   "A": "Accelerate",
+   "B": "Brake",
+   "R": "Hop / Drift",
+   "L": "Use Item"
+  },
+  "conf": "high"
+ },
+ "Mario Party Superstars": {
+  "buttons": {
+   "A": "Action",
+   "B": "Cancel"
+  },
+  "conf": "medium"
+ },
+ "Super Mario Party Jamboree": {
+  "buttons": {
+   "A": "Action",
+   "B": "Cancel"
+  },
+  "conf": "medium"
+ },
+ "Mario Strikers Battle League": {
+  "buttons": {
+   "A": "Shoot",
+   "B": "Pass"
+  },
+  "conf": "medium"
+ },
+ "Marvel Ultimate Alliance 3- The Black Order": {
+  "buttons": {
+   "Y": "Attack",
+   "X": "Heavy Attack",
+   "B": "Jump",
+   "R": "Powers"
+  },
+  "conf": "medium"
+ },
+ "Metroid Dread": {
+  "buttons": {
+   "Y": "Shoot",
+   "B": "Jump",
+   "X": "Melee",
+   "R": "Missile",
+   "L": "Free Aim"
+  },
+  "conf": "medium"
+ },
+ "Metroid Prime Remastered": {
+  "buttons": {
+   "ZR": "Fire",
+   "ZL": "Lock On",
+   "B": "Jump",
+   "R": "Missile",
+   "X": "Morph Ball"
+  },
+  "conf": "medium"
+ },
+ "New Super Mario Bros U Deluxe": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Run / Fire"
+  },
+  "conf": "high"
+ },
+ "Paper Mario The Origami King": {
+  "buttons": {
+   "A": "Jump",
+   "B": "Hammer"
+  },
+  "conf": "medium"
+ },
+ "Paper Mario- The Origami King": {
+  "buttons": {
+   "A": "Jump",
+   "B": "Hammer"
+  },
+  "conf": "medium"
+ },
+ "Paper Mario The Thousand Year Door": {
+  "buttons": {
+   "A": "Jump",
+   "B": "Hammer",
+   "X": "Partner"
+  },
+  "conf": "medium"
+ },
+ "Pokemon - Mystery Dungeon Rescue Team DX": {
+  "buttons": {
+   "A": "Attack",
+   "B": "Cancel"
+  },
+  "conf": "medium"
+ },
+ "Pokemon Legends- Arceus": {
+  "buttons": {
+   "ZR": "Throw",
+   "ZL": "Aim",
+   "A": "Interact",
+   "B": "Dodge"
+  },
+  "conf": "medium"
+ },
+ "pokemon scarlet": {
+  "buttons": {
+   "A": "Interact",
+   "B": "Jump / Cancel",
+   "ZR": "Send Out",
+   "ZL": "Lock On"
+  },
+  "conf": "medium"
+ },
+ "pokemon violet": {
+  "buttons": {
+   "A": "Interact",
+   "B": "Jump / Cancel",
+   "ZR": "Send Out",
+   "ZL": "Lock On"
+  },
+  "conf": "medium"
+ },
+ "Super Mario Odyssey": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Throw Cap",
+   "ZL": "Crouch / Pound"
+  },
+  "conf": "high"
+ },
+ "Super Smash Bros Ultimate": {
+  "buttons": {
+   "A": "Attack",
+   "B": "Special",
+   "X": "Jump",
+   "ZR": "Shield",
+   "R": "Grab"
+  },
+  "conf": "high"
+ },
+ "Super.Mario.Bros.Wonder.NSW-nogrp": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Run / Action"
+  },
+  "conf": "medium"
+ },
+ "The Legend of Zelda - Echoes of Wisdom": {
+  "buttons": {
+   "Y": "Summon Echo",
+   "A": "Action",
+   "B": "Jump",
+   "R": "Bind",
+   "ZL": "Target"
+  },
+  "conf": "medium"
+ },
+ "The Legend of Zelda Tears of the Kingdom": {
+  "buttons": {
+   "Y": "Attack",
+   "X": "Jump",
+   "A": "Action",
+   "B": "Run / Cancel",
+   "ZR": "Fire Bow",
+   "ZL": "Target",
+   "R": "Throw",
+   "L": "Ability"
+  },
+  "conf": "high"
+ },
+ "Unicorn_Overlord": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "medium"
+ },
+ "v-super_mario_rpg": {
+  "buttons": {
+   "A": "Confirm / Act",
+   "B": "Jump / Cancel"
+  },
+  "conf": "medium"
+ },
+ "Xenoblade Chronicles": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "medium"
+ },
+ "Xenoblade.Chronicles.3.010074F013262000.v0": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "medium"
+ }
+}

@@ -355,7 +355,21 @@ def main():
     ap.add_argument("--manifest", required=True)
     ap.add_argument("--emulators", required=True)
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--check", action="store_true",
+                    help="write nothing; compare every config with the table line by line (order ignored) and exit 1 "
+                         "when an emulator's keys drifted (tools/Test-Controls.py)")
     a = ap.parse_args()
+    if a.check:
+        a.dry_run = True
+    drift = []
+
+    def same(old, new):
+        """the same settings, whatever their order: what --check compares"""
+        norm = lambda t: sorted(l.strip() for l in t.splitlines() if l.strip())
+        if norm(old) == norm(new):
+            return True, []
+        o, n = set(norm(old)), set(norm(new))
+        return False, ["   on disk:  " + l for l in sorted(o - n)][:8] + ["   table:    " + l for l in sorted(n - o)][:8]
     panel = json.load(open(os.path.join(a.manifest, "panel.json"), encoding="utf-8"))
     p1 = next(p for p in panel["players"] if p.get("position") == "P1")
     key = {pad: p1["keys"].get("P1" + btn) for pad, btn in PAD.items()}          # retropad name -> panel key name
@@ -363,12 +377,19 @@ def main():
 
     def write(path, text):
         # unchanged files are not touched (the boot runs this every start)
+        old = None
         if os.path.exists(path):
             try:
-                if open(path, encoding="utf-8-sig", errors="replace").read() == text:
+                old = open(path, encoding="utf-8-sig", errors="replace").read()
+                if old == text:
                     return
             except OSError:
                 pass
+        if a.check:
+            ok, lines = same(old or "", text) if old is not None else (False, ["   missing"])
+            if not ok:
+                drift.append("DRIFT " + path); drift.extend(lines)
+            return
         if a.dry_run:
             done.append("would write " + path); return
         backup(path)
@@ -378,6 +399,13 @@ def main():
 
     def write_bytes(path, data):
         if os.path.exists(path) and open(path, "rb").read() == data:
+            return
+        if a.check:
+            old = open(path, "rb").read() if os.path.exists(path) else None
+            ok, lines = (same(old.decode("utf-8", "replace"), data.decode("utf-8", "replace"))
+                         if old is not None else (False, ["   missing"]))
+            if not ok:
+                drift.append("DRIFT " + path); drift.extend(lines)
             return
         if a.dry_run:
             done.append("would write " + path); return
@@ -732,6 +760,12 @@ def main():
         t = set_qt(t, "player_0_lstick", '"%s"' % stick(DIRS1))
         t = set_qt(t, "player_0_rstick", '"%s"' % stick(DIRS2))
         write(p, t)
+    if a.check:
+        for d in drift:
+            print(d)
+        n = sum(1 for d in drift if d.startswith("DRIFT"))
+        print("panel keys check: %s" % ("every emulator matches the table" if not n else "%d config(s) drifted" % n))
+        raise SystemExit(1 if n else 0)
     for d in done:
         print("  " + d)
     print("panel keys: %d emulator configs%s" % (len(done), " (dry run)" if a.dry_run else ""))

@@ -1,0 +1,98 @@
+{
+ "Kirby - Triple Deluxe (USA) (En,Fr,Es)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Inhale"
+  },
+  "conf": "medium"
+ },
+ "Legend of Zelda, The - A Link Between Worlds (USA) (En,Fr,Es)": {
+  "buttons": {
+   "B": "Sword",
+   "Y": "Item",
+   "X": "Item",
+   "A": "Action",
+   "R": "Wall Merge"
+  },
+  "conf": "high"
+ },
+ "Legend of Zelda, The - Tri Force Heroes (USA) (En,Fr,Es)": {
+  "buttons": {
+   "B": "Sword",
+   "Y": "Item",
+   "A": "Action"
+  },
+  "conf": "medium"
+ },
+ "Luigi's Mansion (USA)": {
+  "buttons": {
+   "R": "Vacuum",
+   "A": "Action",
+   "L": "Flashlight"
+  },
+  "conf": "medium"
+ },
+ "Mega Man Legacy Collection (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Shoot"
+  },
+  "conf": "medium"
+ },
+ "New Super Mario Bros. 2 (USA) (En,Fr,Es)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Run / Fire",
+   "A": "Jump",
+   "X": "Run / Fire"
+  },
+  "conf": "high"
+ },
+ "Pilotwings Resort (USA) (En,Fr,Es)": {
+  "buttons": {
+   "A": "Throttle",
+   "B": "Brake"
+  },
+  "conf": "low"
+ },
+ "Pokemon Ultra Moon (USA) (En,Ja,Fr,De,Es,It,Zh,Ko)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel / Run",
+   "X": "Menu",
+   "Y": "Key Item"
+  },
+  "conf": "high"
+ },
+ "Pokemon Ultra Sun (USA) (En,Ja,Fr,De,Es,It,Zh,Ko)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel / Run",
+   "X": "Menu",
+   "Y": "Key Item"
+  },
+  "conf": "high"
+ },
+ "Super Mario 3D Land (USA) (En,Fr,Es) (Rev 1)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Run",
+   "A": "Jump",
+   "X": "Run",
+   "L": "Crouch",
+   "R": "Crouch"
+  },
+  "conf": "high"
+ },
+ "Super Street Fighter IV - 3D Edition (USA) (En,Fr,Es)": {
+  "buttons": {
+   "Y": "Light Punch",
+   "X": "Medium Punch",
+   "R": "Heavy Punch",
+   "B": "Light Kick",
+   "A": "Medium Kick",
+   "L": "Heavy Kick"
+  },
+  "conf": "medium"
+ }
+}

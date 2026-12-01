@@ -1,0 +1,766 @@
+{
+ "18 Wheeler American Pro Trucker": {
+  "buttons": {
+   "R": "Accelerate",
+   "L": "Brake"
+  },
+  "conf": "medium"
+ },
+ "Aqua GT (Europe)": {
+  "buttons": {
+   "R": "Accelerate",
+   "L": "Brake"
+  },
+  "conf": "low"
+ },
+ "Bangai-O (USA)": {
+  "buttons": {
+   "A": "Fire",
+   "B": "Special"
+  },
+  "conf": "low"
+ },
+ "Blue Stinger (USA)": {
+  "buttons": {
+   "A": "Attack"
+  },
+  "conf": "low"
+ },
+ "Border Down (Japan)": {
+  "buttons": {
+   "A": "Shot",
+   "B": "Break Laser"
+  },
+  "conf": "medium"
+ },
+ "Border Down": {
+  "buttons": {
+   "A": "Shot",
+   "B": "Break Laser"
+  },
+  "conf": "medium"
+ },
+ "Cannon Spike (USA)": {
+  "buttons": {
+   "A": "Shoot",
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "Cannon Spike": {
+  "buttons": {
+   "A": "Shoot",
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "Capcom vs SNK 2": {
+  "buttons": {
+   "X": "Light Punch",
+   "Y": "Medium Punch",
+   "R": "Heavy Punch",
+   "A": "Light Kick",
+   "B": "Medium Kick",
+   "L": "Heavy Kick"
+  },
+  "conf": "medium"
+ },
+ "Capcom vs. SNK 2 - Millionaire Fighting 2001 (Japan)": {
+  "buttons": {
+   "X": "Light Punch",
+   "Y": "Medium Punch",
+   "R": "Heavy Punch",
+   "A": "Light Kick",
+   "B": "Medium Kick",
+   "L": "Heavy Kick"
+  },
+  "conf": "medium"
+ },
+ "Chu Chu Rocket! (USA)": {
+  "buttons": {
+   "A": "Place Arrow",
+   "B": "Place Arrow",
+   "X": "Place Arrow",
+   "Y": "Place Arrow"
+  },
+  "conf": "medium"
+ },
+ "ChuChu Rocket! (USA) (En,Ja,Fr,De,Es)": {
+  "buttons": {
+   "A": "Place Arrow",
+   "B": "Place Arrow",
+   "X": "Place Arrow",
+   "Y": "Place Arrow"
+  },
+  "conf": "medium"
+ },
+ "Confidential Mission (USA)": {
+  "buttons": {
+   "A": "Fire",
+   "B": "Reload"
+  },
+  "conf": "medium"
+ },
+ "Confidential Mission": {
+  "buttons": {
+   "A": "Fire",
+   "B": "Reload"
+  },
+  "conf": "medium"
+ },
+ "Crazy Taxi (USA)": {
+  "buttons": {
+   "R": "Accelerate",
+   "L": "Brake",
+   "A": "Drive Gear",
+   "B": "Reverse Gear"
+  },
+  "conf": "high"
+ },
+ "Crazy Taxi 2 (USA)": {
+  "buttons": {
+   "R": "Accelerate",
+   "L": "Brake",
+   "A": "Drive Gear",
+   "B": "Reverse Gear",
+   "X": "Crazy Hop"
+  },
+  "conf": "medium"
+ },
+ "Crazy Taxi 2": {
+  "buttons": {
+   "R": "Accelerate",
+   "L": "Brake",
+   "A": "Drive Gear",
+   "B": "Reverse Gear",
+   "X": "Crazy Hop"
+  },
+  "conf": "medium"
+ },
+ "Crazy Taxi": {
+  "buttons": {
+   "R": "Accelerate",
+   "L": "Brake",
+   "A": "Drive Gear",
+   "B": "Reverse Gear"
+  },
+  "conf": "high"
+ },
+ "Daytona USA (USA)": {
+  "buttons": {
+   "R": "Accelerate",
+   "L": "Brake"
+  },
+  "conf": "medium"
+ },
+ "Daytona USA": {
+  "buttons": {
+   "R": "Accelerate",
+   "L": "Brake"
+  },
+  "conf": "medium"
+ },
+ "De La Jet Set Radio (Japan) (En,Ja,Fr,De,Es)": {
+  "buttons": {
+   "A": "Jump",
+   "L": "Spray",
+   "R": "Camera"
+  },
+  "conf": "medium"
+ },
+ "Dead or Alive 2 (USA)": {
+  "buttons": {
+   "X": "Hold",
+   "Y": "Punch",
+   "B": "Kick",
+   "A": "Throw"
+  },
+  "conf": "medium"
+ },
+ "Dynamite Cop! (USA)": {
+  "buttons": {
+   "X": "Attack",
+   "A": "Jump"
+  },
+  "conf": "low"
+ },
+ "Ecco the Dolphin - Defender of the Future (USA)": {
+  "buttons": {
+   "A": "Charge",
+   "B": "Sonar"
+  },
+  "conf": "low"
+ },
+ "ESPN International Track & Field (USA)": {
+  "buttons": {
+   "A": "Run",
+   "B": "Run",
+   "X": "Action"
+  },
+  "conf": "low"
+ },
+ "F355 Challenge": {
+  "buttons": {
+   "R": "Accelerate",
+   "L": "Brake"
+  },
+  "conf": "medium"
+ },
+ "Fatal Fury - Mark of the Wolves (USA)": {
+  "buttons": {
+   "X": "Light Punch",
+   "Y": "Heavy Punch",
+   "A": "Light Kick",
+   "B": "Heavy Kick"
+  },
+  "conf": "medium"
+ },
+ "Fighting Vipers 2 (Europe)": {
+  "buttons": {
+   "A": "Punch",
+   "B": "Kick",
+   "X": "Guard"
+  },
+  "conf": "medium"
+ },
+ "Grandia II (Europe)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "medium"
+ },
+ "Grandia II (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "medium"
+ },
+ "Hidden & Dangerous (Europe) (En,Fr,De,Es)": {
+  "buttons": {
+   "R": "Fire",
+   "A": "Action"
+  },
+  "conf": "low"
+ },
+ "House of the Dead 2, The (USA)": {
+  "buttons": {
+   "A": "Fire",
+   "B": "Reload"
+  },
+  "conf": "medium"
+ },
+ "House of the Dead 2": {
+  "buttons": {
+   "A": "Fire",
+   "B": "Reload"
+  },
+  "conf": "medium"
+ },
+ "Hydro Thunder (USA)": {
+  "buttons": {
+   "R": "Accelerate",
+   "L": "Brake",
+   "A": "Boost"
+  },
+  "conf": "medium"
+ },
+ "Ikaruga": {
+  "buttons": {
+   "A": "Shot",
+   "B": "Polarity",
+   "X": "Release"
+  },
+  "conf": "high"
+ },
+ "Jet Grind Radio (USA)": {
+  "buttons": {
+   "A": "Jump",
+   "L": "Spray",
+   "R": "Camera"
+  },
+  "conf": "medium"
+ },
+ "Jet Grind Radio": {
+  "buttons": {
+   "A": "Jump",
+   "L": "Spray",
+   "R": "Camera"
+  },
+  "conf": "medium"
+ },
+ "King of Fighters, The - Dream Match 1999 (USA) (En,Ja,Es,Pt)": {
+  "buttons": {
+   "X": "Light Punch",
+   "Y": "Heavy Punch",
+   "A": "Light Kick",
+   "B": "Heavy Kick"
+  },
+  "conf": "medium"
+ },
+ "Last Blade 2, The - Heart of the Samurai (USA)": {
+  "buttons": {
+   "X": "Weak Slash",
+   "Y": "Strong Slash",
+   "A": "Kick",
+   "B": "Deflect"
+  },
+  "conf": "medium"
+ },
+ "Legacy of Kain - Soul Reaver (USA)": {
+  "buttons": {
+   "A": "Jump",
+   "X": "Attack",
+   "Y": "Action"
+  },
+  "conf": "medium"
+ },
+ "Mars Matrix (USA)": {
+  "buttons": {
+   "A": "Shot",
+   "B": "Mosquito"
+  },
+  "conf": "medium"
+ },
+ "Marvel vs Capcom 2": {
+  "buttons": {
+   "X": "Light Punch",
+   "Y": "Heavy Punch",
+   "A": "Light Kick",
+   "B": "Heavy Kick",
+   "L": "Assist",
+   "R": "Assist"
+  },
+  "conf": "high"
+ },
+ "Marvel vs. Capcom - Clash of Super Heroes (USA)": {
+  "buttons": {
+   "X": "Light Punch",
+   "Y": "Heavy Punch",
+   "A": "Light Kick",
+   "B": "Heavy Kick",
+   "L": "Assist",
+   "R": "Assist"
+  },
+  "conf": "high"
+ },
+ "Marvel vs. Capcom 2 (USA)": {
+  "buttons": {
+   "X": "Light Punch",
+   "Y": "Heavy Punch",
+   "A": "Light Kick",
+   "B": "Heavy Kick",
+   "L": "Assist",
+   "R": "Assist"
+  },
+  "conf": "high"
+ },
+ "MDK2 (USA)": {
+  "buttons": {
+   "R": "Fire",
+   "A": "Jump"
+  },
+  "conf": "low"
+ },
+ "Mortal Kombat Gold (USA) (Rev 1)": {
+  "buttons": {
+   "X": "High Punch",
+   "A": "Low Punch",
+   "Y": "High Kick",
+   "B": "Low Kick",
+   "R": "Block"
+  },
+  "conf": "low"
+ },
+ "MSR - Metropolis Street Racer (USA) (Rev A)": {
+  "buttons": {
+   "R": "Accelerate",
+   "L": "Brake"
+  },
+  "conf": "medium"
+ },
+ "MSR - Metropolis Street Racer (USA) (Rev. A)": {
+  "buttons": {
+   "R": "Accelerate",
+   "L": "Brake"
+  },
+  "conf": "medium"
+ },
+ "NFL 2K1 (USA)": {
+  "buttons": {
+   "A": "Pass / Action",
+   "B": "Pass / Action",
+   "X": "Pass / Action",
+   "Y": "Pass / Action"
+  },
+  "conf": "medium"
+ },
+ "Outtrigger (Europe) (En,Fr,De,Es)": {
+  "buttons": {
+   "A": "Fire",
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "Phantasy Star Online (USA) (En,Ja,Fr,De,Es) (Rev B)": {
+  "buttons": {
+   "A": "Attack",
+   "X": "Heavy Attack",
+   "Y": "Technique",
+   "B": "Cancel"
+  },
+  "conf": "medium"
+ },
+ "Plasma Sword - Nightmare of Bilstein (USA)": {
+  "buttons": {
+   "X": "Light Attack",
+   "Y": "Heavy Attack",
+   "A": "Kick"
+  },
+  "conf": "low"
+ },
+ "Power Stone (USA)": {
+  "buttons": {
+   "X": "Punch",
+   "Y": "Kick",
+   "A": "Jump"
+  },
+  "conf": "medium"
+ },
+ "Power Stone 1": {
+  "buttons": {
+   "X": "Punch",
+   "Y": "Kick",
+   "A": "Jump"
+  },
+  "conf": "medium"
+ },
+ "Power Stone 2 (USA)": {
+  "buttons": {
+   "X": "Punch",
+   "Y": "Kick",
+   "A": "Jump"
+  },
+  "conf": "medium"
+ },
+ "Power Stone 2": {
+  "buttons": {
+   "X": "Punch",
+   "Y": "Kick",
+   "A": "Jump"
+  },
+  "conf": "medium"
+ },
+ "Project Justice (USA)": {
+  "buttons": {
+   "X": "Light Punch",
+   "Y": "Heavy Punch",
+   "A": "Light Kick",
+   "B": "Heavy Kick"
+  },
+  "conf": "medium"
+ },
+ "Project Justice": {
+  "buttons": {
+   "X": "Light Punch",
+   "Y": "Heavy Punch",
+   "A": "Light Kick",
+   "B": "Heavy Kick"
+  },
+  "conf": "medium"
+ },
+ "Rayman 2 - The Great Escape (Europe) (En,Fr,De,Es,It)": {
+  "buttons": {
+   "A": "Jump",
+   "X": "Shoot"
+  },
+  "conf": "high"
+ },
+ "Rayman 2 - The Great Escape (USA) (En,Fr,De,Es,It)": {
+  "buttons": {
+   "A": "Jump",
+   "X": "Shoot"
+  },
+  "conf": "high"
+ },
+ "Ready 2 Rumble Boxing (USA)": {
+  "buttons": {
+   "X": "Left Punch",
+   "Y": "Right Punch"
+  },
+  "conf": "low"
+ },
+ "Resident Evil 3 - Nemesis (USA)": {
+  "buttons": {
+   "R": "Aim",
+   "A": "Fire / Action",
+   "B": "Run"
+  },
+  "conf": "medium"
+ },
+ "Rez (Europe) (En,Ja,Fr,De,Es,It)": {
+  "buttons": {
+   "A": "Lock-on / Fire",
+   "B": "Overdrive"
+  },
+  "conf": "medium"
+ },
+ "Samba de Amigo": {
+  "buttons": {
+   "A": "Shake"
+  },
+  "conf": "low"
+ },
+ "San Francisco Rush 2049 (Europe) (En,Fr,De,Es,It,Nl)": {
+  "buttons": {
+   "R": "Accelerate",
+   "L": "Brake"
+  },
+  "conf": "medium"
+ },
+ "San Francisco Rush 2049 (USA) (En,Fr,De,Es,It,Nl)": {
+  "buttons": {
+   "R": "Accelerate",
+   "L": "Brake"
+  },
+  "conf": "medium"
+ },
+ "Sega GT (USA)": {
+  "buttons": {
+   "R": "Accelerate",
+   "L": "Brake"
+  },
+  "conf": "medium"
+ },
+ "Sega Rally 2 - Sega Rally Championship (USA)": {
+  "buttons": {
+   "R": "Accelerate",
+   "L": "Brake"
+  },
+  "conf": "medium"
+ },
+ "Slave Zero (USA)": {
+  "buttons": {
+   "R": "Fire",
+   "A": "Jump"
+  },
+  "conf": "low"
+ },
+ "Sonic Adventure (USA) (En,Ja,Fr,De,Es)": {
+  "buttons": {
+   "A": "Jump",
+   "B": "Action",
+   "X": "Action"
+  },
+  "conf": "high"
+ },
+ "Sonic Adventure 1": {
+  "buttons": {
+   "A": "Jump",
+   "B": "Action",
+   "X": "Action"
+  },
+  "conf": "high"
+ },
+ "Sonic Adventure 2 (Europe) (En,Ja,Fr,De,Es)": {
+  "buttons": {
+   "A": "Jump",
+   "B": "Action",
+   "X": "Action"
+  },
+  "conf": "high"
+ },
+ "Sonic Adventure 2 (USA) (En,Ja,Fr,De,Es)": {
+  "buttons": {
+   "A": "Jump",
+   "B": "Action",
+   "X": "Action"
+  },
+  "conf": "high"
+ },
+ "Sonic Adventure 2": {
+  "buttons": {
+   "A": "Jump",
+   "B": "Action",
+   "X": "Action"
+  },
+  "conf": "high"
+ },
+ "Sonic Shuffle (Europe) (En,Fr,De,Es)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "medium"
+ },
+ "Soul Calibur": {
+  "buttons": {
+   "X": "Horizontal",
+   "Y": "Vertical",
+   "B": "Kick",
+   "A": "Guard"
+  },
+  "conf": "high"
+ },
+ "Soulcalibur (USA)": {
+  "buttons": {
+   "X": "Horizontal",
+   "Y": "Vertical",
+   "B": "Kick",
+   "A": "Guard"
+  },
+  "conf": "high"
+ },
+ "Space Channel 5 (USA)": {
+  "buttons": {
+   "A": "Chu!"
+  },
+  "conf": "medium"
+ },
+ "Star Wars - Episode I - Racer (USA)": {
+  "buttons": {
+   "A": "Accelerate",
+   "B": "Brake"
+  },
+  "conf": "low"
+ },
+ "Star Wars Episode I Racer": {
+  "buttons": {
+   "A": "Accelerate",
+   "B": "Brake"
+  },
+  "conf": "low"
+ },
+ "Street Fighter Alpha 3 (USA)": {
+  "buttons": {
+   "X": "Light Punch",
+   "Y": "Medium Punch",
+   "R": "Heavy Punch",
+   "A": "Light Kick",
+   "B": "Medium Kick",
+   "L": "Heavy Kick"
+  },
+  "conf": "medium"
+ },
+ "Street Fighter III - 3rd Strike (USA)": {
+  "buttons": {
+   "X": "Light Punch",
+   "Y": "Medium Punch",
+   "R": "Heavy Punch",
+   "A": "Light Kick",
+   "B": "Medium Kick",
+   "L": "Heavy Kick"
+  },
+  "conf": "medium"
+ },
+ "Sturmwind": {
+  "buttons": {
+   "A": "Shot"
+  },
+  "conf": "low"
+ },
+ "Sword of the Berserk - Guts' Rage (USA)": {
+  "buttons": {
+   "A": "Attack"
+  },
+  "conf": "low"
+ },
+ "Tetris 4D (Japan)": {
+  "buttons": {
+   "A": "Rotate",
+   "B": "Rotate"
+  },
+  "conf": "low"
+ },
+ "Tony Hawk's Pro Skater (USA)": {
+  "buttons": {
+   "A": "Ollie",
+   "X": "Flip Trick",
+   "B": "Grab Trick",
+   "Y": "Grind"
+  },
+  "conf": "medium"
+ },
+ "Tony Hawk's Pro Skater 2 (USA)": {
+  "buttons": {
+   "A": "Ollie",
+   "X": "Flip Trick",
+   "B": "Grab Trick",
+   "Y": "Grind"
+  },
+  "conf": "medium"
+ },
+ "Tony Hawks Pro Skater 2": {
+  "buttons": {
+   "A": "Ollie",
+   "X": "Flip Trick",
+   "B": "Grab Trick",
+   "Y": "Grind"
+  },
+  "conf": "medium"
+ },
+ "Toy Commander (USA) (En,Fr,De,Es)": {
+  "buttons": {
+   "A": "Fire"
+  },
+  "conf": "low"
+ },
+ "Under Defeat": {
+  "buttons": {
+   "A": "Shot",
+   "B": "Bomb"
+  },
+  "conf": "medium"
+ },
+ "Virtua Athlete 2000 (USA) (En,Fr,De,Es)": {
+  "buttons": {
+   "A": "Run",
+   "B": "Run",
+   "X": "Action"
+  },
+  "conf": "low"
+ },
+ "Virtua Fighter 3tb (Europe)": {
+  "buttons": {
+   "A": "Punch",
+   "B": "Kick",
+   "X": "Guard"
+  },
+  "conf": "medium"
+ },
+ "Virtua Tennis (USA)": {
+  "buttons": {
+   "A": "Shot",
+   "B": "Lob"
+  },
+  "conf": "medium"
+ },
+ "Virtua Tennis - Sega Professional Tennis (Europe) (En,Fr,De,Es)": {
+  "buttons": {
+   "A": "Shot",
+   "B": "Lob"
+  },
+  "conf": "medium"
+ },
+ "Virtua Tennis 2": {
+  "buttons": {
+   "A": "Shot",
+   "B": "Lob"
+  },
+  "conf": "medium"
+ },
+ "Zero Gunner 2": {
+  "buttons": {
+   "A": "Shot"
+  },
+  "conf": "low"
+ },
+ "Zombie Revenge (Europe) (En,Ja)": {
+  "buttons": {
+   "A": "Shoot",
+   "B": "Attack"
+  },
+  "conf": "low"
+ }
+}

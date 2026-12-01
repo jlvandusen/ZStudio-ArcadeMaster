@@ -1,0 +1,234 @@
+{
+ "After Burner Complete ~ After Burner (Japan, USA)": {
+  "buttons": {
+   "A": "Missile",
+   "B": "Vulcan"
+  },
+  "conf": "medium"
+ },
+ "Amazing Spider-Man, The - Web of Fire (USA)": {
+  "buttons": {
+   "C": "Jump",
+   "B": "Punch",
+   "A": "Web"
+  },
+  "conf": "low"
+ },
+ "Blackthorne (USA)": {
+  "buttons": {
+   "A": "Shoot",
+   "B": "Action"
+  },
+  "conf": "low"
+ },
+ "Brutal - Above the Claw (USA)": {
+  "buttons": {
+   "A": "Punch",
+   "B": "Kick"
+  },
+  "conf": "low"
+ },
+ "Chaotix ~ Knuckles' Chaotix (Japan, USA)": {
+  "buttons": {
+   "B": "Jump",
+   "A": "Call Partner",
+   "C": "Hold Partner"
+  },
+  "conf": "medium"
+ },
+ "Doom (Japan, USA)": {
+  "buttons": {
+   "A": "Fire",
+   "B": "Use / Open",
+   "C": "Run"
+  },
+  "conf": "medium"
+ },
+ "FIFA Soccer 96 (Europe) (En,Fr,De,Es,It,Sv)": {
+  "buttons": {
+   "C": "Shoot",
+   "B": "Pass",
+   "A": "Lob"
+  },
+  "conf": "medium"
+ },
+ "Golf Magazine Presents - 36 Great Holes Starring Fred Couples (Japan, USA)": {
+  "buttons": {
+   "A": "Swing",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "Knuckles' Chaotix (Japan, USA)": {
+  "buttons": {
+   "B": "Jump",
+   "A": "Call Partner",
+   "C": "Hold Partner"
+  },
+  "conf": "medium"
+ },
+ "Kolibri (USA, Europe)": {
+  "buttons": {
+   "B": "Shoot"
+  },
+  "conf": "low"
+ },
+ "Metal Head (Japan, USA) (En,Ja)": {
+  "buttons": {
+   "A": "Fire",
+   "B": "Weapon"
+  },
+  "conf": "low"
+ },
+ "Mortal Kombat II (Japan, USA)": {
+  "buttons": {
+   "X": "High Punch",
+   "A": "Low Punch",
+   "Y": "Block",
+   "Z": "High Kick",
+   "C": "Low Kick"
+  },
+  "conf": "medium"
+ },
+ "Motocross Championship (USA)": {
+  "buttons": {
+   "B": "Accelerate",
+   "A": "Brake"
+  },
+  "conf": "low"
+ },
+ "NBA Jam - Tournament Edition (World)": {
+  "buttons": {
+   "B": "Shoot",
+   "A": "Pass",
+   "C": "Turbo"
+  },
+  "conf": "medium"
+ },
+ "NBA Jam Tournament Edition (World)": {
+  "buttons": {
+   "B": "Shoot",
+   "A": "Pass",
+   "C": "Turbo"
+  },
+  "conf": "medium"
+ },
+ "NFL Quarterback Club (World)": {
+  "buttons": {
+   "B": "Hike / Pass",
+   "A": "Receiver",
+   "C": "Switch Player"
+  },
+  "conf": "low"
+ },
+ "Pitfall - The Mayan Adventure (USA)": {
+  "buttons": {
+   "C": "Jump",
+   "B": "Whip",
+   "A": "Use Item"
+  },
+  "conf": "medium"
+ },
+ "Primal Rage (USA, Europe)": {
+  "buttons": {
+   "X": "Quick High",
+   "Y": "Fierce High",
+   "A": "Quick Low",
+   "B": "Fierce Low"
+  },
+  "conf": "medium"
+ },
+ "RBI Baseball '95 (USA)": {
+  "buttons": {
+   "A": "Swing / Pitch",
+   "B": "Throw"
+  },
+  "conf": "low"
+ },
+ "Shadow Squadron (USA, Europe)": {
+  "buttons": {
+   "A": "Fire",
+   "B": "Thrust"
+  },
+  "conf": "low"
+ },
+ "Shadow Squadron ~ Stellar Assault (USA, Europe)": {
+  "buttons": {
+   "A": "Fire",
+   "B": "Thrust"
+  },
+  "conf": "low"
+ },
+ "Space Harrier (Japan, USA)": {
+  "buttons": {
+   "A": "Fire"
+  },
+  "conf": "medium"
+ },
+ "Star Trek - Starfleet Academy - Starship Bridge Simulator (USA)": {
+  "buttons": {
+   "A": "Phasers",
+   "B": "Torpedoes"
+  },
+  "conf": "low"
+ },
+ "Star Wars Arcade (USA)": {
+  "buttons": {
+   "B": "Fire",
+   "A": "Speed"
+  },
+  "conf": "low"
+ },
+ "T-MEK (USA, Europe)": {
+  "buttons": {
+   "A": "Fire",
+   "B": "Special"
+  },
+  "conf": "low"
+ },
+ "Tempo (Japan, USA)": {
+  "buttons": {
+   "A": "Jump",
+   "B": "Attack"
+  },
+  "conf": "low"
+ },
+ "Toughman Contest (USA, Europe)": {
+  "buttons": {
+   "A": "Left Punch",
+   "B": "Right Punch",
+   "C": "Block"
+  },
+  "conf": "low"
+ },
+ "Virtua Fighter (Japan, USA)": {
+  "buttons": {
+   "A": "Guard",
+   "B": "Punch",
+   "C": "Kick"
+  },
+  "conf": "high"
+ },
+ "Virtua Racing Deluxe (USA)": {
+  "buttons": {
+   "B": "Accelerate",
+   "A": "Brake",
+   "C": "Change View"
+  },
+  "conf": "medium"
+ },
+ "World Series Baseball Starring Deion Sanders (USA)": {
+  "buttons": {
+   "A": "Swing / Pitch",
+   "B": "Throw"
+  },
+  "conf": "low"
+ },
+ "WWF WrestleMania - The Arcade Game (USA)": {
+  "buttons": {
+   "A": "Punch",
+   "B": "Kick"
+  },
+  "conf": "low"
+ }
+}

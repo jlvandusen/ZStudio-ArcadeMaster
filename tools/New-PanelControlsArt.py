@@ -402,13 +402,18 @@ def panel_pads() -> dict:
     return out
 
 
-def pad_sig(key: str, players=1, alt=False, game_buttons=None, game_labels=()) -> Sig:
+def pad_sig(key: str, players=1, alt=False, game_buttons=None, game_labels=(), used=None) -> Sig:
     """the card of a console (or FBNeo board) game: each panel button labelled with the pad button it is. game_buttons
-    (FBNeo): only the game's own buttons 1..n, named from game_labels when the game has names."""
+    (FBNeo): only the game's own buttons 1..n, named from game_labels when the game has names. used (a console game
+    in tools/console-buttons, system_buttons.game_buttons): {retropad: what it does} - only those buttons light, each
+    labelled 'B · JUMP'; without it the system's whole pad lights."""
     nb = int((PANEL.get('players') or [{}])[0].get('buttons', 6))
     pp = panel_pads()
     fb = key in FBNEO_KEYS
     names = {} if fb else (SB.NATIVE.get(key) or SB.GENERIC)
+    if used is not None and not fb:
+        names = {p: (f'{n} · {used[p]}' if used.get(p) else n) if p in used else (n if p in ('start', 'select') else '')
+                 for p, n in names.items()}
     if fb:
         n = 6 if game_buttons is None else max(0, min(game_buttons, len(FBNEO_ORDER)))
         for i in range(n):
@@ -423,6 +428,8 @@ def pad_sig(key: str, players=1, alt=False, game_buttons=None, game_labels=()) -
     full = SB.FULL.get(key, [])
     start = names.get('start', '') if not fb else 'START'
     coin = names.get('select', '') if not fb else 'COIN'
+    if used is not None and not fb:
+        full = []                       # the game's own buttons are all on the panel (game_buttons drops the rest)
     missing = [b for b in full if b not in on_panel and b not in (start, coin)]
     stick, second, mode = (SB.STICKS.get(key) or ('D-PAD' if not fb else 'JOYSTICK', None, None))
     has_p2 = len(PANEL.get('players') or []) > 1
@@ -432,7 +439,8 @@ def pad_sig(key: str, players=1, alt=False, game_buttons=None, game_labels=()) -
             second_txt = f'P2 STICK = {second}'
         else:
             missing.append(second)
-    s.pad = (key, start or '', coin or '', tuple(missing), stick, second_txt, key not in SB.NATIVE and not fb)
+    s.pad = (key, start or '', coin or '', tuple(missing), stick, second_txt, key not in SB.NATIVE and not fb,
+             used is not None and not fb)
     return s
 
 
@@ -1039,7 +1047,7 @@ def render_card(sig: Sig, rows: int, cols: int) -> Image.Image:
 def render_pad_facts(c: Card, sig: Sig, x0, x1):
     """the right half of a console card: what the stick is, how many pad buttons the panel carries, START / COIN as
     the pad's own buttons, the second stick, and every pad control the panel does NOT have"""
-    key, start, coin, missing, stick, second, bypos = sig.pad
+    key, start, coin, missing, stick, second, bypos, per_game = sig.pad
     pills = []
     for label, col, y in ((('START = ' + start) if start and start != 'START' else 'START', TEXT, 128),
                           (('COIN = ' + coin) if coin and coin != 'COIN' else 'COIN', AMBER if coin else FAINT, 176)):
@@ -1067,6 +1075,8 @@ def render_pad_facts(c: Card, sig: Sig, x0, x1):
     if missing:
         c.text((x0, y), fit_label(c, 'NOT ON THE PANEL:  ' + '  '.join(missing), x1 - x0, 20), font('semi', 20),
                AMBER + (255,), 'lm')
+    elif per_game:
+        c.text((x0, y), "ONLY THE BUTTONS THIS GAME USES ARE LIT", font('semi', 20), DIM + (255,), 'lm')
     elif bypos:
         c.text((x0, y), 'NAMED BY PAD POSITION (NO TABLE YET)', font('semi', 20), DIM + (255,), 'lm')
     elif key in FBNEO_KEYS:
@@ -1598,7 +1608,8 @@ def main(argv=None):
                         if ms is not None and ms.known():
                             s, src = ms, 'mame'
                 else:
-                    s, src = pad_sig(sk, s.players if s else 1, s.alt if s else False), 'pad'
+                    s, src = pad_sig(sk, s.players if s else 1, s.alt if s else False,
+                                     used=SB.game_buttons(sk, it)), 'pad'
             if (scol.lower(), k) in gun_items:
                 s = gun_sig(s, gun_labels(root, scol, it))      # a light-gun game shows the gun, whatever else is known
             if s is None or not s.known():

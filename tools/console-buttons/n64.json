@@ -1,0 +1,2413 @@
+{
+ "007 - GoldenEye (USA)": {
+  "buttons": {
+   "Z": "Fire",
+   "R": "Aim",
+   "B": "Use / Reload",
+   "A": "Next Weapon"
+  },
+  "conf": "high"
+ },
+ "007 - The World Is Not Enough (USA)": {
+  "buttons": {
+   "Z": "Fire",
+   "R": "Aim",
+   "B": "Action",
+   "A": "Next Weapon"
+  },
+  "conf": "medium"
+ },
+ "1080 Snowboarding (Europe) (En,Ja,Fr,De)": {
+  "buttons": {
+   "A": "Jump",
+   "B": "Trick",
+   "Z": "Crouch",
+   "R": "Spin"
+  },
+  "conf": "medium"
+ },
+ "1080 Snowboarding (Japan, USA) (En,Ja)": {
+  "buttons": {
+   "A": "Jump",
+   "B": "Trick",
+   "Z": "Crouch",
+   "R": "Spin"
+  },
+  "conf": "medium"
+ },
+ "1080 TenEighty Snowboarding (Europe) (En,Ja,Fr,De)": {
+  "buttons": {
+   "A": "Jump",
+   "B": "Trick",
+   "Z": "Crouch",
+   "R": "Spin"
+  },
+  "conf": "medium"
+ },
+ "AeroFighters Assault (USA)": {
+  "buttons": {
+   "Z": "Fire",
+   "B": "Missile"
+  },
+  "conf": "low"
+ },
+ "AeroGauge (USA)": {
+  "buttons": {
+   "A": "Accelerate",
+   "B": "Brake",
+   "R": "Drift"
+  },
+  "conf": "low"
+ },
+ "Aidyn Chronicles - The First Mage (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "Air Boarder 64 (Europe)": {
+  "buttons": {
+   "A": "Jump",
+   "B": "Trick"
+  },
+  "conf": "low"
+ },
+ "All Star Tennis '99 (USA)": {
+  "buttons": {
+   "A": "Shot",
+   "B": "Lob"
+  },
+  "conf": "low"
+ },
+ "All-Star Baseball '99 (USA)": {
+  "buttons": {
+   "A": "Swing / Pitch",
+   "B": "Throw"
+  },
+  "conf": "low"
+ },
+ "All-Star Baseball 2000 (USA)": {
+  "buttons": {
+   "A": "Swing / Pitch",
+   "B": "Throw"
+  },
+  "conf": "low"
+ },
+ "All-Star Baseball 2001 (USA)": {
+  "buttons": {
+   "A": "Swing / Pitch",
+   "B": "Throw"
+  },
+  "conf": "low"
+ },
+ "Armorines - Project S.W.A.R.M. (USA)": {
+  "buttons": {
+   "Z": "Fire",
+   "A": "Jump"
+  },
+  "conf": "low"
+ },
+ "Army Men - Air Combat (USA)": {
+  "buttons": {
+   "A": "Fire",
+   "B": "Missile"
+  },
+  "conf": "low"
+ },
+ "Army Men - Sarge's Heroes (USA)": {
+  "buttons": {
+   "B": "Fire",
+   "A": "Jump"
+  },
+  "conf": "low"
+ },
+ "Army Men - Sarge's Heroes 2 (USA)": {
+  "buttons": {
+   "B": "Fire",
+   "A": "Jump"
+  },
+  "conf": "low"
+ },
+ "Asteroids Hyper 64 (USA)": {
+  "buttons": {
+   "A": "Fire",
+   "B": "Thrust"
+  },
+  "conf": "low"
+ },
+ "Automobili Lamborghini (USA)": {
+  "buttons": {
+   "A": "Accelerate",
+   "B": "Brake"
+  },
+  "conf": "medium"
+ },
+ "Banjo-Kazooie (USA) (Rev A)": {
+  "buttons": {
+   "A": "Jump",
+   "B": "Attack",
+   "Z": "Crouch",
+   "R": "Camera"
+  },
+  "conf": "high"
+ },
+ "Banjo-Kazooie (USA)": {
+  "buttons": {
+   "A": "Jump",
+   "B": "Attack",
+   "Z": "Crouch",
+   "R": "Camera"
+  },
+  "conf": "high"
+ },
+ "Banjo-Tooie (USA)": {
+  "buttons": {
+   "A": "Jump",
+   "B": "Attack",
+   "Z": "Crouch",
+   "R": "Camera"
+  },
+  "conf": "high"
+ },
+ "Bassmasters 2000 (USA)": {
+  "buttons": {
+   "A": "Cast",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "Batman Beyond - Return of the Joker (USA)": {
+  "buttons": {
+   "B": "Attack",
+   "A": "Jump"
+  },
+  "conf": "low"
+ },
+ "BattleTanx (USA)": {
+  "buttons": {
+   "Z": "Fire",
+   "A": "Special"
+  },
+  "conf": "low"
+ },
+ "BattleTanx - Global Assault (USA)": {
+  "buttons": {
+   "Z": "Fire",
+   "A": "Special"
+  },
+  "conf": "low"
+ },
+ "Battlezone - Rise of the Black Dogs (USA)": {
+  "buttons": {
+   "Z": "Fire"
+  },
+  "conf": "low"
+ },
+ "Beetle Adventure Racing! (USA) (En,Fr,De)": {
+  "buttons": {
+   "A": "Accelerate",
+   "B": "Brake"
+  },
+  "conf": "medium"
+ },
+ "Big Mountain 2000 (USA)": {
+  "buttons": {
+   "A": "Jump",
+   "B": "Trick"
+  },
+  "conf": "low"
+ },
+ "Bio F.R.E.A.K.S. (USA)": {
+  "buttons": {
+   "A": "Punch",
+   "B": "Kick",
+   "Z": "Shoot"
+  },
+  "conf": "low"
+ },
+ "Blast Corps (USA) (Rev A)": {
+  "buttons": {
+   "A": "Accelerate",
+   "B": "Reverse",
+   "Z": "Exit Vehicle"
+  },
+  "conf": "medium"
+ },
+ "Blues Brothers 2000 (USA)": {
+  "buttons": {
+   "A": "Jump",
+   "B": "Attack"
+  },
+  "conf": "low"
+ },
+ "Body Harvest (USA)": {
+  "buttons": {
+   "Z": "Fire",
+   "A": "Jump",
+   "B": "Action"
+  },
+  "conf": "low"
+ },
+ "Bomberman 64 (USA)": {
+  "buttons": {
+   "A": "Bomb",
+   "B": "Kick"
+  },
+  "conf": "medium"
+ },
+ "Bomberman 64 - The Second Attack! (USA)": {
+  "buttons": {
+   "A": "Bomb",
+   "B": "Kick"
+  },
+  "conf": "medium"
+ },
+ "Bomberman Hero (USA)": {
+  "buttons": {
+   "A": "Jump",
+   "B": "Bomb"
+  },
+  "conf": "medium"
+ },
+ "Bottom of the 9th (USA)": {
+  "buttons": {
+   "A": "Swing / Pitch",
+   "B": "Throw"
+  },
+  "conf": "low"
+ },
+ "Brunswick Circuit Pro Bowling (USA)": {
+  "buttons": {
+   "A": "Throw"
+  },
+  "conf": "low"
+ },
+ "Buck Bumble (USA)": {
+  "buttons": {
+   "Z": "Fire",
+   "A": "Jump"
+  },
+  "conf": "low"
+ },
+ "Bug's Life, A (USA)": {
+  "buttons": {
+   "A": "Jump",
+   "B": "Attack"
+  },
+  "conf": "low"
+ },
+ "Bust-A-Move '99 (USA)": {
+  "buttons": {
+   "A": "Shoot"
+  },
+  "conf": "medium"
+ },
+ "Bust-A-Move 2 - Arcade Edition (USA)": {
+  "buttons": {
+   "A": "Shoot"
+  },
+  "conf": "medium"
+ },
+ "California Speed (USA)": {
+  "buttons": {
+   "A": "Accelerate",
+   "B": "Brake"
+  },
+  "conf": "medium"
+ },
+ "Carmageddon 64 (USA)": {
+  "buttons": {
+   "A": "Accelerate",
+   "B": "Brake"
+  },
+  "conf": "medium"
+ },
+ "Castlevania (USA) (Rev 2)": {
+  "buttons": {
+   "A": "Jump",
+   "B": "Attack",
+   "R": "Camera"
+  },
+  "conf": "medium"
+ },
+ "Castlevania (USA) (Rev B)": {
+  "buttons": {
+   "A": "Jump",
+   "B": "Attack",
+   "R": "Camera"
+  },
+  "conf": "medium"
+ },
+ "Castlevania - Legacy of Darkness (USA)": {
+  "buttons": {
+   "A": "Jump",
+   "B": "Attack",
+   "R": "Camera"
+  },
+  "conf": "medium"
+ },
+ "Centre Court Tennis (Europe)": {
+  "buttons": {
+   "A": "Shot",
+   "B": "Lob"
+  },
+  "conf": "low"
+ },
+ "Chameleon Twist (USA)": {
+  "buttons": {
+   "B": "Tongue",
+   "A": "Jump"
+  },
+  "conf": "medium"
+ },
+ "Chameleon Twist 2 (USA)": {
+  "buttons": {
+   "B": "Tongue",
+   "A": "Jump"
+  },
+  "conf": "medium"
+ },
+ "Charlie Blast's Territory (USA)": {
+  "buttons": {
+   "A": "Bomb"
+  },
+  "conf": "low"
+ },
+ "Chopper Attack (USA)": {
+  "buttons": {
+   "A": "Fire",
+   "B": "Missile"
+  },
+  "conf": "low"
+ },
+ "Clay Fighter - Sculptor's Cut (USA)": {
+  "buttons": {
+   "B": "Punch",
+   "A": "Kick"
+  },
+  "conf": "low"
+ },
+ "Clay Fighter 63 1-3 (USA)": {
+  "buttons": {
+   "B": "Punch",
+   "A": "Kick"
+  },
+  "conf": "low"
+ },
+ "Command & Conquer (USA)": {
+  "buttons": {
+   "A": "Select",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "Conker's Bad Fur Day (USA)": {
+  "buttons": {
+   "A": "Jump",
+   "B": "Context",
+   "Z": "Crouch"
+  },
+  "conf": "medium"
+ },
+ "Cruis'n Exotica (USA)": {
+  "buttons": {
+   "A": "Accelerate",
+   "B": "Brake"
+  },
+  "conf": "medium"
+ },
+ "Cruis'n USA (USA) (Rev 2)": {
+  "buttons": {
+   "A": "Accelerate",
+   "B": "Brake"
+  },
+  "conf": "medium"
+ },
+ "Cruis'n USA (USA) (Rev B)": {
+  "buttons": {
+   "A": "Accelerate",
+   "B": "Brake"
+  },
+  "conf": "medium"
+ },
+ "Cruis'n World (USA)": {
+  "buttons": {
+   "A": "Accelerate",
+   "B": "Brake"
+  },
+  "conf": "medium"
+ },
+ "CyberTiger (USA)": {
+  "buttons": {
+   "A": "Swing"
+  },
+  "conf": "low"
+ },
+ "Dark Rift (USA)": {
+  "buttons": {
+   "B": "Punch",
+   "A": "Kick"
+  },
+  "conf": "low"
+ },
+ "Deadly Arts (USA)": {
+  "buttons": {
+   "B": "Punch",
+   "A": "Kick"
+  },
+  "conf": "low"
+ },
+ "Destruction Derby 64 (USA)": {
+  "buttons": {
+   "A": "Accelerate",
+   "B": "Brake"
+  },
+  "conf": "medium"
+ },
+ "Diddy Kong Racing (USA) (En,Fr) (Rev 1)": {
+  "buttons": {
+   "A": "Accelerate",
+   "B": "Brake",
+   "Z": "Use Item",
+   "R": "Hop / Drift"
+  },
+  "conf": "high"
+ },
+ "Diddy Kong Racing (USA) (En,Fr) (Rev A)": {
+  "buttons": {
+   "A": "Accelerate",
+   "B": "Brake",
+   "Z": "Use Item",
+   "R": "Hop / Drift"
+  },
+  "conf": "high"
+ },
+ "Diddy Kong Racing": {
+  "buttons": {
+   "A": "Accelerate",
+   "B": "Brake",
+   "Z": "Use Item",
+   "R": "Hop / Drift"
+  },
+  "conf": "high"
+ },
+ "Donald Duck - Goin' Quackers (USA) (En,Fr,De,Es,It)": {
+  "buttons": {
+   "A": "Jump",
+   "B": "Attack"
+  },
+  "conf": "medium"
+ },
+ "Donkey Kong 64 (USA)": {
+  "buttons": {
+   "A": "Jump",
+   "B": "Attack",
+   "Z": "Crouch"
+  },
+  "conf": "medium"
+ },
+ "Doom 64 (USA) (Rev A)": {
+  "buttons": {
+   "Z": "Fire",
+   "B": "Use"
+  },
+  "conf": "medium"
+ },
+ "Doom 64 (USA)": {
+  "buttons": {
+   "Z": "Fire",
+   "B": "Use"
+  },
+  "conf": "medium"
+ },
+ "Dr. Mario 64 (USA)": {
+  "buttons": {
+   "A": "Rotate",
+   "B": "Rotate"
+  },
+  "conf": "high"
+ },
+ "Dual Heroes (USA)": {
+  "buttons": {
+   "B": "Punch",
+   "A": "Kick"
+  },
+  "conf": "low"
+ },
+ "Duck Dodgers Starring Daffy Duck (USA) (En,Fr,Es)": {
+  "buttons": {
+   "A": "Jump",
+   "B": "Attack"
+  },
+  "conf": "low"
+ },
+ "Duke Nukem - Zero Hour (USA)": {
+  "buttons": {
+   "Z": "Fire",
+   "A": "Jump"
+  },
+  "conf": "low"
+ },
+ "Duke Nukem 64 (USA)": {
+  "buttons": {
+   "Z": "Fire",
+   "A": "Jump"
+  },
+  "conf": "low"
+ },
+ "Earthworm Jim 3D (USA)": {
+  "buttons": {
+   "A": "Jump",
+   "B": "Attack"
+  },
+  "conf": "low"
+ },
+ "ECW Hardcore Revolution (USA)": {
+  "buttons": {
+   "A": "Grapple",
+   "B": "Strike"
+  },
+  "conf": "low"
+ },
+ "Elmo's Letter Adventure (USA)": {
+  "buttons": {
+   "A": "Select"
+  },
+  "conf": "low"
+ },
+ "Elmo's Number Journey (USA)": {
+  "buttons": {
+   "A": "Select"
+  },
+  "conf": "low"
+ },
+ "Excitebike 64 (USA)": {
+  "buttons": {
+   "A": "Accelerate",
+   "B": "Brake",
+   "Z": "Turbo"
+  },
+  "conf": "medium"
+ },
+ "Extreme-G (USA)": {
+  "buttons": {
+   "A": "Accelerate",
+   "Z": "Fire",
+   "B": "Brake"
+  },
+  "conf": "low"
+ },
+ "F-1 World Grand Prix (USA)": {
+  "buttons": {
+   "A": "Accelerate",
+   "B": "Brake"
+  },
+  "conf": "medium"
+ },
+ "F-1 World Grand Prix II (Europe) (En,Fr,De,Es)": {
+  "buttons": {
+   "A": "Accelerate",
+   "B": "Brake"
+  },
+  "conf": "medium"
+ },
+ "F-Zero X (USA)": {
+  "buttons": {
+   "A": "Accelerate",
+   "B": "Boost",
+   "Z": "Lean Left",
+   "R": "Lean Right"
+  },
+  "conf": "high"
+ },
+ "F-Zero X": {
+  "buttons": {
+   "A": "Accelerate",
+   "B": "Boost",
+   "Z": "Lean Left",
+   "R": "Lean Right"
+  },
+  "conf": "high"
+ },
+ "F1 Pole Position 64 (USA) (En,Fr,De)": {
+  "buttons": {
+   "A": "Accelerate",
+   "B": "Brake"
+  },
+  "conf": "medium"
+ },
+ "F1 Racing Championship (Europe) (En,Fr,De,Es,It)": {
+  "buttons": {
+   "A": "Accelerate",
+   "B": "Brake"
+  },
+  "conf": "medium"
+ },
+ "FIFA - Road to World Cup 98 (USA) (En,Fr,De,Es,It,Nl,Sv)": {
+  "buttons": {
+   "A": "Pass",
+   "B": "Shoot"
+  },
+  "conf": "low"
+ },
+ "FIFA 99 (USA) (En,Fr,De,Es,It,Nl,Pt,Sv)": {
+  "buttons": {
+   "A": "Pass",
+   "B": "Shoot"
+  },
+  "conf": "low"
+ },
+ "FIFA Soccer 64 (USA) (En,Fr,De)": {
+  "buttons": {
+   "A": "Pass",
+   "B": "Shoot"
+  },
+  "conf": "low"
+ },
+ "Fighter Destiny 2 (USA)": {
+  "buttons": {
+   "B": "Punch",
+   "A": "Kick"
+  },
+  "conf": "low"
+ },
+ "Fighters Destiny (USA)": {
+  "buttons": {
+   "B": "Punch",
+   "A": "Kick"
+  },
+  "conf": "low"
+ },
+ "Fighting Force 64 (USA)": {
+  "buttons": {
+   "B": "Attack",
+   "A": "Jump"
+  },
+  "conf": "low"
+ },
+ "Flying Dragon (USA)": {
+  "buttons": {
+   "B": "Punch",
+   "A": "Kick"
+  },
+  "conf": "low"
+ },
+ "Forsaken 64 (USA)": {
+  "buttons": {
+   "Z": "Fire"
+  },
+  "conf": "low"
+ },
+ "Fox Sports College Hoops '99 (USA)": {
+  "buttons": {
+   "A": "Shoot",
+   "B": "Pass"
+  },
+  "conf": "low"
+ },
+ "Gauntlet Legends (USA)": {
+  "buttons": {
+   "A": "Attack",
+   "B": "Turbo"
+  },
+  "conf": "low"
+ },
+ "Gex 3 - Deep Cover Gecko (USA)": {
+  "buttons": {
+   "A": "Jump",
+   "B": "Tail Attack"
+  },
+  "conf": "medium"
+ },
+ "Gex 64 - Enter the Gecko (USA)": {
+  "buttons": {
+   "A": "Jump",
+   "B": "Tail Attack"
+  },
+  "conf": "medium"
+ },
+ "Glover (USA)": {
+  "buttons": {
+   "A": "Jump",
+   "B": "Action"
+  },
+  "conf": "low"
+ },
+ "Goemon's Great Adventure (USA)": {
+  "buttons": {
+   "B": "Attack",
+   "A": "Jump"
+  },
+  "conf": "medium"
+ },
+ "Golden Nugget 64 (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "GoldenEye (USA)": {
+  "buttons": {
+   "Z": "Fire",
+   "R": "Aim",
+   "B": "Use / Reload",
+   "A": "Next Weapon"
+  },
+  "conf": "high"
+ },
+ "GoldenEye 007 (USA)": {
+  "buttons": {
+   "Z": "Fire",
+   "R": "Aim",
+   "B": "Use / Reload",
+   "A": "Next Weapon"
+  },
+  "conf": "high"
+ },
+ "GT64 - Championship Edition (USA)": {
+  "buttons": {
+   "A": "Accelerate",
+   "B": "Brake"
+  },
+  "conf": "medium"
+ },
+ "Harvest Moon 64 (USA)": {
+  "buttons": {
+   "B": "Use Tool",
+   "A": "Interact"
+  },
+  "conf": "low"
+ },
+ "Hercules - The Legendary Journeys (USA)": {
+  "buttons": {
+   "A": "Jump",
+   "B": "Attack"
+  },
+  "conf": "low"
+ },
+ "Hexen (USA)": {
+  "buttons": {
+   "Z": "Fire"
+  },
+  "conf": "low"
+ },
+ "Hey You, Pikachu! (USA)": {
+  "buttons": {
+   "Z": "Talk",
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "medium"
+ },
+ "Hot Wheels - Turbo Racing (USA)": {
+  "buttons": {
+   "A": "Accelerate",
+   "B": "Brake"
+  },
+  "conf": "medium"
+ },
+ "Hybrid Heaven (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "Hydro Thunder (USA)": {
+  "buttons": {
+   "A": "Accelerate",
+   "B": "Boost"
+  },
+  "conf": "low"
+ },
+ "Iggy's Reckin' Balls (USA)": {
+  "buttons": {
+   "A": "Jump",
+   "B": "Grapple"
+  },
+  "conf": "low"
+ },
+ "In-Fisherman - Bass Hunter 64 (USA)": {
+  "buttons": {
+   "A": "Cast",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "Indiana Jones and the Infernal Machine (USA)": {
+  "buttons": {
+   "A": "Jump",
+   "B": "Action"
+  },
+  "conf": "low"
+ },
+ "Indy Racing 2000 (USA)": {
+  "buttons": {
+   "A": "Accelerate",
+   "B": "Brake"
+  },
+  "conf": "medium"
+ },
+ "International Superstar Soccer '98 (USA)": {
+  "buttons": {
+   "A": "Pass",
+   "B": "Shoot"
+  },
+  "conf": "low"
+ },
+ "International Superstar Soccer 2000 (USA) (En,Es)": {
+  "buttons": {
+   "A": "Pass",
+   "B": "Shoot"
+  },
+  "conf": "low"
+ },
+ "International Superstar Soccer 64 (USA)": {
+  "buttons": {
+   "A": "Pass",
+   "B": "Shoot"
+  },
+  "conf": "low"
+ },
+ "International Track & Field 2000 (USA)": {
+  "buttons": {
+   "A": "Run",
+   "B": "Action"
+  },
+  "conf": "low"
+ },
+ "Jeopardy! (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "Jeremy McGrath Supercross 2000 (USA)": {
+  "buttons": {
+   "A": "Accelerate",
+   "B": "Brake"
+  },
+  "conf": "medium"
+ },
+ "Jet Force Gemini (USA)": {
+  "buttons": {
+   "Z": "Fire",
+   "R": "Aim",
+   "A": "Jump"
+  },
+  "conf": "medium"
+ },
+ "John Romero's Daikatana (USA)": {
+  "buttons": {
+   "Z": "Fire",
+   "A": "Jump"
+  },
+  "conf": "low"
+ },
+ "Ken Griffey Jr.'s Slugfest (USA)": {
+  "buttons": {
+   "A": "Swing / Pitch",
+   "B": "Throw"
+  },
+  "conf": "low"
+ },
+ "Killer Instinct Gold (USA) (Rev 2)": {
+  "buttons": {
+   "B": "Punch",
+   "A": "Kick"
+  },
+  "conf": "low"
+ },
+ "Killer Instinct Gold (USA) (Rev B)": {
+  "buttons": {
+   "B": "Punch",
+   "A": "Kick"
+  },
+  "conf": "low"
+ },
+ "Kirby 64 - The Crystal Shards (USA)": {
+  "buttons": {
+   "A": "Jump",
+   "B": "Inhale"
+  },
+  "conf": "high"
+ },
+ "Knife Edge - Nose Gunner (USA)": {
+  "buttons": {
+   "Z": "Fire"
+  },
+  "conf": "low"
+ },
+ "Knockout Kings 2000 (USA)": {
+  "buttons": {
+   "A": "Punch",
+   "B": "Punch"
+  },
+  "conf": "low"
+ },
+ "Kobe Bryant's NBA Courtside (USA)": {
+  "buttons": {
+   "A": "Shoot",
+   "B": "Pass"
+  },
+  "conf": "low"
+ },
+ "Legend of Zelda The Ocarina of Time": {
+  "buttons": {
+   "A": "Action",
+   "B": "Sword",
+   "Z": "Target",
+   "R": "Shield"
+  },
+  "conf": "high"
+ },
+ "Legend of Zelda, The - Majora's Mask (USA)": {
+  "buttons": {
+   "A": "Action",
+   "B": "Sword",
+   "Z": "Target",
+   "R": "Shield"
+  },
+  "conf": "high"
+ },
+ "Legend of Zelda, The - Ocarina of Time (USA) (Rev 2)": {
+  "buttons": {
+   "A": "Action",
+   "B": "Sword",
+   "Z": "Target",
+   "R": "Shield"
+  },
+  "conf": "high"
+ },
+ "Legend of Zelda, The - Ocarina of Time (USA) (Rev B)": {
+  "buttons": {
+   "A": "Action",
+   "B": "Sword",
+   "Z": "Target",
+   "R": "Shield"
+  },
+  "conf": "high"
+ },
+ "Legend of Zelda, The - Ocarina of Time - Master Quest (USA) (GameCube Edition)": {
+  "buttons": {
+   "A": "Action",
+   "B": "Sword",
+   "Z": "Target",
+   "R": "Shield"
+  },
+  "conf": "high"
+ },
+ "LEGO Racers (USA) (En,Fr,De,Es,It,Nl,Sv,No,Da,Fi)": {
+  "buttons": {
+   "A": "Accelerate",
+   "B": "Brake",
+   "Z": "Power-Up"
+  },
+  "conf": "medium"
+ },
+ "Lode Runner 3-D (USA)": {
+  "buttons": {
+   "A": "Dig"
+  },
+  "conf": "low"
+ },
+ "Mace - The Dark Age (USA)": {
+  "buttons": {
+   "A": "Strike",
+   "B": "Kick"
+  },
+  "conf": "low"
+ },
+ "Madden Football 64 (USA)": {
+  "buttons": {
+   "A": "Snap / Pass",
+   "B": "Switch Player"
+  },
+  "conf": "low"
+ },
+ "Madden NFL 2000 (USA)": {
+  "buttons": {
+   "A": "Snap / Pass",
+   "B": "Switch Player"
+  },
+  "conf": "low"
+ },
+ "Madden NFL 2001 (USA)": {
+  "buttons": {
+   "A": "Snap / Pass",
+   "B": "Switch Player"
+  },
+  "conf": "low"
+ },
+ "Madden NFL 2002 (USA)": {
+  "buttons": {
+   "A": "Snap / Pass",
+   "B": "Switch Player"
+  },
+  "conf": "low"
+ },
+ "Madden NFL 99 (USA)": {
+  "buttons": {
+   "A": "Snap / Pass",
+   "B": "Switch Player"
+  },
+  "conf": "low"
+ },
+ "Magical Tetris Challenge (USA)": {
+  "buttons": {
+   "A": "Rotate",
+   "B": "Rotate"
+  },
+  "conf": "medium"
+ },
+ "Major League Baseball featuring Ken Griffey Jr. (USA)": {
+  "buttons": {
+   "A": "Swing / Pitch",
+   "B": "Throw"
+  },
+  "conf": "low"
+ },
+ "Mario Golf (USA)": {
+  "buttons": {
+   "A": "Swing",
+   "B": "Cancel"
+  },
+  "conf": "medium"
+ },
+ "Mario Kart 64 (USA)": {
+  "buttons": {
+   "A": "Accelerate",
+   "B": "Brake",
+   "Z": "Use Item",
+   "R": "Hop / Drift"
+  },
+  "conf": "high"
+ },
+ "Mario Kart 64": {
+  "buttons": {
+   "A": "Accelerate",
+   "B": "Brake",
+   "Z": "Use Item",
+   "R": "Hop / Drift"
+  },
+  "conf": "high"
+ },
+ "Mario Party (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "medium"
+ },
+ "Mario Party 2 (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "medium"
+ },
+ "Mario Party 3 (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "medium"
+ },
+ "Mario Tennis (USA)": {
+  "buttons": {
+   "A": "Topspin",
+   "B": "Slice"
+  },
+  "conf": "high"
+ },
+ "Mega Man 64 (USA)": {
+  "buttons": {
+   "A": "Jump",
+   "B": "Fire"
+  },
+  "conf": "low"
+ },
+ "Mia Hamm Soccer 64 (USA) (En,Es)": {
+  "buttons": {
+   "A": "Pass",
+   "B": "Shoot"
+  },
+  "conf": "low"
+ },
+ "Mickey's Speedway USA (USA)": {
+  "buttons": {
+   "A": "Accelerate",
+   "B": "Brake",
+   "Z": "Use Item",
+   "R": "Hop"
+  },
+  "conf": "medium"
+ },
+ "Micro Machines 64 Turbo (USA)": {
+  "buttons": {
+   "A": "Accelerate",
+   "B": "Brake"
+  },
+  "conf": "medium"
+ },
+ "Midway's Greatest Arcade Hits - Volume 1 (USA)": {
+  "buttons": {
+   "A": "Fire",
+   "B": "Action"
+  },
+  "conf": "low"
+ },
+ "Mike Piazza's StrikeZone (USA)": {
+  "buttons": {
+   "A": "Swing / Pitch",
+   "B": "Throw"
+  },
+  "conf": "low"
+ },
+ "Milo's Astro Lanes (USA)": {
+  "buttons": {
+   "A": "Throw"
+  },
+  "conf": "low"
+ },
+ "Mischief Makers (USA) (Rev A)": {
+  "buttons": {
+   "B": "Grab / Throw",
+   "A": "Jump"
+  },
+  "conf": "medium"
+ },
+ "Mission Impossible (USA)": {
+  "buttons": {
+   "Z": "Fire",
+   "A": "Jump",
+   "B": "Action"
+  },
+  "conf": "low"
+ },
+ "Monaco Grand Prix (USA)": {
+  "buttons": {
+   "A": "Accelerate",
+   "B": "Brake"
+  },
+  "conf": "medium"
+ },
+ "Monopoly (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "Monster Truck Madness 64 (USA)": {
+  "buttons": {
+   "A": "Accelerate",
+   "B": "Brake"
+  },
+  "conf": "medium"
+ },
+ "Mortal Kombat 4 (USA)": {
+  "buttons": {
+   "B": "Punch",
+   "A": "Kick"
+  },
+  "conf": "low"
+ },
+ "Mortal Kombat Mythologies - Sub-Zero (USA)": {
+  "buttons": {
+   "B": "Punch",
+   "A": "Kick"
+  },
+  "conf": "low"
+ },
+ "Mortal Kombat Trilogy (USA) (Rev 2)": {
+  "buttons": {
+   "B": "Punch",
+   "A": "Kick"
+  },
+  "conf": "low"
+ },
+ "Mortal Kombat Trilogy (USA) (Rev B)": {
+  "buttons": {
+   "B": "Punch",
+   "A": "Kick"
+  },
+  "conf": "low"
+ },
+ "MRC - Multi Racing Championship (USA)": {
+  "buttons": {
+   "A": "Accelerate",
+   "B": "Brake"
+  },
+  "conf": "medium"
+ },
+ "Ms. Pac-Man - Maze Madness (USA)": {
+  "buttons": {
+   "A": "Confirm"
+  },
+  "conf": "low"
+ },
+ "Mystical Ninja Starring Goemon (USA)": {
+  "buttons": {
+   "B": "Attack",
+   "A": "Jump"
+  },
+  "conf": "medium"
+ },
+ "Nagano Winter Olympics '98 (USA)": {
+  "buttons": {
+   "A": "Run",
+   "B": "Action"
+  },
+  "conf": "low"
+ },
+ "Namco Museum 64 (USA)": {
+  "buttons": {
+   "A": "Fire",
+   "B": "Action"
+  },
+  "conf": "low"
+ },
+ "NASCAR 2000 (USA)": {
+  "buttons": {
+   "A": "Accelerate",
+   "B": "Brake"
+  },
+  "conf": "medium"
+ },
+ "NASCAR 99 (USA)": {
+  "buttons": {
+   "A": "Accelerate",
+   "B": "Brake"
+  },
+  "conf": "medium"
+ },
+ "NBA Courtside 2 featuring Kobe Bryant (USA)": {
+  "buttons": {
+   "A": "Shoot",
+   "B": "Pass"
+  },
+  "conf": "low"
+ },
+ "NBA Hangtime (USA)": {
+  "buttons": {
+   "A": "Shoot",
+   "B": "Pass",
+   "Z": "Turbo"
+  },
+  "conf": "low"
+ },
+ "NBA in the Zone '98 (USA)": {
+  "buttons": {
+   "A": "Shoot",
+   "B": "Pass"
+  },
+  "conf": "low"
+ },
+ "NBA in the Zone '99 (USA)": {
+  "buttons": {
+   "A": "Shoot",
+   "B": "Pass"
+  },
+  "conf": "low"
+ },
+ "NBA in the Zone 2000 (USA)": {
+  "buttons": {
+   "A": "Shoot",
+   "B": "Pass"
+  },
+  "conf": "low"
+ },
+ "NBA Jam 2000 (USA)": {
+  "buttons": {
+   "A": "Shoot",
+   "B": "Pass",
+   "Z": "Turbo"
+  },
+  "conf": "low"
+ },
+ "NBA Jam 99 (USA)": {
+  "buttons": {
+   "A": "Shoot",
+   "B": "Pass",
+   "Z": "Turbo"
+  },
+  "conf": "low"
+ },
+ "NBA Live 2000 (USA) (En,Fr,De,Es)": {
+  "buttons": {
+   "A": "Shoot",
+   "B": "Pass"
+  },
+  "conf": "low"
+ },
+ "NBA Live 99 (USA) (En,Fr,De,Es,It)": {
+  "buttons": {
+   "A": "Shoot",
+   "B": "Pass"
+  },
+  "conf": "low"
+ },
+ "NBA Showtime - NBA on NBC (USA)": {
+  "buttons": {
+   "A": "Shoot",
+   "B": "Pass",
+   "Z": "Turbo"
+  },
+  "conf": "low"
+ },
+ "New Tetris, The (USA)": {
+  "buttons": {
+   "A": "Rotate",
+   "B": "Rotate"
+  },
+  "conf": "medium"
+ },
+ "NFL Blitz (USA)": {
+  "buttons": {
+   "A": "Snap / Pass",
+   "B": "Switch Player"
+  },
+  "conf": "low"
+ },
+ "NFL Blitz - Special Edition (USA)": {
+  "buttons": {
+   "A": "Snap / Pass",
+   "B": "Switch Player"
+  },
+  "conf": "low"
+ },
+ "NFL Blitz 2000 (USA)": {
+  "buttons": {
+   "A": "Snap / Pass",
+   "B": "Switch Player"
+  },
+  "conf": "low"
+ },
+ "NFL Blitz 2001 (USA)": {
+  "buttons": {
+   "A": "Snap / Pass",
+   "B": "Switch Player"
+  },
+  "conf": "low"
+ },
+ "NFL Quarterback Club 2000 (USA)": {
+  "buttons": {
+   "A": "Snap / Pass",
+   "B": "Switch Player"
+  },
+  "conf": "low"
+ },
+ "NFL Quarterback Club 2001 (USA)": {
+  "buttons": {
+   "A": "Snap / Pass",
+   "B": "Switch Player"
+  },
+  "conf": "low"
+ },
+ "NFL Quarterback Club 98 (USA)": {
+  "buttons": {
+   "A": "Snap / Pass",
+   "B": "Switch Player"
+  },
+  "conf": "low"
+ },
+ "NFL Quarterback Club 99 (USA)": {
+  "buttons": {
+   "A": "Snap / Pass",
+   "B": "Switch Player"
+  },
+  "conf": "low"
+ },
+ "NHL 99 (USA)": {
+  "buttons": {
+   "A": "Shoot",
+   "B": "Pass"
+  },
+  "conf": "low"
+ },
+ "NHL Blades of Steel '99 (USA)": {
+  "buttons": {
+   "A": "Shoot",
+   "B": "Pass"
+  },
+  "conf": "low"
+ },
+ "NHL Breakaway 98 (USA)": {
+  "buttons": {
+   "A": "Shoot",
+   "B": "Pass"
+  },
+  "conf": "low"
+ },
+ "NHL Breakaway 99 (USA)": {
+  "buttons": {
+   "A": "Shoot",
+   "B": "Pass"
+  },
+  "conf": "low"
+ },
+ "Nightmare Creatures (USA)": {
+  "buttons": {
+   "A": "Attack",
+   "B": "Attack"
+  },
+  "conf": "low"
+ },
+ "Nuclear Strike 64 (USA)": {
+  "buttons": {
+   "A": "Gun",
+   "B": "Missile"
+  },
+  "conf": "low"
+ },
+ "Off Road Challenge (USA)": {
+  "buttons": {
+   "A": "Accelerate",
+   "B": "Brake"
+  },
+  "conf": "medium"
+ },
+ "Ogre Battle 64 - Person of Lordly Caliber (USA) (Rev A)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "medium"
+ },
+ "Olympic Hockey 98 (USA)": {
+  "buttons": {
+   "A": "Shoot",
+   "B": "Pass"
+  },
+  "conf": "low"
+ },
+ "Paper Mario (USA)": {
+  "buttons": {
+   "A": "Jump / Confirm",
+   "B": "Hammer, Cancel",
+   "Z": "Spin Dash"
+  },
+  "conf": "high"
+ },
+ "Paperboy (USA)": {
+  "buttons": {
+   "A": "Throw",
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "Penny Racers (USA)": {
+  "buttons": {
+   "A": "Accelerate",
+   "B": "Brake"
+  },
+  "conf": "medium"
+ },
+ "Perfect Dark (USA) (Rev 1)": {
+  "buttons": {
+   "Z": "Fire",
+   "R": "Aim",
+   "B": "Use / Reload",
+   "A": "Next Weapon"
+  },
+  "conf": "high"
+ },
+ "Perfect Dark (USA) (Rev A)": {
+  "buttons": {
+   "Z": "Fire",
+   "R": "Aim",
+   "B": "Use / Reload",
+   "A": "Next Weapon"
+  },
+  "conf": "high"
+ },
+ "Perfect Dark (USA)": {
+  "buttons": {
+   "Z": "Fire",
+   "R": "Aim",
+   "B": "Use / Reload",
+   "A": "Next Weapon"
+  },
+  "conf": "high"
+ },
+ "PGA European Tour (USA)": {
+  "buttons": {
+   "A": "Swing"
+  },
+  "conf": "low"
+ },
+ "Pilotwings 64 (USA)": {
+  "buttons": {
+   "A": "Thrust",
+   "Z": "Fire"
+  },
+  "conf": "low"
+ },
+ "Pokemon Puzzle League (USA)": {
+  "buttons": {
+   "A": "Swap",
+   "R": "Raise Stack"
+  },
+  "conf": "medium"
+ },
+ "Pokemon Snap (USA)": {
+  "buttons": {
+   "A": "Take Photo",
+   "Z": "Camera View",
+   "B": "Throw Item"
+  },
+  "conf": "medium"
+ },
+ "Pokemon Stadium (USA) (Rev A)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "medium"
+ },
+ "Pokemon Stadium 2 (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "medium"
+ },
+ "Polaris SnoCross (USA)": {
+  "buttons": {
+   "A": "Accelerate",
+   "B": "Brake"
+  },
+  "conf": "medium"
+ },
+ "Power Rangers - Lightspeed Rescue (USA)": {
+  "buttons": {
+   "A": "Jump",
+   "B": "Attack"
+  },
+  "conf": "low"
+ },
+ "Powerpuff Girls, The - Chemical X-Traction (USA)": {
+  "buttons": {
+   "B": "Punch",
+   "A": "Kick"
+  },
+  "conf": "low"
+ },
+ "Premier Manager 64 (Europe)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "Quake 64 (USA)": {
+  "buttons": {
+   "Z": "Fire",
+   "A": "Jump"
+  },
+  "conf": "low"
+ },
+ "Quake II (USA)": {
+  "buttons": {
+   "Z": "Fire",
+   "A": "Jump"
+  },
+  "conf": "low"
+ },
+ "Quest 64 (USA)": {
+  "buttons": {
+   "A": "Attack",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "Rakuga Kids (Europe)": {
+  "buttons": {
+   "B": "Punch",
+   "A": "Kick"
+  },
+  "conf": "low"
+ },
+ "Rally Challenge 2000 (USA)": {
+  "buttons": {
+   "A": "Accelerate",
+   "B": "Brake"
+  },
+  "conf": "medium"
+ },
+ "Rampage - World Tour (USA)": {
+  "buttons": {
+   "A": "Punch",
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "Rampage 2 - Universal Tour (USA)": {
+  "buttons": {
+   "A": "Punch",
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "Rat Attack! (USA) (En,Fr,De,Es,It,Nl)": {
+  "buttons": {
+   "A": "Action"
+  },
+  "conf": "low"
+ },
+ "Rayman 2 - The Great Escape (USA) (En,Fr,De,Es,It)": {
+  "buttons": {
+   "A": "Jump",
+   "B": "Shoot"
+  },
+  "conf": "medium"
+ },
+ "Razor Freestyle Scooter (USA)": {
+  "buttons": {
+   "A": "Jump",
+   "B": "Trick"
+  },
+  "conf": "low"
+ },
+ "Re-Volt (USA)": {
+  "buttons": {
+   "A": "Accelerate",
+   "B": "Brake",
+   "Z": "Use Item"
+  },
+  "conf": "low"
+ },
+ "Ready 2 Rumble Boxing (USA)": {
+  "buttons": {
+   "A": "Punch",
+   "B": "Punch"
+  },
+  "conf": "low"
+ },
+ "Ready 2 Rumble Boxing - Round 2 (USA)": {
+  "buttons": {
+   "A": "Punch",
+   "B": "Punch"
+  },
+  "conf": "low"
+ },
+ "Resident Evil 2 (USA) (Rev 1)": {
+  "buttons": {
+   "R": "Aim",
+   "A": "Action / Fire",
+   "B": "Run"
+  },
+  "conf": "medium"
+ },
+ "Resident Evil 2 (USA) (Rev A)": {
+  "buttons": {
+   "R": "Aim",
+   "A": "Action / Fire",
+   "B": "Run"
+  },
+  "conf": "medium"
+ },
+ "Road Rash 64 (USA)": {
+  "buttons": {
+   "A": "Accelerate",
+   "B": "Attack"
+  },
+  "conf": "low"
+ },
+ "Roadsters Trophy (USA) (En,Fr,Es)": {
+  "buttons": {
+   "A": "Accelerate",
+   "B": "Brake"
+  },
+  "conf": "medium"
+ },
+ "Robotron 64 (USA)": {
+  "buttons": {
+   "A": "Confirm"
+  },
+  "conf": "low"
+ },
+ "Rocket - Robot on Wheels (USA)": {
+  "buttons": {
+   "A": "Jump",
+   "B": "Tractor Beam"
+  },
+  "conf": "medium"
+ },
+ "RR64 - Ridge Racer 64 (USA)": {
+  "buttons": {
+   "A": "Accelerate",
+   "B": "Brake"
+  },
+  "conf": "medium"
+ },
+ "Rugrats - Scavenger Hunt (USA)": {
+  "buttons": {
+   "A": "Confirm"
+  },
+  "conf": "low"
+ },
+ "Rugrats in Paris - The Movie (USA)": {
+  "buttons": {
+   "A": "Jump",
+   "B": "Action"
+  },
+  "conf": "low"
+ },
+ "Rush 2 - Extreme Racing USA (USA)": {
+  "buttons": {
+   "A": "Accelerate",
+   "B": "Brake"
+  },
+  "conf": "medium"
+ },
+ "S.C.A.R.S. (USA)": {
+  "buttons": {
+   "A": "Accelerate",
+   "Z": "Fire",
+   "B": "Brake"
+  },
+  "conf": "low"
+ },
+ "San Francisco Rush - Extreme Racing (USA) (En,Fr,De)": {
+  "buttons": {
+   "A": "Accelerate",
+   "B": "Brake"
+  },
+  "conf": "medium"
+ },
+ "San Francisco Rush 2049 (USA)": {
+  "buttons": {
+   "A": "Accelerate",
+   "B": "Brake"
+  },
+  "conf": "medium"
+ },
+ "Scooby-Doo! - Classic Creep Capers (USA)": {
+  "buttons": {
+   "A": "Jump",
+   "B": "Attack"
+  },
+  "conf": "low"
+ },
+ "Shadow Man (USA)": {
+  "buttons": {
+   "A": "Jump",
+   "B": "Action"
+  },
+  "conf": "low"
+ },
+ "Shadowgate 64 - Trials of the Four Towers (USA) (En,Es)": {
+  "buttons": {
+   "A": "Action",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "Sin & Punishment": {
+  "buttons": {
+   "Z": "Fire",
+   "R": "Jump"
+  },
+  "conf": "medium"
+ },
+ "Sin and Punishment - Successor of the Earth (U) [!]": {
+  "buttons": {
+   "Z": "Fire",
+   "R": "Jump"
+  },
+  "conf": "medium"
+ },
+ "Snowboard Kids (USA)": {
+  "buttons": {
+   "A": "Jump",
+   "B": "Use Item"
+  },
+  "conf": "low"
+ },
+ "Snowboard Kids 2 (USA)": {
+  "buttons": {
+   "A": "Jump",
+   "B": "Use Item"
+  },
+  "conf": "low"
+ },
+ "South Park - Chef's Luv Shack (USA)": {
+  "buttons": {
+   "A": "Answer"
+  },
+  "conf": "low"
+ },
+ "South Park Rally (USA)": {
+  "buttons": {
+   "A": "Accelerate",
+   "B": "Brake"
+  },
+  "conf": "medium"
+ },
+ "Space Invaders (USA)": {
+  "buttons": {
+   "A": "Fire"
+  },
+  "conf": "low"
+ },
+ "SpaceStation Silicon Valley (USA) (Rev 1)": {
+  "buttons": {
+   "A": "Jump",
+   "B": "Ability"
+  },
+  "conf": "low"
+ },
+ "SpaceStation Silicon Valley (USA)": {
+  "buttons": {
+   "A": "Jump",
+   "B": "Ability"
+  },
+  "conf": "low"
+ },
+ "Spider-Man (USA)": {
+  "buttons": {
+   "A": "Jump",
+   "B": "Attack"
+  },
+  "conf": "low"
+ },
+ "Star Fox 64 (USA) (Rev 1)": {
+  "buttons": {
+   "A": "Laser",
+   "B": "Bomb",
+   "Z": "Bank Left",
+   "R": "Bank Right"
+  },
+  "conf": "high"
+ },
+ "Star Fox 64 (USA) (Rev A)": {
+  "buttons": {
+   "A": "Laser",
+   "B": "Bomb",
+   "Z": "Bank Left",
+   "R": "Bank Right"
+  },
+  "conf": "high"
+ },
+ "Star Fox 64": {
+  "buttons": {
+   "A": "Laser",
+   "B": "Bomb",
+   "Z": "Bank Left",
+   "R": "Bank Right"
+  },
+  "conf": "high"
+ },
+ "Star Soldier - Vanishing Earth (USA)": {
+  "buttons": {
+   "A": "Fire"
+  },
+  "conf": "low"
+ },
+ "Star Wars - Rogue Squadron (USA) (Rev 1)": {
+  "buttons": {
+   "A": "Lasers",
+   "B": "Secondary"
+  },
+  "conf": "medium"
+ },
+ "Star Wars - Rogue Squadron (USA) (Rev A)": {
+  "buttons": {
+   "A": "Lasers",
+   "B": "Secondary"
+  },
+  "conf": "medium"
+ },
+ "Star Wars - Shadows of the Empire (USA) (Rev 2)": {
+  "buttons": {
+   "Z": "Fire",
+   "A": "Jump"
+  },
+  "conf": "medium"
+ },
+ "Star Wars - Shadows of the Empire (USA) (Rev B)": {
+  "buttons": {
+   "Z": "Fire",
+   "A": "Jump"
+  },
+  "conf": "medium"
+ },
+ "Star Wars Episode I - Battle for Naboo (USA)": {
+  "buttons": {
+   "A": "Lasers",
+   "B": "Secondary"
+  },
+  "conf": "medium"
+ },
+ "Star Wars Episode I - Racer (USA)": {
+  "buttons": {
+   "A": "Accelerate",
+   "B": "Boost"
+  },
+  "conf": "low"
+ },
+ "StarCraft 64 (USA)": {
+  "buttons": {
+   "A": "Select",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "Starshot - Space Circus Fever (USA) (En,Fr,Es)": {
+  "buttons": {
+   "A": "Jump",
+   "B": "Shoot"
+  },
+  "conf": "low"
+ },
+ "Stunt Racer 64 (USA)": {
+  "buttons": {
+   "A": "Accelerate",
+   "B": "Brake"
+  },
+  "conf": "medium"
+ },
+ "Super Bowling (USA)": {
+  "buttons": {
+   "A": "Throw"
+  },
+  "conf": "low"
+ },
+ "Super Mario 64 (USA)": {
+  "buttons": {
+   "A": "Jump",
+   "B": "Punch",
+   "Z": "Crouch",
+   "R": "Camera"
+  },
+  "conf": "high"
+ },
+ "Super Mario 64": {
+  "buttons": {
+   "A": "Jump",
+   "B": "Punch",
+   "Z": "Crouch",
+   "R": "Camera"
+  },
+  "conf": "high"
+ },
+ "Super Smash Bros. (USA)": {
+  "buttons": {
+   "A": "Attack",
+   "B": "Special",
+   "Z": "Shield",
+   "R": "Grab",
+   "L": "Taunt"
+  },
+  "conf": "high"
+ },
+ "Supercross 2000 (USA)": {
+  "buttons": {
+   "A": "Accelerate",
+   "B": "Brake"
+  },
+  "conf": "medium"
+ },
+ "Superman (USA) (En,Fr,Es)": {
+  "buttons": {
+   "A": "Jump",
+   "B": "Attack"
+  },
+  "conf": "low"
+ },
+ "Tarzan (USA)": {
+  "buttons": {
+   "A": "Jump",
+   "B": "Attack"
+  },
+  "conf": "low"
+ },
+ "Taz Express (Europe) (En,Fr,De,Es,It,Nl)": {
+  "buttons": {
+   "A": "Jump",
+   "B": "Action"
+  },
+  "conf": "low"
+ },
+ "Tetrisphere (USA)": {
+  "buttons": {
+   "A": "Drop"
+  },
+  "conf": "low"
+ },
+ "Tigger's Honey Hunt (USA)": {
+  "buttons": {
+   "A": "Jump",
+   "B": "Action"
+  },
+  "conf": "low"
+ },
+ "Tom and Jerry in Fists of Furry (USA)": {
+  "buttons": {
+   "A": "Attack",
+   "B": "Pick Up"
+  },
+  "conf": "low"
+ },
+ "Tom Clancy's Rainbow Six (USA)": {
+  "buttons": {
+   "Z": "Fire"
+  },
+  "conf": "low"
+ },
+ "Tonic Trouble (USA) (Rev A)": {
+  "buttons": {
+   "A": "Jump",
+   "B": "Attack"
+  },
+  "conf": "low"
+ },
+ "Tony Hawk's Pro Skater (USA) (Rev A)": {
+  "buttons": {
+   "A": "Ollie",
+   "B": "Grab"
+  },
+  "conf": "low"
+ },
+ "Tony Hawk's Pro Skater 2 (USA)": {
+  "buttons": {
+   "A": "Ollie",
+   "B": "Grab"
+  },
+  "conf": "low"
+ },
+ "Tony Hawk's Pro Skater 3 (USA)": {
+  "buttons": {
+   "A": "Ollie",
+   "B": "Grab"
+  },
+  "conf": "low"
+ },
+ "Top Gear Hyper-Bike (USA)": {
+  "buttons": {
+   "A": "Accelerate",
+   "B": "Brake"
+  },
+  "conf": "medium"
+ },
+ "Top Gear Overdrive (USA)": {
+  "buttons": {
+   "A": "Accelerate",
+   "B": "Brake"
+  },
+  "conf": "medium"
+ },
+ "Top Gear Rally (USA)": {
+  "buttons": {
+   "A": "Accelerate",
+   "B": "Brake"
+  },
+  "conf": "medium"
+ },
+ "Top Gear Rally 2 (USA)": {
+  "buttons": {
+   "A": "Accelerate",
+   "B": "Brake"
+  },
+  "conf": "medium"
+ },
+ "Toy Story 2 (USA)": {
+  "buttons": {
+   "A": "Jump",
+   "B": "Attack"
+  },
+  "conf": "low"
+ },
+ "Transformers - Beast Wars Transmetals (USA)": {
+  "buttons": {
+   "A": "Attack",
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "Triple Play 2000 (USA)": {
+  "buttons": {
+   "A": "Swing / Pitch",
+   "B": "Throw"
+  },
+  "conf": "low"
+ },
+ "Turok - Dinosaur Hunter (USA) (Rev 2)": {
+  "buttons": {
+   "Z": "Fire",
+   "R": "Jump",
+   "A": "Next Weapon",
+   "B": "Prev Weapon"
+  },
+  "conf": "medium"
+ },
+ "Turok - Dinosaur Hunter (USA) (Rev B)": {
+  "buttons": {
+   "Z": "Fire",
+   "R": "Jump",
+   "A": "Next Weapon",
+   "B": "Prev Weapon"
+  },
+  "conf": "medium"
+ },
+ "Turok - Rage Wars (USA)": {
+  "buttons": {
+   "Z": "Fire",
+   "R": "Jump",
+   "A": "Next Weapon",
+   "B": "Prev Weapon"
+  },
+  "conf": "medium"
+ },
+ "Turok 2 - Seeds of Evil (USA) (Rev 1)": {
+  "buttons": {
+   "Z": "Fire",
+   "R": "Jump",
+   "A": "Next Weapon",
+   "B": "Prev Weapon"
+  },
+  "conf": "medium"
+ },
+ "Turok 2 - Seeds of Evil (USA) (Rev A)": {
+  "buttons": {
+   "Z": "Fire",
+   "R": "Jump",
+   "A": "Next Weapon",
+   "B": "Prev Weapon"
+  },
+  "conf": "medium"
+ },
+ "Turok 3 - Shadow of Oblivion (USA)": {
+  "buttons": {
+   "Z": "Fire",
+   "R": "Jump",
+   "A": "Next Weapon",
+   "B": "Prev Weapon"
+  },
+  "conf": "medium"
+ },
+ "Twisted Edge - Extreme Snowboarding (USA)": {
+  "buttons": {
+   "A": "Jump",
+   "B": "Trick"
+  },
+  "conf": "low"
+ },
+ "V-Rally Edition 99 (USA)": {
+  "buttons": {
+   "A": "Accelerate",
+   "B": "Brake"
+  },
+  "conf": "medium"
+ },
+ "Vigilante 8 (USA)": {
+  "buttons": {
+   "A": "Accelerate",
+   "Z": "Fire",
+   "B": "Brake"
+  },
+  "conf": "low"
+ },
+ "Vigilante 8 - 2nd Offense (USA)": {
+  "buttons": {
+   "A": "Accelerate",
+   "Z": "Fire",
+   "B": "Brake"
+  },
+  "conf": "low"
+ },
+ "Virtual Chess 64 (USA) (En,Fr,Es)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "Virtual Pool 64 (USA)": {
+  "buttons": {
+   "A": "Shoot"
+  },
+  "conf": "low"
+ },
+ "Waialae Country Club - True Golf Classics (USA) (Rev A)": {
+  "buttons": {
+   "A": "Swing"
+  },
+  "conf": "low"
+ },
+ "War Gods (USA)": {
+  "buttons": {
+   "B": "Punch",
+   "A": "Kick"
+  },
+  "conf": "low"
+ },
+ "Wave Race 64 (USA) (Rev A)": {
+  "buttons": {
+   "A": "Accelerate"
+  },
+  "conf": "medium"
+ },
+ "Wave Race 64 - Kawasaki Jet Ski (USA) (Rev 1)": {
+  "buttons": {
+   "A": "Accelerate"
+  },
+  "conf": "medium"
+ },
+ "Wave Race 64": {
+  "buttons": {
+   "A": "Accelerate"
+  },
+  "conf": "medium"
+ },
+ "Wayne Gretzky's 3D Hockey '98 (USA)": {
+  "buttons": {
+   "A": "Shoot",
+   "B": "Pass"
+  },
+  "conf": "low"
+ },
+ "Wayne Gretzky's 3D Hockey (USA) (Rev A)": {
+  "buttons": {
+   "A": "Shoot",
+   "B": "Pass"
+  },
+  "conf": "low"
+ },
+ "WCW Backstage Assault (USA)": {
+  "buttons": {
+   "A": "Grapple",
+   "B": "Strike"
+  },
+  "conf": "low"
+ },
+ "WCW Mayhem (USA)": {
+  "buttons": {
+   "A": "Grapple",
+   "B": "Strike"
+  },
+  "conf": "low"
+ },
+ "WCW Nitro (USA)": {
+  "buttons": {
+   "A": "Grapple",
+   "B": "Strike"
+  },
+  "conf": "low"
+ },
+ "WCW vs. nWo - World Tour (USA) (Rev A)": {
+  "buttons": {
+   "A": "Grapple",
+   "B": "Strike",
+   "R": "Block"
+  },
+  "conf": "medium"
+ },
+ "WCW-nWo Revenge (USA)": {
+  "buttons": {
+   "A": "Grapple",
+   "B": "Strike",
+   "R": "Block"
+  },
+  "conf": "medium"
+ },
+ "Wetrix (USA) (En,Fr,De,Es,It,Nl)": {
+  "buttons": {
+   "A": "Rotate"
+  },
+  "conf": "low"
+ },
+ "Wheel of Fortune (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "WinBack - Covert Operations (USA)": {
+  "buttons": {
+   "R": "Aim",
+   "Z": "Fire",
+   "A": "Action"
+  },
+  "conf": "medium"
+ },
+ "Wipeout 64 (USA)": {
+  "buttons": {
+   "A": "Accelerate",
+   "B": "Fire"
+  },
+  "conf": "low"
+ },
+ "World Cup 98 (USA) (En,Fr,De,Es,It,Nl,Sv,Da)": {
+  "buttons": {
+   "A": "Pass",
+   "B": "Shoot"
+  },
+  "conf": "low"
+ },
+ "World Driver Championship (USA)": {
+  "buttons": {
+   "A": "Accelerate",
+   "B": "Brake"
+  },
+  "conf": "medium"
+ },
+ "Worms Armageddon (USA) (En,Fr,Es)": {
+  "buttons": {
+   "A": "Fire",
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "WWF Attitude (USA)": {
+  "buttons": {
+   "A": "Grapple",
+   "B": "Strike"
+  },
+  "conf": "low"
+ },
+ "WWF No Mercy (USA) (Rev A)": {
+  "buttons": {
+   "A": "Grapple",
+   "B": "Strike",
+   "R": "Block"
+  },
+  "conf": "medium"
+ },
+ "WWF War Zone (USA)": {
+  "buttons": {
+   "A": "Grapple",
+   "B": "Strike"
+  },
+  "conf": "low"
+ },
+ "WWF WrestleMania 2000 (USA)": {
+  "buttons": {
+   "A": "Grapple",
+   "B": "Strike",
+   "R": "Block"
+  },
+  "conf": "medium"
+ },
+ "Xena - Warrior Princess - The Talisman of Fate (USA)": {
+  "buttons": {
+   "B": "Punch",
+   "A": "Kick"
+  },
+  "conf": "low"
+ },
+ "Yoshi's Story (USA) (En,Ja)": {
+  "buttons": {
+   "A": "Jump",
+   "B": "Tongue",
+   "Z": "Throw Egg"
+  },
+  "conf": "medium"
+ }
+}

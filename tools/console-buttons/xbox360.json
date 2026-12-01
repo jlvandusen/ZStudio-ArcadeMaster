@@ -1,0 +1,120 @@
+{
+ "Fable_II": {
+  "buttons": {
+   "X": "Melee",
+   "Y": "Ranged",
+   "B": "Spell",
+   "A": "Action"
+  },
+  "conf": "high"
+ },
+ "Fable_III": {
+  "buttons": {
+   "X": "Melee",
+   "Y": "Ranged",
+   "B": "Spell",
+   "A": "Action"
+  },
+  "conf": "high"
+ },
+ "Fight_Night_Round_4": {
+  "buttons": {
+   "RT": "Block",
+   "LT": "Modifier"
+  },
+  "conf": "medium"
+ },
+ "Forza_Horizon_2": {
+  "buttons": {
+   "RT": "Accelerate",
+   "LT": "Brake",
+   "A": "Handbrake"
+  },
+  "conf": "medium"
+ },
+ "Gears_of_War": {
+  "buttons": {
+   "RT": "Fire",
+   "LT": "Aim",
+   "A": "Cover / Run",
+   "B": "Melee",
+   "RB": "Reload",
+   "X": "Action",
+   "Y": "Look"
+  },
+  "conf": "high"
+ },
+ "Gears_of_War_2": {
+  "buttons": {
+   "RT": "Fire",
+   "LT": "Aim",
+   "A": "Cover / Run",
+   "B": "Melee",
+   "RB": "Reload",
+   "X": "Action",
+   "Y": "Look"
+  },
+  "conf": "high"
+ },
+ "Gears_of_War_3": {
+  "buttons": {
+   "RT": "Fire",
+   "LT": "Aim",
+   "A": "Cover / Run",
+   "B": "Melee",
+   "RB": "Reload",
+   "X": "Action",
+   "Y": "Look"
+  },
+  "conf": "high"
+ },
+ "Gears_of_War_Judgment": {
+  "buttons": {
+   "RT": "Fire",
+   "LT": "Aim",
+   "A": "Cover / Run",
+   "B": "Melee",
+   "RB": "Reload",
+   "X": "Action",
+   "Y": "Look"
+  },
+  "conf": "high"
+ },
+ "Halo_3": {
+  "buttons": {
+   "RT": "Fire",
+   "LT": "Grenade",
+   "A": "Jump",
+   "B": "Melee",
+   "RB": "Reload / Use",
+   "X": "Equipment",
+   "Y": "Switch Weapon"
+  },
+  "conf": "high"
+ },
+ "Scene_It_": {
+  "buttons": {
+   "A": "Answer",
+   "B": "Answer",
+   "X": "Answer",
+   "Y": "Answer"
+  },
+  "conf": "medium"
+ },
+ "Scene_It_BOS": {
+  "buttons": {
+   "A": "Answer",
+   "B": "Answer",
+   "X": "Answer",
+   "Y": "Answer"
+  },
+  "conf": "medium"
+ },
+ "The_Godfather_TM_II": {
+  "buttons": {
+   "RT": "Fire",
+   "LT": "Aim"
+  },
+  "conf": "low"
+ }
+}

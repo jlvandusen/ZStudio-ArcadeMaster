@@ -1,0 +1,490 @@
+{
+ "Advance Wars - Dual Strike (U)(Lube)(4D9A91E3)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel",
+   "R": "Unit Info"
+  },
+  "conf": "medium"
+ },
+ "Advance Wars - Dual Strike (USA, Australia)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel",
+   "R": "Unit Info"
+  },
+  "conf": "medium"
+ },
+ "Animal Crossing - Wild World (U)(SCZ)(F24508AA)": {
+  "buttons": {
+   "A": "Action",
+   "B": "Run / Cancel"
+  },
+  "conf": "medium"
+ },
+ "Bangai-O Spirits (USA)": {
+  "buttons": {
+   "A": "Shoot",
+   "B": "EX Attack"
+  },
+  "conf": "low"
+ },
+ "Bomberman Land Touch! (U)": {
+  "buttons": {
+   "A": "Confirm"
+  },
+  "conf": "low"
+ },
+ "Castlevania - Dawn of Sorrow (U)(Legacy)(135737F6)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack",
+   "R": "Bullet Soul",
+   "L": "Back Dash"
+  },
+  "conf": "medium"
+ },
+ "Castlevania - Dawn of Sorrow (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack",
+   "R": "Bullet Soul",
+   "L": "Back Dash"
+  },
+  "conf": "medium"
+ },
+ "Castlevania - Order of Ecclesia (USA) (En,Fr)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Glyph Attack",
+   "X": "Glyph Attack",
+   "R": "Glyph Union",
+   "L": "Back Dash"
+  },
+  "conf": "medium"
+ },
+ "Castlevania - Portrait of Ruin (U)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack",
+   "R": "Sub-weapon",
+   "X": "Partner",
+   "L": "Back Dash"
+  },
+  "conf": "medium"
+ },
+ "Castlevania - Portrait of Ruin (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack",
+   "R": "Sub-weapon",
+   "X": "Partner",
+   "L": "Back Dash"
+  },
+  "conf": "medium"
+ },
+ "Clubhouse Games (U)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "medium"
+ },
+ "Commando - Steel Disaster (USA) (En,Fr,Es)": {
+  "buttons": {
+   "Y": "Shoot",
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "Contra 4 (USA)": {
+  "buttons": {
+   "Y": "Shoot",
+   "B": "Jump",
+   "X": "Swap Weapon"
+  },
+  "conf": "medium"
+ },
+ "Dragon Quest Heroes - Rocket Slime (U)": {
+  "buttons": {
+   "A": "Action"
+  },
+  "conf": "low"
+ },
+ "Dragon Quest V - Hand of the Heavenly Bride (USA) (En,Fr,Es)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "high"
+ },
+ "each - The Blade of Fate (US)": {
+  "buttons": {
+   "Y": "Light Attack",
+   "X": "Mid Attack",
+   "A": "Heavy Attack",
+   "B": "Special"
+  },
+  "conf": "low"
+ },
+ "Elite Beat Agents (U)": {
+  "buttons": {},
+  "conf": "medium"
+ },
+ "Final Fantasy Tactics A2 - Grimoire of the Rift (USA) (En,Fr,Es)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "medium"
+ },
+ "Final Fantasy XII - Revenant Wings (U)(Micronauts)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "Fire Emblem - Shadow Dragon (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel",
+   "R": "Unit Info"
+  },
+  "conf": "medium"
+ },
+ "Front Mission (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "medium"
+ },
+ "Hotel Dusk - Room 215 (USA)": {
+  "buttons": {},
+  "conf": "medium"
+ },
+ "Kingdom Hearts - 358-2 Days (USA) (En,Fr)": {
+  "buttons": {
+   "A": "Attack",
+   "B": "Jump",
+   "Y": "Dodge",
+   "R": "Lock-on"
+  },
+  "conf": "medium"
+ },
+ "Kirby - Canvas Curse (U)(Trashman)(FE7DC5EE)": {
+  "buttons": {},
+  "conf": "medium"
+ },
+ "Legend of Zelda, The - Phantom Hourglass (USA) (En,Fr,Es)": {
+  "buttons": {},
+  "conf": "high"
+ },
+ "lgc-pice": {
+  "buttons": {
+   "A": "Confirm"
+  },
+  "conf": "low"
+ },
+ "Mario & Luigi - Partners in Time (USA) (Rev 1)": {
+  "buttons": {
+   "A": "Mario",
+   "B": "Luigi",
+   "X": "Baby Mario",
+   "Y": "Baby Luigi"
+  },
+  "conf": "high"
+ },
+ "Mario and Luigi - Partners in Time (U)(SCZ)(885E88AF)": {
+  "buttons": {
+   "A": "Mario",
+   "B": "Luigi",
+   "X": "Baby Mario",
+   "Y": "Baby Luigi"
+  },
+  "conf": "high"
+ },
+ "Mario Kart DS (U)(SCZ)(D47555BE)": {
+  "buttons": {
+   "A": "Accelerate",
+   "B": "Brake",
+   "L": "Use Item",
+   "R": "Hop / Drift"
+  },
+  "conf": "high"
+ },
+ "Mario Kart DS (USA) (En,Fr,De,Es,It)": {
+  "buttons": {
+   "A": "Accelerate",
+   "B": "Brake",
+   "L": "Use Item",
+   "R": "Hop / Drift"
+  },
+  "conf": "high"
+ },
+ "Mega Man ZX (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack",
+   "A": "Dash",
+   "X": "Sub Weapon"
+  },
+  "conf": "medium"
+ },
+ "Mega Man ZX - Advent (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack",
+   "A": "Dash",
+   "X": "Sub Weapon"
+  },
+  "conf": "medium"
+ },
+ "Meteos (U)(Lube)(E88BF82E)": {
+  "buttons": {},
+  "conf": "medium"
+ },
+ "Metroid Prime Hunters (U)(WRG)(7FE4554A)": {
+  "buttons": {
+   "L": "Fire"
+  },
+  "conf": "medium"
+ },
+ "Nanostray (USA)": {
+  "buttons": {
+   "A": "Fire",
+   "B": "Special"
+  },
+  "conf": "low"
+ },
+ "New Super Mario Bros. (U)(Psyfer)(0197576A)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Run / Fire",
+   "A": "Jump",
+   "X": "Run / Fire"
+  },
+  "conf": "high"
+ },
+ "New Super Mario Bros. (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Run / Fire",
+   "A": "Jump",
+   "X": "Run / Fire"
+  },
+  "conf": "high"
+ },
+ "Nine Hours, Nine Persons, Nine Doors (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "medium"
+ },
+ "Phoenix Wright - Ace Attorney (USA)": {
+  "buttons": {
+   "A": "Advance",
+   "L": "Press",
+   "R": "Court Record",
+   "B": "Back"
+  },
+  "conf": "high"
+ },
+ "Phoenix Wright - Ace Attorney - Justice for All (USA)": {
+  "buttons": {
+   "A": "Advance",
+   "L": "Press",
+   "R": "Court Record",
+   "B": "Back"
+  },
+  "conf": "high"
+ },
+ "Phoenix Wright - Ace Attorney - Trials and Tribulations (USA)": {
+  "buttons": {
+   "A": "Advance",
+   "L": "Press",
+   "R": "Court Record",
+   "B": "Back"
+  },
+  "conf": "high"
+ },
+ "Planet Puzzle League": {
+  "buttons": {
+   "A": "Swap",
+   "R": "Raise Stack"
+  },
+  "conf": "medium"
+ },
+ "Pokemon - Pearl Version (E)(Independent)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel / Run",
+   "X": "Menu",
+   "Y": "Key Item"
+  },
+  "conf": "high"
+ },
+ "Pokemon - Platinum Version (USA) (Rev 1)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel / Run",
+   "X": "Menu",
+   "Y": "Key Item"
+  },
+  "conf": "high"
+ },
+ "Pokemon Diamond (U)(Legacy)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel / Run",
+   "X": "Menu",
+   "Y": "Key Item"
+  },
+  "conf": "high"
+ },
+ "Puzzle Quest - Challenge of the Warlords (U)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "medium"
+ },
+ "Radiant Historia (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel",
+   "X": "Menu"
+  },
+  "conf": "medium"
+ },
+ "Shin Megami Tensei - Devil Survivor (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "medium"
+ },
+ "Shin Megami Tensei - Devil Survivor 2 (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "medium"
+ },
+ "SNK vs. Capcom - Card Fighters DS (USA) (Rev 1)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "medium"
+ },
+ "Sonic Chronicles - The Dark Brotherhood (USA) (En,Fr,De,Es,It)": {
+  "buttons": {
+   "A": "Confirm"
+  },
+  "conf": "low"
+ },
+ "Sonic Rush (U)(Legacy)(3D630830)": {
+  "buttons": {
+   "A": "Jump",
+   "Y": "Boost",
+   "R": "Trick"
+  },
+  "conf": "medium"
+ },
+ "Suikoden - Tierkreis (USA) (En,Fr,Es)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "medium"
+ },
+ "Super Mario 64 DS (U)(Trashman)(E6321562)": {
+  "buttons": {
+   "A": "Jump",
+   "B": "Attack",
+   "Y": "Dash",
+   "R": "Crouch",
+   "L": "Camera"
+  },
+  "conf": "high"
+ },
+ "Super Mario 64 DS (USA) (Rev 1)": {
+  "buttons": {
+   "A": "Jump",
+   "B": "Attack",
+   "Y": "Dash",
+   "R": "Crouch",
+   "L": "Camera"
+  },
+  "conf": "high"
+ },
+ "Super Princess Peach (USA)": {
+  "buttons": {
+   "A": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "medium"
+ },
+ "Tetris DS (U)(WRG)(377536D4)": {
+  "buttons": {
+   "A": "Rotate Right",
+   "B": "Rotate Left",
+   "L": "Hold"
+  },
+  "conf": "medium"
+ },
+ "Tetris DS (USA)": {
+  "buttons": {
+   "A": "Rotate Right",
+   "B": "Rotate Left",
+   "L": "Hold"
+  },
+  "conf": "medium"
+ },
+ "Tony Hawk's American Sk8land (U)(MODE7)(EAA5B049)": {
+  "buttons": {
+   "B": "Ollie",
+   "A": "Grab"
+  },
+  "conf": "low"
+ },
+ "Tony Hawk's Downhill Jam (U)": {
+  "buttons": {
+   "B": "Ollie",
+   "A": "Grab"
+  },
+  "conf": "low"
+ },
+ "WarioWare Touched! (U)(Trashman)(2CE68FAD)": {
+  "buttons": {},
+  "conf": "medium"
+ },
+ "Worms - Open Warfare (U)(Trashman)(ECB40FD3)": {
+  "buttons": {
+   "A": "Fire",
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "Yoshi Touch & Go (U)(Trashman)(03D56334)": {
+  "buttons": {},
+  "conf": "medium"
+ },
+ "Yu-Gi-Oh! 5D's - World Championship 2010 - Reverse of Arcadia (USA) (En,Ja,Fr,De,Es,It)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "medium"
+ },
+ "Yu-Gi-Oh! 5D's - World Championship 2011 - Over the Nexus (USA) (En,Ja,Fr,De,Es,It)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "medium"
+ }
+}

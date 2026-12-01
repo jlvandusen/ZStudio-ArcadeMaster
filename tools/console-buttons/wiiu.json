@@ -1,0 +1,231 @@
+{
+ "Bayonetta (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Punch",
+   "X": "Kick",
+   "A": "Shoot",
+   "ZR": "Dodge",
+   "R": "Lock On"
+  },
+  "conf": "high"
+ },
+ "Bayonetta 2 (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Punch",
+   "X": "Kick",
+   "A": "Shoot",
+   "ZL": "Dodge",
+   "ZR": "Lock On",
+   "R": "Umbran Climax"
+  },
+  "conf": "medium"
+ },
+ "Captain Toad Treasure Tracker (USA) (v16)": {
+  "buttons": {
+   "A": "Pluck / Throw",
+   "B": "Run"
+  },
+  "conf": "medium"
+ },
+ "Donkey Kong Country - Tropical Freeze (USA) (v16)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Roll",
+   "R": "Grab"
+  },
+  "conf": "medium"
+ },
+ "Mario & Sonic at the Rio 2016 - Olympic Games (USA) (v16)": {
+  "buttons": {
+   "A": "Action",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "Mario & Sonic at the Sochi 2014 - Olympic Winter Games (USA) (v32)": {
+  "buttons": {
+   "A": "Action",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "MARIO KART 8 (USA) (DLC) (v64)": {
+  "buttons": {
+   "A": "Accelerate",
+   "B": "Brake",
+   "R": "Hop / Drift",
+   "L": "Use Item"
+  },
+  "conf": "high"
+ },
+ "Mario Party 10 (USA) (v16)": {
+  "buttons": {
+   "A": "Action",
+   "B": "Cancel"
+  },
+  "conf": "medium"
+ },
+ "Mario Tennis Ultra Smash (USA) (v32)": {
+  "buttons": {
+   "A": "Topspin",
+   "B": "Slice",
+   "Y": "Flat",
+   "X": "Lob"
+  },
+  "conf": "high"
+ },
+ "Mario vs. Donkey Kong - Tipping Stars (USA)": {
+  "buttons": {
+   "A": "Confirm"
+  },
+  "conf": "low"
+ },
+ "New SUPER LUIGI U (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Run / Fire"
+  },
+  "conf": "high"
+ },
+ "New SUPER MARIO BROS. U (USA) (DLC) (v64)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Run / Fire"
+  },
+  "conf": "high"
+ },
+ "Nintendo Land (USA) (v32)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "PAPER MARIO Color Splash (USA)": {
+  "buttons": {
+   "A": "Jump",
+   "B": "Hammer"
+  },
+  "conf": "medium"
+ },
+ "PIKMIN 3 (USA) (DLC) (v96)": {
+  "buttons": {
+   "A": "Throw",
+   "B": "Whistle",
+   "Y": "Swap Leader",
+   "L": "Select Pikmin"
+  },
+  "conf": "medium"
+ },
+ "Rayman Legends (USA)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "Sonic Boom Rise of Lyric (USA) (DLC) (v16)": {
+  "buttons": {
+   "B": "Jump",
+   "Y": "Attack"
+  },
+  "conf": "low"
+ },
+ "SONIC LOST WORLD (USA) (DLC) (v48)": {
+  "buttons": {
+   "B": "Jump",
+   "A": "Homing Attack",
+   "ZR": "Run",
+   "ZL": "Spin Dash",
+   "Y": "Kick"
+  },
+  "conf": "medium"
+ },
+ "Splatoon (USA) (v272)": {
+  "buttons": {
+   "ZR": "Shoot",
+   "ZL": "Squid",
+   "R": "Sub Weapon",
+   "B": "Jump"
+  },
+  "conf": "high"
+ },
+ "Star Fox Guard (USA) (v16)": {
+  "buttons": {
+   "ZR": "Fire"
+  },
+  "conf": "medium"
+ },
+ "Star Fox Zero (USA) (v16)": {
+  "buttons": {
+   "ZR": "Fire",
+   "ZL": "Lock On",
+   "A": "Transform",
+   "B": "U-Turn",
+   "Y": "Recenter Aim"
+  },
+  "conf": "medium"
+ },
+ "The Legend of Zelda - Breath of the Wild (USA) (DLC) (v208)": {
+  "buttons": {
+   "Y": "Attack",
+   "X": "Jump",
+   "A": "Action",
+   "B": "Run / Cancel",
+   "ZR": "Fire Bow",
+   "ZL": "Target",
+   "R": "Throw",
+   "L": "Rune"
+  },
+  "conf": "high"
+ },
+ "The Legend of Zelda - Hyrule Historia (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Back"
+  },
+  "conf": "low"
+ },
+ "The Legend of Zelda - The Wind Waker HD (USA)": {
+  "buttons": {
+   "B": "Sword",
+   "A": "Action",
+   "ZL": "Target",
+   "ZR": "Shield",
+   "Y": "Item",
+   "X": "Item",
+   "R": "Item"
+  },
+  "conf": "medium"
+ },
+ "The Legend of Zelda - Twilight Princess HD (USA) (v81)": {
+  "buttons": {
+   "B": "Sword",
+   "A": "Action",
+   "ZL": "Target",
+   "ZR": "Shield",
+   "Y": "Item",
+   "X": "Item",
+   "R": "Item"
+  },
+  "conf": "medium"
+ },
+ "Yoshi's Woolly World (USA) (v32)": {
+  "buttons": {
+   "A": "Jump",
+   "Y": "Tongue",
+   "R": "Aim / Throw"
+  },
+  "conf": "medium"
+ },
+ "ZombiU (USA) (v32)": {
+  "buttons": {
+   "ZR": "Fire / Swing",
+   "ZL": "Aim",
+   "A": "Action"
+  },
+  "conf": "medium"
+ }
+}
