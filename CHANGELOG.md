@@ -6,6 +6,13 @@ https://github.com/jlvandusen/ZStudio-ArcadeMaster/releases
 A cabinet that already runs a release picks up the next one by itself at its next start. No release contains ROMs,
 BIOS files, emulators or game art.
 
+## Next release
+
+### Bezels round consoles on their own emulators
+- AmPanel now draws the console's bezel round games on Mesen 2 (NES, SNES, Game Boy, PC Engine, Master System and the others), Flycast (Dreamcast), PCSX2 (PS2), Dolphin (GameCube, Wii) and Supermodel (Model 3), as RetroArch games have it: the bezel fills the main screen and the game sits in its window, sharp on a 4K screen. The game keeps the buttons, and holding Esc ends it as before. PlayStation keeps DuckStation's own bezel.
+- Tools > Cabinet Settings > BEZELS ROUND STANDALONE EMULATORS turns it off for the cabinet (the game then fills the screen); `{"snes": {"bezel": false}}` in `manifest\systems-cabinet.json` turns it off for one console.
+- Consoles held on RetroArch only for their bezel can now move to their own emulator; each cabinet decides when (docs/15-emulators.md).
+
 ## Unreleased
 
 ### Console controls cards show the real buttons

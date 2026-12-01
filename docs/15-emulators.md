@@ -185,8 +185,95 @@ standalone emulators only **DuckStation** has its own: `[BorderOverlay] PresetNa
 written by `New-DirectLaunchers.py` when PlayStation goes to DuckStation. **Mesen 2.1.1 and Flycast have no overlay
 setting** (neither source has one), so NES / SNES / GB / GBC / GBA / PC Engine / SuperGrafx / Master System / Game
 Gear / SG-1000 / ColecoVision / WonderSwan and Dreamcast lose the bezel they have under RetroArch. Naomi and Atomiswave
-have none under RetroArch either (`NO_BEZEL`). Until a bezel layer exists outside the emulators, a cabinet that wants
-the bezels keeps those systems on RetroArch with `{"<system>": {"prefer": "retroarch"}}`.
+have none under RetroArch either (`NO_BEZEL`). AmPanel's **bezel layer** (next section) now draws the bezel round
+them; until the layer is installed on a cabinet, a cabinet that wants the bezels keeps those systems on RetroArch with
+`{"<system>": {"prefer": "retroarch"}}`.
+
+## Bezels round standalone emulators: AmPanel's bezel layer (2026-11-30)
+
+James, 2026-11-30, "option 1": build the bezel layer first, then switch systems from RetroArch to standalone
+emulators. Mesen 2, Flycast, PCSX2, Dolphin and Supermodel have no overlay of their own, so AmPanel draws it
+(`src/panel/BezelLayer.cs`).
+
+**How it works**
+
+1. `New-DirectLaunchers.py` (and the list makers that share `direct_conf()`), for a system that runs a standalone
+   emulator with a `"window"` recipe **and** has a bezel in the decorations set (`<root>\decorations\default_unglazed\systems\<system>.png`
+   + `.info`, not in `NO_BEZEL`), writes the launcher with the emulator's **windowed** arguments and adds the system to
+   `<manifest>\emulators\bezels\layer.json`: the launcher name (`AM_DL_<system>`), the bezel image, the `.info`
+   numbers (width / height / left / top / right / bottom - the same ones RetroArch's custom viewport gets) and the
+   emulator's process name. A system that goes back to RetroArch, has no bezel, or is switched off leaves the file.
+2. At game start the frontend tells AmPanel the launcher (`3 <game> am_dl_snes`). If `layer.json` has it, AmPanel
+   starts the layer on its own thread (per-monitor DPI aware, so a 4K screen at 200 % is handled in real pixels):
+   - it waits (up to 2 min, the LOADING card's limit) for the emulator's biggest visible window;
+   - takes the border off, makes it always-on-top and puts it exactly over the bezel's picture area of the **main
+     (primary) screen** - on the pedestal's 3840 x 2160 screen that is 2810 x 2100 at 500, 28;
+   - shows the bezel image stretched over the whole main screen, right below the game in the always-on-top order; the
+     bezel window never takes the focus (`WS_EX_NOACTIVATE`, clicks do not activate it), so the game keeps the
+     keyboard and the exit guard (hold Esc) still finds the game as the foreground window;
+   - closes the LOADING card once the game is in place (and the card does not come up after that);
+   - every 250 ms puts the window back if the emulator resized or moved it (Mesen and Flycast do while they load),
+     gave it a border back, or dropped it behind; hides the bezel while the game window is minimised or gone;
+   - goes away at game stop, or when the emulator ends.
+3. AmPanel's own "game in a window fills the screen" step (`LoadingScreen.FillScreen`) leaves a layered window alone,
+   and the frontend is still minimised for it as for a full-screen game (`ShowGame`).
+
+**Emulators and their arguments for the layer** (`STANDALONE` in `New-DirectLaunchers.py`, option `"window"`):
+
+| Emulator | Systems | Full screen (no layer) | For the layer |
+|---|---|---|---|
+| Mesen 2.1.1 | NES, SNES, GB, GBC, GBA, PC Engine, SuperGrafx, Master System, Game Gear, SG-1000, ColecoVision, WonderSwan | `--fullscreen --doNotSaveSettings` | the same: Mesen started without `--fullscreen` opens its window but never loads the game named on the command line (pedestal, 2026-11-30); its full screen is a borderless window (`UseExclusiveFullscreen` false), which AmPanel moves into the bezel |
+| Flycast | Dreamcast, Naomi, Naomi 2, Atomiswave | `-config window:fullscreen=yes` | `-config window:fullscreen=no -config window:maximized=no` (no size: Flycast multiplies it by the screen scaling) |
+| PCSX2 | PS2 | `-batch -fullscreen -nogui` | `-batch -nogui` (the pedestal's PCSX2 still opens full screen - its own setting - as a borderless window; AmPanel moves it) |
+| Dolphin | GameCube, Wii | `-b -C Dolphin.Display.Fullscreen=True` | `-b -C Dolphin.Display.Fullscreen=False -C Dolphin.Display.RenderToMain=False` |
+| Supermodel | Model 3 | `-res=<screen> -fullscreen -wide-screen` | `-res=<picture area> -borderless -window-pos=<x>,<y>` (no `-wide-screen`: the picture sits in a 4:3 bezel) |
+| DuckStation | PlayStation | - | not used: DuckStation draws the bezel itself (`[BorderOverlay]`) |
+| Model 2 emulator | Model 2 | - | not covered: it has no command-line switch for a window (its `EMULATOR.INI` decides) |
+
+Bezels exist in the set for nes, snes, gb, gbc, gba, pcengine, supergrafx, mastersystem, gamegear, sg1000,
+colecovision, wswan, wswanc, dreamcast, ps2, gamecube, wii, model3 (and more). Naomi / Atomiswave are in `NO_BEZEL`.
+
+**Switches**
+
+- Whole cabinet: Tools > Cabinet Settings > SCREEN AND SOUND > **BEZELS ROUND STANDALONE EMULATORS** (AmPanel.json
+  `"BezelLayer": "off"`), read at every game start. Off: the emulator's window still loses its border and fills the
+  whole main screen (no bezel), as a full-screen start would.
+- One system: `<manifest>\systems-cabinet.json` `{"snes": {"bezel": false}}`, then run `New-DirectLaunchers.py` for
+  it: its emulator starts full screen again and the system leaves `layer.json`. Default: on wherever a bezel exists.
+
+**Switching a pinned system to its standalone emulator** (James decides; the pedestal still pins nes, snes, gb, gbc,
+gba, pcengine, supergrafx, mastersystem, gamegear, sg1000, colecovision, wswan, wswanc and dreamcast to RetroArch in
+`systems-cabinet.json`, "hold on RetroArch until AmPanel draws bezels"). With the layer those are now eligible:
+
+1. install the AmPanel with the layer first (`tools\Build-AmPanel.ps1 -InstallTo <root>` with AmPanel quit, or the
+   next release) - an older AmPanel does not draw the bezel;
+2. remove the system's `"prefer": "retroarch"` entry from `systems-cabinet.json`;
+3. `python -u tools/New-DirectLaunchers.py --retrofe <frontend> --manifest <manifest> --systems snes --relock`.
+
+Note: PS2, GameCube / Wii and Model 3 already run standalone. The next run of `New-DirectLaunchers.py` for them also
+puts them in the layer (windowed arguments + `layer.json`), so install the new AmPanel before that run.
+
+**Checked on the pedestal (2026-11-30, 3840 x 2160 main screen)** with `tools/Test-BezelLayer.py` (the layer round one
+game per emulator, started with the launcher's arguments by `AmPanel.exe --bezel-test`, no frontend, nothing live
+changed; screenshots by ffmpeg's desktop duplication and by GDI):
+
+```
+python -u tools/Test-BezelLayer.py --ampanel dist\AmPanel.exe --retrofe R:\ArcadeMaster\frontend\LEGENDS-am
+       --manifest R:\ArcadeMaster\manifest --out <folder> --outputs 0 --seconds 85
+       --case "snes=<game>.zip" --case "dreamcast=<game>.chd" --case "ps2=<game>.chd"
+```
+
+- SNES, Mesen 2, Donkey Kong Country: the SNES console bezel over the screen, the game's "(C) 1994 Nintendo" screen in
+  the picture area. Placed 0.4 s after start, two corrections (Mesen resized itself while loading).
+- Dreamcast, Flycast, Cannon Spike: the Dreamcast bezel, the SEGA licence screen in the picture area; placed ~13 s
+  after its window came up (the window does not answer while the disc loads), six corrections.
+- PS2, PCSX2, Auto Modellista: the PS2 bezel, the game's memory-card screen in the picture area.
+- The GDI copy showed the same pictures as the desktop-duplication copy (not black) for these emulators.
+- Bezels off (`--plain`, as AmPanel.json `"BezelLayer": "off"`): Mesen's window went borderless over the whole
+  3840 x 2160 screen, Donkey Kong Country's intro playing, black bars left and right from Mesen's own aspect ratio.
+- Starts are slow and uneven on this cabinet: Mesen 2 took anywhere from under 1 s to over 60 s to show its window
+  (idle CPU while it waits), PCSX2 ~30 s, Flycast + a .chd ~40 s before the game's picture - the LOADING card covers
+  that time as before, and the layer waits up to 2 minutes.
 
 **On the pedestal (2026-11-30):** Mesen 2.1.1 and DuckStation installed in `R:\ArcadeMaster\emulators`, set up and
 test-launched one game per system with the launcher's exact command; **the live lists were not switched** (James: not

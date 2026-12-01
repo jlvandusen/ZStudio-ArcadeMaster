@@ -77,8 +77,31 @@ CORES = {
 # (Color). Its file types: UI/Utilities/FileDialogHelper.cs.
 MESEN_EXTS = ["sfc", "fig", "smc", "bs", "st", "nes", "fds", "qd", "unif", "unf", "studybox", "gb", "gbc", "gbx", "pce",
               "sgx", "cue", "sms", "gg", "sg", "col", "gba", "ws", "wsc", "zip", "7z"]
-MESEN = [("mesen", "Mesen.exe", '--fullscreen --doNotSaveSettings "{rom}"', {"exts": MESEN_EXTS})]
-MESEN_CD = [("mesen", "Mesen.exe", '--fullscreen --doNotSaveSettings "{rom}"', {"exts": ["cue"]})]
+#
+# Bezels (James 2026-11-30, "option 1"): these emulators have no overlay of their own, so AmPanel draws the system's
+# bezel round them (src/panel/BezelLayer.cs). For that the emulator starts WINDOWED - option "window" = its arguments
+# for a plain window - and AmPanel takes the border off and puts the window over the bezel's picture area. {vx} {vy}
+# {vw} {vh} = that area on the main screen. The systems this applies to are written to
+# <manifest>\emulators\bezels\layer.json (layer_set).
+# Mesen 2.1.1 is the exception: started WITHOUT --fullscreen it opens its window but never loads the game named on the
+# command line (pedestal 2026-11-30: still the recent-games screen after 50 s; with --fullscreen the same file runs).
+# Its full screen is a borderless window, not exclusive (UseExclusiveFullscreen = false in its settings.json), so it
+# keeps --fullscreen and AmPanel moves that borderless window into the bezel's picture area.
+MESEN_WINDOW = '--fullscreen --doNotSaveSettings "{rom}"'
+MESEN = [("mesen", "Mesen.exe", '--fullscreen --doNotSaveSettings "{rom}"', {"exts": MESEN_EXTS, "window": MESEN_WINDOW})]
+MESEN_CD = [("mesen", "Mesen.exe", '--fullscreen --doNotSaveSettings "{rom}"', {"exts": ["cue"], "window": MESEN_WINDOW})]
+# Flycast (flyinghead/flycast): -config section:key=value overrides emu.cfg for this run only. No window size: Flycast
+# multiplies it by the screen scaling (2810 x 2100 came up 5646 x 4271 on the pedestal's 4K screen at 200 %);
+# AmPanel sizes the window anyway
+FLYCAST_WINDOW = {"window": '-config window:fullscreen=no -config window:maximized=no "{rom}"'}
+# PCSX2 (its -help): -batch, -nogui; without -fullscreen the game opens in a window
+PCSX2_WINDOW = {"window": '-batch -nogui "{rom}"'}
+# Dolphin: -C overrides a setting for this run; RenderToMain off = the game in its own window (the main window stays
+# hidden in batch mode)
+DOLPHIN_WINDOW = {"window": '-b -C Dolphin.Display.Fullscreen=False -C Dolphin.Display.RenderToMain=False -e "{rom}"'}
+# Supermodel (its -help): -borderless = a window with no border; -res = the picture size, -window-pos = its place. Not
+# -wide-screen: the picture sits in a 4:3 bezel window. Model 2 (m2emulator) has no switch for a window (its
+# EMULATOR.INI decides), so it stays full screen with no bezel.
 # DuckStation (stenzek/duckstation, its own -help): -batch = exit when the game powers off, -fullscreen,
 # -- = the rest is the file name. Not -nogui: with it the game's window never showed on the pedestal (2026-11-30)
 DUCKSTATION = [("duckstation", "duckstation-qt-x64-ReleaseLTCG.exe", '-batch -fullscreen -- "{rom}"')]
@@ -95,21 +118,22 @@ STANDALONE = {
     # CPS-3 sets come with their CD image (<set>\<disc>.chd beside <set>.zip): MAME's, not FinalBurn Neo's
     "cps3": [("mame", "mame64.exe", '-skip_gameinfo -rompath "{dir}" {name}'), ("mame", "mame.exe", '-skip_gameinfo -rompath "{dir}" {name}')],
     "model2": [("m2emulator", "emulator_multicpu.exe", '"{name}"'), ("m2emulator", "EMULATOR.EXE", '"{name}"')],
-    "model3": [("supermodel", "supermodel.exe", '-res={w},{h} -fullscreen -wide-screen "{rom}"')],
-    "gamecube": [("dolphin", "Dolphin.exe", '-b -C Dolphin.Display.Fullscreen=True -e "{rom}"')],
-    "wii": [("dolphin", "Dolphin.exe", '-b -C Dolphin.Display.Fullscreen=True -e "{rom}"')],
-    "ps2": [("pcsx2", "pcsx2-qt.exe", '-batch -fullscreen -nogui "{rom}"'), ("pcsx2", "pcsx2-qtx64.exe", '-batch -fullscreen -nogui "{rom}"')],
+    "model3": [("supermodel", "supermodel.exe", '-res={w},{h} -fullscreen -wide-screen "{rom}"',
+                {"window": '-res={vw},{vh} -borderless -window-pos={vx},{vy} "{rom}"'})],
+    "gamecube": [("dolphin", "Dolphin.exe", '-b -C Dolphin.Display.Fullscreen=True -e "{rom}"', DOLPHIN_WINDOW)],
+    "wii": [("dolphin", "Dolphin.exe", '-b -C Dolphin.Display.Fullscreen=True -e "{rom}"', DOLPHIN_WINDOW)],
+    "ps2": [("pcsx2", "pcsx2-qt.exe", '-batch -fullscreen -nogui "{rom}"', PCSX2_WINDOW), ("pcsx2", "pcsx2-qtx64.exe", '-batch -fullscreen -nogui "{rom}"', PCSX2_WINDOW)],
     "psp": [("ppsspp", "PPSSPPWindows64.exe", '--fullscreen "{rom}"')],
     "wiiu": [("cemu", "Cemu.exe", '-f -g "{rom}"')],
     "switch": [("yuzu", "yuzu.exe", '-f -g "{rom}"'), ("yuzu", "suyu.exe", '-f -g "{rom}"'), ("ryujinx", "Ryujinx.exe", '--fullscreen "{rom}"')],
     "xbox": [("xemu", "xemu.exe", '-full-screen -dvd_path "{rom}"')],
     # Xbox 360: Xenia-Edge first (Batocera 44's pick, Update-Emulators -Update xenia), then Canary, then the old Xenia
     "xbox360": [("xenia", "xenia_edge.exe", '--fullscreen "{rom}"'), ("xenia", "xenia_canary.exe", '--fullscreen "{rom}"'), ("xenia", "xenia.exe", '--fullscreen "{rom}"')],
-    "dreamcast": [("flycast", "flycast.exe", '-config window:fullscreen=yes "{rom}"')],
-    "naomi": [("flycast", "flycast.exe", '-config window:fullscreen=yes "{rom}"')],
-    "atomiswave": [("flycast", "flycast.exe", '-config window:fullscreen=yes "{rom}"')],
+    "dreamcast": [("flycast", "flycast.exe", '-config window:fullscreen=yes "{rom}"', FLYCAST_WINDOW)],
+    "naomi": [("flycast", "flycast.exe", '-config window:fullscreen=yes "{rom}"', FLYCAST_WINDOW)],
+    "atomiswave": [("flycast", "flycast.exe", '-config window:fullscreen=yes "{rom}"', FLYCAST_WINDOW)],
     # Naomi 2: standalone Flycast only (2.0 and later; RetroArch's older Flycast cores do not run it)
-    "naomi2": [("flycast", "flycast.exe", '-config window:fullscreen=yes "{rom}"')],
+    "naomi2": [("flycast", "flycast.exe", '-config window:fullscreen=yes "{rom}"', FLYCAST_WINDOW)],
     "jaguarcd": [("bigpemu", "BigPEmu.exe", '"{rom}"')],
     "3ds": [("citra", "azahar.exe", '-f "{rom}"'), ("citra", "citra-qt.exe", '-f "{rom}"'), ("citra", "lime3ds-gui.exe", '-f "{rom}"')],
 }
@@ -556,7 +580,7 @@ def pick_standalone(c, sysname, only=None, game_dir=None):
             cands.sort(key=lambda e: tuple(int(x) for x in re.findall(r"\d+", str(e.get("version") or "0"))[:4]), reverse=True)
         for e in cands:
             if os.path.exists(e["exe"]):      # discovery.json can be older than an uninstall
-                return e["exe"], args
+                return e["exe"], args, opts
     return None
 
 
@@ -594,19 +618,88 @@ def direct_conf(c, sysname, hook_paths=(), game_dir=None):
     if not r:
         pick = pick_standalone(c, sysname, only, game_dir) or (pick_standalone(c, sysname, None, game_dir) if only else None)
         if pick:
-            r = standalone_conf(c, sysname, pick)
+            r = standalone_conf(c, sysname, pick, bezel_wanted(want))
     if not r and prefer != "retroarch":
         r = ra()
     if not r:
         return None
+    if not r[1].endswith(" +bezel layer"):
+        layer_set(c, sysname, None)                # RetroArch, or full screen: AmPanel draws no bezel for this list
     conf, how = r
     conf += hooks_from(hook_paths)
     am_launchers.check_conf("\n".join(conf))      # never a launcher that runs RetroBat's emulatorLauncher
     return conf, how
 
 
-def standalone_conf(c, sysname, pick):
-    """the launcher lines for a standalone emulator (exe, arguments), and a short "how" """
+def bezel_wanted(want):
+    """the cabinet's per-system choice: systems-cabinet.json {"<system>": {"bezel": false}} = no bezel layer (the
+    emulator starts full screen). On by default."""
+    v = want.get("bezel", True)
+    return not (v is False or str(v).lower() in ("false", "off", "no", "0"))
+
+
+def bezel_info(c, sysname):
+    """(png, info) of the system's bezel in the decorations set, or None (no set, NO_BEZEL, no image / .info)"""
+    if not c.deco or sysname in NO_BEZEL:
+        return None
+    png = os.path.join(c.deco, sysname + ".png")
+    info = read_info(os.path.join(c.deco, sysname + ".info")) or read_info(os.path.join(c.deco, "default_4_3.info"))
+    if not os.path.exists(png) or not info:
+        return None
+    try:
+        d = {"width": float(info["width"]), "height": float(info["height"])}
+        d.update({k: float(info.get(k, 0)) for k in ("left", "top", "right", "bottom")})
+    except (KeyError, ValueError, TypeError):
+        return None
+    if d["width"] <= 0 or d["height"] <= 0:
+        return None
+    return png, d
+
+
+def viewport(info, screen):
+    """the bezel's picture area on a screen: x, y, w, h (the same numbers bezel_cfg gives RetroArch)"""
+    sw, sh = screen
+    iw, ih = info["width"], info["height"]
+    return (round(info["left"] * sw / iw), round(info["top"] * sh / ih),
+            round(sw - (info["left"] + info["right"]) * sw / iw), round(sh - (info["top"] + info["bottom"]) * sh / ih))
+
+
+def layer_file(manifest):
+    return os.path.join(manifest, "emulators", "bezels", "layer.json")
+
+
+def layer_set(c, sysname, entry):
+    """<manifest>\\emulators\\bezels\\layer.json: the systems AmPanel draws a bezel round (src/panel/BezelLayer.cs).
+    entry None = the system leaves it. Not in a dry run."""
+    if c.dry_run:
+        return
+    p = layer_file(c.manifest)
+    try:
+        d = json.load(open(p, encoding="utf-8-sig"))
+    except (OSError, ValueError):
+        d = {}
+    systems = d.get("systems") if isinstance(d.get("systems"), dict) else {}
+    if entry is None:
+        if sysname not in systems:
+            return
+        systems.pop(sysname)
+    else:
+        if systems.get(sysname) == entry:
+            return
+        systems[sysname] = entry
+    d = {"_about": "Written by tools/New-DirectLaunchers.py - do not edit. The lists whose standalone emulator starts in a "
+                   "window for its bezel: AmPanel (src/panel/BezelLayer.cs) shows the image over the main screen and puts the "
+                   "emulator's window (process) over the picture area (left / top / right / bottom of the image's width x height).",
+         "systems": dict(sorted(systems.items()))}
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    c.backup(p)
+    open(p, "w", encoding="utf-8").write(json.dumps(d, indent=2) + "\n")
+
+
+def standalone_conf(c, sysname, pick, bezel=True):
+    """the launcher lines for a standalone emulator (exe, arguments[, options]), and a short "how". bezel = the
+    cabinet wants the bezel layer for this system (bezel_wanted): an emulator with a "window" recipe on a system with
+    a bezel then starts windowed, and the system goes into layer.json for AmPanel."""
     w, h = c.screen
     if sysname == "wiiu" and not c.dry_run:
         cemu_profile(pick[0], c.panel)        # the panel's keys, as the controls card shows them, + the pad
@@ -626,7 +719,17 @@ def standalone_conf(c, sysname, pick):
     bz = None
     if os.path.basename(pick[0]).lower().startswith("duckstation") and not c.dry_run:
         bz = duckstation_bezel(pick[0], c.deco, sysname)
-    args = pick[1].replace("{rom}", "%ITEM_FILEPATH%").replace("{name}", "%ITEM_NAME%").replace("{dir}", "%ITEM_DIRECTORY%").replace("{w}", str(w)).replace("{h}", str(h))
+    opts = pick[2] if len(pick) > 2 else {}
+    args, layer = pick[1], None
+    bi = bezel_info(c, sysname) if bezel and opts.get("window") else None
+    if bi:
+        png, info = bi
+        vx, vy, vw, vh = viewport(info, c.screen)
+        args = opts["window"].replace("{vx}", str(vx)).replace("{vy}", str(vy)).replace("{vw}", str(vw)).replace("{vh}", str(vh))
+        layer = {"launcher": "AM_DL_" + sysname, "emulator": os.path.basename(pick[0]), "image": png,
+                 "process": [os.path.splitext(os.path.basename(pick[0]))[0]]}
+        layer.update(info)
+    args = args.replace("{rom}", "%ITEM_FILEPATH%").replace("{name}", "%ITEM_NAME%").replace("{dir}", "%ITEM_DIRECTORY%").replace("{w}", str(w)).replace("{h}", str(h))
     conf = ["executable = %s" % pick[0], "arguments = %s" % args, "currentDirectory = %s" % os.path.dirname(pick[0])]
     # Wii U through Cemu's am-wiiu.bat (tools/cemu/am-wiiu.bat, copied beside Cemu.exe): Cemu cannot open the .zip
     # copy a LaunchBox Wii U folder keeps beside each unpacked game ("Unable to launch game ... Bayonetta.zip",
@@ -640,6 +743,9 @@ def standalone_conf(c, sysname, pick):
         if os.path.exists(helper):
             conf = ["executable = %s" % os.path.join(os.environ.get("SystemRoot", r"C:\WINDOWS"), "System32", "cmd.exe"),
                     'arguments = /C ""%s" "%%ITEM_FILEPATH%%""' % helper, "currentDirectory = %s" % os.path.dirname(pick[0])]
+    if layer:
+        layer_set(c, sysname, layer)
+        return conf, os.path.basename(pick[0]) + " +bezel layer"
     return conf, os.path.basename(pick[0]) + (" +bezel" if bz else "")
 
 

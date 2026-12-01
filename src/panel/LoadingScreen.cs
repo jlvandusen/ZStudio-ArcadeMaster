@@ -306,6 +306,8 @@ class LoadingScreen : Form
     [DllImport("user32.dll")] static extern int GetWindowLong(IntPtr h, int i);
     [DllImport("user32.dll")] static extern int SetWindowLong(IntPtr h, int i, int v);
     static readonly HashSet<IntPtr> filled = new HashSet<IntPtr>();
+    // a window the bezel layer looks after (BezelLayer.Owns): it sits in the bezel's window, so it is never filled
+    public static Func<IntPtr, bool> LayerOwns = delegate { return false; };
     static void FillScreen(IntPtr h, Rectangle main, Action<string> log)
     {
         const int GWL_STYLE = -16, WS_CAPTION = 0x00C00000, WS_FRAME = 0x00CF0000;   // caption, frame, system menu, min / max
@@ -346,14 +348,16 @@ class LoadingScreen : Form
                         // a big window loses its border and fills the screen as soon as it is there, before anything else:
                         // bringing it forward waits on the game while it loads (Halo: filled only 3.5 min after it opened,
                         // 2P stand-up 2026-11-29), and the style change itself can wait too, so it runs on its own thread
-                        if (r.R - r.L >= main.Width * 0.6 && r.B - r.T >= main.Height * 0.6 && filled.Add(h))   // once per window
+                        bool layered = LayerOwns(h);
+                        if (!layered && r.R - r.L >= main.Width * 0.6 && r.B - r.T >= main.Height * 0.6 && filled.Add(h))   // once per window
                         {
                             IntPtr fh = h; var fm = main;
                             System.Threading.ThreadPool.QueueUserWorkItem(delegate { try { FillScreen(fh, fm, log); } catch { } });
                         }
                         BringForward(h, log);
                         if (!seen.ContainsKey(h)) seen[h] = sw.ElapsedMilliseconds;
-                        if (seen.ContainsKey(h) && sw.ElapsedMilliseconds - seen[h] > 3000 && r.R - r.L >= main.Width * 0.9 && r.B - r.T >= main.Height * 0.9)
+                        // a game in the bezel layer is smaller than the screen but is the game all the same
+                        if (seen.ContainsKey(h) && sw.ElapsedMilliseconds - seen[h] > 3000 && (layered || (r.R - r.L >= main.Width * 0.9 && r.B - r.T >= main.Height * 0.9)))
                         {
                             int gpid; GetWindowThreadProcessId(h, out gpid);
                             if (shownPids.Add(gpid)) ShowGame(h, log);   // once per game, whatever windows it makes
