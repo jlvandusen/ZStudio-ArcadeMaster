@@ -1,0 +1,692 @@
+{
+ "Aliens Versus Predator - Extinction (USA)": {
+  "buttons": {
+   "A": "Select",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "Amped 2 (USA)": {
+  "buttons": {
+   "A": "Jump",
+   "X": "Grab",
+   "B": "Grab",
+   "Y": "Grab"
+  },
+  "conf": "medium"
+ },
+ "Amped 2": {
+  "buttons": {
+   "A": "Jump",
+   "X": "Grab",
+   "B": "Grab",
+   "Y": "Grab"
+  },
+  "conf": "medium"
+ },
+ "Armed and Dangerous (USA)": {
+  "buttons": {
+   "RT": "Fire",
+   "A": "Jump"
+  },
+  "conf": "low"
+ },
+ "Armed and Dangerous": {
+  "buttons": {
+   "RT": "Fire",
+   "A": "Jump"
+  },
+  "conf": "low"
+ },
+ "Auto Modellista (USA, Japan)": {
+  "buttons": {
+   "RT": "Accelerate",
+   "LT": "Brake"
+  },
+  "conf": "medium"
+ },
+ "Blackstone": {
+  "buttons": {
+   "A": "Attack"
+  },
+  "conf": "low"
+ },
+ "Bruce Lee QOD": {
+  "buttons": {
+   "X": "Punch",
+   "Y": "Kick",
+   "A": "Jump"
+  },
+  "conf": "low"
+ },
+ "Brute Force": {
+  "buttons": {
+   "RT": "Fire",
+   "A": "Jump"
+  },
+  "conf": "low"
+ },
+ "Call of Duty - Finest Hour (USA, Europe)": {
+  "buttons": {
+   "RT": "Fire",
+   "LT": "Aim",
+   "A": "Jump",
+   "B": "Crouch",
+   "X": "Reload",
+   "Y": "Switch Weapon"
+  },
+  "conf": "medium"
+ },
+ "Call of Duty 2 - Big Red One (USA) (Collector's Edition)": {
+  "buttons": {
+   "RT": "Fire",
+   "LT": "Aim",
+   "A": "Jump",
+   "B": "Crouch",
+   "X": "Reload",
+   "Y": "Switch Weapon"
+  },
+  "conf": "medium"
+ },
+ "Call of Duty 3 (USA, Europe)": {
+  "buttons": {
+   "RT": "Fire",
+   "LT": "Aim",
+   "A": "Jump",
+   "B": "Crouch",
+   "X": "Reload",
+   "Y": "Switch Weapon"
+  },
+  "conf": "medium"
+ },
+ "Castlevania - Curse of Darkness (USA)": {
+  "buttons": {
+   "X": "Attack",
+   "A": "Jump",
+   "Y": "Finisher",
+   "B": "Devil Action"
+  },
+  "conf": "medium"
+ },
+ "Championship Manager 2006 (Europe) (En,Fr,It)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "medium"
+ },
+ "Classified - Sentinel Crisis": {
+  "buttons": {
+   "RT": "Fire",
+   "A": "Jump"
+  },
+  "conf": "low"
+ },
+ "Conker - Live & Reloaded (USA) (En,Ja,Fr,De,Es,It)": {
+  "buttons": {
+   "RT": "Fire",
+   "A": "Jump"
+  },
+  "conf": "low"
+ },
+ "Counter-Strike (USA) (En,Fr,Es,It,Ko)": {
+  "buttons": {
+   "RT": "Fire",
+   "LT": "Aim",
+   "A": "Jump",
+   "B": "Crouch",
+   "X": "Reload",
+   "Y": "Switch Weapon"
+  },
+  "conf": "medium"
+ },
+ "Crimson Skies - High Road to Revenge (USA) (En,Fr,De,Zh,Ko)": {
+  "buttons": {
+   "RT": "Fire"
+  },
+  "conf": "low"
+ },
+ "Crimson skies": {
+  "buttons": {
+   "RT": "Fire"
+  },
+  "conf": "low"
+ },
+ "Dead or Alive 3 (USA) (En,Ja)": {
+  "buttons": {
+   "X": "Hold",
+   "Y": "Punch",
+   "B": "Kick",
+   "A": "Throw"
+  },
+  "conf": "medium"
+ },
+ "Dead or Alive 3": {
+  "buttons": {
+   "X": "Hold",
+   "Y": "Punch",
+   "B": "Kick",
+   "A": "Throw"
+  },
+  "conf": "medium"
+ },
+ "Destroy All Humans! (USA)": {
+  "buttons": {
+   "RT": "Fire",
+   "A": "Jetpack",
+   "LT": "Lock On"
+  },
+  "conf": "medium"
+ },
+ "Dino Crisis 3 (USA, Asia)": {
+  "buttons": {
+   "RT": "Fire",
+   "A": "Boost"
+  },
+  "conf": "low"
+ },
+ "Dino Crisis 3": {
+  "buttons": {
+   "RT": "Fire",
+   "A": "Boost"
+  },
+  "conf": "low"
+ },
+ "Fable": {
+  "buttons": {
+   "X": "Melee",
+   "Y": "Ranged",
+   "A": "Action",
+   "B": "Block",
+   "LT": "Lock On",
+   "RT": "Will"
+  },
+  "conf": "medium"
+ },
+ "Fight Club (Europe)": {
+  "buttons": {
+   "X": "Punch",
+   "Y": "Kick"
+  },
+  "conf": "low"
+ },
+ "Frogger Beyond (USA)": {
+  "buttons": {
+   "A": "Jump"
+  },
+  "conf": "low"
+ },
+ "Fuzion Frenzy (USA)": {
+  "buttons": {
+   "A": "Action"
+  },
+  "conf": "medium"
+ },
+ "Goblin Commander - Unleash the Horde (USA)": {
+  "buttons": {
+   "A": "Select",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "Grabbed by the Ghoulies": {
+  "buttons": {
+   "A": "Action"
+  },
+  "conf": "low"
+ },
+ "Greg Hastings' Tournament Paintball (USA, Europe)": {
+  "buttons": {
+   "RT": "Fire",
+   "A": "Jump"
+  },
+  "conf": "low"
+ },
+ "Gun Valkyrie (USA) (En,Ja)": {
+  "buttons": {
+   "RT": "Fire",
+   "LT": "Boost"
+  },
+  "conf": "medium"
+ },
+ "Halo - Combat Evolved (USA) (Rev 2)": {
+  "buttons": {
+   "RT": "Fire",
+   "LT": "Grenade",
+   "A": "Jump",
+   "B": "Melee",
+   "X": "Reload / Use",
+   "Y": "Switch Weapon",
+   "BLACK": "Flashlight",
+   "WHITE": "Switch Grenade"
+  },
+  "conf": "high"
+ },
+ "Halo - Combat Evolved": {
+  "buttons": {
+   "RT": "Fire",
+   "LT": "Grenade",
+   "A": "Jump",
+   "B": "Melee",
+   "X": "Reload / Use",
+   "Y": "Switch Weapon",
+   "BLACK": "Flashlight",
+   "WHITE": "Switch Grenade"
+  },
+  "conf": "high"
+ },
+ "Halo 2 (USA, Europe) (En,Ja,Fr,De,Es,It,Zh,Ko)": {
+  "buttons": {
+   "RT": "Fire",
+   "LT": "Grenade",
+   "A": "Jump",
+   "B": "Melee",
+   "X": "Reload / Use",
+   "Y": "Switch Weapon"
+  },
+  "conf": "high"
+ },
+ "Halo 2": {
+  "buttons": {
+   "RT": "Fire",
+   "LT": "Grenade",
+   "A": "Jump",
+   "B": "Melee",
+   "X": "Reload / Use",
+   "Y": "Switch Weapon"
+  },
+  "conf": "high"
+ },
+ "Jade Empire Limited Edition": {
+  "buttons": {
+   "A": "Attack",
+   "X": "Power Attack",
+   "Y": "Area Attack",
+   "B": "Block"
+  },
+  "conf": "medium"
+ },
+ "Jet Set Radio Future": {
+  "buttons": {
+   "A": "Jump",
+   "RT": "Spray"
+  },
+  "conf": "medium"
+ },
+ "JSRF - Jet Set Radio Future (USA)": {
+  "buttons": {
+   "A": "Jump",
+   "RT": "Spray"
+  },
+  "conf": "medium"
+ },
+ "Knockout Kings 2002 (USA)": {
+  "buttons": {
+   "X": "Left Punch",
+   "Y": "Right Punch"
+  },
+  "conf": "low"
+ },
+ "Kung Fu Chaos": {
+  "buttons": {
+   "X": "Attack",
+   "A": "Jump"
+  },
+  "conf": "low"
+ },
+ "Legends of Wrestling II (USA)": {
+  "buttons": {
+   "X": "Strike",
+   "A": "Grapple"
+  },
+  "conf": "low"
+ },
+ "Madden 2005": {
+  "buttons": {
+   "A": "Snap / Pass",
+   "B": "Pass / Action",
+   "X": "Pass / Action",
+   "Y": "Pass / Action"
+  },
+  "conf": "medium"
+ },
+ "Marvel - Ultimate Alliance (USA, Europe)": {
+  "buttons": {
+   "X": "Attack",
+   "Y": "Heavy Attack",
+   "B": "Grab",
+   "A": "Jump",
+   "RT": "Powers"
+  },
+  "conf": "medium"
+ },
+ "Mashed - Fully Loaded (Europe) (En,Fr,De,Es,It)": {
+  "buttons": {
+   "A": "Accelerate",
+   "X": "Brake",
+   "B": "Fire"
+  },
+  "conf": "low"
+ },
+ "Mat Hoffman's Pro BMX 2 (USA)": {
+  "buttons": {
+   "A": "Jump",
+   "X": "Trick",
+   "B": "Trick",
+   "Y": "Grind"
+  },
+  "conf": "medium"
+ },
+ "MechAssault 2 Lone Wolf": {
+  "buttons": {
+   "RT": "Fire"
+  },
+  "conf": "low"
+ },
+ "MechAssault": {
+  "buttons": {
+   "RT": "Fire"
+  },
+  "conf": "low"
+ },
+ "Midtown Madness 3": {
+  "buttons": {
+   "RT": "Accelerate",
+   "LT": "Brake"
+  },
+  "conf": "medium"
+ },
+ "Mike Tyson Heavyweight Boxing (USA)": {
+  "buttons": {
+   "X": "Left Punch",
+   "Y": "Right Punch"
+  },
+  "conf": "low"
+ },
+ "MVP Baseball 2005 (USA)": {
+  "buttons": {
+   "A": "Swing / Pitch",
+   "B": "Throw Base",
+   "X": "Throw Base",
+   "Y": "Throw Base"
+  },
+  "conf": "medium"
+ },
+ "NFL Blitz 2003 (USA)": {
+  "buttons": {
+   "A": "Pass / Action",
+   "X": "Turbo",
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "NHL Hitz 2003 (USA)": {
+  "buttons": {
+   "A": "Pass",
+   "X": "Shoot",
+   "B": "Check"
+  },
+  "conf": "low"
+ },
+ "Ninja Gaiden Black (USA) (En,Ja)": {
+  "buttons": {
+   "X": "Attack",
+   "Y": "Strong Attack",
+   "A": "Jump",
+   "B": "Projectile",
+   "RT": "Block",
+   "LT": "Camera"
+  },
+  "conf": "high"
+ },
+ "Panzer Dragoon Orta (USA)": {
+  "buttons": {
+   "A": "Fire / Lock",
+   "LT": "Turn View",
+   "RT": "Turn View",
+   "B": "Berserk"
+  },
+  "conf": "medium"
+ },
+ "Panzer Dragoon Orta": {
+  "buttons": {
+   "A": "Fire / Lock",
+   "LT": "Turn View",
+   "RT": "Turn View",
+   "B": "Berserk"
+  },
+  "conf": "medium"
+ },
+ "Pool Shark 2 (Europe) (En,Fr,De,Es,It)": {
+  "buttons": {
+   "A": "Shoot",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "Project Gotham Racing 2": {
+  "buttons": {
+   "RT": "Accelerate",
+   "LT": "Brake"
+  },
+  "conf": "medium"
+ },
+ "Project Gotham Racing": {
+  "buttons": {
+   "RT": "Accelerate",
+   "LT": "Brake"
+  },
+  "conf": "medium"
+ },
+ "RalliSport Challenge (USA)": {
+  "buttons": {
+   "RT": "Accelerate",
+   "LT": "Brake"
+  },
+  "conf": "medium"
+ },
+ "RalliSport Challenge 2": {
+  "buttons": {
+   "RT": "Accelerate",
+   "LT": "Brake"
+  },
+  "conf": "medium"
+ },
+ "RalliSport Challenge": {
+  "buttons": {
+   "RT": "Accelerate",
+   "LT": "Brake"
+  },
+  "conf": "medium"
+ },
+ "RedCard 20-03 (USA)": {
+  "buttons": {
+   "A": "Pass",
+   "X": "Shoot",
+   "B": "Tackle"
+  },
+  "conf": "low"
+ },
+ "Return to Castle Wolfenstein - Tides of War (World)": {
+  "buttons": {
+   "RT": "Fire",
+   "LT": "Aim",
+   "A": "Jump",
+   "B": "Crouch",
+   "X": "Reload",
+   "Y": "Switch Weapon"
+  },
+  "conf": "medium"
+ },
+ "RollerCoaster Tycoon (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "medium"
+ },
+ "Sega GT 2002": {
+  "buttons": {
+   "RT": "Accelerate",
+   "LT": "Brake"
+  },
+  "conf": "medium"
+ },
+ "Silent Hill 2 - Restless Dreams (USA) (En,Ja)": {
+  "buttons": {
+   "RT": "Ready Weapon",
+   "A": "Action/Attack",
+   "X": "Run",
+   "B": "Cancel",
+   "Y": "Map"
+  },
+  "conf": "medium"
+ },
+ "Silent Hill 4 - The Room (USA) (En,Ja,Ko)": {
+  "buttons": {
+   "RT": "Ready Weapon",
+   "A": "Action/Attack",
+   "X": "Run",
+   "B": "Cancel",
+   "Y": "Map"
+  },
+  "conf": "medium"
+ },
+ "Silent Scope Complete": {
+  "buttons": {
+   "RT": "Fire",
+   "LT": "Zoom"
+  },
+  "conf": "low"
+ },
+ "Soldier of Fortune II - Double Helix (USA)": {
+  "buttons": {
+   "RT": "Fire",
+   "A": "Jump",
+   "X": "Reload"
+  },
+  "conf": "medium"
+ },
+ "Soulcalibur II (USA)": {
+  "buttons": {
+   "X": "Horizontal",
+   "Y": "Vertical",
+   "B": "Kick",
+   "A": "Guard"
+  },
+  "conf": "high"
+ },
+ "Splinter Cell - Chaos Theory": {
+  "buttons": {
+   "RT": "Fire",
+   "A": "Jump",
+   "B": "Crouch",
+   "Y": "Interact"
+  },
+  "conf": "medium"
+ },
+ "Splinter Cell - Double Agent": {
+  "buttons": {
+   "RT": "Fire",
+   "A": "Jump",
+   "B": "Crouch",
+   "Y": "Interact"
+  },
+  "conf": "medium"
+ },
+ "Splinter Cell - Pandora Tomarrow": {
+  "buttons": {
+   "RT": "Fire",
+   "A": "Jump",
+   "B": "Crouch",
+   "Y": "Interact"
+  },
+  "conf": "medium"
+ },
+ "Star Wars - Knights of the Old Republic (USA) (Rev 1)": {
+  "buttons": {
+   "A": "Action",
+   "B": "Cancel"
+  },
+  "conf": "medium"
+ },
+ "Star Wars - Knights of the Old Republic": {
+  "buttons": {
+   "A": "Action",
+   "B": "Cancel"
+  },
+  "conf": "medium"
+ },
+ "Stubbs the Zombie in Rebel Without a Pulse (USA)": {
+  "buttons": {
+   "RT": "Attack",
+   "A": "Jump"
+  },
+  "conf": "low"
+ },
+ "Stubbs the Zombie": {
+  "buttons": {
+   "RT": "Attack",
+   "A": "Jump"
+  },
+  "conf": "low"
+ },
+ "TaoFang - Fist of the Lotus": {
+  "buttons": {
+   "X": "Attack",
+   "A": "Jump"
+  },
+  "conf": "low"
+ },
+ "ToeJam & Earl III - Mission to Earth (USA)": {
+  "buttons": {
+   "A": "Jump",
+   "X": "Attack"
+  },
+  "conf": "low"
+ },
+ "ToeJam & Earl III - Mission to Earth": {
+  "buttons": {
+   "A": "Jump",
+   "X": "Attack"
+  },
+  "conf": "low"
+ },
+ "Warriors, The (USA)": {
+  "buttons": {
+   "X": "Attack",
+   "B": "Grab"
+  },
+  "conf": "low"
+ },
+ "Wrestlemania 21": {
+  "buttons": {
+   "X": "Strike",
+   "A": "Grapple"
+  },
+  "conf": "low"
+ },
+ "WWE Raw 2": {
+  "buttons": {
+   "X": "Strike",
+   "A": "Grapple"
+  },
+  "conf": "low"
+ },
+ "X-Men Legends (World)": {
+  "buttons": {
+   "X": "Attack",
+   "Y": "Heavy Attack",
+   "B": "Grab",
+   "A": "Jump",
+   "RT": "Powers"
+  },
+  "conf": "medium"
+ },
+ "Xyanide (USA) (En,Fr,De,Es)": {
+  "buttons": {
+   "RT": "Fire"
+  },
+  "conf": "low"
+ }
+}

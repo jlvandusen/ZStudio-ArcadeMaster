@@ -84,7 +84,7 @@ def system_lights(retrofe, out):
     up the buttons that are active and color them"). Only for direct launchers whose keys we write ourselves
     (tools/New-DirectLaunchers.py): RetroArch (players 1-4 from panel.json) and Cemu (player 1). The colours are the
     controls card's chips (system_buttons.CHIP), so the panel shows what the card says."""
-    from system_buttons import NATIVE, PAD, led_rgb
+    from system_buttons import NATIVE, PAD, led_rgb, game_buttons, _games
     cols = os.path.join(retrofe, "collections")
     launchers = os.path.join(retrofe, "launchers.windows")
     n = 0
@@ -98,22 +98,42 @@ def system_lights(retrofe, out):
         lc = os.path.join(launchers, "AM_DL_%s.conf" % m.group(1))
         exe = ""
         if os.path.exists(lc):
-            e = re.search(r"^executable\s*=\s*(.+)$", open(lc, encoding="latin-1").read(), re.M)
+            lt = open(lc, encoding="latin-1").read()
+            e = re.search(r"^executable\s*=\s*(.+)$", lt, re.M)
             exe = os.path.basename(e.group(1).strip()).lower() if e else ""
+            if exe == "cmd.exe":
+                # a wrapper (Wii U: cmd /C emulators\cemu\am-wiiu.bat): the emulator is the folder it runs in
+                cd = re.search(r"^currentDirectory\s*=\s*(.+)$", lt, re.M)
+                folder = os.path.basename(cd.group(1).strip().rstrip("\\/")).lower() if cd else ""
+                exe = {"cemu": "cemu.exe"}.get(folder, exe)
         if exe == "retroarch.exe":
             players = (1, 2)              # the panel's 4p keys are all mapped; light the two main seats
-        elif exe in ("cemu.exe", "pcsx2-qt.exe", "pcsx2-qtx64.exe", "xemu.exe", "xenia_canary.exe", "xenia.exe",
+        elif exe in ("cemu.exe", "pcsx2-qt.exe", "pcsx2-qtx64.exe", "xemu.exe", "xenia_canary.exe", "xenia_edge.exe", "xenia.exe",
                      "dolphin.exe", "ppssppwindows64.exe", "citra-qt.exe", "azahar.exe", "yuzu.exe", "suyu.exe", "supermodel.exe"):
             players = (1,)                # player 1's keys written by New-DirectLaunchers / Set-EmulatorPanelKeys
         else:
             continue                      # a standalone whose keys we don't write yet: no promise on the panel
+        system = m.group(1).lower()
         lights = {}
         for p in players:
-            for pad in NATIVE[m.group(1).lower()]:
+            for pad in NATIVE[system]:
                 btn = PAD[pad]
                 lights["P%d%s" % (p, btn)] = led_rgb(btn)
         out["@" + c] = lights
         n += 1
+        # "@<collection>/<item>" (item lower case; AmPanel's lookup ignores case): a game in tools/console-buttons
+        # lights only its own buttons + START / COIN. LedEngine.LightGame checks it before "@<collection>" (James
+        # 2026-12-01, Wii U: "these game systems don't use all 8 buttons").
+        for item in sorted(_games().get(system, {})):
+            if item.startswith("~"):
+                continue
+            used = game_buttons(system, item) or {}
+            g = {}
+            for p in players:
+                for pad in list(used) + ["start", "select"]:
+                    if pad in NATIVE[system] and pad in PAD:
+                        g["P%d%s" % (p, PAD[pad])] = led_rgb(PAD[pad])
+            out["@%s/%s" % (c, item)] = g
     return n
 
 

@@ -1,0 +1,169 @@
+{
+ "BC Racers (Europe) (En,Fr,De)": {
+  "buttons": {
+   "B": "Accelerate",
+   "A": "Club"
+  },
+  "conf": "low"
+ },
+ "Dark Wizard (USA)": {
+  "buttons": {
+   "C": "Confirm",
+   "B": "Cancel",
+   "A": "Menu"
+  },
+  "conf": "medium"
+ },
+ "Dragon's Lair (USA)": {
+  "buttons": {
+   "A": "Sword"
+  },
+  "conf": "medium"
+ },
+ "Earthworm Jim - Special Edition (Europe)": {
+  "buttons": {
+   "A": "Shoot",
+   "B": "Whip",
+   "C": "Jump"
+  },
+  "conf": "medium"
+ },
+ "Ecco the Dolphin (USA)": {
+  "buttons": {
+   "B": "Charge",
+   "A": "Sonar",
+   "C": "Swim Fast"
+  },
+  "conf": "medium"
+ },
+ "Eternal Champions - Challenge from the Dark Side (USA)": {
+  "buttons": {
+   "X": "Light Punch",
+   "Y": "Medium Punch",
+   "Z": "Heavy Punch",
+   "A": "Light Kick",
+   "B": "Medium Kick",
+   "C": "Heavy Kick"
+  },
+  "conf": "medium"
+ },
+ "Final Fight CD (USA)": {
+  "buttons": {
+   "B": "Attack",
+   "C": "Jump"
+  },
+  "conf": "medium"
+ },
+ "Heart of the Alien - Out of This World Parts I and II (USA) (RE)": {
+  "buttons": {
+   "A": "Action",
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "Loadstar - The Legend of Tully Bodine (USA)": {
+  "buttons": {
+   "A": "Fire"
+  },
+  "conf": "low"
+ },
+ "Lunar - Eternal Blue (USA)": {
+  "buttons": {
+   "C": "Confirm",
+   "B": "Cancel",
+   "A": "Menu"
+  },
+  "conf": "medium"
+ },
+ "Lunar - The Silver Star (USA) (RE)": {
+  "buttons": {
+   "C": "Confirm",
+   "B": "Cancel",
+   "A": "Menu"
+  },
+  "conf": "medium"
+ },
+ "Popful Mail (USA)": {
+  "buttons": {
+   "B": "Attack",
+   "C": "Jump"
+  },
+  "conf": "low"
+ },
+ "Revenge of the Ninja (USA)": {
+  "buttons": {
+   "B": "Attack"
+  },
+  "conf": "low"
+ },
+ "Rise of the Dragon (USA)": {
+  "buttons": {
+   "A": "Select",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "Road Avenger (USA)": {
+  "buttons": {
+   "A": "Action"
+  },
+  "conf": "low"
+ },
+ "Robo Aleste (Europe)": {
+  "buttons": {
+   "B": "Shoot",
+   "C": "Sub Weapon"
+  },
+  "conf": "low"
+ },
+ "Secret of Monkey Island, The (USA)": {
+  "buttons": {
+   "A": "Select",
+   "B": "Cancel"
+  },
+  "conf": "low"
+ },
+ "Shining Force CD (USA)": {
+  "buttons": {
+   "C": "Confirm",
+   "B": "Cancel",
+   "A": "Menu"
+  },
+  "conf": "medium"
+ },
+ "Silpheed (USA)": {
+  "buttons": {
+   "B": "Fire",
+   "C": "Change Weapon"
+  },
+  "conf": "low"
+ },
+ "Snatcher (USA)": {
+  "buttons": {
+   "C": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "medium"
+ },
+ "Sonic CD (USA)": {
+  "buttons": {
+   "B": "Jump / Spin"
+  },
+  "conf": "high"
+ },
+ "Terminator, The (USA)": {
+  "buttons": {
+   "A": "Shoot",
+   "B": "Jump"
+  },
+  "conf": "low"
+ },
+ "Vay (USA)": {
+  "buttons": {
+   "C": "Confirm",
+   "B": "Cancel",
+   "A": "Menu"
+  },
+  "conf": "medium"
+ }
+}

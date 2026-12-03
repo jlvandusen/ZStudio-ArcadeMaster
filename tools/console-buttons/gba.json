@@ -1,0 +1,639 @@
+{
+ "Advance Wars (USA) (Rev 1)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel",
+   "R": "Unit Info"
+  },
+  "conf": "medium"
+ },
+ "Advance Wars II": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel",
+   "R": "Unit Info"
+  },
+  "conf": "medium"
+ },
+ "Advance Wars": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel",
+   "R": "Unit Info"
+  },
+  "conf": "medium"
+ },
+ "Alien Hominid": {
+  "buttons": {
+   "B": "Shoot",
+   "A": "Jump"
+  },
+  "conf": "low"
+ },
+ "Astro Boy - Omega Factor (USA)": {
+  "buttons": {
+   "A": "Jump",
+   "B": "Attack"
+  },
+  "conf": "low"
+ },
+ "Castlevania - Aria of Sorrow (USA)": {
+  "buttons": {
+   "A": "Jump",
+   "B": "Attack",
+   "R": "Back Dash"
+  },
+  "conf": "high"
+ },
+ "Castlevania - Circle of the Moon (USA)": {
+  "buttons": {
+   "A": "Jump",
+   "B": "Attack"
+  },
+  "conf": "medium"
+ },
+ "Castlevania - Harmony of Dissonance (USA)": {
+  "buttons": {
+   "A": "Jump",
+   "B": "Attack",
+   "R": "Dash"
+  },
+  "conf": "medium"
+ },
+ "Castlevania Aria of Sorrow": {
+  "buttons": {
+   "A": "Jump",
+   "B": "Attack",
+   "R": "Back Dash"
+  },
+  "conf": "high"
+ },
+ "Castlevania Circle of the Moon": {
+  "buttons": {
+   "A": "Jump",
+   "B": "Attack"
+  },
+  "conf": "medium"
+ },
+ "Castlevania Harmony of Dissonance": {
+  "buttons": {
+   "A": "Jump",
+   "B": "Attack",
+   "R": "Dash"
+  },
+  "conf": "medium"
+ },
+ "Dragon Ball - Advanced Adventure (USA)": {
+  "buttons": {
+   "A": "Jump",
+   "B": "Attack"
+  },
+  "conf": "low"
+ },
+ "Dragon Ball Z - The Legacy of Goku (USA)": {
+  "buttons": {
+   "A": "Attack",
+   "B": "Ki Blast"
+  },
+  "conf": "low"
+ },
+ "Dragon Ball Z - The Legacy of Goku II (USA)": {
+  "buttons": {
+   "A": "Attack",
+   "B": "Ki Blast"
+  },
+  "conf": "low"
+ },
+ "Drill Dozer (USA)": {
+  "buttons": {
+   "R": "Drill",
+   "L": "Drill Reverse",
+   "A": "Jump"
+  },
+  "conf": "medium"
+ },
+ "F-Zero - GP Legend (USA)": {
+  "buttons": {
+   "A": "Accelerate",
+   "B": "Brake",
+   "L": "Lean Left",
+   "R": "Lean Right"
+  },
+  "conf": "medium"
+ },
+ "F-Zero - Maximum Velocity (USA, Europe)": {
+  "buttons": {
+   "A": "Accelerate",
+   "B": "Brake",
+   "L": "Lean Left",
+   "R": "Lean Right"
+  },
+  "conf": "medium"
+ },
+ "Final Fantasy I & II - Dawn of Souls (USA, Australia)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "high"
+ },
+ "Final Fantasy Tactics Advance (USA, Australia)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "high"
+ },
+ "Final Fantasy V Advance (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "high"
+ },
+ "Final Fantasy VI Advance (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "high"
+ },
+ "Fire Emblem (USA, Australia)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel",
+   "R": "Unit Info"
+  },
+  "conf": "high"
+ },
+ "Fire Emblem - The Sacred Stones (USA, Australia)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel",
+   "R": "Unit Info"
+  },
+  "conf": "high"
+ },
+ "Golden Sun (USA, Europe)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "high"
+ },
+ "Gunstar Super Heroes (USA)": {
+  "buttons": {
+   "B": "Shoot",
+   "A": "Jump"
+  },
+  "conf": "low"
+ },
+ "Harvest Moon - Friends of Mineral Town (USA)": {
+  "buttons": {
+   "B": "Use Tool",
+   "A": "Interact"
+  },
+  "conf": "low"
+ },
+ "Hot Potato! (USA)": {
+  "buttons": {
+   "A": "Throw"
+  },
+  "conf": "low"
+ },
+ "International Karate Plus": {
+  "buttons": {
+   "A": "Kick",
+   "B": "Punch"
+  },
+  "conf": "low"
+ },
+ "Iridion II (USA)": {
+  "buttons": {
+   "A": "Fire"
+  },
+  "conf": "low"
+ },
+ "Kingdom Hearts - Chain of Memories (USA)": {
+  "buttons": {
+   "A": "Use Card",
+   "B": "Jump",
+   "R": "Next Card",
+   "L": "Prev Card"
+  },
+  "conf": "medium"
+ },
+ "Kirby & the Amazing Mirror": {
+  "buttons": {
+   "A": "Jump",
+   "B": "Inhale"
+  },
+  "conf": "high"
+ },
+ "Kirby - Nightmare in Dream Land": {
+  "buttons": {
+   "A": "Jump",
+   "B": "Inhale"
+  },
+  "conf": "high"
+ },
+ "Legend of Zelda The Minish Cap": {
+  "buttons": {
+   "B": "Item / Sword",
+   "A": "Item",
+   "R": "Roll / Action",
+   "L": "Kinstone"
+  },
+  "conf": "medium"
+ },
+ "Legend of Zelda, The - A Link to the Past & Four Swords (USA, Australia)": {
+  "buttons": {
+   "B": "Sword",
+   "A": "Action",
+   "R": "Use Item"
+  },
+  "conf": "medium"
+ },
+ "Legend of Zelda, The - The Minish Cap (USA)": {
+  "buttons": {
+   "B": "Item / Sword",
+   "A": "Item",
+   "R": "Roll / Action",
+   "L": "Kinstone"
+  },
+  "conf": "medium"
+ },
+ "Lunar Legend (USA)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "high"
+ },
+ "Mario & Luigi - Superstar Saga (USA, Australia)": {
+  "buttons": {
+   "A": "Mario Action",
+   "B": "Luigi Action"
+  },
+  "conf": "high"
+ },
+ "Mario Golf - Advance Tour (USA)": {
+  "buttons": {
+   "A": "Swing",
+   "B": "Cancel"
+  },
+  "conf": "medium"
+ },
+ "Mario Kart - Super Circuit (USA)": {
+  "buttons": {
+   "A": "Accelerate",
+   "B": "Brake",
+   "L": "Use Item",
+   "R": "Hop / Drift"
+  },
+  "conf": "high"
+ },
+ "Mario Kart - Super Circuit": {
+  "buttons": {
+   "A": "Accelerate",
+   "B": "Brake",
+   "L": "Use Item",
+   "R": "Hop / Drift"
+  },
+  "conf": "high"
+ },
+ "Mario Tennis - Power Tour (USA)": {
+  "buttons": {
+   "A": "Topspin",
+   "B": "Slice"
+  },
+  "conf": "medium"
+ },
+ "Mario Tennis - Power Tour (USA, Australia) (En,Fr,De,Es,It)": {
+  "buttons": {
+   "A": "Topspin",
+   "B": "Slice"
+  },
+  "conf": "medium"
+ },
+ "Mario vs. Donkey Kong (USA)": {
+  "buttons": {
+   "A": "Jump",
+   "B": "Pick Up"
+  },
+  "conf": "medium"
+ },
+ "Mario vs. Donkey Kong (USA, Australia)": {
+  "buttons": {
+   "A": "Jump",
+   "B": "Pick Up"
+  },
+  "conf": "medium"
+ },
+ "Mega Man & Bass (USA)": {
+  "buttons": {
+   "A": "Jump",
+   "B": "Shoot"
+  },
+  "conf": "medium"
+ },
+ "Mega Man Battle Network (USA)": {
+  "buttons": {
+   "A": "Use Chip",
+   "B": "Buster",
+   "R": "Custom Menu",
+   "L": "Custom Menu"
+  },
+  "conf": "high"
+ },
+ "Mega Man Battle Network 2 (USA)": {
+  "buttons": {
+   "A": "Use Chip",
+   "B": "Buster",
+   "R": "Custom Menu",
+   "L": "Custom Menu"
+  },
+  "conf": "high"
+ },
+ "Mega Man Battle Network 3 - Blue Version (USA)": {
+  "buttons": {
+   "A": "Use Chip",
+   "B": "Buster",
+   "R": "Custom Menu",
+   "L": "Custom Menu"
+  },
+  "conf": "high"
+ },
+ "Mega Man Battle Network 3 - White Version (USA)": {
+  "buttons": {
+   "A": "Use Chip",
+   "B": "Buster",
+   "R": "Custom Menu",
+   "L": "Custom Menu"
+  },
+  "conf": "high"
+ },
+ "Mega Man Battle Network 4 - Blue Moon (USA)": {
+  "buttons": {
+   "A": "Use Chip",
+   "B": "Buster",
+   "R": "Custom Menu",
+   "L": "Custom Menu"
+  },
+  "conf": "high"
+ },
+ "Mega Man Battle Network 4 - Red Sun (USA)": {
+  "buttons": {
+   "A": "Use Chip",
+   "B": "Buster",
+   "R": "Custom Menu",
+   "L": "Custom Menu"
+  },
+  "conf": "high"
+ },
+ "Mega Man Battle Network 5 - Team Colonel (USA)": {
+  "buttons": {
+   "A": "Use Chip",
+   "B": "Buster",
+   "R": "Custom Menu",
+   "L": "Custom Menu"
+  },
+  "conf": "high"
+ },
+ "Mega Man Battle Network 5 - Team Proto Man (USA)": {
+  "buttons": {
+   "A": "Use Chip",
+   "B": "Buster",
+   "R": "Custom Menu",
+   "L": "Custom Menu"
+  },
+  "conf": "high"
+ },
+ "Mega Man Battle Network 6 - Cybeast Falzar (USA)": {
+  "buttons": {
+   "A": "Use Chip",
+   "B": "Buster",
+   "R": "Custom Menu",
+   "L": "Custom Menu"
+  },
+  "conf": "high"
+ },
+ "Mega Man Battle Network 6 - Cybeast Gregar (USA)": {
+  "buttons": {
+   "A": "Use Chip",
+   "B": "Buster",
+   "R": "Custom Menu",
+   "L": "Custom Menu"
+  },
+  "conf": "high"
+ },
+ "Mega Man Zero (USA)": {
+  "buttons": {
+   "A": "Jump",
+   "B": "Main Weapon",
+   "R": "Sub Weapon",
+   "L": "Dash"
+  },
+  "conf": "medium"
+ },
+ "Mega Man Zero (USA, Europe)": {
+  "buttons": {
+   "A": "Jump",
+   "B": "Main Weapon",
+   "R": "Sub Weapon",
+   "L": "Dash"
+  },
+  "conf": "medium"
+ },
+ "Mega Man Zero 2 (USA)": {
+  "buttons": {
+   "A": "Jump",
+   "B": "Main Weapon",
+   "R": "Sub Weapon",
+   "L": "Dash"
+  },
+  "conf": "medium"
+ },
+ "Mega Man Zero 3 (USA)": {
+  "buttons": {
+   "A": "Jump",
+   "B": "Main Weapon",
+   "R": "Sub Weapon",
+   "L": "Dash"
+  },
+  "conf": "medium"
+ },
+ "Mega Man Zero 4 (USA)": {
+  "buttons": {
+   "A": "Jump",
+   "B": "Main Weapon",
+   "R": "Sub Weapon",
+   "L": "Dash"
+  },
+  "conf": "medium"
+ },
+ "Metroid - Zero Mission (USA)": {
+  "buttons": {
+   "A": "Jump",
+   "B": "Shoot",
+   "R": "Missile",
+   "L": "Aim"
+  },
+  "conf": "high"
+ },
+ "Metroid Fusion (USA, Australia)": {
+  "buttons": {
+   "A": "Jump",
+   "B": "Shoot",
+   "R": "Missile",
+   "L": "Aim"
+  },
+  "conf": "high"
+ },
+ "Metroid Fusion": {
+  "buttons": {
+   "A": "Jump",
+   "B": "Shoot",
+   "R": "Missile",
+   "L": "Aim"
+  },
+  "conf": "high"
+ },
+ "Metroid Zero Mission": {
+  "buttons": {
+   "A": "Jump",
+   "B": "Shoot",
+   "R": "Missile",
+   "L": "Aim"
+  },
+  "conf": "high"
+ },
+ "Ninja Five 0": {
+  "buttons": {
+   "A": "Jump",
+   "B": "Attack"
+  },
+  "conf": "low"
+ },
+ "Ninja Five-0 (USA)": {
+  "buttons": {
+   "A": "Jump",
+   "B": "Attack"
+  },
+  "conf": "low"
+ },
+ "Pokemon - Ruby Version (USA, Europe) (Rev 2)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel / Run"
+  },
+  "conf": "high"
+ },
+ "Pokemon - Sapphire Version (USA, Europe) (Rev 2)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel / Run"
+  },
+  "conf": "high"
+ },
+ "Sonic Advance (USA) (En,Ja)": {
+  "buttons": {
+   "A": "Jump",
+   "B": "Spin Dash"
+  },
+  "conf": "high"
+ },
+ "Sonic Advance 2 (USA) (En,Ja,Fr,De,Es,It)": {
+  "buttons": {
+   "A": "Jump",
+   "B": "Attack",
+   "R": "Trick"
+  },
+  "conf": "medium"
+ },
+ "Sonic Advance 3 (USA) (En,Ja,Fr,De,Es,It)": {
+  "buttons": {
+   "A": "Jump",
+   "B": "Attack",
+   "R": "Trick"
+  },
+  "conf": "medium"
+ },
+ "Super Mario Advance 2 - Super Mario World (USA, Australia)": {
+  "buttons": {
+   "A": "Jump",
+   "B": "Run / Fire",
+   "R": "Spin Jump"
+  },
+  "conf": "medium"
+ },
+ "Super Mario Advance 3 - Yoshi's Island (USA)": {
+  "buttons": {
+   "A": "Jump",
+   "B": "Tongue",
+   "R": "Throw Egg"
+  },
+  "conf": "medium"
+ },
+ "Super Mario Advance 4 - Super Mario Bros. 3 (USA, Australia) (Rev 1)": {
+  "buttons": {
+   "A": "Jump",
+   "B": "Run / Fire"
+  },
+  "conf": "high"
+ },
+ "Super Monkey Ball Jr. (USA)": {
+  "buttons": {
+   "A": "Confirm"
+  },
+  "conf": "low"
+ },
+ "Teenage Mutant Ninja Turtles (USA)": {
+  "buttons": {
+   "B": "Attack",
+   "A": "Jump"
+  },
+  "conf": "low"
+ },
+ "Teenage Mutant Ninja Turtles 2 - Battle Nexus (USA)": {
+  "buttons": {
+   "B": "Attack",
+   "A": "Jump"
+  },
+  "conf": "low"
+ },
+ "Tony Hawk's Pro Skater 2 (USA, Europe)": {
+  "buttons": {
+   "A": "Ollie",
+   "B": "Grab"
+  },
+  "conf": "low"
+ },
+ "Ultimate Card Games (USA, Europe)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "high"
+ },
+ "Wario Land 4 (USA, Europe)": {
+  "buttons": {
+   "A": "Jump",
+   "B": "Attack"
+  },
+  "conf": "high"
+ },
+ "Wario Land 4": {
+  "buttons": {
+   "A": "Jump",
+   "B": "Attack"
+  },
+  "conf": "high"
+ },
+ "WarioWare - Twisted! (USA)": {
+  "buttons": {
+   "A": "Action"
+  },
+  "conf": "medium"
+ }
+}

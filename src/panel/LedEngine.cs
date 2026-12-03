@@ -445,6 +445,15 @@ class LedEngine
         foreach (var f in frame.Values) Array.Clear(f, 0, f.Length);
         baseColor.Clear();
         Dictionary<string, int[]> sys;
+        // "@<collection>/<rom>" first: a console game with its own buttons (tools/console-buttons) lights only those
+        if (!string.IsNullOrEmpty(collection) && rom != null && autoColors.TryGetValue("@" + collection + "/" + rom, out sys))
+        {
+            int n = 0;
+            foreach (var kv in sys) if (SetLabel(kv.Key, kv.Value)) { baseColor[kv.Key] = kv.Value; n++; }
+            n += ApplyOverrides(rom);
+            RestDim(); Flush();
+            return n + " controls lit for " + rom + " (its own buttons)";
+        }
         if (!string.IsNullOrEmpty(collection) && autoColors.TryGetValue("@" + collection, out sys))
         {
             int n = 0;

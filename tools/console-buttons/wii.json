@@ -1,0 +1,313 @@
+{
+ "Boy and His Blob, A (USA)": {
+  "buttons": {
+   "A": "Jump",
+   "B": "Throw Bean",
+   "C": "Call Blob"
+  },
+  "conf": "medium"
+ },
+ "Donkey Kong Country Returns (USA) (En,Fr,Es) (v1.01)": {
+  "buttons": {
+   "A": "Jump",
+   "B": "Grab",
+   "SHAKE": "Roll / Pound"
+  },
+  "conf": "high"
+ },
+ "Donkey Kong Country Returns": {
+  "buttons": {
+   "A": "Jump",
+   "B": "Grab",
+   "SHAKE": "Roll / Pound"
+  },
+  "conf": "high"
+ },
+ "Kirby Epic Yarn": {
+  "buttons": {
+   "1": "Yarn Whip",
+   "2": "Jump"
+  },
+  "conf": "high"
+ },
+ "Kirby's Epic Yarn (USA) (En,Fr,Es)": {
+  "buttons": {
+   "1": "Yarn Whip",
+   "2": "Jump"
+  },
+  "conf": "high"
+ },
+ "Kirby's Return to Dream Land": {
+  "buttons": {
+   "2": "Jump",
+   "1": "Inhale / Copy",
+   "SHAKE": "Super Ability"
+  },
+  "conf": "high"
+ },
+ "LEGO Star Wars - The Complete Saga (USA) (En,Fr,Es) (v1.01)": {
+  "buttons": {
+   "A": "Jump",
+   "B": "Attack"
+  },
+  "conf": "medium"
+ },
+ "Mario Kart Black": {
+  "buttons": {
+   "A": "Accelerate",
+   "B": "Drift",
+   "Z": "Use Item",
+   "SHAKE": "Trick"
+  },
+  "conf": "high"
+ },
+ "Mario Kart NEW": {
+  "buttons": {
+   "A": "Accelerate",
+   "B": "Drift",
+   "Z": "Use Item",
+   "SHAKE": "Trick"
+  },
+  "conf": "high"
+ },
+ "Mario Kart Wii (USA) (En,Fr,Es)": {
+  "buttons": {
+   "A": "Accelerate",
+   "B": "Drift",
+   "Z": "Use Item",
+   "SHAKE": "Trick"
+  },
+  "conf": "high"
+ },
+ "Mario Kart Wii": {
+  "buttons": {
+   "A": "Accelerate",
+   "B": "Drift",
+   "Z": "Use Item",
+   "SHAKE": "Trick"
+  },
+  "conf": "high"
+ },
+ "Mario Strikers Charged": {
+  "buttons": {
+   "A": "Pass",
+   "B": "Shoot",
+   "SHAKE": "Tackle"
+  },
+  "conf": "medium"
+ },
+ "Metroid Prim Trilogy": {
+  "buttons": {
+   "A": "Fire",
+   "B": "Jump",
+   "Z": "Lock On",
+   "C": "Morph Ball"
+  },
+  "conf": "high"
+ },
+ "Metroid Prime 3 - Corruption": {
+  "buttons": {
+   "A": "Fire",
+   "B": "Jump",
+   "Z": "Lock On",
+   "C": "Morph Ball"
+  },
+  "conf": "high"
+ },
+ "Monster Hunter Tri (USA)": {
+  "buttons": {
+   "A": "Attack",
+   "B": "Action"
+  },
+  "conf": "low"
+ },
+ "Muramasa": {
+  "buttons": {
+   "A": "Attack",
+   "B": "Switch Blade"
+  },
+  "conf": "low"
+ },
+ "New Super Mario Bros. Wii (USA) (En,Fr,Es) (v1.02)": {
+  "buttons": {
+   "2": "Jump",
+   "1": "Run / Fire",
+   "SHAKE": "Spin / Pick Up"
+  },
+  "conf": "high"
+ },
+ "NEW Super Mario Bros": {
+  "buttons": {
+   "2": "Jump",
+   "1": "Run / Fire",
+   "SHAKE": "Spin / Pick Up"
+  },
+  "conf": "high"
+ },
+ "No More Heroes 2 - Desperate Struggle (USA) (En,Fr,Es)": {
+  "buttons": {
+   "A": "Slash",
+   "B": "Kick / Punch",
+   "Z": "Lock On",
+   "SHAKE": "Death Blow"
+  },
+  "conf": "medium"
+ },
+ "Punch Out": {
+  "buttons": {
+   "1": "Left Punch",
+   "2": "Right Punch",
+   "A": "Star Punch"
+  },
+  "conf": "high"
+ },
+ "Resident Evil 4 - Wii Edition (USA)": {
+  "buttons": {
+   "B": "Aim",
+   "A": "Fire / Action",
+   "SHAKE": "Knife"
+  },
+  "conf": "medium"
+ },
+ "Resident Evil DarkSide Chronicles": {
+  "buttons": {
+   "B": "Fire",
+   "SHAKE": "Reload",
+   "A": "Action"
+  },
+  "conf": "medium"
+ },
+ "Silent Hill Shattered Memories": {
+  "buttons": {
+   "A": "Interact",
+   "B": "Phone"
+  },
+  "conf": "low"
+ },
+ "Sin & Punishment - Star Successor (USA)": {
+  "buttons": {
+   "B": "Fire",
+   "Z": "Jump",
+   "C": "Dodge",
+   "A": "Melee"
+  },
+  "conf": "medium"
+ },
+ "Sin and Punishment 2": {
+  "buttons": {
+   "B": "Fire",
+   "Z": "Jump",
+   "C": "Dodge",
+   "A": "Melee"
+  },
+  "conf": "medium"
+ },
+ "Super Mario Galaxy 1": {
+  "buttons": {
+   "A": "Jump",
+   "SHAKE": "Spin",
+   "Z": "Crouch / Pound",
+   "B": "Star Bits"
+  },
+  "conf": "high"
+ },
+ "Super Mario Galaxy": {
+  "buttons": {
+   "A": "Jump",
+   "SHAKE": "Spin",
+   "Z": "Crouch / Pound",
+   "B": "Star Bits"
+  },
+  "conf": "high"
+ },
+ "Super Mario Galaxy 2": {
+  "buttons": {
+   "A": "Jump",
+   "SHAKE": "Spin",
+   "Z": "Crouch / Pound",
+   "B": "Star Bits"
+  },
+  "conf": "high"
+ },
+ "Super Paper Mario (USA) (v1.02)": {
+  "buttons": {
+   "2": "Jump",
+   "1": "Pixl Ability",
+   "A": "Flip 3D"
+  },
+  "conf": "high"
+ },
+ "Super Paper Mario": {
+  "buttons": {
+   "2": "Jump",
+   "1": "Pixl Ability",
+   "A": "Flip 3D"
+  },
+  "conf": "high"
+ },
+ "Super Smash Bros. Brawl (USA) (v1.02)": {
+  "buttons": {
+   "A": "Attack",
+   "B": "Special",
+   "Z": "Shield",
+   "C": "Grab",
+   "SHAKE": "Smash Attack"
+  },
+  "conf": "high"
+ },
+ "Super Smash Bros. Brawl": {
+  "buttons": {
+   "A": "Attack",
+   "B": "Special",
+   "Z": "Shield",
+   "C": "Grab",
+   "SHAKE": "Smash Attack"
+  },
+  "conf": "high"
+ },
+ "Tatsunoko VS Capcom Ultimate All Stars": {
+  "buttons": {
+   "1": "Attack",
+   "2": "Special"
+  },
+  "conf": "low"
+ },
+ "Tatsunoko vs Capcom": {
+  "buttons": {
+   "1": "Attack",
+   "2": "Special"
+  },
+  "conf": "low"
+ },
+ "The House of the Dead 2&3 Return": {
+  "buttons": {
+   "B": "Fire",
+   "A": "Reload"
+  },
+  "conf": "medium"
+ },
+ "Wario Land The Shake Dimension": {
+  "buttons": {
+   "2": "Jump",
+   "1": "Dash Attack",
+   "SHAKE": "Shake"
+  },
+  "conf": "high"
+ },
+ "Xenoblade Chronicles (USA) (En,Fr,Es)": {
+  "buttons": {
+   "A": "Confirm",
+   "B": "Cancel"
+  },
+  "conf": "medium"
+ },
+ "Zelda Skyward Sword": {
+  "buttons": {
+   "SHAKE": "Sword",
+   "A": "Action",
+   "B": "Use Item",
+   "Z": "Target"
+  },
+  "conf": "high"
+ }
+}

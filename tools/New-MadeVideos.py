@@ -74,7 +74,14 @@ def make(ff, pic, logo, out, nvenc):
     else:
         fc = bg + ";[bg]format=yuv420p[v]"
     args += ["-filter_complex", fc, "-map", "[v]", "-t", str(secs), "-r", str(fps)] + enc + ["-movflags", "+faststart", out]
-    return subprocess.run(args, capture_output=True, text=True).returncode == 0 and os.path.exists(out) and os.path.getsize(out) > 20000
+    try:  # a bad picture can make ffmpeg spin forever and flood stderr (seen 2026-12-01: 3 h, then MemoryError)
+        ok = subprocess.run(args, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=180).returncode == 0
+    except subprocess.TimeoutExpired:
+        ok = False
+    ok = ok and os.path.exists(out) and os.path.getsize(out) > 20000
+    if not ok and os.path.exists(out):
+        os.remove(out)  # never leave a half-written clip that counts as "has a video"
+    return ok
 
 
 def main():

@@ -169,10 +169,28 @@ system with no `NATIVE` table gets its buttons named by pad position (BOTTOM / R
 FinalBurn Neo lists (Final Burn and the board lists; Neo Geo has its own A-D table) light the game's own buttons (its data, else MAME's
 `-listxml`) where FBNeo puts them: button 1-6 = retropad B, A, Y, X, L, R = panel B1, B2, B5, B6, B7, B3. Arcade
 boards whose emulator puts button n on panel button n (MAME, Flycast arcade, Model 2) keep their per-game cards, filled
-from MAME's `-listxml` when `games.json` had no buttons. Not covered: the button's job in each game (Jump / Attack) -
-no per-game data source for console games exists in the repo; lists that run another build's emulator with its own
+from MAME's `-listxml` when `games.json` had no buttons. Lists that run another build's emulator with its own
 configs (LEGENDS' MAME-driven Genesis / SNES / C64 / PS1 lists, WinUAE Amiga, RetroArchPlus N64 / GameCube / PSP,
 Daphne) keep their old cards.
+
+**Each console game's own buttons (2026-12-01).** A whole-pad card lit all 8 buttons for every Wii U game (James:
+"these game systems dont use all 8 buttons ... major regression"). `tools/console-buttons/<system>.json` now says, per
+game, which pad buttons it uses and what each does:
+`{"Bayonetta 2 (USA)": {"buttons": {"B": "Jump", "Y": "Shoot", "ZR": "Dodge"}, "conf": "high"}}`, in the console's
+own names (`NATIVE`'s). A game there lights only those buttons on the card, each labelled `B · JUMP`, with "ONLY THE
+BUTTONS THIS GAME USES ARE LIT". New-LedColorsAuto writes `@<list>/<item>` with the same buttons plus START / COIN, and
+AmPanel (`LedEngine.LightGame`) uses it before the list-wide `@<list>`. A game not in the table keeps the whole pad.
+Regions, revisions and discs share one entry (`system_buttons.title_key` drops the bracket tags). `{}` = a
+stick-only game (Katamari, the DS stylus games): no pad button lit.
+- **Where the data came from:** written per game from knowledge of each game's controls (19 systems, about 3,600
+  games). `conf` says how sure each entry is. `low` = the genre's minimum (a racer: accelerate + brake), so an entry
+  can under-light but should not over-light. Correct an entry by editing the JSON and re-running
+  New-PanelControlsArt.py and New-LedColorsAuto.py. N64 C buttons are on the second stick and are not listed.
+- **Checks:** `tools/tests/test_console_buttons.py` (Test-ArcadeMaster line `buttons`) checks the tables and that
+  the card and the lights follow them. `tools/Test-Controls.py --root <frontend> --manifest <manifest> --emulators
+  <emulators>` checks the live install per console list: the launcher's emulator exists, every game has a card, every
+  game is in its system's table, the lights match, and every standalone emulator's keys match the table
+  (`Set-EmulatorPanelKeys.py --check`, order ignored, exit 1 on drift).
 - **Updates:** both are in `catalog\emulators.json` (System Health line `emulators`, Tools > Emulator Updates):
   `mesen2` (SourMesen/Mesen2 releases, keeps `settings.json`, `Firmware`, saves) and `duckstation` (stenzek/duckstation's
   rolling `latest` release: its version reads `latest-<publish date>`, the new `"dated": true` in `latest`; keeps

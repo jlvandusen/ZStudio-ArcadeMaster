@@ -217,6 +217,12 @@ else {
   $bo = @(& $lpy -u (Join-Path $repo 'tools\tests\test_buttons.py') 2>&1 | ForEach-Object { "$_" })
   $bcode = $LASTEXITCODE; $ErrorActionPreference = $eap
   if ($bcode) { $bad += @($bo | Where-Object { $_ -match '^FAIL|Error' }); if (-not $bad) { $bad += "test_buttons.py exit $bcode" } }
+  # 2026-12-01, Wii U: "these game systems dont use all 8 buttons": a console game with a tools\console-buttons entry
+  # lights and labels only its own buttons, on the card and the panel (tools\tests\test_console_buttons.py)
+  $eap = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
+  $co = @(& $lpy -u (Join-Path $repo 'tools\tests\test_console_buttons.py') 2>&1 | ForEach-Object { "$_" })
+  $ccode = $LASTEXITCODE; $ErrorActionPreference = $eap
+  if ($ccode) { $cb = @($co | Where-Object { $_ -match '^FAIL|Error' }); if (-not $cb) { $cb = @("test_console_buttons.py exit $ccode") }; $bad += $cb }
 }
 Report 'buttons' $bad 'controls cards, Cemu and every emulator key map are built from tools\system_buttons.py and agree'
 
