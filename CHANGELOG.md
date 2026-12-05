@@ -23,6 +23,12 @@ BIOS files, emulators or game art.
   - xemu's settings now point at the ArcadeMaster folder's BIOS, hard disk and screenshots, not a RetroBat folder.
 - A BIOS kit for your own cabinets: `tools\Export-BiosKit.ps1` copies a working cabinet's checked BIOS files into one
   folder. `tools\New-GameStaging.ps1 -BiosFrom <kit>` fills a new cabinet from it.
+### A new cabinet sets up its own controls
+- `tools\Set-CabinetInput.ps1 -Root <root> -Manifest <manifest>` looks at what is plugged in, recognises each control board, stick, pad, wheel, gun, trackball and spinner from a new list of device families (`catalog\input-families.json`: I-PAC 2 / 4 / Ultimate, Mini-PAC, J-PAC, Xin-Mo, X-Arcade, Zero Delay, Brook, UltraStik, Xbox, DualShock 4, DualSense, Switch Pro, 8BitDo, Hori / Qanba / Mad Catz sticks, Logitech, Thrustmaster, Fanatec and Moza wheels, Sinden, GUN4IR, AimTrak, OpenFIRE, Retro Shooter / Blamcon, touch screens), decides who is player 1 to 4 and writes `panel.json` and the emulators' controls. `-DryRun` shows everything and writes nothing.
+- Keys the cabinet already learned (LEDBlinky, the Panel Test) are kept; the new list only fills what is missing.
+- Panels wired as a joystick (Zero Delay, Xin-Mo in joystick mode, Brook) now play in RetroArch (the board's own button file, each player kept on their own board) and MAME (each player's buttons pinned to their board), not only keyboard panels.
+- A separate trackball and spinner now move different things in MAME (each its own mouse), light guns get their own mouse in Model 3 (Supermodel), and the panel's keys now also reach Ryujinx (Switch), Demul (Naomi / Atomiswave) and Redream (Dreamcast). TeknoParrot gets Xbox-pad buttons when a player plays on an Xbox-type stick or pad.
+- PlayStation, Switch Pro and 8BitDo pads are left to the emulators' own pad support (no extra driver); a device the list does not know is named, with Tools > Panel Test as the way to teach it.
 
 ### Console games light only the buttons they use
 - The controls card and the panel lights of a console game now show that game's own buttons and what each one does ("B · JUMP", "ZR · DODGE"), not the console's whole pad. Before this, every Wii U game lit all 8 buttons. This covers about 3,600 games on 19 consoles: Genesis, SNES, Saturn, 32X, Sega CD, N64, GBA, DS, 3DS, GameCube, Wii, Wii U, Switch, PS1, PS2, PSP, Xbox, Xbox 360 and Dreamcast.

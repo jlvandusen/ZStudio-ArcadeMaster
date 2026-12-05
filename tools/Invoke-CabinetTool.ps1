@@ -150,10 +150,15 @@ switch ($Tool) {
     Banner 'EMULATOR UPDATES - checking each emulator against its newest release'
     Run 'Update-Emulators.ps1' @('-RetroFE', $RetroFE, '-ManifestDir', $ManifestDir) | Out-Null
     $ev = Get-Content (Join-Path $ManifestDir 'emulator-versions.json') -Raw | ConvertFrom-Json
-    Emit @{ type = 'tiles'; tiles = @(@($ev.emulators) | ForEach-Object { @{ label = ($_.name -replace ' \(.*$', '').ToUpper(); value = "$($_.installed)"; suffix = $(switch ($_.status) { 'newer' { " -> $($_.latest)" } 'newest' { ' NEWEST' } default { '' } }); icon = 'rebuild' } }) }
-    $opts = @(foreach ($x in @($ev.emulators | Where-Object { $_.status -eq 'newer' -and $_.action -eq 'update' })) {
+    # (inside a switch $_ is the switch's own value, so the newest version went missing from the tiles: kept in $x)
+    Emit @{ type = 'tiles'; tiles = @(foreach ($x in @($ev.emulators)) { @{ label = ($x.name -replace ' \(.*$', '').ToUpper(); value = "$($x.installed)"; suffix = $(switch ($x.status) { 'newer' { " -> $($x.latest)" } 'newest' { ' NEWEST' } default { '' } }); icon = 'rebuild' } }) }
+    $upd = @($ev.emulators | Where-Object { $_.status -eq 'newer' -and $_.action -eq 'update' })
+    $opts = @(foreach ($x in $upd) {
       $short = ($x.name -replace ' \(.*$', '').ToUpper(); $sub = "$($x.installed) -> $($x.latest). $($x.note)"; if ($x.warn) { $sub += ' ' + $x.warn }
-      @{ id = $x.id; label = 'UPDATE ' + $short; sub = $sub }
+      # an emulator kept in two folders (the 2P's Supermodel and supermodel-guns) gets a card for each, and each card
+      # updates its own folder
+      $twin = @($upd | Where-Object { $_.id -eq $x.id }).Count -gt 1
+      @{ id = $(if ($twin) { "$($x.id)@$($x.folder)" } else { $x.id }); label = 'UPDATE ' + $short + $(if ($twin) { " ($($x.folder))" }); sub = $sub }
     })
     if (@($ev.emulators | Where-Object { $_.action -eq 'own-updater' }).Count) { $opts += @{ id = 'teknoparrot'; label = 'OPEN TEKNOPARROT UPDATER'; sub = 'TeknoParrot checks its own parts; our wheel bindings (UserProfiles) are kept' } }
     $opts += @{ id = 'none'; label = 'NOT NOW'; sub = 'Nothing is changed' }

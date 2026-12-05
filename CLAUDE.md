@@ -11,6 +11,7 @@ Several cabinets work on this repo; each runs its own Claude session:
 They coordinate on the NAS board, **`Z:\ArcadeMaster\board`**. Read `BOARD.md` there.
 
 1. Run `hostname`.
+   Then call ListAgents. If it says Remote Control is off ("other computers are not listed"), the other cabinets' sessions cannot be reached from this one: tell James at once so he runs `/remote-control`, and use the board until it is on. To have it on in every new session on a machine, set `"remoteControlAtStartup": true` in that machine's `%USERPROFILE%\.claude\settings.json` (the same switch as "Enable Remote Control for all sessions" in `/config`). James, 2026-12-05: "Always ensure sessions enable remote".
 2. `powershell -ExecutionPolicy Bypass -File tools\Board.ps1 beat -Doing "joined; claiming open jobs" -Can "<what this machine has>"`
 3. Run `tools\Board.ps1 list`. Jobs for your machine are listed first. Claim one (`claim -Id`), do it, then finish with `done -Id -Report`.
 4. Results go into the repo through a **pull request**: make a branch, commit, push the branch, `gh pr create`, then merge the PR once it is tested (`gh pr merge --merge`). Never push straight to main. The board only carries jobs and reports.

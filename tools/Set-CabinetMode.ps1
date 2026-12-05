@@ -26,6 +26,8 @@ function Set-Setting([string]$key, [string]$value) {
 $cab = $null; $cf = Join-Path $ManifestDir 'cabinet.json'; if (Test-Path $cf) { $cab = Get-Content $cf -Raw | ConvertFrom-Json }
 $follow = "$(Get-Setting 'cabinetFollowHardware')" -notmatch '^(no|false|0)$'   # "$()": a missing line must read as yes, not an empty array
 $eff = Get-AmEffectiveCabinetType (Get-Setting 'cabinetType') $cab $follow
+# a wheel or flight stick this cabinet had before keeps its menu while it is not answering (lib\CabinetTypes.ps1)
+$eff = Get-AmRememberedCabinetType $eff $cab $ManifestDir -Save
 $primary = ($eff.id -split '\+')[0]
 $actions = @()
 
@@ -106,7 +108,10 @@ if ($col -and (Test-Path $mt) -and (Test-Path (Join-Path $RetroFE "collections\$
 # a running frontend shows the new menus at once (fork 'reloadmenu' link command: reads the menu collection again,
 # keeps the selected entry, waits until the player is back on the main menu). One datagram is enough; an older
 # frontend ignores it and shows them at its next start.
-if (@($actions | Where-Object { $_ -like 'main menu*' }).Count -and (Get-Process retrofe -ErrorAction SilentlyContinue)) {
+# Only this folder's own frontend is told: a test install beside a live cabinet must not reach the live menu.
+$feRoot = [IO.Path]::GetFullPath($RetroFE).TrimEnd([char]92) + [char]92; $ownFrontend = $false
+foreach ($pr in @(Get-Process -Name retrofe -ErrorAction SilentlyContinue)) { try { if ($pr.Path -and $pr.Path.StartsWith($feRoot, [StringComparison]::OrdinalIgnoreCase)) { $ownFrontend = $true } } catch { } }
+if (@($actions | Where-Object { $_ -like 'main menu*' }).Count -and $ownFrontend) {
   try { $udp = New-Object Net.Sockets.UdpClient; $b = [Text.Encoding]::UTF8.GetBytes('reloadmenu'); [void]$udp.Send($b, $b.Length, '127.0.0.1', 47802); $udp.Close(); $actions += 'menu reloaded in the running frontend' } catch { }
 }
 
@@ -155,7 +160,50 @@ if (Test-Path $profDir) {
   elseif ($new -ne $old) { [IO.File]::WriteAllText($p8, $new, (New-Object Text.UTF8Encoding $false)); $actions += "frontend settings for $($eff.id): settings8.conf from $($from -join ', ')$(if ($skipped) { " (this cabinet's own: $($skipped -join ', '))" })" }
 }
 
-$state = [ordered]@{ at = (Get-Date).ToString('s'); configured = $eff.configured; effective = $eff.id; switched = $eff.switched; reason = $eff.reason; followHardware = $follow; theme = (Get-Setting 'layout'); actions = $actions }
+# The notice on the menu: <layout>\images\am_notice.png, drawn here at every start (an empty picture when all is well).
+# It says which control to look at, and whether Windows sees it but could not start it or does not see it at all.
+$check = @($eff.check)
+try {
+  $noticeLines = @()
+  if ($check) {
+    $failed = @(); try { $failed = @(Get-PnpDevice -PresentOnly -ErrorAction Stop | Where-Object { $_.Status -eq 'Error' -and "$($_.FriendlyName)" -match '(?i)wheel|racing|driving|G2\d|G9\d\d|flight|hotas|stick|thrustmaster|logitech' }) } catch { }
+    foreach ($c in $check) {
+      $rx = if ($c -eq 'wheel') { '(?i)wheel|racing|driving|G2\d|G9\d\d' } else { '(?i)flight|hotas|stick' }
+      $bad = @($failed | Where-Object { "$($_.FriendlyName)" -match $rx }) | Select-Object -First 1
+      $noticeLines += if ($bad) { "CHECK THE $($c.ToUpper()): WINDOWS COULD NOT START IT - UNPLUG IT AND PLUG IT BACK IN" } else { "CHECK THE $($c.ToUpper()): IT IS NOT ANSWERING - IS IT PLUGGED IN AND SWITCHED ON?" }
+    }
+  }
+  $layoutName = Get-Setting 'layout'; if (-not $layoutName) { $layoutName = 'ArcadeMaster' }
+  $imgDir = Join-Path $RetroFE "layouts\$layoutName\images"
+  if (Test-Path -LiteralPath $imgDir) {
+    $nf = Join-Path $imgDir 'am_notice.png'; $nkey = Join-Path $ManifestDir 'controls-notice.txt'
+    $want = $noticeLines -join '|'; $last = if (Test-Path -LiteralPath $nkey) { "$(Get-Content -LiteralPath $nkey -Raw)".Trim() } else { $null }
+    if ($want -ne $last -or -not (Test-Path -LiteralPath $nf)) {
+      Add-Type -AssemblyName System.Drawing
+      $w = 1500; $h = 100; $rows = [Math]::Max(1, $noticeLines.Count); $rowH = 84 / $rows
+      $bmp = New-Object Drawing.Bitmap($w, $h, [Drawing.Imaging.PixelFormat]::Format32bppArgb); $g = [Drawing.Graphics]::FromImage($bmp)
+      try {
+        $g.Clear([Drawing.Color]::Transparent)
+        if ($noticeLines) {
+          $g.SmoothingMode = 'AntiAlias'; $g.TextRenderingHint = 'AntiAliasGridFit'
+          $back = New-Object Drawing.SolidBrush([Drawing.Color]::FromArgb(235, 30, 18, 0)); $edge = New-Object Drawing.Pen([Drawing.Color]::FromArgb(255, 255, 196, 0), 5)
+          $g.FillRectangle($back, 3, 3, $w - 6, $h - 6); $g.DrawRectangle($edge, 3, 3, $w - 6, $h - 6)
+          $font = New-Object Drawing.Font('Segoe UI', $(if ($rows -gt 1) { 22 } else { 26 }), [Drawing.FontStyle]::Bold, [Drawing.GraphicsUnit]::Pixel); $ink = New-Object Drawing.SolidBrush([Drawing.Color]::FromArgb(255, 255, 226, 89))
+          $fmt = New-Object Drawing.StringFormat; $fmt.Alignment = 'Center'; $fmt.LineAlignment = 'Center'
+          for ($i = 0; $i -lt $noticeLines.Count; $i++) { $g.DrawString($noticeLines[$i], $font, $ink, (New-Object Drawing.RectangleF(10, (8 + $rowH * $i), ($w - 20), $rowH)), $fmt) }
+          foreach ($o in $back, $edge, $font, $ink, $fmt) { $o.Dispose() }
+        }
+        $bmp.Save($nf, [Drawing.Imaging.ImageFormat]::Png)
+      } finally { $g.Dispose(); $bmp.Dispose() }
+      Set-Content -LiteralPath $nkey $want -Encoding ascii
+      $actions += $(if ($noticeLines) { "notice on the menu: $($noticeLines -join ' / ')" } elseif ($null -ne $last) { 'notice on the menu: taken away (the controls answer again)' })
+      # the page is drawn again so the notice shows (or goes) in a running menu too
+      if ($ownFrontend) { try { $udp = New-Object Net.Sockets.UdpClient; $b = [Text.Encoding]::UTF8.GetBytes('reload'); [void]$udp.Send($b, $b.Length, '127.0.0.1', 47802); $udp.Close() } catch { } }
+    }
+  }
+} catch { $actions += "notice on the menu not drawn: $($_.Exception.Message)" }
+
+$state = [ordered]@{ at = (Get-Date).ToString('s'); configured = $eff.configured; effective = $eff.id; switched = $eff.switched; reason = $eff.reason; followHardware = $follow; theme = (Get-Setting 'layout'); check = $check; actions = $actions }
 $state | ConvertTo-Json | Set-Content (Join-Path $ManifestDir 'cabinet-mode.json') -Encoding UTF8
 Write-Host ("cabinet mode: {0}{1} - {2}" -f $eff.id, $(if ($eff.switched) { " (configured: $($eff.configured))" } else { '' }), $eff.reason)
 $actions | ForEach-Object { Write-Host "  $_" }

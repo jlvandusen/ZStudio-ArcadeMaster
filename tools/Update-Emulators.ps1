@@ -51,7 +51,9 @@ function Get-Installed($e, [string]$dir) {
   if (Test-Path -LiteralPath $vf) { return (Get-Content -LiteralPath $vf -TotalCount 1).Trim() }
   $exe = Join-Path $dir $e.exe
   if (-not (Test-Path -LiteralPath $exe)) { return $null }
-  if ($e.version.fileVersion) { $i = (Get-Item -LiteralPath $exe).VersionInfo; return (@($i.ProductVersion, $i.FileVersion) | Where-Object { $_ } | Select-Object -First 1) }
+  # an emulator that writes its version at the top of its own log (RPCS3: "RPCS3 v0.0.43-20669-3707d20f Alpha")
+  if ($e.version.log) { $lf = Join-Path $dir $e.version.log; if (Test-Path -LiteralPath $lf) { $m = [regex]::Match((Get-Content -LiteralPath $lf -TotalCount 3 -ErrorAction SilentlyContinue) -join "`n", $e.version.rx); if ($m.Success) { return $m.Groups[1].Value } } }
+  if ($e.version.fileVersion) { $i = (Get-Item -LiteralPath $exe).VersionInfo; $v = @($i.ProductVersion, $i.FileVersion) | Where-Object { $_ } | Select-Object -First 1; if ($v) { return [string]$v } }
   if ($e.version.file) { if (Test-Path -LiteralPath (Join-Path $dir $e.version.file)) { return $e.version.ifFile }; return 'unknown' }
   if ($e.version.ascii) { $m = [regex]::Match([Text.Encoding]::ASCII.GetString([IO.File]::ReadAllBytes($exe)), $e.version.ascii); if ($m.Success) { return $m.Groups[1].Value } }
   return 'unknown'
@@ -62,6 +64,8 @@ function Get-Latest($e) {
   if ($l.github) {
     $j = Get-Json "https://api.github.com/repos/$($l.github)/releases/latest"
     $v = [string]$j.tag_name
+    # a release whose tag is only a commit (RPCS3's "build-ee50b80..."): its name is the version ("0.0.44-20691")
+    if ($l.useName -and $j.name) { $v = [string]$j.name }
     if ($l.tagRx) { $m = [regex]::Match($v, $l.tagRx); if ($m.Success -and $l.tagFormat) { $v = $l.tagFormat -replace '\{1\}', $m.Groups[1].Value -replace '\{2\}', $m.Groups[2].Value } }
     # a rolling release that keeps one tag (DuckStation's "latest"): the tag + its publish date (UTC) is the version
     if ($l.dated) { $pd = $j.published_at; $v = "$v-" + $(if ($pd -is [datetime]) { $pd.ToUniversalTime().ToString('yyyy-MM-dd') } else { ([string]$pd).Substring(0, 10) }) }
@@ -75,7 +79,14 @@ function Get-Latest($e) {
     return @{ version = $v; tag = $v; url = ($e.download -replace '\{v\}', $v) }
   }
 }
-function Get-Norm([string]$v) { (($v -replace '^v', '') -replace '-git-[0-9a-f]+$', '').ToLower() }
+# the same release written two ways counts as the same: "2.8.2.0" (Windows file version) = "2.8.2"; "v2.7-1-g44e4c7b50"
+# (a build one commit after 2.7) = "2.7"; "0.0.43-20669-3707d20f" = "0.0.43-20669". These showed as updates on the 2P.
+function Get-Norm([string]$v) {
+  $v = ($v -replace '^v', '').ToLower()
+  $v = $v -replace '-git-[0-9a-f]+$', '' -replace '-\d+-g[0-9a-f]{6,}$', '' -replace '-(?=[0-9]*[a-f])[0-9a-f]{7,40}$', ''
+  while ($v -match '^\d+(\.\d+)+\.0$') { $v = $v -replace '\.0$', '' }
+  $v
+}
 
 # ---- check
 $rows = @()
@@ -133,7 +144,10 @@ if (-not $Update) {
 }
 
 # ---- update one
-$r = @($rows | Where-Object { $_.id -eq $Update }) | Select-Object -First 1
+# "supermodel@supermodel-guns": that emulator in that folder (one kept in two folders); a bare id is its first folder
+$updFolder = $null; if ($Update -match '^([^@]+)@(.+)$') { $Update = $Matches[1]; $updFolder = $Matches[2] }
+$r = @($rows | Where-Object { $_.id -eq $Update -and (-not $updFolder -or $_.folder -eq $updFolder) }) | Select-Object -First 1
+if ($updFolder -and -not $r) { throw "no '$Update' in a folder named '$updFolder'" }
 $e = @($cat | Where-Object { $_.id -eq $Update }) | Select-Object -First 1
 $installing = $false
 # an emulator that is "shown only" (MAME: a new version needs its own ROM sets) but can be installed goes in BESIDE the old
