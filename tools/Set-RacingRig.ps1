@@ -52,6 +52,8 @@ else {
   $man = Get-Content -LiteralPath $manFile -Raw | ConvertFrom-Json
   foreach ($p in $man.sets.PSObject.Properties) {
     $name = $p.Name; $to = Join-Path $emu $name; $from = Join-Path $PluginSource $name
+    # a new install names the folder after the version too (mame0289): take the one that starts with the name
+    if (-not (Test-Path -LiteralPath $to)) { $alt = Get-ChildItem -LiteralPath $emu -Directory -Filter "$name*" -ErrorAction SilentlyContinue | Sort-Object Name | Select-Object -Last 1; if ($alt) { $to = $alt.FullName } }
     if (-not (Test-Path -LiteralPath $to)) { Say 'skip' "force feedback plug-in for ${name}: this cabinet has no $name"; continue }
     $need = @(); $badSource = $false
     foreach ($f in $p.Value.PSObject.Properties) {
