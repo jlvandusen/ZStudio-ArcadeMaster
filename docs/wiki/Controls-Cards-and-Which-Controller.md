@@ -26,6 +26,21 @@ each pedal lights up as you press it. See [Racing and Linked Cabinets](Racing-an
 
 PC games use their own in-game control menus, so they get no card.
 
+On a console game, the green line on the right names the cabinet's own buttons that work in it: the **HOME button**
+(Wii U, Switch, 3DS - once the cabinet knows that button's key; until then HOME is listed as not on the panel), the
+**menu button** (Tab, on the second I-PAC) for the PS2 and PSP pause menus, and **Exit**, which ends every game (held
+on computers like the C64 and Amiga, where the games use Esc themselves).
+
+### Controls in Help, and from the game menu
+
+Tools > Help has a controls page for each family of consoles (Nintendo, Classic Nintendo, PlayStation, Xbox, Sega,
+arcade boards, other systems): which panel button is which console button, Start and Coin, the sticks, and HOME /
+menu / Exit. With a game highlighted, press the menu button and pick **CONTROLS**: Help opens on the page for that
+game's system, and Back returns to the games.
+
+The cards, the Help pages and the emulators' settings all come from one table (tools/system_buttons.py), so they
+cannot disagree. tools/New-ControlsHelp.py writes the Help pages from it; never edit Help-Controls-*.md by hand.
+
 ## How-to-play cards for systems
 
 On a system menu (Super Nintendo, Mega Drive ...), the card shows the original controller and which panel button is

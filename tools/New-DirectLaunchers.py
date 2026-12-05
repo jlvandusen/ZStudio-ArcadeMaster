@@ -152,7 +152,7 @@ def screen_size():
 
 # RetroBat's "bottom row" panel layout: retropad button -> panel button (1-8, START, COIN); shared with the controls
 # cards and the button lights
-from system_buttons import PAD, emu_fields
+from system_buttons import PAD, admin_does, emu_fields
 
 # bezels (James 2026-11-27: "Snes needs bezels"): RetroBat's decoration sets, a png per system and a .info that says
 # where the game's picture goes. Not for arcade lists (vertical games would sit in a sideways frame).
@@ -342,7 +342,7 @@ def cemu_profile(exe, panel):
     # "admin" HOME once its key is learned (12-05: not known yet, so HOME stays unbound). Stick clicks (15 / 16) have
     # no free panel key on an 8-button panel: the pad's thumb buttons below give them.
     home = vk((panel.get("admin") or {}).get("HOME"))
-    if home:
+    if home and admin_does("wiiu", "HOME"):
         maps.append((27, home))
     def block(api, uuid, name, pairs):
         entries = "".join("\t\t\t<entry>\n\t\t\t\t<mapping>%d</mapping>\n\t\t\t\t<button>%d</button>\n\t\t\t</entry>\n" % m

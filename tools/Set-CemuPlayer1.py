@@ -82,7 +82,7 @@ def main():
             kb.append((mid, code))
     # the remote's HOME (id 17) also on the pedestal's HOME button once panel.json "admin" HOME has its key
     home = dl.vk((panel.get("admin") or {}).get("HOME"))
-    if home:
+    if home and dl.admin_does("wiiu", "HOME"):
         kb.append((17, home))
     for dname, ids in WIIMOTE_DIRS.items():
         for mid in ids:

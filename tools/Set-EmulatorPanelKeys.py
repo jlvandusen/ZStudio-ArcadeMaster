@@ -32,7 +32,7 @@ import os
 import re
 import shutil
 
-from system_buttons import PAD, emu_fields, pad_of   # emu_fields: each emulator's buttons, built from NATIVE
+from system_buttons import PAD, admin_does, emu_fields, pad_of   # emu_fields: each emulator's buttons, built from NATIVE
 
 DIRS1 = {"up": "UP", "down": "DOWN", "left": "LEFT", "right": "RIGHT"}     # player 1's stick: the arrow keys
 DIRS2 = {"up": "R", "down": "F", "left": "D", "right": "G"}                # player 2's stick (I-PAC defaults)
@@ -644,7 +644,7 @@ def main():
             return [x.strip()[len("Keyboard/"):] if x.strip().startswith("Keyboard/") else "~" + x.strip() for x in val.split("&")]
         lines = open(p, encoding="utf-8-sig").read().splitlines()
         out, sec, seen = [], None, set()
-        menu_line = "OpenPauseMenu = " + pcsx2(mk) if mk else None
+        menu_line = "OpenPauseMenu = " + pcsx2(mk) if mk and admin_does("ps2", "SETUP") else None
         for l in lines:
             s = l.strip()
             if s.startswith("["):
@@ -896,7 +896,7 @@ def main():
             for d, k in DIRS1.items():
                 v[d.capitalize()] = "1-%d" % nk(k); v["An." + d.capitalize()] = "1-%d" % nk(k)
             # Pause = PPSSPP's pause menu: Esc, and the admin SETUP key (Tab), the panel's menu button
-            v["Pause"] = ",".join("1-%d" % c for c in [NK["ESC"]] + ([nk(mk)] if mk and nk(mk) else []))
+            v["Pause"] = ",".join("1-%d" % c for c in [NK["ESC"]] + ([nk(mk)] if mk and nk(mk) and admin_does("psp", "SETUP") else []))
             # every other line (RetroBat's: RapidFire on LShift = B4, Fast-forward on Tab ...) loses its keyboard keys
             # that the panel sends; a pad's binding (10-...) on the same line stays
             nk_panel = {nk(k) for k in hk if nk(k)}
@@ -940,7 +940,7 @@ def main():
         # pressed Power, O = P3 B4 Debug; pedestal audit 2026-12-05): unbound (code 0, a key never pressed); HOME takes
         # the pedestal's HOME button once panel.json "admin" knows its key
         for b in ("button_home", "button_power", "button_debug", "button_gpio14"):
-            if b == "button_home" and home and qt(home):
+            if b == "button_home" and home and qt(home) and admin_does("3ds", "HOME"):
                 t = set_qt(t, r"profiles\1\%s" % b, '"code:%d,engine:keyboard"' % qt(home))
                 continue
             mm = re.search(r'(?m)^profiles\\1\\%s="code:(\d+),engine:keyboard"' % b, t)
@@ -971,7 +971,7 @@ def main():
                   "button_slright", "button_srright", "button_home", "button_screenshot"):
             if b in v:
                 continue
-            if b == "button_home" and home and qt(home):
+            if b == "button_home" and home and qt(home) and admin_does("switch", "HOME"):
                 t = set_qt(t, "player_0_" + b, '"engine:keyboard,code:%d,toggle:0"' % qt(home))
                 continue
             mm = re.search(r'(?m)^player_0_%s="engine:keyboard,code:(\d+),toggle:0"' % b, t)
