@@ -38,7 +38,8 @@ $did = 0; $would = 0; $stamp = Get-Date -Format 'yyyyMMdd'
 function Say([string]$state, [string]$text) { Write-Host ("  {0,-7} {1}" -f $state, $text) }
 function Step([string]$text, [scriptblock]$do) { if ($Apply) { & $do; $script:did++; Say 'done' $text } else { $script:would++; Say 'would' $text } }
 Write-Host ("racing rig on {0}: {1}" -f $env:COMPUTERNAME, $(if ($Apply) { 'applying' } else { 'check only (-Apply to change)' }))
-$emu = Join-Path $RetroFE 'emulators'
+$emu = Join-Path $RetroFE 'emulators'   # an older cabinet keeps them under the frontend, a new install under the root
+if (-not (Test-Path -LiteralPath $emu)) { $emu = Join-Path (Split-Path $ManifestDir) 'emulators' }
 $profFile = Join-Path (Split-Path $PSScriptRoot) 'catalog\cabinets\racing.json'
 $prof = if (Test-Path -LiteralPath $profFile) { Get-Content -LiteralPath $profFile -Raw | ConvertFrom-Json } else { $null }
 if (-not $PluginSource -and $prof) { $PluginSource = [string]$prof.ffbPluginSource }
