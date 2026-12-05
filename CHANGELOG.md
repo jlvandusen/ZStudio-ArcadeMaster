@@ -8,6 +8,21 @@ BIOS files, emulators or game art.
 
 ## Next release
 
+### Every emulator installs fresh on a new cabinet, at a tested version
+- `tools\Update-Emulators.ps1 -Root <ArcadeMaster folder> -All` now installs every emulator a cabinet uses. That
+  includes the ones it could not install before: RetroArch with the 51 cores the lists use, PPSSPP, Dolphin, Cemu,
+  Supermodel, BigPEmu, Azahar (3DS), Ryujinx (Switch), melonDS, Hypseus Singe, Demul, Redream, WinUAE, TeknoParrot and
+  Model 2.
+- Each cabinet gets the same build: the versions in `catalog\emulators.lock.json` were installed and tested first,
+  and every download must match its SHA-256. `-Latest` takes the newest release instead.
+  `tools\Test-EmulatorInstall.ps1 -Latest -UpdateLock` tests newer builds and refreshes the lock.
+- Downloads are kept on the NAS (`Z:\ArcadeMaster\installer\emulators`), so the other cabinets do not download them
+  again. With no NAS, it downloads from the official site.
+- Switch lists now try Ryujinx first; the old yuzu build is used only when Ryujinx is not there.
+- The older CoinOPS / Pipmick emulators the LEGENDS lists still use are packed on the NAS (MAME 0.196 / 0.215 / 0.231,
+  the three RetroArch builds, Daphne, Dolphin Triforce, Model 3, TeknoParrot, Pipmick WinUAE, Bit Wars), without the
+  games. `Update-Emulators ... -Legacy` puts them back on a new cabinet (docs/15-emulators.md).
+
 ### Console games light only the buttons they use
 - The controls card and the panel lights of a console game now show that game's own buttons and what each one does ("B · JUMP", "ZR · DODGE"), not the console's whole pad. Before this, every Wii U game lit all 8 buttons. This covers about 3,600 games on 19 consoles: Genesis, SNES, Saturn, 32X, Sega CD, N64, GBA, DS, 3DS, GameCube, Wii, Wii U, Switch, PS1, PS2, PSP, Xbox, Xbox 360 and Dreamcast.
 - A game the table does not know yet keeps the whole pad, as before. To correct a game, edit `tools\console-buttons\<console>.json` (docs/15-emulators.md).

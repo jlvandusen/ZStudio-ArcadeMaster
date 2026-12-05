@@ -1,0 +1,86 @@
+{
+ "_comment": "The tested emulator builds every fresh install uses (tools/Update-Emulators.ps1 -Root <root> -All; -Latest ignores this file). Written by tools/Test-EmulatorInstall.ps1 -Latest -UpdateLock after each one installed and passed its test. url null = kept on the NAS mirror only.",
+ "updated": "2026-12-04T20:49:32",
+ "emulators": {
+  "azahar": { "version": "2127.1", "tag": "2127.1", "tested": "2026-12-04 ARCADE-PEDESTAL: azahar.exe --version - exit 0: Azahar 2127.1", "files": [
+    {"name":"main","url":"https://github.com/azahar-emu/azahar/releases/download/2127.1/azahar-windows-msvc-2127.1.zip","file":"azahar-windows-msvc-2127.1.zip","sha256":"9f66b733526d965a2a7fbc66b399075ab26d1f74d4bdc0c0d5fe08557769bcf2","size":53743755}
+  ]},
+  "bigpemu": { "version": "1221", "tag": "1221", "tested": "2026-12-04 ARCADE-PEDESTAL: exe present, Windows program (no windowless start)", "files": [
+    {"name":"main","url":"https://www.richwhitehouse.com/jaguar/builds/BigPEmu_v1221.zip","file":"BigPEmu_v1221.zip","sha256":"90b49dff119c66f8e8bd6eb45c1c5f24959dde165778e3d0e7fb5f7c46ee8c3d","size":10805979}
+  ]},
+  "cemu": { "version": "2.6", "tag": "v2.6", "tested": "2026-12-04 ARCADE-PEDESTAL: exe present, Windows program (no windowless start)", "files": [
+    {"name":"main","url":"https://github.com/cemu-project/Cemu/releases/download/v2.6/cemu-2.6-windows-x64.zip","file":"cemu-2.6-windows-x64.zip","sha256":"a6bcc2bc42a362d10213819948f3152fae7d47f70067f25939b51d3ddcfb0896","size":26374093}
+  ]},
+  "dolphin": { "version": "2609", "tag": "2609", "tested": "2026-12-04 ARCADE-PEDESTAL: exe present, Windows program (no windowless start)", "files": [
+    {"name":"main","url":"https://dl.dolphin-emu.org/releases/2609/dolphin-2609-x64.7z","file":"dolphin-2609-x64.7z","sha256":"1aa25785b7d4cb76259754c5fbcdd8856857b8e7bb4e523c57a8ac56665fba75","size":20034258}
+  ]},
+  "duckstation": { "version": "latest-2026-11-26", "tag": "latest", "tested": "2026-12-04 ARCADE-PEDESTAL: duckstation-qt-x64-ReleaseLTCG.exe -version - exit 1: DuckStation Version 0.1-12870-g2c79bd36a (dev)", "files": [
+    {"name":"main","url":"https://github.com/stenzek/duckstation/releases/download/latest/duckstation-windows-x64-release.zip","file":"duckstation-windows-x64-release.zip","sha256":"b8cdcdd1dda67dd16e1d040b42a99a48e23b67aff46e791be7805b3bdcb0fb07","size":77089803}
+  ]},
+  "flycast": { "version": "2.7", "tag": "v2.7", "tested": "2026-12-04 ARCADE-PEDESTAL: exe present, Windows program (no windowless start)", "files": [
+    {"name":"main","url":"https://github.com/flyinghead/flycast/releases/download/v2.7/flycast-win64-2.7.zip","file":"flycast-win64-2.7.zip","sha256":"7edf489ba6b3053703a18ce8233767eb71a2d89e4bda0421b312c2167a739161","size":9885102}
+  ]},
+  "hypseus": { "version": "3.0.2", "tag": "v3.0.2", "tested": "2026-12-04 ARCADE-PEDESTAL: exe present, Windows program (no windowless start)", "files": [
+    {"name":"main","url":"https://github.com/DirtBagXon/hypseus-singe/releases/download/v3.0.2/Hypseus.Singe-v3.0.2-nag-win64.zip","file":"Hypseus.Singe-v3.0.2-nag-win64.zip","sha256":"6e98a19a67dc522d4b64b806d5dbe528b1fc78cd59609ea2b291e66354048dff","size":9825674}
+  ]},
+  "keisho": { "version": "0.9.64", "tag": "v0.9.64", "tested": "2026-12-04 ARCADE-PEDESTAL: keisho.exe --version - exit 1: Keisho 0.9.64 - Sega Model 1, 2 & 3 arcade emulator", "files": [
+    {"name":"main","url":"https://github.com/Keisho-Emu/Keisho/releases/download/v0.9.64/keisho-v0.9.64-windows-x86_64.zip","file":"keisho-v0.9.64-windows-x86_64.zip","sha256":"5af677aa7280d0aaeb5a164d668f8e9139faf11212d9661c062232cc3cd2d416","size":5299438}
+  ]},
+  "m2emulator": { "version": "1.1a", "tag": "1.1a", "tested": "2026-12-04 ARCADE-PEDESTAL: exe present, Windows program (no windowless start)", "files": [
+    {"name":"main","url":null,"file":"m2emulator-1.1a.zip","sha256":"275eb17cd6a7c40386e923da3800c64501365476c7a179fac60e8c4f8a5aadb0","size":2934164}
+  ]},
+  "mame": { "version": "0.289", "tag": "mame0289", "tested": "2026-12-04 ARCADE-PEDESTAL: mame.exe -version - exit 0: 0.289 (mame0289)", "files": [
+    {"name":"main","url":"https://github.com/mamedev/mame/releases/download/mame0289/mame0289b_x64.exe","file":"mame0289b_x64.exe","sha256":"a1aa7912168c9d1b05e611906bc21b8b9be3935822aead36d12a1da363150b7d","size":87626249}
+  ]},
+  "melonds": { "version": "1.1", "tag": "1.1", "tested": "2026-12-04 ARCADE-PEDESTAL: melonDS.exe --version - exit 1: melonDS 1.1", "files": [
+    {"name":"main","url":"https://github.com/melonDS-emu/melonDS/releases/download/1.1/melonDS-1.1-windows-x86_64.zip","file":"melonDS-1.1-windows-x86_64.zip","sha256":"9f3f8a244103be20b5b657af5b0ed1b2a66bb20a7181476a6d294c9a53d4f8c8","size":19484283}
+  ]},
+  "mesen2": { "version": "2.1.1", "tag": "2.1.1", "tested": "2026-12-04 ARCADE-PEDESTAL: exe present, Windows program (no windowless start)", "files": [
+    {"name":"main","url":"https://github.com/SourMesen/Mesen2/releases/download/2.1.1/Mesen_2.1.1_Windows.zip","file":"Mesen_2.1.1_Windows.zip","sha256":"23ccc2bc060b663c68dad3a8c5d6da7d23a50f872d04f135bafa2b04ff7d5cbe","size":34058170}
+  ]},
+  "odin": { "version": "0.1.2", "tag": "v0.1.2", "tested": "2026-12-04 ARCADE-PEDESTAL: odin.exe --version - exit 0: Odin v0.1.2", "files": [
+    {"name":"main","url":"https://github.com/Tovarichtch/Odin/releases/download/v0.1.2/odin-v0.1.2-windows-x86_64.zip","file":"odin-v0.1.2-windows-x86_64.zip","sha256":"085e253317f3873ed370c9b4bf51bc1b3f302d1e3bd28c2c55e34212318b9e8e","size":6975894}
+  ]},
+  "pcsx2": { "version": "2.8.2", "tag": "v2.8.2", "tested": "2026-12-04 ARCADE-PEDESTAL: exe present, Windows program (no windowless start)", "files": [
+    {"name":"main","url":"https://github.com/PCSX2/pcsx2/releases/download/v2.8.2/pcsx2-v2.8.2-windows-x64-Qt.7z","file":"pcsx2-v2.8.2-windows-x64-Qt.7z","sha256":"7dfc829ca1994cc1045ac49f05e39b6cf968b72e6a374c40e05c2a2b4ac200b4","size":25670075}
+  ]},
+  "ppsspp": { "version": "1.20.4", "tag": "1_20_4", "tested": "2026-12-04 ARCADE-PEDESTAL: exe present, Windows program (no windowless start)", "files": [
+    {"name":"main","url":"https://www.ppsspp.org/files/1_20_4/ppsspp_win.zip","file":"ppsspp_win.zip","sha256":"a60f04ebdb0b5f1655422bd7f88349a46999b17ad5115d6ddb290c3934bd5163","size":27658759}
+  ]},
+  "redream": { "version": "1.5.0", "tag": "1.5.0", "tested": "2026-12-04 ARCADE-PEDESTAL: exe present, Windows program (no windowless start)", "files": [
+    {"name":"main","url":"https://redream.io/download/redream.x86_64-windows-v1.5.0.zip","file":"redream.x86_64-windows-v1.5.0.zip","sha256":"c29b1faf56df9c9926cfb77f874484571fbe8e59689b1a39091425ab309e6463","size":2913624}
+  ]},
+  "retroarch": { "version": "1.22.2", "tag": "1.22.2", "tested": "2026-12-04 ARCADE-PEDESTAL: retroarch.exe --version - exit 0: RetroArch - Frontend for libretro", "files": [
+    {"name":"main","url":"https://buildbot.libretro.com/stable/1.22.2/windows/x86_64/RetroArch.7z","file":"RetroArch.7z","sha256":"b2139b1d0f9d4526dc6b5ce23cbb3efdc766096fa6f2c3df016818b486ac6372","size":202509078},
+    {"name":"cores","url":"https://buildbot.libretro.com/stable/1.22.2/windows/x86_64/RetroArch_cores.7z","file":"RetroArch_cores.7z","sha256":"86b871e11b9b4772ac644b40a38f2c8e9449da1f355eae7da08aa061148547b0","size":229761684}
+  ]},
+  "rpcs3": { "version": "build-63128b42f1cf3d6b2ac2e5a7b2a12abf029a32e4", "tag": "build-63128b42f1cf3d6b2ac2e5a7b2a12abf029a32e4", "tested": "2026-12-04 ARCADE-PEDESTAL: rpcs3.exe --version - exit 0: RPCS3 0.0.44-20685-63128b42 Alpha", "files": [
+    {"name":"main","url":"https://github.com/RPCS3/rpcs3-binaries-win/releases/download/build-63128b42f1cf3d6b2ac2e5a7b2a12abf029a32e4/rpcs3-v0.0.44-20685-63128b42_win64_msvc.7z","file":"rpcs3-v0.0.44-20685-63128b42_win64_msvc.7z","sha256":"b031f1927140b97e68246826fee4ce93fe9ad26afbe75cf620989143fd680b34","size":37600943}
+  ]},
+  "ryujinx": { "version": "1.4.0", "tag": "1.4.0", "tested": "2026-12-04 ARCADE-PEDESTAL: exe present, Windows program (no windowless start)", "files": [
+    {"name":"main","url":"https://git.ryujinx.app/projects/Ryubing/releases/download/1.4.0/ryujinx-1.4.0-win_x64.zip","file":"ryujinx-1.4.0-win_x64.zip","sha256":"e0af45d3aa00ca05efba2fed9cab5016fa2e303c9f20c5aff8028b5a10823a61","size":37830677}
+  ]},
+  "supermodel": { "version": "0.4-20261204-git-7c490b3", "tag": "v0.4-20261204-git-7c490b3", "tested": "2026-12-04 ARCADE-PEDESTAL: Supermodel.exe -help - exit 0: Supermodel: A Sega Model Series Arcade Emulator (Version 0.4-20261204-git-7c490b3)", "files": [
+    {"name":"main","url":"https://github.com/trzy/Supermodel/releases/download/v0.4-20261204-git-7c490b3/supermodel-0.4-20261204-git-7c490b3-windows.zip","file":"supermodel-0.4-20261204-git-7c490b3-windows.zip","sha256":"6a6b32382cfbffd9037151ac403d342a2435b966bcac1186b09c9e0c783f8ff6","size":5640386}
+  ]},
+  "teknoparrot": { "version": "2026-12-04", "tag": "2026-12-04", "tested": "2026-12-04 ARCADE-PEDESTAL: exe present, Windows program (no windowless start)", "files": [
+    {"name":"ui","url":"https://github.com/teknogods/TeknoParrot/releases/download/TeknoParrotUi/TeknoParrotUi.zip","file":"TeknoParrotUi.zip","sha256":"eca85efd430e1de347a5500300fccb8ad8bc3ec8dd4032c138a67cadce8d5357","size":194652240},
+    {"name":"core","url":"https://github.com/teknogods/TeknoParrot/releases/download/TeknoParrot/TeknoParrotCore_1.0.0.3861.zip","file":"TeknoParrotCore_1.0.0.3861.zip","sha256":"72c550dde8a188cdc824601bc25e2c3456a7fe65ef74ca8c5640319359d94c7a","size":193500356},
+    {"name":"elfldr2","url":"https://github.com/teknogods/TeknoParrot/releases/download/TeknoParrotElfLdr2/TeknoParrotElfLdr2Core_1.0.0.1507.zip","file":"TeknoParrotElfLdr2Core_1.0.0.1507.zip","sha256":"1409ac7d8c38a1b2fa703b38aca518dd1cf6f9d64d33bd5dd1a0fd874dbe2eeb","size":161971940},
+    {"name":"openparrot32","url":"https://github.com/teknogods/OpenParrot/releases/download/OpenParrotWin32/OpenParrotWin32.zip","file":"OpenParrotWin32.zip","sha256":"bda5c6f0554dfe9f684aa14c301ff28dac9bad686ee892a094faf09d6c30ba6e","size":816772},
+    {"name":"openparrot64","url":"https://github.com/teknogods/OpenParrot/releases/download/OpenParrotx64/OpenParrotx64.zip","file":"OpenParrotx64.zip","sha256":"7da6b385b670734447fc1a56a13fb28361d517b0a4d7a56b24b2ec5c156ae5c0","size":903694}
+  ]},
+  "winuae": { "version": "6030", "tag": "6030", "tested": "2026-12-04 ARCADE-PEDESTAL: exe present, Windows program (no windowless start)", "files": [
+    {"name":"main","url":"https://download.abime.net/winuae/releases/WinUAE6030_x64.zip","file":"WinUAE6030_x64.zip","sha256":"f8b7c44e8ab2f68db49b4205793848b4496464dbee3c036921840d82627f4fc3","size":11374798}
+  ]},
+  "xemu": { "version": "0.8.139", "tag": "v0.8.139", "tested": "2026-12-04 ARCADE-PEDESTAL: exe present, Windows program (no windowless start)", "files": [
+    {"name":"main","url":"https://github.com/xemu-project/xemu/releases/download/v0.8.139/xemu-0.8.139-windows-x86_64.zip","file":"xemu-0.8.139-windows-x86_64.zip","sha256":"fbb14dd7ea08120ca9ec99c955758786645af16a5058250553b3b7d7592e8701","size":11420991}
+  ]},
+  "xemu-chihiro": { "version": "Playtest-v2", "tag": "Playtest-v2", "tested": "2026-12-04 ARCADE-PEDESTAL: exe present, Windows program (no windowless start)", "files": [
+    {"name":"main","url":"https://github.com/Tovarichtch/xemu/releases/download/Playtest-v2/xemu-0.8.134-406-g0d44d803b2-windows-x86_64.zip","file":"xemu-0.8.134-406-g0d44d803b2-windows-x86_64.zip","sha256":"2e12e7d4b7bfb2137b64398fbacc07b4b84cad131e6e1ed6f128622013996905","size":11838965}
+  ]},
+  "xenia": { "version": "20261204.4", "tag": "20261204.4", "tested": "2026-12-04 ARCADE-PEDESTAL: exe present, Windows program (no windowless start)", "files": [
+    {"name":"main","url":"https://github.com/has207/xenia-edge/releases/download/20261204.4/xenia_edge_20261204.4_windows.zip","file":"xenia_edge_20261204.4_windows.zip","sha256":"057c9152593895da1d8d21fc63f5d307c62c1f42d9237815ba4db8c9a1dad751","size":18454303}
+  ]}
+ }
+}
