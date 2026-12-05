@@ -8,6 +8,20 @@ BIOS files, emulators or game art.
 
 ## Next release
 
+### Every emulator installs fresh on a new cabinet, at a tested version
+- `tools\Update-Emulators.ps1 -Root <ArcadeMaster folder> -All` now installs every emulator a cabinet uses. That
+  includes the ones it could not install before: RetroArch with the 51 cores the lists use, PPSSPP, Dolphin, Cemu,
+  Supermodel, BigPEmu, Azahar (3DS), Ryujinx (Switch), melonDS, Hypseus Singe, Demul, Redream, WinUAE, TeknoParrot and
+  Model 2.
+- Each cabinet gets the same build: the versions in `catalog\emulators.lock.json` were installed and tested first,
+  and every download must match its SHA-256. `-Latest` takes the newest release instead.
+  `tools\Test-EmulatorInstall.ps1 -Latest -UpdateLock` tests newer builds and refreshes the lock.
+- Downloads are kept on the NAS (`Z:\ArcadeMaster\installer\emulators`), so the other cabinets do not download them
+  again. With no NAS, it downloads from the official site.
+- Switch lists now try Ryujinx first; the old yuzu build is used only when Ryujinx is not there.
+- The older CoinOPS / Pipmick emulators the LEGENDS lists still use are packed on the NAS (MAME 0.196 / 0.215 / 0.231,
+  the three RetroArch builds, Daphne, Dolphin Triforce, Model 3, TeknoParrot, Pipmick WinUAE, Bit Wars), without the
+  games. `Update-Emulators ... -Legacy` puts them back on a new cabinet (docs/15-emulators.md).
 ### A place for every game and BIOS file, and a BIOS check
 - A new cabinet now gets a folder for each of its 58 systems in `library\roms`. Each folder has a `_README.txt` with
   its file types, an example file name, the emulator and the BIOS it needs. The cabinet also gets

@@ -128,7 +128,8 @@ def title_card(title, pic, out):
         except Exception:
             pass
     label = re.sub(r"\s*\([^)]*\)", "", title).strip() or title
-    size = 52
+    # with no console picture beside it the name has the whole card: twice as big, and in the middle
+    size = 52 if x > 20 else 104
     lines = [label]
     while size > 18:
         f = tiles.font(size)
@@ -148,7 +149,10 @@ def title_card(title, pic, out):
     y0 = (H * S - lh * len(lines)) / 2 + lh / 2
     for i, l in enumerate(lines):
         for dx, dy in ((3, 3), (0, 0)):
-            d.text((x * S + dx, y0 + i * lh + dy), l, font=f, fill=((0, 0, 0, 170) if dx else (255, 255, 255, 255)), anchor="lm")
+            if x > 20:
+                d.text((x * S + dx, y0 + i * lh + dy), l, font=f, fill=((0, 0, 0, 170) if dx else (255, 255, 255, 255)), anchor="lm")
+            else:
+                d.text((W * S / 2 + dx, y0 + i * lh + dy), l, font=f, fill=((0, 0, 0, 170) if dx else (255, 255, 255, 255)), anchor="mm")
     im = im.resize((W, H), Image.LANCZOS)
     im.save(out)
 
@@ -308,9 +312,12 @@ def main():
                         # a made card shows the game's title from the list's details (an arcade set "2020bb" is
                         # "2020 SUPER BASEBALL"), redrawn when that title changes
                         text = card_text(titles.get(it.lower()) or it)
-                        if not have(logo_dir, it) or (tag in generated and drawn.get(tag) != text):
+                        # "	big": the card was drawn in the big centred style (a card without a console picture
+                        # made before 2026-12-05 is drawn again once)
+                        mark = text if pic else text + "	big"
+                        if not have(logo_dir, it) or (tag in generated and drawn.get(tag) != mark):
                             title_card(text, pic, os.path.join(logo_dir, it + ".png"))
-                            generated.add(tag); drawn[tag] = text; stats["logo_card"] += 1
+                            generated.add(tag); drawn[tag] = mark; stats["logo_card"] += 1
                 # cover: the libretro thumbnail library
                 if not have(cover_dir, it) and lr and not a.no_download and (not a.limit or downloads < a.limit):
                     got = False
