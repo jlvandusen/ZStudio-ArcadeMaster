@@ -242,6 +242,15 @@ function Step-Tools {
 
 function Step-Core {
   if (-not (Test-Path (Join-Path $fe 'core\retrofe.exe'))) {
+    # -Check on a cabinet set up before the installer (RACE1 2026-12-05: frontend\DRIVE-coinops) reports and goes on,
+    # so the other steps still say what they would do; a real run needs an unpacked release in a new folder
+    if ($Check) {
+      $script:noRelease = $true
+      $other =@(Get-ChildItem (Join-Path $Root 'frontend') -Directory -ErrorAction SilentlyContinue | Where-Object { Test-Path (Join-Path $_.FullName 'core\retrofe.exe') } | ForEach-Object Name)
+      Say "    note  $fe\core\retrofe.exe is missing: $Root is not an unpacked ArcadeMaster release$(if ($other) { " (frontends here: $($other -join ', '))" })."
+      Say "          A real install goes into a new folder: Get-ArcadeMaster.ps1 -Root <new folder>. The steps below assume that."
+      return 'ok'
+    }
     Say "    STOP  $fe\core\retrofe.exe is missing: this folder is not an unpacked ArcadeMaster release (run Get-ArcadeMaster.ps1)"
     return 'failed'
   }
@@ -350,9 +359,11 @@ function Step-Setup {
 }
 
 function Step-Cabinet {
-  if ($Test) { Say '    test install: the profile''s programs, cabinet mode, power plan and Defender are left alone'; return 'ok' }
-  foreach ($w in @($cab.winget)) { if ($w) { $null = Install-Winget $w.id $w.what } }
-  if (-not $Check) {
+  # a test install leaves the PC's own settings alone, but runs the profile's tools: they only touch the install's folders
+  if ($Test) { Say '    test install: the profile''s programs, cabinet mode, power plan and Defender are left alone' }
+  else { foreach ($w in @($cab.winget)) { if ($w) { $null = Install-Winget $w.id $w.what } } }
+  if ($Test) { }
+  elseif (-not $Check) {
     $null = Invoke-Tool 'Set-CabinetMode.ps1' @{ RetroFE = $fe; ManifestDir = $manifest } @()
     # never sleep, never turn the screen off, the high-performance plan
     & powercfg /setactive SCHEME_MIN 2>$null | Out-Null
@@ -363,6 +374,27 @@ function Step-Cabinet {
       catch { Say "    note    Defender exclusion not added: $($_.Exception.Message)" }
     }
   } else { Say '    would set the cabinet mode, the power plan (never sleep)' + $(if ($DefenderExclusion) { ', a Defender exclusion' } else { '' }) }
+  # the profile's own tools, in order (a racing rig: wheel rotation, force-feedback plug-ins ...). In the profile:
+  #   "tools": [{"what": "wheel rotation per game", "tool": "Set-WheelRange.ps1", "params": {"Root": "{ROOT}"}, "switches": ["Apply"]}]
+  # {ROOT}, {RETROFE} and {MANIFEST} are filled in; in -Check a tool that takes -DryRun gets it, any other is only named
+  $bad = 0
+  foreach ($t in @($cab.tools)) {
+    if (-not $t -or -not $t.tool) { continue }
+    $ps = @{}
+    if ($t.params) { foreach ($p in $t.params.PSObject.Properties) { $ps[$p.Name] = ([string]$p.Value).Replace('{ROOT}', $Root).Replace('{RETROFE}', $fe).Replace('{MANIFEST}', $manifest) } }
+    $sw = @($t.switches | Where-Object { $_ })
+    $what = if ($t.what) { $t.what } else { $t.tool }
+    if ($Check) {
+      $path = Join-Path $tools $t.tool
+      if ((Test-Path $path) -and @((Get-Command $path).Parameters.Keys) -contains 'DryRun') { $null = Invoke-Tool $t.tool $ps (@($sw | Where-Object { $_ -ne 'Apply' -and $_ -ne 'Live' }) + 'DryRun') }
+      else { Say "    would run  $what ($($t.tool))" }
+      continue
+    }
+    $code = Invoke-Tool $t.tool $ps $sw
+    if ($null -eq $code) { continue }
+    if ($code) { $bad++; Say "    FAILED  $what ($($t.tool) exit $code)" } else { Say "    ok      $what" }
+  }
+  if ($bad) { return 'failed' }
   return 'ok'
 }
 
@@ -426,6 +458,11 @@ $failed = @()
 foreach ($s in $steps) {
   if ($Only.Count -and $Only -notcontains $s) { continue }
   if ($Skip -contains $s) { Say "--- $s (skipped)"; continue }
+  # -Check on a cabinet that is not an unpacked release: these steps need the release's frontend (RACE1 2026-12-05:
+  # setup threw FileNotFoundError for frontend\ArcadeMaster\collections)
+  if ($Check -and $script:noRelease -and $s -in 'folders', 'emulators', 'bios', 'controls', 'setup', 'check') {
+    Say "--- $s"; Say '    not checked: this step needs an unpacked release'; continue
+  }
   $prev = $state[$s]
   if ($prev -and $prev.status -eq 'ok' -and $Redo -notcontains $s -and -not $Only.Count -and $s -ne 'check' -and $s -ne 'preflight') {
     Say "--- ${s}: done $($prev.at) (-Redo $s runs it again)"; continue
@@ -449,4 +486,5 @@ if ($failed) {
   Say "=== finished with problems in: $($failed -join ', '). Run the installer again to retry them (finished steps are skipped). Log: $log"
   exit 1
 }
+if ($Check) { Say "=== check finished: nothing was changed. Log: $log"; exit 0 }
 Say "=== ArcadeMaster is installed. Report: $Root\INSTALL-REPORT.md  Start it with $Root\ArcadeMaster.exe"
