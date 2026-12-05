@@ -8,6 +8,12 @@ BIOS files, emulators or game art.
 
 ## Next release
 
+### One installer for a new cabinet
+- `Get-ArcadeMaster.ps1` is the only file a new PC needs: it downloads the newest release (or takes one from the NAS), checks it, unpacks it and installs. `Install.ps1` in a release does the same from its own folder.
+- The installer does everything in order: Windows runtimes (Visual C++ 2005-2022, DirectX 9, .NET), Python and ffmpeg, a folder per system for your games with a guide, every emulator at its tested version, your BIOS files placed and checked, your controls recognised and set up in every emulator, the game lists, art and lights, a power plan that never sleeps, and a health check. INSTALL-REPORT.md says what is ready and what is left.
+- Run it again any time: finished steps are skipped and a failed one is tried again. `-Check` changes nothing.
+- Cabinet profiles: our pedestal, RACE1/RACE2 (with G HUB) and the 2P stand-up get theirs by name; any other PC gets the generic one with its controls detected. docs/26-installer.md has everything.
+- The release now includes AmPads (plain USB pads as Xbox pads) with its library and pad list; they were left out before.
 ### PlayStation 3 games
 - Rebuild Game Menus now makes a PlayStation 3 list (under Sony and Classic Systems) when RPCS3 and a `ps3` game folder are on the PC. Each game is a folder (`<Game>\PS3_GAME\USRDIR\EBOOT.BIN`) and shows in the menu under its folder name.
 - Picking a game starts RPCS3 full screen with no RPCS3 window around it. A game copied into the folder shows up at the next Rebuild Game Menus.

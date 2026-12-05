@@ -1,0 +1,13 @@
+{
+  "id": "pedestal",
+  "title": "4-player pedestal with a touch second screen",
+  "about": "ARCADE-PEDESTAL: I-PAC 4 keyboard encoder, 4 players (8/8/6/6 buttons), two flight sticks, a rollerball, a dial, a twin stick, LED buttons and a touch screen below the main one.",
+  "cabinetType": "pedestal",
+  "panel": "panels\\ARCADE-PEDESTAL.json",
+  "winget": [],
+  "handSteps": [
+    "LED buttons: AmPanel drives them; LEDBlinky is only needed for its panel file (panel-data).",
+    "Touch screen: Windows Settings > Display > identify the touch screen as the second display (Tablet PC Settings > Setup) so touches land on it.",
+    "Windows sign-in: turn on automatic sign-in (netplwiz)."
+  ]
+}

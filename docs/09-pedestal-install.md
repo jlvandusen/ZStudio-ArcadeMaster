@@ -1,5 +1,9 @@
 # Installing ArcadeMaster on another cabinet (4-player pedestal)
 
+> **2026-12-04: use the installer instead (docs/26-installer.md).** `Get-ArcadeMaster.ps1` or
+> `tools\Install-ArcadeMaster.ps1` does every step below and more (runtimes, emulators, game folders, BIOS, controls).
+> This page is kept for the survey tools and the history of how the pedestal was first set up.
+
 These steps install ArcadeMaster on a second cabinet next to whatever frontends it already has. Everything here is read-only or keeps backups, so the existing CoinOPS builds keep working.
 
 ## 1. Get the repo

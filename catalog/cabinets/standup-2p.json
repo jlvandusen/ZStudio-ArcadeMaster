@@ -1,0 +1,13 @@
+{
+  "id": "standup-2p",
+  "title": "2-player stand-up with light guns",
+  "about": "DESKTOP-ARCADE: Mini-PAC keyboard encoder (I-PAC layout), two AimTrak light guns, a spinner, a Tron-style stick and foot pedals.",
+  "cabinetType": "standup+lightgun",
+  "panel": "detect",
+  "winget": [],
+  "handSteps": [
+    "Light guns: calibrate each AimTrak once with Ultimarc's AimTrak Config tool (its own download), then run AmPanel > Controllers > Light guns.",
+    "Foot pedals (PCsensor): tools\\Set-FootSwitch.ps1 programs them to F13-F15.",
+    "Windows sign-in: turn on automatic sign-in (netplwiz)."
+  ]
+}

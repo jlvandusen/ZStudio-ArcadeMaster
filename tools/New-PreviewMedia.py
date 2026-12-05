@@ -69,8 +69,14 @@ def is_reparse(p: str) -> bool:
     return bool(attrs & stat.FILE_ATTRIBUTE_REPARSE_POINT) or stat.S_ISLNK(st.st_mode)
 
 
+# the protected list is read beside the manifest of the install being worked on (main sets it from --manifest). A fixed
+# R:\ArcadeMaster\manifest made a release unpacked on E: refuse its own frontend on a cabinet without R: (RACE1,
+# 2026-12-05: the guard fell through to D:\ArcadeMaster's config and its default, the whole E: drive)
+GUARD_MANIFEST = MANIFEST_DIR
+
+
 def on_forbidden_drive(p: str) -> bool:
-    return is_protected(p, MANIFEST_DIR)
+    return is_protected(p, GUARD_MANIFEST)
 
 
 class Unsafe(Exception):
@@ -487,6 +493,8 @@ def main() -> int:
         guess = root.parent.parent / 'manifest' if root.parent.name.lower() == 'frontend' else None
         a.manifest = str(guess) if guess and guess.parent.exists() else (MANIFEST_DIR if os.path.exists(os.path.splitdrive(MANIFEST_DIR)[0] + os.sep) else str(root / 'manifest'))
 
+    global GUARD_MANIFEST
+    GUARD_MANIFEST = a.manifest
     t0 = time.time()
     root = os.path.abspath(a.retrofe)
     if on_forbidden_drive(root):

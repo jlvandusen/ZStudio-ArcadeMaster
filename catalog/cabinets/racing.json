@@ -1,0 +1,25 @@
+{
+  "id": "racing",
+  "title": "Racing / flight cabinet with a wheel",
+  "about": "DESKTOP-RACE1 / DESKTOP-RACE2: Logitech G29 wheel and pedals (clutch LEFT, brake MIDDLE, gas RIGHT), handbrake and shifter where fitted, flight on the wheel. G HUB is needed for force feedback and the wheel's extra buttons: never uninstall it.",
+  "cabinetType": "racing+flight",
+  "panel": "detect",
+  "winget": [
+    { "id": "Logitech.GHUB", "what": "Logitech G HUB (wheel force feedback and buttons)", "required": false }
+  ],
+  "ffbPluginSource": "Z:\\ArcadeMaster\\installer\\ffb-plugin",
+  "tools": [
+    { "what": "racing rig extras: force feedback plug-ins, TeknoParrot's own updates off, one-press exit, cockpit game lists", "tool": "Set-RacingRig.ps1", "params": { "RetroFE": "{RETROFE}", "ManifestDir": "{MANIFEST}" }, "switches": ["Apply"] }
+  ],
+  "perMachine": {
+    "DESKTOP-RACE1": { "mkdxCabinetId": 1 },
+    "DESKTOP-RACE2": { "mkdxCabinetId": 2 }
+  },
+  "handSteps": [
+    "Mario Kart Arcade GP DX linked play: each rig needs its own Cabinet ID, set once in the game's test menu (Plus on the wheel) > Game Settings, and left through the menu's EXIT line so it is saved. RACE1 is 1, RACE2 is 2.",
+    "Wheel rotation is set per game by the cabinet itself (catalog\\wheel-rotation.json: 270 degrees for Sega Model 2, 900 in the menu). G HUB's window is not needed for it.",
+    "Open G HUB once after the install, sign-in not needed: let it find the wheel and update its firmware, then close it (it keeps running in the tray).",
+    "Pedals are always clutch LEFT, brake MIDDLE, gas RIGHT. Check them in AmPanel > Controllers > Wheel test.",
+    "Windows sign-in: turn on automatic sign-in (netplwiz)."
+  ]
+}

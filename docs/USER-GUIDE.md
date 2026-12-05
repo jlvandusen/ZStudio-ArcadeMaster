@@ -38,21 +38,32 @@ Contents:
 
 ## 2. Install
 
-1. Download `ArcadeMaster-<version>-win64.zip` and its `.sha256` file from the latest release:
+The one-file way:
+1. Download `Get-ArcadeMaster.ps1` from the latest release:
    https://github.com/jlvandusen/ZStudio-ArcadeMaster/releases/latest
-2. Unzip it anywhere, for example `C:\ArcadeMaster`. Pick a folder you keep: ArcadeMaster lives there.
-3. Right-click `Install.ps1` and choose **Run with PowerShell**. To start ArcadeMaster with Windows, run this instead:
-   ```
-   powershell -ExecutionPolicy Bypass -File C:\ArcadeMaster\Install.ps1 -Startup
-   ```
-   The installer:
-   - points ArcadeMaster at this folder;
-   - installs Python 3.12 (with Pillow) and ffmpeg if they are missing. The art tools need them; Windows may ask once
-     for permission;
-   - builds the **Tools** menu;
-   - with `-Startup`, puts an ArcadeMaster shortcut in your Startup folder;
-   - installs the two system helpers (one admin prompt, below);
-   - opens **Set up this PC**.
+2. Right-click it and choose **Run with PowerShell**. Windows asks once for administrator rights: answer **Yes**.
+   It downloads the release, checks it, unpacks it (on the drive with the most free space, in `\ArcadeMaster`; add
+   `-Root D:\ArcadeMaster` to choose) and installs.
+
+Or by hand: download `ArcadeMaster-<version>-win64.zip`, unzip it into a folder you keep (for example
+`D:\ArcadeMaster`), then right-click `Install.ps1` > **Run with PowerShell**.
+
+The installer does everything in order, and you can watch each step:
+- checks Windows, the free space and the internet;
+- installs the Windows runtimes emulators need (Visual C++ 2005-2022, DirectX 9, .NET), Python and ffmpeg;
+- points ArcadeMaster at its folder, builds the **Tools** menu and starts ArcadeMaster with Windows;
+- makes a folder for every system's games, each with a note on what goes in it, plus the BIOS folder and the guide
+  **GAMES-AND-BIOS** (section 5.11);
+- downloads every emulator from its official release, at the version we tested;
+- copies BIOS files from a folder you name (`-BiosFrom D:\my-bios`) and checks each one;
+- recognises your controls (arcade encoder, sticks, pads, wheel, light guns) and sets up every emulator for them;
+- makes the game lists and launchers, the art and the button lights, and installs the system helpers (below);
+- sets the power plan so the cabinet never sleeps;
+- finishes with a health check and writes **INSTALL-REPORT.md** in the folder: what is ready, which systems still
+  need games or BIOS files, and anything left for you to do (such as calibrating light guns).
+
+Run it again at any time (for example after adding BIOS files): finished steps are skipped and anything that failed is
+tried again. `-Check` shows what it would do without changing anything. All the options are in docs/26-installer.md.
 
 ### System helpers (one admin click)
 

@@ -371,7 +371,12 @@ def main():
         o, n = set(norm(old)), set(norm(new))
         return False, ["   on disk:  " + l for l in sorted(o - n)][:8] + ["   table:    " + l for l in sorted(n - o)][:8]
     panel = json.load(open(os.path.join(a.manifest, "panel.json"), encoding="utf-8"))
-    p1 = next(p for p in panel["players"] if p.get("position") == "P1")
+    # a racing rig's panel.json has no player keys (RACE1, 2026-12-05: KeyError 'players'): nothing to write then
+    p1 = next((p for p in panel.get("players") or [] if p.get("position") == "P1"), None)
+    if not p1 or not p1.get("keys"):
+        print("panel keys: the panel has no player 1 keys (" + os.path.join(a.manifest, "panel.json") +
+              ") - nothing written; a racing rig's wheel and pedals are set by its own tools")
+        return 0
     key = {pad: p1["keys"].get("P1" + btn) for pad, btn in PAD.items()}          # retropad name -> panel key name
     done = []
 

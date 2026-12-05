@@ -1,0 +1,4 @@
+{
+  "_about": "The studio's own places, read by tools\\Install-ArcadeMaster.ps1 (kept out of the code: a release is unpacked anywhere). A PC that cannot reach them just does without.",
+  "nasInstaller": "Z:\\ArcadeMaster\\installer"
+}
