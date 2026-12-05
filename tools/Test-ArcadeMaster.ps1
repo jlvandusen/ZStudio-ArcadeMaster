@@ -227,6 +227,22 @@ else {
 }
 Report 'buttons' $bad 'controls cards, Cemu and every emulator key map are built from tools\system_buttons.py and agree'
 
+# ---- cabinet-input: the automatic control setup (tools\Set-CabinetInput.ps1) on recorded cabinets ----
+# The pedestal's real device scan, RACE1 / RACE2, the 2P stand-up and made-up cabinets (Zero Delay, Xin-Mo, sticks and
+# pads, Thrustmaster / Fanatec, Sinden, X-Arcade) go through the family catalog into panel.json and every emulator
+# writer, in a temp folder (tools\tests\test_cabinet_input.py). Nothing live is read or written.
+$bad = @(); $ciSum = ''
+if (-not $lpy) { $bad += 'Python 3 not found - tools\tests\test_cabinet_input.py not run' }
+else {
+  $eap = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
+  $ciEnv = $env:AM_INPUT_TEST_ROOT; $env:AM_INPUT_TEST_ROOT = $null
+  $cio = @(& $lpy -u (Join-Path $repo 'tools\tests\test_cabinet_input.py') 2>&1 | ForEach-Object { "$_" })
+  $cicode = $LASTEXITCODE; $env:AM_INPUT_TEST_ROOT = $ciEnv; $ErrorActionPreference = $eap
+  if ($cicode) { $bad += @($cio | Where-Object { $_ -match '^FAIL|Error' }); if (-not $bad) { $bad += "test_cabinet_input.py exit $cicode" } }
+  $ciSum = @($cio | Where-Object { $_ -match 'checks passed' }) -join ''
+}
+Report 'cabinet-input' $bad "automatic control setup on recorded cabinets ($ciSum)"
+
 # ---- deletes: never through a folder link (James's rule: never delete game data) ----
 # Windows PowerShell 5.1's Remove-Item -Recurse can follow a junction and delete what it points to, and ArcadeMaster
 # links users' RetroBat / game folders into its tree. Folders are deleted with Remove-AmTree (tools\lib\AmFs.ps1).
