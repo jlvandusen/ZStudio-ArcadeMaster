@@ -69,6 +69,19 @@ steps a person still does by hand (they end up in INSTALL-REPORT.md). `catalog\c
 
 A new kind of cabinet is one new JSON file.
 
+A profile can also list `tools`: repo tools the cabinet step runs in order, after the extra programs. A racing rig uses
+this for its wheel rotation per game, force-feedback plug-ins and the like:
+
+```json
+"tools": [{"what": "wheel rotation per game", "tool": "Set-WheelRange.ps1", "params": {"Root": "{ROOT}"}, "switches": ["Apply"]}]
+```
+
+`{ROOT}`, `{RETROFE}` and `{MANIFEST}` are filled in. With `-Check`, a tool that takes `-DryRun` runs with it, and any
+other tool is only named.
+
+`-Check` on a cabinet set up before the installer (its frontend is not `frontend\ArcadeMaster`) notes that and carries
+on. A real install of such a cabinet goes into a new folder: `Get-ArcadeMaster.ps1 -Root <new folder>`.
+
 ## The NAS (`Z:\ArcadeMaster\installer`)
 
 The studio's cabinets read from it first and need no internet for these:
