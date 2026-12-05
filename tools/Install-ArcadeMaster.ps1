@@ -301,7 +301,8 @@ function Step-Bios {
 }
 
 function Step-Controls {
-  $sw = @(); if ($Check) { $sw += 'DryRun' }
+  # -Live: Set-CabinetInput refuses to write into a configured install unless told this is the one being set up
+  $sw = @(); if ($Check) { $sw += 'DryRun' } else { $sw += 'Live' }
   $pj = Join-Path $manifest 'panel.json'
   if ($cab.panel -and $cab.panel -ne 'detect') {
     $src = Join-Path $tools $cab.panel
