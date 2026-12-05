@@ -1,0 +1,7 @@
+{
+  "_about": "Which cabinet profile a known PC gets when the installer is not told one (-Cabinet). Any other PC gets 'generic'.",
+  "ARCADE-PEDESTAL": "pedestal",
+  "DESKTOP-RACE1": "racing",
+  "DESKTOP-RACE2": "racing",
+  "DESKTOP-ARCADE": "standup-2p"
+}

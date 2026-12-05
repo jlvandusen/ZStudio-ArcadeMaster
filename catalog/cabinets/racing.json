@@ -1,0 +1,15 @@
+{
+  "id": "racing",
+  "title": "Racing / flight cabinet with a wheel",
+  "about": "DESKTOP-RACE1 / DESKTOP-RACE2: Logitech G29 wheel and pedals (clutch LEFT, brake MIDDLE, gas RIGHT), handbrake and shifter where fitted, flight on the wheel. G HUB is needed for force feedback and the wheel's extra buttons: never uninstall it.",
+  "cabinetType": "racing+flight",
+  "panel": "detect",
+  "winget": [
+    { "id": "Logitech.GHUB", "what": "Logitech G HUB (wheel force feedback and buttons)", "required": false }
+  ],
+  "handSteps": [
+    "Open G HUB once after the install, sign-in not needed: let it find the wheel and update its firmware, then close it (it keeps running in the tray).",
+    "Pedals are always clutch LEFT, brake MIDDLE, gas RIGHT. Check them in AmPanel > Controllers > Wheel test.",
+    "Windows sign-in: turn on automatic sign-in (netplwiz)."
+  ]
+}
