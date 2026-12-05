@@ -124,8 +124,9 @@
     "latest": {"github": "has207/xenia-edge"},
     "asset": "_windows\\.zip$",
     "action": "update",
-    "keep": ["xenia-edge.config.toml", "portable.txt", "content", "cache"],
-    "install": {"folder": "xenia", "portable": ["portable.txt"]},
+    "keep": ["xenia-edge.config.toml", "portable.txt", "content", "cache", "dxil.dll"],
+    "install": {"folder": "xenia", "portable": ["portable.txt"],
+                "parts": [{"name": "dxil", "githubTag": "microsoft/DirectXShaderCompiler", "tag": "v1.10.2611", "asset": "^dxc_.*\\.zip$", "only": ["bin/x64/dxil.dll"]}]},
     "note": "Daily builds; the Batocera 44 choice for the 360. Its config, content and cache are kept."
   },
   {

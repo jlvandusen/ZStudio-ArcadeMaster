@@ -80,7 +80,8 @@
     {"name":"main","url":"https://github.com/Tovarichtch/xemu/releases/download/Playtest-v2/xemu-0.8.134-406-g0d44d803b2-windows-x86_64.zip","file":"xemu-0.8.134-406-g0d44d803b2-windows-x86_64.zip","sha256":"2e12e7d4b7bfb2137b64398fbacc07b4b84cad131e6e1ed6f128622013996905","size":11838965}
   ]},
   "xenia": { "version": "20261204.4", "tag": "20261204.4", "tested": "2026-12-04 ARCADE-PEDESTAL: exe present, Windows program (no windowless start)", "files": [
-    {"name":"main","url":"https://github.com/has207/xenia-edge/releases/download/20261204.4/xenia_edge_20261204.4_windows.zip","file":"xenia_edge_20261204.4_windows.zip","sha256":"057c9152593895da1d8d21fc63f5d307c62c1f42d9237815ba4db8c9a1dad751","size":18454303}
+    {"name":"main","url":"https://github.com/has207/xenia-edge/releases/download/20261204.4/xenia_edge_20261204.4_windows.zip","file":"xenia_edge_20261204.4_windows.zip","sha256":"057c9152593895da1d8d21fc63f5d307c62c1f42d9237815ba4db8c9a1dad751","size":18454303},
+    {"name":"dxil","url":"https://github.com/microsoft/DirectXShaderCompiler/releases/download/v1.10.2611/dxc_2026_11_26.zip","file":"dxc_2026_11_26.zip","sha256":"c3a3a2ae487b80907671eb2b141749a875fe316f50de228d1bf20eb96374f113","size":32522444}
   ]}
  }
 }

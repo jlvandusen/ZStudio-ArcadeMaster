@@ -9,6 +9,7 @@ BIOS files, emulators or game art.
 ## Next release
 
 ### PlayStation 3 games
+- Xbox 360: a new Xenia install also gets `dxil.dll` (from Microsoft's DirectX Shader Compiler release, a tested copy in the lock). Without it Xenia stopped at a "dxil.dll not found ... Download now?" box and the game never started (Gears of War on the pedestal, 2026-12-05). Updates keep the file.
 - Rebuild Game Menus now makes a PlayStation 3 list (under Sony and Classic Systems) when RPCS3 and a `ps3` game folder are on the PC. Each game is a folder (`<Game>\PS3_GAME\USRDIR\EBOOT.BIN`) and shows in the menu under its folder name.
 - Picking a game starts RPCS3 full screen with no RPCS3 window around it. A game copied into the folder shows up at the next Rebuild Game Menus.
 - RPCS3 needs the PS3 firmware once: put `PS3UPDAT.PUP` in `bios` and run `tools\Set-EmulatorBios.ps1 -Apply`, or use RPCS3's File > Install Firmware.
