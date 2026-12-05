@@ -18,6 +18,13 @@ What each emulator gets (only what is ArcadeMaster's own - a folder linked to an
   RPCS3         ArcadeMaster's own (<root>\emulators\rpcs3): config\raw_mouse.yml, player n = gun n (the PS3 gun games
                 run with Move: Raw Mouse - Razing Storm, Time Crisis 4, DeadStorm Pirates)
   Sinden        its software (Lightgun.exe: the border, the camera as a mouse) started when a Sinden is plugged in
+  DemulShooter  config.ini of every DemulShooter of the frontend (emulators\DemulShooter*, and a list's own, such as
+                collections\LIGHTGUNS\emulators\DemulShooter - the PC gun games): P1 / P2 = gun 1 / 2
+  PCSX2         the Nuvee GunCon settings of ArcadeMaster's own PCSX2 (inis\ and each game's folder): guncon1 / 2 =
+                gun 1 / 2 (Time Crisis II / 3, Vampire Night)
+                For both: a gun's device path holds its USB port, so a gun moved to another port was lost until it was
+                picked again by hand. A path naming that player's gun as it is plugged in now is kept (DemulShooter may
+                be set to the gun's joystick side); any other is replaced with the gun's mouse.
   TeknoParrot   tools\Set-TeknoParrotControls.ps1 (its _autoGuns) - run after this
   python tools/Set-GunControls.py --retrofe D:/ArcadeMaster/frontend/CORE-am --manifest D:/ArcadeMaster/manifest [--dry-run]
 """
@@ -39,8 +46,8 @@ GUN_WORDS = re.compile(r"(?i)zapper|super ?scope|justifier|menacer|virtua ?gun|l
 
 
 # ---------------------------------------------------------------- the guns
-def raw_mice():
-    """[(index, device name)] of the raw-input mice, in Windows' order"""
+def raw_mice(all_types=False):
+    """[(index, device name)] of the raw-input mice, in Windows' order (all_types: every raw-input device)"""
     u = ctypes.windll.user32
 
     class RAWINPUTDEVICELIST(ctypes.Structure):
@@ -56,7 +63,7 @@ def raw_mice():
     u.GetRawInputDeviceList(arr, ctypes.byref(n), ctypes.sizeof(RAWINPUTDEVICELIST))
     out = []
     for d in arr:
-        if d.dwType != 0:                               # RIM_TYPEMOUSE
+        if d.dwType != 0 and not all_types:             # RIM_TYPEMOUSE
             continue
         size = wintypes.UINT(0)
         u.GetRawInputDeviceInfoW(d.hDevice, 0x20000007, None, ctypes.byref(size))   # RIDI_DEVICENAME
@@ -482,6 +489,95 @@ def set_singe(retrofe, guns, dry, notes):
     notes.append("Daphne Singe: %s (%d game(s) changed)" % ("two guns" if len(guns) >= 2 else "one gun", n))
 
 
+# ---------------------------------------------------------------- DemulShooter + PCSX2 (Nuvee): guns named by device path
+def own_dirs(retrofe, pattern):
+    """<frontend>\\emulators\\<pattern> and <frontend>\\collections\\*\\emulators\\<pattern>: (path, linked?)"""
+    roots = [os.path.join(retrofe, "emulators")]
+    try:
+        roots += [os.path.join(retrofe, "collections", c, "emulators") for c in os.listdir(os.path.join(retrofe, "collections"))]
+    except OSError:
+        pass
+    out = []
+    for r in roots:
+        if not os.path.isdir(r):
+            continue
+        for d in os.listdir(r):
+            p = os.path.join(r, d)
+            if re.match(pattern, d, re.I) and os.path.isdir(p) and not d.lower().endswith((".am-prev", ".old")):
+                out.append((p, is_link(p)))
+    return out
+
+
+def gun_path_for(current, gun, present):
+    """the device path to write for one player: the current one when it is this gun as plugged in now, else the gun's
+    mouse; '' when the player has no gun"""
+    if not gun:
+        return current
+    vp = re.search(r"VID_[0-9A-F]{4}&PID_[0-9A-F]{4}", gun["raw_name"], re.I).group(0).upper()
+    if current and current.upper() in present and vp in current.upper():
+        return current
+    return gun["raw_name"]
+
+
+def set_ini_paths(path, keys, guns, present, dry, sep=" = "):
+    """keys: {ini key: player}; returns 1 when the file changed"""
+    t = open(path, encoding="utf-8-sig", errors="replace").read()
+    new = t
+    for key, pl in keys.items():
+        g = next((x for x in guns if x["player"] == pl), None)
+        rx = re.compile(r"(?m)^(%s[ \t]*=[ \t]*)(.*?)[ \t]*$" % re.escape(key))
+        m = rx.search(new)
+        cur = m.group(2) if m else ""
+        want = gun_path_for(cur, g, present)
+        if want == cur:
+            continue
+        if m:
+            new = new[:m.start()] + m.group(1) + want + new[m.end():]
+        else:
+            new = new.rstrip("\r\n") + "\n%s%s%s\n" % (key, sep, want)
+    if new != t:
+        if not dry:
+            backup_once(path)
+            open(path, "w", encoding="utf-8", newline="").write(new)
+        return 1
+    return 0
+
+
+def set_demulshooter(retrofe, guns, dry, notes):
+    present = {n.upper() for _, n in raw_mice(all_types=True)}
+    done, changed, linked = 0, 0, []
+    for d, link in own_dirs(retrofe, r"^demulshooter"):
+        ini = os.path.join(d, "config.ini")
+        if not os.path.exists(ini):
+            continue
+        if link:
+            linked.append(os.path.basename(d))
+            continue
+        done += 1
+        changed += set_ini_paths(ini, {"P1DeviceName": 1, "P2DeviceName": 2}, guns, present, dry)
+    if done or linked:
+        notes.append("DemulShooter: %d config(s), %d changed%s" % (done, changed, "; another build's (left alone): " + ", ".join(linked) if linked else ""))
+
+
+def set_pcsx2_guncon(retrofe, guns, dry, notes):
+    present = {n.upper() for _, n in raw_mice(all_types=True)}
+    done, changed, linked = 0, 0, []
+    for d, link in own_dirs(retrofe, r"^pcsx2"):
+        if link:
+            linked.append(os.path.basename(d))
+            continue
+        for root, dirs, files in os.walk(d):
+            if os.path.relpath(root, d).count(os.sep) >= 1 or os.path.basename(root).lower() == "original":
+                dirs[:] = []
+            for f in files:
+                m = re.fullmatch(r"nuvee_ps2_usb_guncon([12])\.ini", f, re.I)
+                if m and os.path.basename(root).lower() != "original":
+                    done += 1
+                    changed += set_ini_paths(os.path.join(root, f), {"GUID": int(m.group(1))}, guns, present, dry)
+    if done or linked:
+        notes.append("PCSX2 GunCon: %d file(s), %d changed%s" % (done, changed, "; another build's (left alone): " + ", ".join(linked) if linked else ""))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--retrofe", required=True)
@@ -506,6 +602,8 @@ def main():
     set_singe(a.retrofe, guns, a.dry_run, notes)
     set_rpcs3(a.manifest, guns, a.dry_run, notes)
     set_supermodel(a.manifest, guns, a.dry_run, notes)
+    set_demulshooter(a.retrofe, guns, a.dry_run, notes)
+    set_pcsx2_guncon(a.retrofe, guns, a.dry_run, notes)
     start_sinden(a.manifest, guns, a.dry_run, notes)
     for n in notes:
         print("  " + n)

@@ -89,7 +89,11 @@ function Test-AbsentGun($jb) {
   return $false
 }
 
-$tps = @(Get-ChildItem (Join-Path $RetroFE 'emulators') -Directory | Where-Object { $_.Name -match '^(?i)teknoparrot' -and $_.Name -notmatch 'am-prev' -and (Test-Path (Join-Path $_.FullName 'UserProfiles')) })
+# every TeknoParrot of this frontend: emulators\Teknoparrot*, and one a list keeps of its own (the 2P's
+# collections\LIGHTGUNS\emulators\Teknoparrot, which Luigi's Mansion runs). A folder linked to another build is not
+# this frontend's and is left alone.
+$tpRoots = @(Join-Path $RetroFE 'emulators') + @(Get-ChildItem (Join-Path $RetroFE 'collections') -Directory -ErrorAction SilentlyContinue | ForEach-Object { Join-Path $_.FullName 'emulators' } | Where-Object { Test-Path -LiteralPath $_ })
+$tps = @(foreach ($r in $tpRoots) { Get-ChildItem -LiteralPath $r -Directory -Force | Where-Object { $_.Name -match '^(?i)teknoparrot' -and $_.Name -notmatch 'am-prev' -and -not $_.LinkType -and (Test-Path (Join-Path $_.FullName 'UserProfiles')) } })
 # every RawInput gun game: its guns' aim and triggers, start and coin, where nothing is bound yet (James 2026-11-27:
 # half the TeknoParrot gun games had no gun bound). Player n = gun n; start / coin = the panel's own keys.
 $gunWords = '(?i)gun|spray|vacuum'
