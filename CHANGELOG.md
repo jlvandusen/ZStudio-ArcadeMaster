@@ -8,6 +8,13 @@ BIOS files, emulators or game art.
 
 ## Next release
 
+### One installer for a new cabinet
+- `Get-ArcadeMaster.ps1` is the only file a new PC needs: it downloads the newest release (or takes one from the NAS), checks it, unpacks it and installs. `Install.ps1` in a release does the same from its own folder.
+- The installer does everything in order: Windows runtimes (Visual C++ 2005-2022, DirectX 9, .NET), Python and ffmpeg, a folder per system for your games with a guide, every emulator at its tested version, your BIOS files placed and checked, your controls recognised and set up in every emulator, the game lists, art and lights, a power plan that never sleeps, and a health check. INSTALL-REPORT.md says what is ready and what is left.
+- Run it again any time: finished steps are skipped and a failed one is tried again. `-Check` changes nothing.
+- Cabinet profiles: our pedestal, RACE1/RACE2 (with G HUB) and the 2P stand-up get theirs by name; any other PC gets the generic one with its controls detected. docs/26-installer.md has everything.
+- The release now includes AmPads (plain USB pads as Xbox pads) with its library and pad list; they were left out before.
+
 ### Console games light only the buttons they use
 - The controls card and the panel lights of a console game now show that game's own buttons and what each one does ("B · JUMP", "ZR · DODGE"), not the console's whole pad. Before this, every Wii U game lit all 8 buttons. This covers about 3,600 games on 19 consoles: Genesis, SNES, Saturn, 32X, Sega CD, N64, GBA, DS, 3DS, GameCube, Wii, Wii U, Switch, PS1, PS2, PSP, Xbox, Xbox 360 and Dreamcast.
 - A game the table does not know yet keeps the whole pad, as before. To correct a game, edit `tools\console-buttons\<console>.json` (docs/15-emulators.md).

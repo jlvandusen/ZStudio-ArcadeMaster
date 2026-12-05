@@ -1,0 +1,12 @@
+{
+  "id": "generic",
+  "title": "Any cabinet (controls found automatically)",
+  "about": "The default for a new PC: one or two players on a keyboard encoder, pads or sticks. The controls are detected and set up by tools\\Set-CabinetInput.ps1; with nothing detected the standard I-PAC / MAME keyboard layout is used.",
+  "cabinetType": "auto",
+  "panel": "detect",
+  "winget": [],
+  "handSteps": [
+    "Plug in every controller before the install, so the controls step sees it. Anything added later: AmPanel's tray menu > Controllers > Set up controls again.",
+    "Windows sign-in: to boot straight into the cabinet, turn on automatic sign-in (netplwiz, untick 'Users must enter a user name and password')."
+  ]
+}

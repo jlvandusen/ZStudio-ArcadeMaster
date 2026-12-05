@@ -148,8 +148,13 @@ def main():
         for l in u.get("links", []):
             if os.path.isdir(l) and os.path.realpath(l) != os.path.normpath(l):
                 os.rmdir(l)                   # removes the link only
+            elif os.path.islink(l):
+                os.remove(l)                  # a file link: removes the link only
             elif os.path.isfile(l) and os.stat(l).st_nlink > 1:
                 os.remove(l)                  # a hard link: the other name keeps the file
+        for c in u.get("copies", []):
+            if os.path.isfile(c):
+                os.remove(c)                  # a small file copied across drives (the original stays)
         for src, dst in reversed(u["moves"]):
             if os.path.exists(dst) and not os.path.exists(src):
                 os.makedirs(os.path.dirname(src), exist_ok=True)
@@ -284,6 +289,7 @@ def main():
             os.rename(src, dst)
             undo["moves"].append((src, dst))
         json.dump(undo, open(undo_file, "w", encoding="utf-8"), indent=1)
+    skipped = []
     for src, dst in merges:
         n = 0
         for e in os.listdir(src):
@@ -293,9 +299,24 @@ def main():
             if os.path.isdir(s):
                 _winapi.CreateJunction(s, d)
             else:
-                os.link(s, d)                 # a file: a hard link (same drive)
+                # a file: a hard link on the same drive; across drives (2026-12-04: a new install on E: merging
+                # R:\...\RetroBat) a file link, which needs admin or developer mode, else a copy of a small file
+                try:
+                    os.link(s, d)
+                except OSError:
+                    try:
+                        os.symlink(s, d)
+                    except OSError:
+                        if os.path.getsize(s) > 4 * 1024 * 1024:
+                            skipped.append(s)
+                            continue
+                        shutil.copy2(s, d)
+                        undo.setdefault("copies", []).append(d); n += 1
+                        continue
             undo["links"].append(d); n += 1
         print("merged %s: %d links" % (dst, n))
+    if skipped:
+        print("not merged (large files on another drive; run as administrator to link them): %d, first %s" % (len(skipped), skipped[0]))
     bak = os.path.join(work, "backup")
     n_files = n_refs = 0
     for p in targets():

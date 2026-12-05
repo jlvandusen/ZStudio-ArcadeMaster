@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
   Builds the ArcadeMaster release: one zip a new PC unpacks and installs (James 2026-11-27: an installer, ready-built,
   for Daniel Spies and the community; "share with community", GPL-3.0). Nothing is published: the zip and its .sha256
@@ -59,7 +59,8 @@ New-Item -ItemType Directory -Force $stage | Out-Null
 & (Join-Path $PSScriptRoot 'Build-AmPanel.ps1') | Out-Null
 & (Join-Path $PSScriptRoot 'Build-Launcher.ps1') | Out-Null
 $dist = Join-Path $repo 'dist'
-foreach ($f in 'ArcadeMaster.exe', 'AmPanel.exe', 'ArcadeMaster.ico', 'panel-rules.json', 'light-guns.json', 'exit-rules.json') {
+# AmPads (plain USB pads as Xbox pads) and its ViGEm client library and pad list ship too (2026-12-04: they were left out)
+foreach ($f in 'ArcadeMaster.exe', 'AmPanel.exe', 'ArcadeMaster.ico', 'panel-rules.json', 'light-guns.json', 'exit-rules.json', 'AmPads.exe', 'Nefarius.ViGEm.Client.dll', 'pad-profiles.json') {
   if (Test-Path (Join-Path $dist $f)) { Copy-Item (Join-Path $dist $f) $stage }
 }
 New-Item -ItemType Directory -Force (Join-Path $stage 'ampanel-shim') | Out-Null
@@ -83,6 +84,7 @@ if ($LASTEXITCODE) { throw 'frontend skeleton failed' }
 New-Item -ItemType Directory -Force (Join-Path $stage 'manifest') | Out-Null
 
 Copy-Item (Join-Path $repo 'release\Install.ps1') $stage
+Copy-Item (Join-Path $repo 'release\Get-ArcadeMaster.ps1') $stage
 Copy-Item (Join-Path $repo 'LICENSE') $stage
 Copy-Item (Join-Path $repo 'docs\USER-GUIDE.md') $stage   # the complete instructions, at the top of the install
 "$Version $commit" | Set-Content (Join-Path $stage 'version.txt') -Encoding ASCII   # tools/Update-Release.ps1 compares against it
@@ -91,20 +93,25 @@ ArcadeMaster $Version (commit $commit) - an arcade cabinet frontend for Windows
 =========================================================================
 
 INSTALL
+  The one-file way (a new PC): download Get-ArcadeMaster.ps1 from the release page, then
+     powershell -ExecutionPolicy Bypass -File Get-ArcadeMaster.ps1
+  It downloads this zip, checks it, unpacks it (default: the drive with the most free space, \ArcadeMaster) and
+  installs. Or by hand:
   1. Unzip this folder anywhere, for example C:\ArcadeMaster
-  2. Right-click Install.ps1 > Run with PowerShell
-     (or: powershell -ExecutionPolicy Bypass -File C:\ArcadeMaster\Install.ps1 -Startup   to start with Windows)
-  3. "Set up this PC" opens. Press 1. CHECK THIS PC: it finds your emulators and games and tells you what it would do.
-     Nothing changes. Then press 2. SET IT UP.
-  4. Start ArcadeMaster.exe.
+  2. Right-click Install.ps1 > Run with PowerShell (Windows asks once for administrator rights)
+  3. It installs the Windows runtimes, downloads every emulator at its tested version, makes a folder per system for
+     your games, checks your BIOS files, sets up the controls it finds, builds the game lists and checks it all.
+     Re-run it any time: finished steps are skipped and a failed one is tried again.
+  4. Read INSTALL-REPORT.md (what is ready, what is left) and GAMES-AND-BIOS (where every game and BIOS file goes).
+  5. Start ArcadeMaster.exe (it also starts with Windows).
 
   Everything else - controls, the touch screen, themes, lights, pads, adding games, updates, troubleshooting - is in
   USER-GUIDE.md next to this file.
 
 WHAT IT USES
-  Your own emulators and games: RetroBat's (its folders are linked, RetroBat keeps working), RetroArch and the
-  standalone emulators it finds on your drives. ArcadeMaster never ships or downloads ROMs, BIOS files, emulators or
-  game art.
+  The emulators are downloaded from their official releases at versions we tested. ArcadeMaster never ships or
+  downloads ROMs, BIOS files or game art: you bring your own games and BIOS. Emulators and games already on the PC
+  (another frontend's) are found and linked; that frontend keeps working.
 
 LICENCE
   GPL-3.0 (LICENSE). Source: https://github.com/jlvandusen/ZStudio-ArcadeMaster
@@ -112,6 +119,7 @@ LICENCE
   CoinOPS teams, whose work it builds on. Made by The Real Z Studios.
 "@ | Set-Content (Join-Path $stage 'README.txt') -Encoding UTF8
 
+Copy-Item (Join-Path $repo 'release\Get-ArcadeMaster.ps1') (Join-Path $Out 'Get-ArcadeMaster.ps1') -Force   # the one-file installer, its own release asset
 $zip = Join-Path $Out "$name.zip"
 if (Test-Path $zip) { Remove-Item $zip -Force }
 Compress-Archive -Path $stage -DestinationPath $zip -CompressionLevel Optimal

@@ -1,0 +1,24 @@
+{
+  "_about": "Windows runtimes every cabinet gets from tools\\Install-ArcadeMaster.ps1 (step 'runtimes'). Emulators and their helpers are built against every Visual C++ version since 2005, DirectX 9 (d3dx9 / xinput1_3, which Windows itself no longer ships) and several .NET versions (TeknoParrot, AmPads, Model 2 tools). winget ids checked 2026-12-04. 'required': false means a failure is reported but the install goes on.",
+  "winget": [
+    { "id": "Microsoft.VCRedist.2005.x86", "what": "Visual C++ 2005 (32-bit)", "required": false },
+    { "id": "Microsoft.VCRedist.2005.x64", "what": "Visual C++ 2005 (64-bit)", "required": false },
+    { "id": "Microsoft.VCRedist.2008.x86", "what": "Visual C++ 2008 (32-bit)", "required": false },
+    { "id": "Microsoft.VCRedist.2008.x64", "what": "Visual C++ 2008 (64-bit)", "required": false },
+    { "id": "Microsoft.VCRedist.2010.x86", "what": "Visual C++ 2010 (32-bit)", "required": false },
+    { "id": "Microsoft.VCRedist.2010.x64", "what": "Visual C++ 2010 (64-bit)", "required": false },
+    { "id": "Microsoft.VCRedist.2012.x86", "what": "Visual C++ 2012 (32-bit)", "required": false },
+    { "id": "Microsoft.VCRedist.2012.x64", "what": "Visual C++ 2012 (64-bit)", "required": false },
+    { "id": "Microsoft.VCRedist.2013.x86", "what": "Visual C++ 2013 (32-bit)", "required": false },
+    { "id": "Microsoft.VCRedist.2013.x64", "what": "Visual C++ 2013 (64-bit)", "required": false },
+    { "id": "Microsoft.VCRedist.2015+.x86", "what": "Visual C++ 2015-2022 (32-bit)", "required": true },
+    { "id": "Microsoft.VCRedist.2015+.x64", "what": "Visual C++ 2015-2022 (64-bit)", "required": true },
+    { "id": "Microsoft.DirectX", "what": "DirectX 9 end-user runtime (d3dx9, xinput1_3)", "required": true },
+    { "id": "Microsoft.DotNet.DesktopRuntime.6", "what": ".NET 6 desktop runtime", "required": false },
+    { "id": "Microsoft.DotNet.DesktopRuntime.8", "what": ".NET 8 desktop runtime (TeknoParrot)", "required": true },
+    { "id": "Microsoft.DotNet.DesktopRuntime.10", "what": ".NET 10 desktop runtime (AmPads)", "required": true }
+  ],
+  "features": [
+    { "name": "NetFx3", "what": ".NET Framework 3.5 (older emulator helpers)", "required": false }
+  ]
+}
