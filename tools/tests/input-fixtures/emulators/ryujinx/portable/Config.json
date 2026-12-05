@@ -1,0 +1,1 @@
+{ "version": 50, "enable_vsync": true, "input_config": [ { "backend": "GamepadSDL2", "id": "0-00000003-045e-0000-8e02-000000007200", "controller_type": "ProController", "player_index": "Player1", "version": 1 }, { "backend": "WindowKeyboard", "id": "0", "player_index": "Player1", "version": 1 } ] }

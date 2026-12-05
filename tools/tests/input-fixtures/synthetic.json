@@ -1,0 +1,69 @@
+{
+  "_source": "Cabinets ArcadeMaster has not met yet, made up from the families' real USB ids (catalog/input-families.json) to test the setup without the hardware. Instance GUIDs and PnP suffixes are made up. The X-Arcade id (VID_FFFF) and the TH8A id (044F:FFFE) are placeholders: their real ids are not in a public list, so their families match them by name.",
+  "zerodelay2p": {
+    "machine": "TEST-ZERODELAY",
+    "cabinetDevices": [
+      { "joy": 1, "name": "Generic   USB  Joystick", "id": "VID_0079&PID_0006", "type": "Joystick", "axes": ["X:X Axis", "Y:Y Axis", "Z:Z Axis", "RotationZ:Z Rotation"], "buttons": 12, "hats": 1, "guid": "a0000001-0000-11ee-8001-444553540000" },
+      { "joy": 2, "name": "Generic   USB  Joystick", "id": "VID_0079&PID_0006", "type": "Joystick", "axes": ["X:X Axis", "Y:Y Axis", "Z:Z Axis", "RotationZ:Z Rotation"], "buttons": 12, "hats": 1, "guid": "a0000002-0000-11ee-8001-444553540000" }
+    ],
+    "pnp": []
+  },
+  "xinmo": {
+    "machine": "TEST-XINMO",
+    "cabinetDevices": [
+      { "joy": 1, "name": "Xinmotek Controller", "id": "VID_16C0&PID_05E1", "type": "Joystick", "axes": ["X:X Axis", "Y:Y Axis", "Z:Z Axis", "RotationZ:Z Rotation"], "buttons": 22, "hats": 0, "guid": "b0000001-0000-11ee-8001-444553540000" }
+    ],
+    "pnp": []
+  },
+  "sticks-and-pads": {
+    "machine": "TEST-PADS",
+    "xinput": 2,
+    "cabinetDevices": [
+      { "joy": 1, "name": "Real Arcade Pro Hayabusa", "id": "VID_0F0D&PID_0063", "type": "Gamepad", "axes": ["X:X Axis", "Y:Y Axis"], "buttons": 10, "hats": 1, "guid": "c0000001-0000-11ee-8001-444553540000" },
+      { "joy": 2, "name": "Controller (Xbox One For Windows)", "id": "VID_045E&PID_0B12", "type": "Gamepad", "axes": ["X:X Axis", "Y:Y Axis"], "buttons": 10, "hats": 1, "guid": "c0000002-0000-11ee-8001-444553540000" },
+      { "joy": 3, "name": "Wireless Controller", "id": "VID_054C&PID_09CC", "type": "Gamepad", "axes": ["X:X Axis", "Y:Y Axis", "Z:Z Axis", "RotationZ:Z Rotation"], "buttons": 14, "hats": 1, "guid": "c0000003-0000-11ee-8001-444553540000" },
+      { "joy": 4, "name": "Pro Controller", "id": "VID_057E&PID_2009", "type": "Gamepad", "axes": ["X:X Axis", "Y:Y Axis"], "buttons": 16, "hats": 1, "guid": "c0000004-0000-11ee-8001-444553540000" },
+      { "joy": 5, "name": "8BitDo Pro 2", "id": "VID_2DC8&PID_6003", "type": "Gamepad", "axes": ["X:X Axis", "Y:Y Axis"], "buttons": 15, "hats": 1, "guid": "c0000005-0000-11ee-8001-444553540000" }
+    ],
+    "pnp": []
+  },
+  "padonly": {
+    "machine": "TEST-PADONLY",
+    "xinput": 1,
+    "cabinetDevices": [
+      { "joy": 1, "name": "Controller (XBOX 360 For Windows)", "id": "VID_045E&PID_028E", "type": "Gamepad", "axes": ["X:X Axis", "Y:Y Axis"], "buttons": 10, "hats": 1, "guid": "d0000001-0000-11ee-8001-444553540000" },
+      { "joy": 2, "name": "DualSense Wireless Controller", "id": "VID_054C&PID_0CE6", "type": "Gamepad", "axes": ["X:X Axis", "Y:Y Axis"], "buttons": 15, "hats": 1, "guid": "d0000002-0000-11ee-8001-444553540000" }
+    ],
+    "pnp": []
+  },
+  "wheels": {
+    "machine": "TEST-WHEELS",
+    "cabinetDevices": [
+      { "joy": 1, "name": "Thrustmaster T300RS Racing wheel", "id": "VID_044F&PID_B66E", "type": "Driving", "ffb": true, "axes": ["X:X Axis", "Y:Y Axis", "Z:Z Axis", "RotationZ:Z Rotation"], "buttons": 13, "hats": 1, "guid": "e0000001-0000-11ee-8001-444553540000" },
+      { "joy": 2, "name": "Fanatec CSL DD", "id": "VID_0EB7&PID_0020", "type": "Driving", "ffb": true, "axes": ["X:Wheel", "Y:Accelerator", "RotationZ:Brake", "Sliders0:Clutch"], "buttons": 40, "hats": 1, "guid": "e0000002-0000-11ee-8001-444553540000" },
+      { "joy": 3, "name": "T500 RS Gear Shift TH8A", "id": "VID_044F&PID_FFFE", "type": "Joystick", "axes": [], "buttons": 9, "hats": 0, "guid": "e0000003-0000-11ee-8001-444553540000" }
+    ],
+    "pnp": []
+  },
+  "guns": {
+    "machine": "TEST-GUNS",
+    "rawMice": [ "16C0:0F02", "16C0:0F01", "046D:C077" ],
+    "pnp": [
+      { "class": "Keyboard", "id": "HID\\VID_D209&PID_0440&MI_00\\7&1&0&0000", "name": "HID Keyboard Device", "status": "OK" }
+    ]
+  },
+  "xarcade": {
+    "machine": "TEST-XARCADE",
+    "pnp": [
+      { "class": "USB", "id": "USB\\VID_FFFF&PID_FFFF\\5&1&0&2", "name": "X-Arcade Tankstick", "status": "OK" },
+      { "class": "Keyboard", "id": "HID\\VID_FFFF&PID_FFFF&MI_00\\7&1&0&0000", "name": "HID Keyboard Device", "status": "OK" }
+    ]
+  },
+  "unknown": {
+    "machine": "TEST-UNKNOWN",
+    "cabinetDevices": [
+      { "joy": 1, "name": "Mystery Arcade Board", "id": "VID_1234&PID_5678", "type": "Joystick", "axes": ["X:X Axis", "Y:Y Axis"], "buttons": 12, "hats": 0, "guid": "f0000001-0000-11ee-8001-444553540000" }
+    ],
+    "pnp": []
+  }
+}

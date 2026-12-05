@@ -1,0 +1,45 @@
+{
+    "_source":  "DESKTOP-RACE2: reports/cabinets/DESKTOP-RACE2-cabinet.json (Get-CabinetDevices on the cabinet): G29 + MMJoy2 handbrake, one mouse",
+    "machine":  "DESKTOP-RACE2",
+    "cabinetDevices":  [
+                           {
+                               "joy":  1,
+                               "name":  "handbrake",
+                               "id":  "VID_8888\u0026PID_8888",
+                               "type":  "Supplemental",
+                               "role":  "handbrake",
+                               "ffb":  false,
+                               "axes":  [
+                                            "Slider"
+                                        ],
+                               "buttons":  0,
+                               "hats":  0,
+                               "guid":  "63e95880-8e9d-11ed-8002-444553540000",
+                               "historyKey":  "VID_8888\u0026PID_8888|handbrake|#1"
+                           },
+                           {
+                               "joy":  2,
+                               "name":  "Logitech G HUB G29 Driving Force Racing Wheel USB",
+                               "id":  "VID_046D\u0026PID_C24F",
+                               "type":  "Driving",
+                               "role":  "wheel",
+                               "ffb":  true,
+                               "axes":  [
+                                            "Wheel axis",
+                                            "Y Axis",
+                                            "Brake",
+                                            "Accelerator"
+                                        ],
+                               "buttons":  25,
+                               "hats":  1,
+                               "guid":  "3f3e6010-1bd1-11ec-8002-444553540000",
+                               "historyKey":  "VID_046D\u0026PID_C24F|Logitech G HUB G29 Driving Force Racing Wheel USB|#1"
+                           }
+                       ],
+    "rawMice":  [
+                    "248A:8367"
+                ],
+    "pnp":  [
+
+            ]
+}
