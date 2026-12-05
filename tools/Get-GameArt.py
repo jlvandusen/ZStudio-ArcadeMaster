@@ -262,7 +262,12 @@ def main():
         # AM_TP_ TeknoParrot lists: list.path = ...\UserProfiles) is a game list; 2Spicy and Savage Quest had an empty
         # line in the menu (James 2026-11-29, pedestal and 2P)
         own_path = re.search(r"(?m)^\s*list\.path\s*=", open(sc, encoding="latin-1").read())
-        if not own_path and any(f.startswith("ARCADEMASTER-") for f in os.listdir(os.path.join(cols, c))):
+        # ... and so is one ArcadeMaster wrote the games of into its own roms folder (AM_PC: a .bat per Windows game).
+        # V-Rally 4 had no logo and no name in Racing on RACE1 (James 2026-12-05)
+        files = os.listdir(os.path.join(cols, c))
+        roms = os.path.join(cols, c, "roms")
+        own_games = not any(f.endswith(".sub") for f in files) and os.path.isdir(roms) and bool(os.listdir(roms))
+        if not own_path and not own_games and any(f.startswith("ARCADEMASTER-") for f in files):
             continue
         seen_sys.add(c.lower()); systems_all.append(c)
     for maker in [None]:
