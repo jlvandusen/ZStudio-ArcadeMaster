@@ -399,8 +399,12 @@ function Step-Cabinet {
 }
 
 function Step-Check {
-  $null = Invoke-Tool 'Test-ArcadeMaster.ps1' @{} @('Cabinet')
+  # the self-test's result is the step's result (RACE1 2026-12-05: 14 of 15 passed and the install still said
+  # "ArcadeMaster is installed"); the report is written either way and shows it
+  $code = Invoke-Tool 'Test-ArcadeMaster.ps1' @{} @('Cabinet')
+  $script:checkResult = if ($null -eq $code) { 'not in this release' } elseif ($code) { 'failed: the self-test found a problem (see the log)' } else { 'ok' }
   Write-InstallReport
+  if ($code) { return 'failed' }
   return 'ok'
 }
 
@@ -409,20 +413,35 @@ function Write-InstallReport {
   $L.Add("# ArcadeMaster on $env:COMPUTERNAME"); $L.Add('')
   $L.Add(("Installed {0:yyyy-MM-dd HH:mm} in ``{1}``, cabinet profile **{2}** ({3})." -f (Get-Date), $Root, $cab.id, $cab.title)); $L.Add('')
   $L.Add('## Steps'); $L.Add(''); $L.Add('| step | result | when |'); $L.Add('|---|---|---|')
-  foreach ($s in $steps) { $v = $state[$s]; $L.Add(("| {0} | {1} | {2} |" -f $s, $(if ($v) { $v.status } else { 'not run' }), $(if ($v) { $v.at } else { '' }))) }
+  foreach ($s in $steps) {
+    $v = $state[$s]
+    # the check step writes this report before its own result is saved
+    if ($s -eq 'check' -and $script:checkResult) { $L.Add(("| check | {0} | {1:s} |" -f $script:checkResult, (Get-Date))); continue }
+    $L.Add(("| {0} | {1} | {2} |" -f $s, $(if ($v) { $v.status } elseif ($Skip -contains $s) { 'skipped' } else { 'not run' }), $(if ($v) { $v.at } else { '' })))
+  }
   $L.Add('')
   $ev = Join-Path $manifest 'emulator-versions.json'
   if (Test-Path $ev) {
     $L.Add('## Emulators'); $L.Add('')
     $j = Get-Content $ev -Raw | ConvertFrom-Json
-    foreach ($p in $j.PSObject.Properties) { $ver = if ($p.Value.version) { $p.Value.version } else { [string]$p.Value }; $L.Add("- $($p.Name): $ver") }
+    # { checked, emulators: [{ name, installed, latest, status }] } (tools/Update-Emulators)
+    foreach ($e in @($j.emulators)) {
+      if (-not $e) { continue }
+      $ver = if ($e.installed) { $e.installed } else { 'not installed' }
+      $L.Add(("- {0}: {1}{2}" -f $(if ($e.name) { $e.name } else { $e.id }), $ver, $(if ($e.status -eq 'newer' -and $e.latest) { " (newer: $($e.latest))" } else { '' })))
+    }
     $L.Add('')
   }
   $br = Join-Path $manifest 'bios-report.json'
   if (Test-Path $br) {
     $j = Get-Content $br -Raw | ConvertFrom-Json
     $L.Add('## BIOS and firmware'); $L.Add('')
-    if ($j.summary) { $L.Add([string]$j.summary); $L.Add('') }
+    if ($j.summary) {
+      $s = $j.summary
+      if ($s -is [string]) { $L.Add($s) }
+      else { $L.Add(("{0} systems: {1} ready ({2} need no BIOS, {3} of {4} that need one have it); {5} missing, {6} wrong, {7} not checked." -f $s.systems, $s.ready, $s.noBiosNeeded, $s.needBiosReady, $s.needBios, $s.missing, $s.wrong, $s.unverified)) }
+      $L.Add('')
+    }
     $miss = @($j.systems | Where-Object { $_.status -and $_.status -ne 'ready' })
     if ($miss) { $L.Add('Systems that cannot start yet:'); foreach ($m in $miss) { $L.Add("- $($m.name): $($m.status) $($m.missing -join ', ')") }; $L.Add('') }
   }
@@ -434,6 +453,22 @@ function Write-InstallReport {
       $n = @(Get-ChildItem $d.FullName -File -ErrorAction SilentlyContinue | Where-Object { $_.Name -notlike '_README*' }).Count
       if ($n) { $with++; $L.Add("- $($d.Name): $n files") } else { $empty += $d.Name }
     }
+    # game lists that read games from somewhere else on this PC (discovery found them: D:\LaunchBox\Games ...)
+    $cols = Join-Path $fe 'collections'
+    $other = @()
+    foreach ($c in @(Get-ChildItem $cols -Directory -ErrorAction SilentlyContinue)) {
+      $conf = Join-Path $c.FullName 'settings.conf'
+      if (-not (Test-Path -LiteralPath $conf) -or (Test-Path -LiteralPath (Join-Path $c.FullName 'menu.txt'))) { continue }
+      $lp = Select-String -LiteralPath $conf -Pattern '^\s*list\.path\s*=\s*(.+?)\s*$' | Select-Object -First 1
+      if (-not $lp) { continue }
+      $dir = $lp.Matches[0].Groups[1].Value
+      if (-not [IO.Path]::IsPathRooted($dir)) { $dir = Join-Path $fe $dir }
+      if ($dir.StartsWith($lib, [StringComparison]::OrdinalIgnoreCase)) { continue }
+      $n = 0; try { $n = @([IO.Directory]::EnumerateFileSystemEntries($dir)).Count } catch { }
+      if ($n) { $other += "- $($c.Name): $dir ($n entries)" }
+    }
+    if ($other) { $with += $other.Count; $L.Add(''); $L.Add('Game lists reading games from elsewhere on this PC:'); foreach ($o in $other) { $L.Add($o) } }
+    if (-not $with) { $L.Add('No games yet.') }
     if ($empty) { $L.Add(''); $L.Add("Empty folders, ready for games: $($empty -join ', ')") }
     $L.Add(''); $L.Add('Where each system''s games go, and which BIOS files they need: GAMES-AND-BIOS in this folder.'); $L.Add('')
   }
