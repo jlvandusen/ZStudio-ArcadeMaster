@@ -170,4 +170,7 @@
     <onGameEnter><set duration=".15"><animate type="alpha" to="0"/></set></onGameEnter>
     <onMenuExit><set duration=".1"><animate type="alpha" to="0"/></set></onMenuExit>
   </reloadableImage>
+  <!-- NOTICE: a wheel or flight stick this cabinet had before is not answering (tools/Set-CabinetMode.ps1 draws the
+       theme's images/am_notice.png at every start; an empty picture when all is well) -->
+  <image src="../../../images/am_notice.png" x="960" y="6" xOrigin="center" width="1500" height="100" alpha="1" layer="19"/>
 </layout>
