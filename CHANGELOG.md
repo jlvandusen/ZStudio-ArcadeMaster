@@ -8,6 +8,10 @@ BIOS files, emulators or game art.
 
 ## Next release
 
+### PlayStation 3 games
+- Rebuild Game Menus now makes a PlayStation 3 list (under Sony and Classic Systems) when RPCS3 and a `ps3` game folder are on the PC. Each game is a folder (`<Game>\PS3_GAME\USRDIR\EBOOT.BIN`) and shows in the menu under its folder name.
+- Picking a game starts RPCS3 full screen with no RPCS3 window around it. A game copied into the folder shows up at the next Rebuild Game Menus.
+- RPCS3 needs the PS3 firmware once: put `PS3UPDAT.PUP` in `bios` and run `tools\Set-EmulatorBios.ps1 -Apply`, or use RPCS3's File > Install Firmware.
 ### Every emulator installs fresh on a new cabinet, at a tested version
 - `tools\Update-Emulators.ps1 -Root <ArcadeMaster folder> -All` now installs every emulator a cabinet uses. That
   includes the ones it could not install before: RetroArch with the 51 cores the lists use, PPSSPP, Dolphin, Cemu,
