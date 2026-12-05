@@ -31,6 +31,7 @@ param(
   [string]$View = '',
   [string[]]$Lists,                 # default: every collection that has *.sub files, without the tool menus
   [switch]$NoTiles,                 # tests: do not draw tiles
+  [switch]$NoReload,                # do not tell the running frontend to rebuild its page
   [switch]$Current,                 # print only the name of the view the cabinet's lists have (default / wall / ...)
   [int]$CommandPort = 47802
 )
@@ -100,5 +101,7 @@ if ($View -ne 'default' -and $views[$View].tiles -and -not $NoTiles) {
   else { Write-Host '  no Python found: the tiles were not made, the wall shows the games by name until they are' }
 }
 # the open page is rebuilt from the files on disk (the frontend ignores this when it is not running)
-try { $udp = New-Object Net.Sockets.UdpClient; $b = [Text.Encoding]::UTF8.GetBytes('reload'); [void]$udp.Send($b, $b.Length, '127.0.0.1', $CommandPort); $udp.Close() } catch { }
+$mine = $false; $feRoot = [IO.Path]::GetFullPath($RetroFE).TrimEnd([char]92) + [char]92
+foreach ($pr in @(Get-Process -Name retrofe -ErrorAction SilentlyContinue)) { try { if ($pr.Path -and $pr.Path.StartsWith($feRoot, [StringComparison]::OrdinalIgnoreCase)) { $mine = $true } } catch { } }
+if ($mine -and -not $NoReload) { try { $udp = New-Object Net.Sockets.UdpClient; $b = [Text.Encoding]::UTF8.GetBytes('reload'); [void]$udp.Send($b, $b.Length, '127.0.0.1', $CommandPort); $udp.Close() } catch { } }
 Write-Host ("game lists: {0} - {1}{2}" -f $(if ($View -eq 'default') { 'default view' } else { $views[$View].label }), $(if ($changed) { "changed: $($changed -join ', ')" } else { 'already so' }), $(if ($left) { "; left alone (own layout): $($left -join ', ')" } else { '' }))
