@@ -71,35 +71,56 @@ function Set-Binding($x, $jb, $d, [string]$dn, [string]$what) {
 }
 # not bound yet: no device, or TeknoParrot's empty binding
 function Test-Unbound($jb) { if ("$($jb.BindNameRi)".Trim()) { return $false }; $ri = $jb.SelectSingleNode('RawInputButton'); if (-not $ri) { return $true }; return ("$($ri.DevicePath)" -in @('', 'null')) -and ("$($ri.KeyboardKey)" -in @('', 'None')) -and ("$($ri.MouseButton)" -in @('', 'None')) }
+# bound to a light gun that is not plugged in (tools\light-guns.json): a profile that came with someone else's guns -
+# the 2P's House of the Dead 4 and Rambo had their triggers on two Sinden guns, crossed, while the AimTraks only aimed
+# (2026-12-05: "we need all lightgun games to properly map to the lightguns 1 and 2"). Such a button is filled again
+# from the guns that are here; with no gun of that player here it is left as it is.
+$gunIds = @()
+$lgFile = Join-Path $PSScriptRoot 'light-guns.json'
+if (Test-Path $lgFile) {
+  foreach ($g in @((Get-Content $lgFile -Raw | ConvertFrom-Json).guns)) { $v, $p = "$($g.usb)" -split ':'; if ($v) { $gunIds += "VID_$v&PID_$p" } }
+}
+$rawPaths = @($raw | ForEach-Object { ($_ -split '\|', 2)[1] })
+function Test-AbsentGun($jb) {
+  $ri = $jb.SelectSingleNode('RawInputButton'); if (-not $ri) { return $false }
+  $p = "$($ri.DevicePath)"; if ($p -in @('', 'null')) { return $false }
+  if ($rawPaths -contains $p) { return $false }
+  foreach ($id in $gunIds) { if ($p -like "*$id*") { return $true } }
+  return $false
+}
 
 $tps = @(Get-ChildItem (Join-Path $RetroFE 'emulators') -Directory | Where-Object { $_.Name -match '^(?i)teknoparrot' -and $_.Name -notmatch 'am-prev' -and (Test-Path (Join-Path $_.FullName 'UserProfiles')) })
 # every RawInput gun game: its guns' aim and triggers, start and coin, where nothing is bound yet (James 2026-11-27:
 # half the TeknoParrot gun games had no gun bound). Player n = gun n; start / coin = the panel's own keys.
+$gunWords = '(?i)gun|spray|vacuum'
 if ($cfg._autoGuns) {
-  $auto = @{ start = @('D1', 'D2', 'D3', 'D4'); coin = @('D5', 'D6', 'D7', 'D8') }
+  $auto =@{ start = @('D1', 'D2', 'D3', 'D4'); coin = @('D5', 'D6', 'D7', 'D8') }
   foreach ($tp in $tps) {
     foreach ($f in Get-ChildItem (Join-Path $tp.FullName 'UserProfiles') -Filter *.xml) {
       if ($cfg.PSObject.Properties[$f.BaseName]) { continue }   # the per-game list handles it
       try { [xml]$x = Get-Content $f.FullName -Raw } catch { continue }
       $api = ($x.GameProfile.ConfigValues.FieldInformation | Where-Object FieldName -eq 'Input API').FieldValue
       $bs = @($x.GameProfile.JoystickButtons.JoystickButtons)
-      if ($api -ne 'RawInput' -or -not ($bs | Where-Object { $_.InputMapping -match 'LightGun' -and $_.ButtonName -match '(?i)gun' })) { continue }   # a real gun game
+      # a real gun game: its light-gun slot is named a gun (Bug Busters: a spray controller, Luigi's Mansion: a vacuum)
+      if ($api -ne 'RawInput' -or -not ($bs | Where-Object { $_.InputMapping -match 'LightGun' -and $_.ButtonName -match $gunWords })) { continue }
       $n = 0
       foreach ($jb in $bs) {
-        if (-not (Test-Unbound $jb)) { continue }
+        if (-not (Test-Unbound $jb) -and -not (Test-AbsentGun $jb)) { continue }
         $m = "$($jb.InputMapping)"; $dn = $null; $what = $null
         $bn = "$($jb.ButtonName)"
         # aim only on a control that says it is a gun (Winning Eleven 08 uses the light-gun slots for its pad's sticks);
         # the main trigger only, never a "sub" trigger
         if ($m -match '^P([1-4])ButtonStart$') { $pl = $Matches[1]; if ($bn -match '(?i)start|credit') { $dn = 'panel'; $what = $auto.start[[int]$pl - 1] } }
         elseif ($m -match '^Coin([1-4])$') { $pl = $Matches[1]; if ($bn -match '(?i)coin|credit') { $dn = 'panel'; $what = $auto.coin[[int]$pl - 1] } }   # GoGoStrike's Setup sits on Coin1
-        elseif ($m -match '^P([12])LightGun$') { $pl = $Matches[1]; if ($bn -match '(?i)gun') { $dn = "gun$pl"; $what = 'gun' } }
+        elseif ($m -match '^P([12])LightGun$') { $pl = $Matches[1]; if ($bn -match $gunWords) { $dn = "gun$pl"; $what = 'gun' } }
         elseif ($m -match '^P([12])Button') {
           $pl = $Matches[1]
           if ($bn -match '(?i)trigger' -and $bn -notmatch '(?i)sub') { $dn = "gun$pl"; $what = $(if ($bn -match '(?i)right') { 'RightButton' } else { 'LeftButton' }) }   # Drakons: left / right trigger
           # reload on the gun's side button (Halo Fireteam Raven had none: "What is reload I have two buttons", 2P
           # stand-up 2026-11-29); not in a game whose second trigger is already that button
           elseif ($bn -match '(?i)reload' -and -not ($bs | Where-Object { "$($_.ButtonName)" -match '(?i)right.*trigger|trigger.*right' })) { $dn = "gun$pl"; $what = 'RightButton' }
+          # a third gun button (House of the Dead 4's grenade, Rambo's rage) on the gun's middle button
+          elseif ($bn -match '(?i)grenade|rage|bomb') { $dn = "gun$pl"; $what = 'MiddleButton' }
         }
         if (-not $dn -or -not $dev.ContainsKey($dn)) { continue }
         $label = Set-Binding $x $jb $dev[$dn] $dn $what; $n++
