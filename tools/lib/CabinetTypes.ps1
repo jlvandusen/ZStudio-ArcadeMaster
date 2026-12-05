@@ -76,6 +76,38 @@ function Get-AmEffectiveCabinetType([string]$setting, $cab, [bool]$follow = $tru
   $id = if ($keep) { $keep -join '+' } else { Get-AmAutoCabinetType $cab }
   return @{ id = $id; configured = $configured; switched = $true; reason = "$($missing -join ' + ') controls not connected -> $id (from what is plugged in)" }
 }
+# Controls this cabinet had before stay on its menu (James 2026-12-05: RACE1's wheel failed to start after an unclean
+# restart, the menu fell back to a stand-up cabinet's and it looked as if every game was gone). A wheel or flight stick
+# seen in the last $Days days keeps its part of the type (racing / flight) while it is not answering, and the menu shows
+# a "check the wheel" notice instead (Set-CabinetMode draws it). <ManifestDir>\controls-seen.json holds when each was
+# last seen; delete that file (or wait $Days days) for a control that was taken away for good.
+# $eff: what Get-AmEffectiveCabinetType gave. -> the same table, with id / reason changed and .check = the controls to
+# look at ('wheel', 'flight stick') when something is kept. -Save records what is plugged in now.
+function Get-AmRememberedCabinetType($eff, $cab, [string]$ManifestDir, [switch]$Save, [int]$Days = 30) {
+  $eff.check = @()
+  if (-not $ManifestDir -or -not $cab -or -not $cab.capabilities) { return $eff }
+  $file = Join-Path $ManifestDir 'controls-seen.json'; $seen = @{}
+  if (Test-Path -LiteralPath $file) { try { $j = Get-Content -LiteralPath $file -Raw | ConvertFrom-Json; foreach ($q in $j.PSObject.Properties) { $seen[$q.Name] = [string]$q.Value } } catch { } }
+  $k = $cab.capabilities; $now = Get-Date
+  $have = @{ racing = [bool]$k.wheel; flight = [bool]$k.flightStick }
+  $changed = $false
+  foreach ($m in 'racing', 'flight') { if ($have[$m]) { $stamp = $now.ToString('yyyy-MM-dd'); if ($seen[$m] -ne $stamp) { $seen[$m] = $stamp; $changed = $true } } }
+  if ($Save -and $changed) { try { ([pscustomobject]$seen) | ConvertTo-Json | Set-Content -LiteralPath $file -Encoding ascii } catch { } }
+  if ($eff.reason -match '^fixed') { return $eff }     # cabinetFollowHardware = no: the type never changes anyway
+  $lost = @(foreach ($m in 'racing', 'flight') { if (-not $have[$m] -and $seen[$m]) { $d = [datetime]::MinValue; if ([datetime]::TryParse($seen[$m], [ref]$d) -and ($now - $d).TotalDays -le $Days) { $m } } })
+  if (-not $lost) { return $eff }
+  # the kept parts first (racing before flight), then the wheel / stick / gun parts that are really there; a fallback
+  # type the cabinet only fell to because nothing was found (standup, pedestal, multicade) is dropped
+  $parts = @($eff.id -split '\+' | Where-Object { $_ })
+  $real = @($parts | Where-Object { $_ -in 'racing', 'simulation', 'flight', 'lightgun' })
+  $id = @(foreach ($m in 'racing', 'flight') { if ($lost -contains $m -or $real -contains $m -or ($m -eq 'racing' -and $real -contains 'simulation')) { $m } }) + @($real | Where-Object { $_ -eq 'lightgun' })
+  $names = @{ racing = 'wheel'; flight = 'flight stick' }
+  $eff.check = @($lost | ForEach-Object { $names[$_] })
+  $eff.id = ($id | Select-Object -Unique) -join '+'
+  $eff.switched = $false
+  $eff.reason = "the $($eff.check -join ' and the ') $(if ($eff.check.Count -gt 1) { 'were' } else { 'was' }) here before and $(if ($eff.check.Count -gt 1) { 'are' } else { 'is' }) not answering now - its menu is kept, with a notice to check it"
+  return $eff
+}
 # collection that should open first for a type (first one that exists)
 function Get-AmTypeCollection([string]$id) { @{ racing = 'Racing'; simulation = 'Racing'; flight = 'Flight'; lightgun = 'Lightgun'; standup = 'Arcade'; multicade = 'GAMES'; pedestal = 'Arcade' }[($id -split '\+')[0]] }
 # main-menu collections that belong to each mode (everything else in the menu - Settings, Tools, GAMES... - always stays)
@@ -114,7 +146,7 @@ function Get-AmIntroSpec([string]$RetroFE, [string]$ManifestDir, [string]$Type) 
   $setting = if ($Type) { $Type } else { & $get 'cabinetType' }
   # "$(...)" turns a missing line (no output) into '' - without it -notmatch returns an empty array, not $true
   $follow = "$(& $get 'cabinetFollowHardware')" -notmatch '^(no|false|0)$'
-  $eff = if ($Type) { @{ id = $Type; switched = $false } } else { Get-AmEffectiveCabinetType $setting $cab $follow }
+  $eff = if ($Type) { @{ id = $Type; switched = $false } } else { Get-AmRememberedCabinetType (Get-AmEffectiveCabinetType $setting $cab $follow) $cab $ManifestDir }
   # a custom title belongs to the configured type - not shown when the cabinet switched to another mode
   $ct = Resolve-AmCabinetType $eff.id $cab $(if ($eff.switched) { '' } else { & $get 'cabinetTitle' }) $(if ($eff.switched) { '' } else { & $get 'cabinetTagline' })
   if ($eff.switched) { $ct.auto = $false }

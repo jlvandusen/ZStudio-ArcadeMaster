@@ -41,6 +41,12 @@
     "Reload P2": ["gun2", "RightButton"],
     "Grenade P2": ["gun2", "MiddleButton"]
   },
+  "RazingStorm": {
+    "_inputApi": "RawInput",
+    "Enter": ["panel", "D1"],
+    "Player 1 Light Gun": ["gun1", "gun"],
+    "Player 2 Light Gun": ["gun2", "gun"]
+  },
   "Gunslinger": {
     "ENTER Switch": ["panel", "D1"],
     "COIN": ["panel", "D5"]

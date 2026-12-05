@@ -207,6 +207,44 @@ def keyname(k):
     return k.lower()
 
 
+# Xbox names (panel.json "xinput", catalog/input-families.json) -> RetroArch's XInput button numbers
+RA_XI = {"A": 0, "B": 1, "X": 2, "Y": 3, "LB": 4, "RB": 5, "Start": 6, "Back": 7, "LS": 8, "RS": 9}   # RetroArch's autoconfig/xinput
+
+
+def joystick_player_lines(n, p):
+    """RetroArch lines for a panel player who is not on keyboard keys (panel.json players[].input / device / joy /
+    xinput, written by tools/Set-CabinetInput.ps1): the device kept on this player's port (input_playerN_reserved_device,
+    its USB id and name) and, for a joystick encoder, its buttons - a fallback for the autoconfig file
+    Set-CabinetInput writes, and the only binds for a two-player board (Xin-Mo), whose two players share one device."""
+    dev = p.get("device") or {}
+    out = []
+    usb = (dev.get("usb") or "").lower()
+    if usb and not dev.get("shared"):
+        out += ['input_player%d_reserved_device = "%s %s"' % (n, usb, dev.get("name", "")),
+                'input_player%d_device_reservation_type = "2"' % n]
+    joy = {k[len("P%d" % n):]: v for k, v in (p.get("joy") or {}).items() if k.startswith("P%d" % n) and isinstance(v, int)}
+    for pad, btn in PAD.items():
+        if btn in joy:
+            out.append('input_player%d_%s_btn = "%d"' % (n, pad, joy[btn] - 1))
+    xi = {k[len("P%d" % n):]: v for k, v in (p.get("xinput") or {}).items() if k.startswith("P%d" % n)}
+    for pad, btn in PAD.items():
+        v = xi.get(btn)
+        if v in RA_XI:
+            out.append('input_player%d_%s_btn = "%d"' % (n, pad, RA_XI[v]))
+        elif v in ("LT", "RT"):
+            out.append('input_player%d_%s_axis = "+%d"' % (n, pad, 4 if v == "LT" else 5))
+    stick = (p.get("joy") or {}).get("STICK") or (p.get("xinput") or {}).get("STICK")
+    if stick in ("axes", "axes2"):
+        a = 0 if stick == "axes" else 2
+        out += ['input_player%d_up_axis = "-%d"' % (n, a + 1), 'input_player%d_down_axis = "+%d"' % (n, a + 1),
+                'input_player%d_left_axis = "-%d"' % (n, a), 'input_player%d_right_axis = "+%d"' % (n, a)]
+    elif stick:
+        out += ['input_player%d_%s_btn = "h0%s"' % (n, d, d) for d in ("up", "down", "left", "right")]
+    if dev.get("shared") and dev.get("joy"):
+        out.append('input_player%d_joypad_index = "%d"' % (n, int(dev["joy"]) - 1))   # DirectInput order; check in RetroArch
+    return out
+
+
 def retroarch_cfg(manifest, panel, retrofe=None):
     lines = ['# ArcadeMaster (tools/New-DirectLaunchers.py): appended to RetroArch with --appendconfig - do not edit',
              'video_fullscreen = "true"', 'video_windowed_fullscreen = "true"', 'pause_nonactive = "false"',
@@ -233,6 +271,9 @@ def retroarch_cfg(manifest, panel, retrofe=None):
             k = keys.get("P%d%s" % (n, btn))
             if k:
                 lines.append('input_player%d_%s = "%s"' % (n, pad, keyname(k)))
+        if p.get("input") in ("joystick", "xinput", "sdl"):
+            lines += joystick_player_lines(n, p)           # a player on a joystick encoder / stick / pad (Set-CabinetInput)
+            continue
         sticks = dict(DIRS.get(n, {}))
         sticks.update(learned.get(n, {}))                  # the panel's own keys, as the frontend MAME has them
         for d, k in sticks.items():

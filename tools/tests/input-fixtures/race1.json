@@ -1,0 +1,9 @@
+{
+  "_source": "DESKTOP-RACE1 as docs/06 'This machine (RACE1)' records it: the G29 (JOY1, G HUB mode, separate pedal axes) and the MMJoy2 'handbrake' (JOY2), no pad, no panel. In WheelMap -Detect's own text form.",
+  "machine": "DESKTOP-RACE1",
+  "directinput": "DirectInput game controllers (enumeration order = Supermodel/m2emulator JOYn):\n  JOY1  Logitech G HUB G29 Driving Force Racing Wheel USB\n        VID_046D&PID_C24F  type=Driving  role-guess=wheel  FFB=True  axes=4 buttons=25 hats=1\n        instance GUID 32304790-2e7c-11ec-8001-444553540000   (TeknoParrot <JoystickGuid>, Cemu <uuid>)\n        registry      VID_046D&PID_C24F\\Calibration\\0  (matches)\n          Axis  X                        'Wheel axis'\n          Axis  Y                        'Accelerator'\n          Axis  RotationZ                'Brake'\n          Axis  Sliders0                 'Y Axis'\n          POV   PointOfViewControllers0  'Hat Switch'\n  JOY2  handbrake\n        VID_8888&PID_8888  type=Supplemental  role-guess=handbrake  FFB=False  axes=1 buttons=0 hats=0\n        instance GUID 6a358b90-2e78-11ec-8001-444553540000   (TeknoParrot <JoystickGuid>, Cemu <uuid>)\n          Axis  Sliders0                 'Slider'\nRawInput mice (mouse-mode light guns appear here):\n  \\\\?\\HID#VID_046D&PID_C077#7&1a2b3c4d&0&0000#{378de44c-56ef-11d1-bc8c-00a0c91405dd}\nXInput pads connected: 0\n",
+  "pnp": [
+    { "class": "Keyboard", "id": "HID\\VID_413C&PID_2113&MI_00\\7&AAAA&0&0000", "name": "HID Keyboard Device", "status": "OK" },
+    { "class": "Mouse", "id": "HID\\VID_046D&PID_C077\\7&1A2B3C4D&0&0000", "name": "HID-compliant mouse", "status": "OK" }
+  ]
+}
