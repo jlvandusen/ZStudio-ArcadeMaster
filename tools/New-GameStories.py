@@ -660,7 +660,8 @@ class Writer:
     def check(self, p: Path):
         real = Path(os.path.realpath(p))
         rs = str(real).lower()
-        if rs.startswith('e:') or not rs.startswith(str(self.root).lower() + os.sep):
+        # inside the frontend being written (main refuses a protected one; a fixed "not E:" refused a release on E:)
+        if not rs.startswith(str(self.root).lower() + os.sep):
             raise RuntimeError(f'refusing to write outside the frontend copy: {p} -> {real}')
         parts = [x.lower() for x in real.relative_to(self.root).parts]
         if len(parts) < 5 or parts[0] != 'collections' or parts[2] != 'medium_artwork' or parts[3] != OUT_DIR \
@@ -730,8 +731,12 @@ def main(argv=None):
     t0 = time.time()
     log = lambda m: print(m, flush=True)
     root, man = a.retrofe.resolve(), a.manifest.resolve()
-    if str(root).lower().startswith('e:'):
-        sys.exit('refusing to run against E: (the live frontend)')
+    # the live frontend, as every tool reads it (tools/lib/am_guard.py: ProtectedPaths beside the manifest, else E: on a
+    # git clone, nothing on a release) - a fixed "never E:" refused a release unpacked on E: (RACE1, 2026-12-05)
+    sys.path.insert(0, str(Path(__file__).resolve().parent / 'lib'))
+    from am_guard import is_protected
+    if is_protected(root, man):
+        sys.exit(f'refusing to run against {root}: it is a protected (live) frontend')
     fe = Frontend(root)
     W = Writer(root, a.dry_run, a.force)
 
