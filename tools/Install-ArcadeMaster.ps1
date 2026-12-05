@@ -265,8 +265,8 @@ function Step-Core {
 }
 
 function Step-Folders {
-  $sw = @(); if ($Check) { $sw += 'WhatIf' }
-  $code = Invoke-Tool 'New-GameStaging.ps1' @{ Root = $Root } $sw
+  if ($Check) { Say "    would make a folder per system in $Root\library\roms (each with a _README), the BIOS tree, saves and GAMES-AND-BIOS.html"; return 'ok' }
+  $code = Invoke-Tool 'New-GameStaging.ps1' @{ Root = $Root; RetroFE = $fe } @()
   if ($null -eq $code) {   # an older release: at least the folders
     foreach ($d in 'library\roms', 'bios', 'saves', 'emulators') {
       if (-not $Check) { New-Item -ItemType Directory -Force (Join-Path $Root $d) | Out-Null }
@@ -292,8 +292,10 @@ function Step-Bios {
   $from = $BiosFrom
   if (-not $from -and $nasOk -and (Test-Path (Join-Path $Nas 'bios-kit'))) { $from = Join-Path $Nas 'bios-kit' }
   if ($from) { Say "    BIOS from $from" } else { Say '    no BIOS folder given (-BiosFrom) and no NAS kit: put your files in <root>\bios (see GAMES-AND-BIOS in the root)' }
-  $sw = @(); if ($Check) { $sw += 'WhatIf' }
-  if ($from) { $null = Invoke-Tool 'New-GameStaging.ps1' @{ Root = $Root; BiosFrom = $from } $sw }
+  if ($from) {
+    if ($Check) { Say "    would copy the BIOS files from $from that $Root\bios lacks" }
+    else { $null = Invoke-Tool 'New-GameStaging.ps1' @{ Root = $Root; RetroFE = $fe; BiosFrom = $from } @() }
+  }
   $sw2 = @(); if (-not $Check) { $sw2 += 'Apply' }
   $null = Invoke-Tool 'Set-EmulatorBios.ps1' @{ Root = $Root } $sw2
   $null = Invoke-Tool 'Test-Bios.ps1' @{ Root = $Root; ManifestDir = $manifest } @()
