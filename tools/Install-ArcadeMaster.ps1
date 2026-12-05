@@ -88,7 +88,15 @@ if (-not $isAdmin -and -not $Check -and -not $NoElevate) {
 
 function Say([string]$m) {
   Write-Host $m
-  Add-Content -LiteralPath $log -Value ("[{0:yyyy-MM-dd HH:mm:ss}] {1}" -f (Get-Date), $m) -Encoding UTF8
+  # opened shared, a few tries: a log viewer, tail or a virus scan holding the file must never stop the install
+  $line = "[{0:yyyy-MM-dd HH:mm:ss}] {1}`r`n" -f (Get-Date), $m
+  for ($i = 0; $i -lt 5; $i++) {
+    try {
+      $fs = New-Object IO.FileStream($log, [IO.FileMode]::Append, [IO.FileAccess]::Write, [IO.FileShare]::ReadWrite)
+      try { $b = [Text.Encoding]::UTF8.GetBytes($line); $fs.Write($b, 0, $b.Length) } finally { $fs.Dispose() }
+      return
+    } catch { Start-Sleep -Milliseconds 200 }
+  }
 }
 $state = @{}
 if (Test-Path $statePath) {
