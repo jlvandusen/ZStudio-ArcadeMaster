@@ -22,6 +22,22 @@ BIOS files, emulators or game art.
 - A separate trackball and spinner now move different things in MAME (each its own mouse), light guns get their own mouse in Model 3 (Supermodel), and the panel's keys now also reach Ryujinx (Switch), Demul (Naomi / Atomiswave) and Redream (Dreamcast). TeknoParrot gets Xbox-pad buttons when a player plays on an Xbox-type stick or pad.
 - PlayStation, Switch Pro and 8BitDo pads are left to the emulators' own pad support (no extra driver); a device the list does not know is named, with Tools > Panel Test as the way to teach it.
 
+### A place for every game and BIOS file, and a BIOS check
+- A new cabinet now gets a folder for each of its 58 systems in `library\roms`. Each folder has a `_README.txt` with
+  its file types, an example file name, the emulator and the BIOS it needs. The cabinet also gets
+  `bios\BIOS-CHECKLIST.txt` and a guide page, `GAMES-AND-BIOS.html`. The guide covers where everything goes, the three
+  ways to bring games in (copy them, import a game pack, link a collection on another drive) and what to run
+  afterwards (docs/25-games-and-bios.md).
+- New BIOS check, `tools\Test-Bios.ps1 -Root <root>`. It checks every BIOS, firmware and key file against the standard
+  known-good MD5s. Per system it says ready, missing or wrong file, and which lists and how many games that affects.
+  It writes `manifest\bios-report.json` for the installer and AmPanel.
+- The emulators get their BIOS from the ArcadeMaster folder alone, with nothing taken from RetroBat:
+  - Switch keys and firmware go to yuzu, Eden and Citron, Wii U keys to Cemu, and 3DS keys to Azahar.
+  - PS2 BIOS files are also found in `bios\pcsx2\bios`.
+  - xemu's settings now point at the ArcadeMaster folder's BIOS, hard disk and screenshots, not a RetroBat folder.
+- A BIOS kit for your own cabinets: `tools\Export-BiosKit.ps1` copies a working cabinet's checked BIOS files into one
+  folder. `tools\New-GameStaging.ps1 -BiosFrom <kit>` fills a new cabinet from it.
+
 ### Console games light only the buttons they use
 - The controls card and the panel lights of a console game now show that game's own buttons and what each one does ("B · JUMP", "ZR · DODGE"), not the console's whole pad. Before this, every Wii U game lit all 8 buttons. This covers about 3,600 games on 19 consoles: Genesis, SNES, Saturn, 32X, Sega CD, N64, GBA, DS, 3DS, GameCube, Wii, Wii U, Switch, PS1, PS2, PSP, Xbox, Xbox 360 and Dreamcast.
 - A game the table does not know yet keeps the whole pad, as before. To correct a game, edit `tools\console-buttons\<console>.json` (docs/15-emulators.md).
