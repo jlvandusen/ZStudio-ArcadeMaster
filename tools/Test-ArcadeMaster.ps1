@@ -98,6 +98,7 @@ foreach ($vf in Get-ChildItem -LiteralPath $lay -Filter 'gamelist.layout.xml' -R
   if ($vt -notmatch 'ArcadeMaster game list view: \w+|WALL OF GAMES - game list') { $bad += "$($vf.Directory.Name): no 'ArcadeMaster game list view: <name>' mark, so -View default could not take it away" }
   foreach ($m in [regex]::Matches($vt, '(?:src|font)="([^"]+)"')) {
     $p = $m.Groups[1].Value
+    if ($p -eq '../../../images/am_notice.png') { continue }      # drawn on the cabinet at every start (Set-CabinetMode.ps1), never in the repo
     if ($p -like '../../../images/am-views/*') { $q = Join-Path $vdir ('images\' + ($p -replace '^.*/am-views/', '')) }
     elseif ($p -like '../../../*') { $q = Join-Path $lay ('ArcadeMaster\' + ($p.Substring(9) -replace '/', '\')) }
     else { $q = Join-Path $lay ('ArcadeMaster\' + ($p -replace '/', '\')) }
