@@ -8,6 +8,21 @@ BIOS files, emulators or game art.
 
 ## Next release
 
+### A place for every game and BIOS file, and a BIOS check
+- A new cabinet now gets a folder for each of its 58 systems in `library\roms`. Each folder has a `_README.txt` with
+  its file types, an example file name, the emulator and the BIOS it needs. The cabinet also gets
+  `bios\BIOS-CHECKLIST.txt` and a guide page, `GAMES-AND-BIOS.html`. The guide covers where everything goes, the three
+  ways to bring games in (copy them, import a game pack, link a collection on another drive) and what to run
+  afterwards (docs/25-games-and-bios.md).
+- New BIOS check, `tools\Test-Bios.ps1 -Root <root>`. It checks every BIOS, firmware and key file against the standard
+  known-good MD5s. Per system it says ready, missing or wrong file, and which lists and how many games that affects.
+  It writes `manifest\bios-report.json` for the installer and AmPanel.
+- The emulators get their BIOS from the ArcadeMaster folder alone, with nothing taken from RetroBat:
+  - Switch keys and firmware go to yuzu, Eden and Citron, Wii U keys to Cemu, and 3DS keys to Azahar.
+  - PS2 BIOS files are also found in `bios\pcsx2\bios`.
+  - xemu's settings now point at the ArcadeMaster folder's BIOS, hard disk and screenshots, not a RetroBat folder.
+- A BIOS kit for your own cabinets: `tools\Export-BiosKit.ps1` copies a working cabinet's checked BIOS files into one
+  folder. `tools\New-GameStaging.ps1 -BiosFrom <kit>` fills a new cabinet from it.
 ### A new cabinet sets up its own controls
 - `tools\Set-CabinetInput.ps1 -Root <root> -Manifest <manifest>` looks at what is plugged in, recognises each control board, stick, pad, wheel, gun, trackball and spinner from a new list of device families (`catalog\input-families.json`: I-PAC 2 / 4 / Ultimate, Mini-PAC, J-PAC, Xin-Mo, X-Arcade, Zero Delay, Brook, UltraStik, Xbox, DualShock 4, DualSense, Switch Pro, 8BitDo, Hori / Qanba / Mad Catz sticks, Logitech, Thrustmaster, Fanatec and Moza wheels, Sinden, GUN4IR, AimTrak, OpenFIRE, Retro Shooter / Blamcon, touch screens), decides who is player 1 to 4 and writes `panel.json` and the emulators' controls. `-DryRun` shows everything and writes nothing.
 - Keys the cabinet already learned (LEDBlinky, the Panel Test) are kept; the new list only fills what is missing.

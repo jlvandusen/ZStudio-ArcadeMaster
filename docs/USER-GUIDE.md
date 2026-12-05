@@ -344,6 +344,12 @@ installed. The launchers are in `frontend\ArcadeMaster\launchers.windows\AM_DL_*
 
 ### 5.11 Adding games or a whole new system
 
+**Where each system's games and BIOS files go:** open `GAMES-AND-BIOS.html` in the ArcadeMaster folder. Every
+system's folder has a `_README.txt` that gives its file types, an example file name and the BIOS it needs. The full
+guide, with a table of every system, is docs/25-games-and-bios.md. To check the BIOS files:
+`repo\tools\Test-Bios.ps1 -Root C:\ArcadeMaster`. To make the folders and the guide again:
+`repo\tools\New-GameStaging.ps1 -Root C:\ArcadeMaster`.
+
 **At the cabinet: Tools > Import Games.** Pick the folder on the cabinet screen (touch works), and its games are
 imported. Restart the frontend afterwards to see them.
 
@@ -355,7 +361,7 @@ for every arcade game.
 
 Or by hand:
 
-1. Put the games in the system's folder. For a new system, use a folder named after it (snes, megadrive, psx ...).
+1. Put the games in the system's folder (`library\roms\<system>`; the folder names are in docs/25-games-and-bios.md).
 2. Run **Set up this PC** again. New lists, launchers, art and lights are made; your existing settings stay.
 
 ### 5.12 Where things are kept
@@ -364,7 +370,10 @@ Or by hand:
 |---|---|
 | `C:\ArcadeMaster\frontend\ArcadeMaster` | the frontend: lists (`collections`), launchers, themes (`layouts`), settings.conf |
 | `C:\ArcadeMaster\manifest` | ArcadeMaster's data and logs: panel.json, discovery.json, lights, search index, *.log |
-| `C:\ArcadeMaster\emulators`, `bios`, `saves`, `library\roms`, `decorations` | folder links to your other frontend's folders |
+| `C:\ArcadeMaster\library\roms\<system>` | the games, one folder per system, each with a `_README.txt` (docs/25-games-and-bios.md) |
+| `C:\ArcadeMaster\bios` | BIOS, firmware and keys; `BIOS-CHECKLIST.txt` lists every file, its MD5 and where it ends up |
+| `C:\ArcadeMaster\GAMES-AND-BIOS.html` | the guide: where every game and BIOS file goes, and what to run afterwards |
+| `C:\ArcadeMaster\emulators`, `bios`, `saves`, `library\roms`, `decorations` | on a PC with another frontend: folder links to its folders |
 | `C:\ArcadeMaster\STORAGE.md` | every folder link, and where it really points |
 | `C:\ArcadeMaster\repo` | ArcadeMaster's tools |
 | `C:\ArcadeMaster\ArcadeMaster.config.json` | the launcher's settings (for example `ReleaseUpdate`) |
