@@ -78,15 +78,18 @@ if ((Changed 'touch' $touchIn) -and $prev) {
 # 3. light guns: every emulator follows the guns plugged in now - their kind, player and device path (a gun moved to
 #    another USB port gets a new path and mouse number; tools\Set-GunControls.py, then TeknoParrot's gun games)
 . (Join-Path $t 'lib\AmPython.ps1'); $py = Find-AmPython
-if ($py -and (Changed 'guns' ([ordered]@{ mice = @($nowCab.rawMice); guns = @($now.lightgunModels) }))) {
-  $gunsFile = Join-Path $ManifestDir 'guns.json'
-  $gunsBefore = if (Test-Path $gunsFile) { Get-Content $gunsFile -Raw } else { '' }
+#    Also run again when the gun tools change (an update that fixes a game's guns reaches the cabinet at once, not at the
+#    next gun plugged in) and when a TeknoParrot game is added (its profile count). James 2026-12-05: "This needs to be
+#    auto configured everytime we plug controllers, lightguns etc into the systems".
+$gunTools = @('Set-GunControls.py', 'Set-TeknoParrotControls.ps1', 'light-guns.json', "teknoparrot-controls.$env:COMPUTERNAME.json") | ForEach-Object { $f = Join-Path $t $_; if (Test-Path $f) { "$_ $((Get-Item $f).LastWriteTimeUtc.Ticks)" } }
+$tpDirs = @(Join-Path $RetroFE 'emulators') + @(Get-ChildItem -LiteralPath (Join-Path $RetroFE 'collections') -Directory -ErrorAction SilentlyContinue | ForEach-Object { Join-Path $_.FullName 'emulators' } | Where-Object { Test-Path -LiteralPath $_ })
+$tpProfiles = @($tpDirs | ForEach-Object { Get-ChildItem -LiteralPath $_ -Directory -Force -ErrorAction SilentlyContinue } | Where-Object { $_.Name -match '^(?i)teknoparrot' -and -not $_.LinkType } | ForEach-Object { "$($_.Name) $(@(Get-ChildItem (Join-Path $_.FullName 'UserProfiles') -Filter *.xml -ErrorAction SilentlyContinue).Count)" })
+if ($py -and (Changed 'guns' ([ordered]@{ mice = @($nowCab.rawMice); guns = @($now.lightgunModels); tools = @($gunTools); tp = $tpProfiles }))) {
   $gc = Step 'guns' { & $py (Join-Path $t 'Set-GunControls.py') --retrofe $RetroFE --manifest $ManifestDir }
-  $gunsNow = if (Test-Path $gunsFile) { Get-Content $gunsFile -Raw } else { '' }
-  if ($gunsNow -ne $gunsBefore) {
-    [void](Step 'tp-guns' { & (Join-Path $t 'Set-TeknoParrotControls.ps1') -RetroFE $RetroFE -Apply })
-    $notes += "light guns set up again in every emulator ($(([regex]::Matches($gc, '(?m)^\s+gun P')).Count) gun(s))"
-  }
+  # every time: it fills only what is empty or bound to a gun that is not here, so it is quick when all is right
+  $tg = Step 'tp-guns' { & (Join-Path $t 'Set-TeknoParrotControls.ps1') -RetroFE $RetroFE -Apply }
+  $tpFixed = [regex]::Matches($tg, '(?m)^\S+: \d+ filled').Count
+  $notes += "light guns set up again in every emulator ($(([regex]::Matches($gc, '(?m)^\s+gun P')).Count) gun(s)$(if ($tpFixed) { ", $tpFixed TeknoParrot game(s) fixed" }))"
 }
 # 3b. the console lists' controls cards follow the hand-held pad plugged in now (PS3 / Xbox / generic, or the panel's
 #     own cards when none) - live, not at the next start. Set-PadCards writes nothing when the pad kind is the same.

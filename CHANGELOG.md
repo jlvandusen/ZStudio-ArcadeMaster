@@ -14,6 +14,45 @@ BIOS files, emulators or game art.
 - Run it again any time: finished steps are skipped and a failed one is tried again. `-Check` changes nothing.
 - Cabinet profiles: our pedestal, RACE1/RACE2 (with G HUB) and the 2P stand-up get theirs by name; any other PC gets the generic one with its controls detected. docs/26-installer.md has everything.
 - The release now includes AmPads (plain USB pads as Xbox pads) with its library and pad list; they were left out before.
+### PlayStation 3 games
+- Rebuild Game Menus now makes a PlayStation 3 list (under Sony and Classic Systems) when RPCS3 and a `ps3` game folder are on the PC. Each game is a folder (`<Game>\PS3_GAME\USRDIR\EBOOT.BIN`) and shows in the menu under its folder name.
+- Picking a game starts RPCS3 full screen with no RPCS3 window around it. A game copied into the folder shows up at the next Rebuild Game Menus.
+- RPCS3 needs the PS3 firmware once: put `PS3UPDAT.PUP` in `bios` and run `tools\Set-EmulatorBios.ps1 -Apply`, or use RPCS3's File > Install Firmware.
+### Every emulator installs fresh on a new cabinet, at a tested version
+- `tools\Update-Emulators.ps1 -Root <ArcadeMaster folder> -All` now installs every emulator a cabinet uses. That
+  includes the ones it could not install before: RetroArch with the 51 cores the lists use, PPSSPP, Dolphin, Cemu,
+  Supermodel, BigPEmu, Azahar (3DS), Ryujinx (Switch), melonDS, Hypseus Singe, Demul, Redream, WinUAE, TeknoParrot and
+  Model 2.
+- Each cabinet gets the same build: the versions in `catalog\emulators.lock.json` were installed and tested first,
+  and every download must match its SHA-256. `-Latest` takes the newest release instead.
+  `tools\Test-EmulatorInstall.ps1 -Latest -UpdateLock` tests newer builds and refreshes the lock.
+- Downloads are kept on the NAS (`Z:\ArcadeMaster\installer\emulators`), so the other cabinets do not download them
+  again. With no NAS, it downloads from the official site.
+- Switch lists now try Ryujinx first; the old yuzu build is used only when Ryujinx is not there.
+- The older CoinOPS / Pipmick emulators the LEGENDS lists still use are packed on the NAS (MAME 0.196 / 0.215 / 0.231,
+  the three RetroArch builds, Daphne, Dolphin Triforce, Model 3, TeknoParrot, Pipmick WinUAE, Bit Wars), without the
+  games. `Update-Emulators ... -Legacy` puts them back on a new cabinet (docs/15-emulators.md).
+### A place for every game and BIOS file, and a BIOS check
+- A new cabinet now gets a folder for each of its 58 systems in `library\roms`. Each folder has a `_README.txt` with
+  its file types, an example file name, the emulator and the BIOS it needs. The cabinet also gets
+  `bios\BIOS-CHECKLIST.txt` and a guide page, `GAMES-AND-BIOS.html`. The guide covers where everything goes, the three
+  ways to bring games in (copy them, import a game pack, link a collection on another drive) and what to run
+  afterwards (docs/25-games-and-bios.md).
+- New BIOS check, `tools\Test-Bios.ps1 -Root <root>`. It checks every BIOS, firmware and key file against the standard
+  known-good MD5s. Per system it says ready, missing or wrong file, and which lists and how many games that affects.
+  It writes `manifest\bios-report.json` for the installer and AmPanel.
+- The emulators get their BIOS from the ArcadeMaster folder alone, with nothing taken from RetroBat:
+  - Switch keys and firmware go to yuzu, Eden and Citron, Wii U keys to Cemu, and 3DS keys to Azahar.
+  - PS2 BIOS files are also found in `bios\pcsx2\bios`.
+  - xemu's settings now point at the ArcadeMaster folder's BIOS, hard disk and screenshots, not a RetroBat folder.
+- A BIOS kit for your own cabinets: `tools\Export-BiosKit.ps1` copies a working cabinet's checked BIOS files into one
+  folder. `tools\New-GameStaging.ps1 -BiosFrom <kit>` fills a new cabinet from it.
+### A new cabinet sets up its own controls
+- `tools\Set-CabinetInput.ps1 -Root <root> -Manifest <manifest>` looks at what is plugged in, recognises each control board, stick, pad, wheel, gun, trackball and spinner from a new list of device families (`catalog\input-families.json`: I-PAC 2 / 4 / Ultimate, Mini-PAC, J-PAC, Xin-Mo, X-Arcade, Zero Delay, Brook, UltraStik, Xbox, DualShock 4, DualSense, Switch Pro, 8BitDo, Hori / Qanba / Mad Catz sticks, Logitech, Thrustmaster, Fanatec and Moza wheels, Sinden, GUN4IR, AimTrak, OpenFIRE, Retro Shooter / Blamcon, touch screens), decides who is player 1 to 4 and writes `panel.json` and the emulators' controls. `-DryRun` shows everything and writes nothing.
+- Keys the cabinet already learned (LEDBlinky, the Panel Test) are kept; the new list only fills what is missing.
+- Panels wired as a joystick (Zero Delay, Xin-Mo in joystick mode, Brook) now play in RetroArch (the board's own button file, each player kept on their own board) and MAME (each player's buttons pinned to their board), not only keyboard panels.
+- A separate trackball and spinner now move different things in MAME (each its own mouse), light guns get their own mouse in Model 3 (Supermodel), and the panel's keys now also reach Ryujinx (Switch), Demul (Naomi / Atomiswave) and Redream (Dreamcast). TeknoParrot gets Xbox-pad buttons when a player plays on an Xbox-type stick or pad.
+- PlayStation, Switch Pro and 8BitDo pads are left to the emulators' own pad support (no extra driver); a device the list does not know is named, with Tools > Panel Test as the way to teach it.
 
 ### Console games light only the buttons they use
 - The controls card and the panel lights of a console game now show that game's own buttons and what each one does ("B · JUMP", "ZR · DODGE"), not the console's whole pad. Before this, every Wii U game lit all 8 buttons. This covers about 3,600 games on 19 consoles: Genesis, SNES, Saturn, 32X, Sega CD, N64, GBA, DS, 3DS, GameCube, Wii, Wii U, Switch, PS1, PS2, PSP, Xbox, Xbox 360 and Dreamcast.

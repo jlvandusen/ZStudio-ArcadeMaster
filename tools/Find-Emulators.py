@@ -13,7 +13,11 @@ import glob
 import json
 import os
 import string
+import sys
 import time
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "lib"))
+import am_folder_games  # noqa: E402  systems whose games are folders (PlayStation 3: <Game>\PS3_GAME\USRDIR\EBOOT.BIN)
 
 SKIP = {"windows", "$recycle.bin", "system volume information", "windowsapps", "programdata", "appdata", "node_modules",
         ".git", "medium_artwork", "system_artwork", "videos", "images", "manuals", "snaps", "screenshots", "shaders",
@@ -99,15 +103,17 @@ def main():
                             cores = glob.glob(os.path.join(dirpath, "cores", "*_libretro.dll"))
                             e["cores"] = sorted(os.path.basename(c)[:-len("_libretro.dll")] for c in cores)
                         found_emus.append(e)
-            # a game folder: its name means a system and it holds game files
+            # a game folder: its name means a system and it holds game files - or, for a system whose games are
+            # folders (PlayStation 3), game folders with their boot file
             sysnames = folder_sys.get(os.path.basename(dirpath).lower())
             if sysnames and not_games(dirpath):
                 sysnames = None
             if sysnames:
                 games = [f for f in filenames if os.path.splitext(f)[1].lower() in ROM_EXT]
-                if games:
-                    for s in sysnames:
-                        rom_dirs.setdefault(s, []).append({"path": dirpath, "games": len(games)})
+                for s in sysnames:
+                    n = len(am_folder_games.game_names(dirpath, s)) if am_folder_games.is_folder_system(s) else len(games)
+                    if n:
+                        rom_dirs.setdefault(s, []).append({"path": dirpath, "games": n})
 
     # per system: who can run it, where its games are
     systems = {}

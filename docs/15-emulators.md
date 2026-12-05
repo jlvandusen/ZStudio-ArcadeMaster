@@ -97,11 +97,14 @@ James, 2026-11-30: *"Reduce need for RetroArch"*. `New-DirectLaunchers.py` (and 
 | NES, SNES, Game Boy, Game Boy Color, GBA, PC Engine, SuperGrafx, Master System, Game Gear, SG-1000, ColecoVision, WonderSwan (Color) | Mesen 2.1.1 (`emulators\mesen2\Mesen.exe`) | `--fullscreen --doNotSaveSettings "<game>"` | PC Engine CD only for `.cue` games: Mesen 2.1.1 does not open `.chd`, so a `.chd` list stays on RetroArch |
 | PlayStation | DuckStation (`emulators\duckstation`) | `-batch -fullscreen -- "<game>"` | its own border overlay carries the bezel |
 | Dreamcast, Naomi, Naomi 2, Atomiswave | Flycast (`emulators\flycast`) | `-config window:fullscreen=yes "<game>"` | |
+| PlayStation 3 | RPCS3 (`emulators\rpcs3`) | `am-ps3.bat "<game folder>"` (copied beside `rpcs3.exe` from `tools\rpcs3`), which runs `rpcs3.exe --no-gui --fullscreen "<folder>\PS3_GAME\USRDIR\EBOOT.BIN"` | A PS3 game is a folder, and the frontend lists files only: RetroFE adds a file of `list.path` whose name ends in one of `list.extensions`, never a folder (`CollectionInfoBuilder::ImportRomDirectory`). So the PlayStation 3 list names its game folders in `include.txt` with `list.includeMissingItems = true`, made again at every Rebuild Game Menus (`tools\lib\am_folder_games.py`). The firmware (PS3UPDAT.PUP) is a hand step: `tools\Set-EmulatorBios.ps1 -Apply`, or RPCS3's File > Install Firmware |
 
 What each was checked against (not guessed): Mesen's systems are `Core/Shared/RomInfo.h` (RomFormat) and the 2.1.0 /
 2.1.1 release notes; its switches `UI/Utilities/CommandLineHelper.cs` at tag 2.1.1 (`--fullscreen`,
 `--doNotSaveSettings`; a game is any argument that is an existing file); its file types
-`UI/Utilities/FileDialogHelper.cs`. DuckStation's switches are its own `-help`.
+`UI/Utilities/FileDialogHelper.cs`. DuckStation's switches are its own `-help`. RPCS3's are `rpcs3/rpcs3.cpp` in
+RPCS3/rpcs3: `--no-gui`, `--fullscreen` ("only used when no-gui is set"), and the first plain argument is the game it
+boots, made absolute.
 
 **The cabinet's choice**, `<manifest>\systems-cabinet.json` (one entry per system; other keys in an entry - the
 `emulator` / `core` that `Import-RetroBatSystems.py` records - are left alone):
@@ -299,6 +302,98 @@ before the bezel question is settled). Switching later: back up, then
 `python -u tools/New-DirectLaunchers.py --retrofe R:\ArcadeMaster\frontend\LEGENDS-am --manifest R:\ArcadeMaster\manifest --systems psx --relock`
 (and the others when wanted). Mesen 2 can take up to about 20 s to show its window the first time after a boot (seen
 on the pedestal; later starts take 1-2 s).
+
+## Installing every emulator on a new cabinet (2026-12-04)
+
+James, 2026-12-04: one installer that sets up a new PC, including "download, install and configure every emulator".
+Every emulator a cabinet uses is in `catalog\emulators.json` and can be installed fresh. The one command is:
+
+```
+powershell -ExecutionPolicy Bypass -File tools\Update-Emulators.ps1 -Root <ArcadeMaster folder> -All
+powershell -ExecutionPolicy Bypass -File tools\Update-Emulators.ps1 -Root <ArcadeMaster folder> -All -Legacy -Build LEGENDS-am
+```
+
+- Each emulator this PC lacks goes into `<root>\emulators\<folder>` (the folders New-DirectLaunchers.py and
+  Set-EmulatorPanelKeys.py look in). One that is already there is left alone. A failure is reported and the others go
+  on. `-Update <id>` installs one.
+- **Tested builds.** By default it installs the build in `catalog\emulators.lock.json`: version, URL, SHA-256 and
+  size of every file, each one installed and tested before it went in. Every cabinet gets the same build. The download
+  must match the SHA-256 exactly. When a site replaces a file in place (TeknoParrot, DuckStation's rolling "latest"),
+  the NAS mirror still has the tested one. With no mirror, the install stops with a message, and does not quietly take
+  a different build.
+- `-Latest` keeps the old behaviour: the newest official release, and updates for those that can be updated safely.
+- **Download cache.** It looks in the local cache `<root>\_downloads\emulators\<id>\<version>\` first, then the NAS
+  mirror `Z:\ArcadeMaster\installer\emulators\<id>\<version>\` ("mirror" in the catalog), then the official site. A
+  checked download is copied to the mirror. With no NAS, it downloads from the site. `-NoMirror` skips the NAS;
+  `-FillMirror` copies every locked file to the mirror and installs nothing.
+- Each install writes `am-version.txt` and `am-install.json` (the URL, SHA-256 and where each file came from).
+- **What each one still needs** (BIOS, keys, firmware) is printed after it installs. The lock holds no BIOS or ROMs.
+- **Refreshing the lock** after testing newer builds: install them into an empty scratch folder, test them, and write
+  the ones that pass into the lock:
+  `tools\Test-EmulatorInstall.ps1 -Root E:\AM-LockTest -Latest -UpdateLock`. Then commit the lock. Without
+  `-UpdateLock`, it is the test: it installs everything from the lock and writes `<root>\emulator-install-report.md`.
+
+Sources (all official; the catalog says how each is found):
+
+| Emulator | Folder / exe | Where it comes from |
+|---|---|---|
+| RetroArch + cores | `retroarch\retroarch.exe` | buildbot.libretro.com/stable/<newest>/windows/x86_64: `RetroArch.7z` and `RetroArch_cores.7z`. Only the cores New-DirectLaunchers.py's `CORES` table names are installed (that table is the source of truth), plus the port cores (2048, anarch, craft, gong, mrboom, xrick): 51 cores. |
+| MAME | `mame0289\mame.exe` (beside an older MAME, never over it) | GitHub mamedev/mame, the self-extracting exe unpacked with 7-Zip |
+| Supermodel, Cemu, xemu, xemu Chihiro, Xenia-Edge, Flycast, Mesen 2, DuckStation, PCSX2, RPCS3, Odin, Keisho, Azahar (3DS), melonDS, Hypseus Singe | as in the catalog | GitHub releases (the SHA-256 GitHub publishes is checked) |
+| Dolphin | `dolphin-emu\Dolphin.exe` | GitHub tags + dl.dolphin-emu.org |
+| Ryujinx (Switch) | `ryujinx\Ryujinx.exe` | git.ryujinx.app (Ryubing, Forgejo API) |
+| PPSSPP, BigPEmu, Redream, WinUAE | as in the catalog | each project's own download page (the catalog's regex finds the link) |
+| Demul | `demul\demul.exe` | pinned URL demul.emulation64.com/files/demul07_280418.7z (no API; 0.7a is the last release) |
+| TeknoParrot | `teknoparrot\TeknoParrotUi.exe` | the five parts teknogods publishes (UI, core, ElfLdr2, OpenParrot 32 / 64), as tools\Update-TeknoParrot.ps1 uses them |
+| Model 2 1.1a | `m2emulator\emulator_multicpu.exe` | the NAS mirror only (its author's site is gone); made by Export-LegacyEmulators.ps1 |
+
+**Switch: why Ryujinx (Ryubing).** yuzu and its direct forks were taken down. The pedestal still runs a dead yuzu
+early-access build. Eden's GitHub was blocked by a DMCA notice (HTTP 451, 2026-03), and its own server reports no
+file sizes. Citron has no public release API. Ryubing keeps releasing (1.4.0, 2026-11-30) with a working release API
+and Windows x64 zips. Its exe is `Ryujinx.exe`, which New-DirectLaunchers already knows, so it now comes first for
+Switch lists (then eden.exe, citron.exe, yuzu.exe, suyu.exe). It needs `prod.keys` and the firmware in
+`ryujinx\portable\system`.
+
+**Tested on the pedestal (2026-12-04).** `Update-Emulators.ps1 -Root E:\AM-InstallTest -All` installed 25 of 26
+into an empty scratch root, every file from the NAS mirror with its SHA-256 matching the lock. Then
+`Test-EmulatorInstall.ps1 -NoInstall` checked each exe. The ones with a windowless switch were also started:
+
+| Emulator | Locked version | Size | Test |
+|---|---|---:|---|
+| RetroArch (51 cores) | 1.22.2 | 412 MB | `--version` answers |
+| MAME | 0.289 | 84 MB | `-version` = 0.289 |
+| Supermodel | 0.4-20261204-git-7c490b3 | 5 MB | `-help` answers |
+| DuckStation | latest-2026-11-26 | 74 MB | `-version` answers |
+| RPCS3 | 0.0.44-20685 | 36 MB | `--version` answers |
+| Odin / Keisho | 0.1.2 / 0.9.64 | 7 / 5 MB | `--version` answers |
+| Azahar / melonDS | 2127.1 / 1.1 | 51 / 19 MB | `--version` answers |
+| TeknoParrot (5 parts) | 2026-12-04 (core 1.0.0.3861) | 526 MB | exe present |
+| Dolphin, Cemu, PCSX2, PPSSPP | 2609, 2.6, 2.8.2, 1.20.4 | | exe present |
+| xemu, xemu Chihiro, Xenia-Edge, Flycast, Mesen 2 | 0.8.139, Playtest-v2, 20261204.4, 2.7, 2.1.1 | | exe present |
+| Ryujinx, BigPEmu, Redream, WinUAE, Hypseus Singe | 1.4.0, 1221, 1.5.0, 6030, 3.0.2 | | exe present |
+| Model 2 | 1.1a | 3 MB | exe present (NAS mirror only) |
+| **Demul** | 0.7a-280418 | | **not installed: demul.emulation64.com does not answer (connection timed out, 2026-12-04)**. It is not in the lock. The pinned URL is ready: once the site answers, run `Test-EmulatorInstall.ps1 -Root <scratch> -Only demul -Latest -UpdateLock`. |
+
+"exe present" = the program is there and is a Windows x64 program. These emulators have no switch that runs
+without opening a window: Hypseus shows a window even for `-v`, and Ryujinx starts with `--version`.
+
+### The older emulators from the CoinOPS / Pipmick packs
+
+The LEGENDS lists still start emulators that exist only in those packs: MAME 0.196 / 0.215 / 0.231 (`mame64.exe`,
+`mame.exe`, `mameNEW64.exe`, `mameNEW264.exe`), RetroArchPlus / SEGA / Xiso, Daphne 1.0.10, Dolphin Triforce (+ the
+TriForce launch scripts), Sega Model 3 and Model 3 Multi, TeknoParrot and TeknoParrotAlt, Pipmick's WinUAE, Bit Wars,
+and Model 2. `catalog\legacy-emulators.json` lists them.
+
+- `tools\Export-LegacyEmulators.ps1 -Build <root>\frontend\LEGENDS-am` packs each one into
+  `Z:\ArcadeMaster\installer\legacy\<name>.zip`. Beside each zip goes `<name>.manifest.json`: size, SHA-256, file
+  count, source path, program versions, and what was left out. `index.json` lists them all. The tool only reads the
+  live folders and never follows folder links. `-DryRun` shows what it would pack.
+- Left out: game data (ROMs, samples, Daphne `mpegs` and `framefile`, TeknoParrot `Patches`, Triforce `.iso` files,
+  PS3 / Wii U installed games, Pipmick `Games`), saves, states, caches and logs. Kept: settings, controls, BIOS folders
+  as the pack had them (Kickstarts, RetroArch `system`), and art.
+- `tools\Install-LegacyEmulators.ps1 -Root <root> -Build LEGENDS-am` (or `Update-Emulators ... -Legacy`) restores
+  them into `<root>\frontend\<build>\emulators\<name>`. It checks each zip's SHA-256 first. It skips a pack whose
+  program is already there and never overwrites a file. Model 2 is installed by the emulator catalog instead.
 
 The sections below are the history of how the systems were first brought in through emulatorLauncher (2026-11-25).
 Where they say a list launches through emulatorLauncher, that is no longer done.
