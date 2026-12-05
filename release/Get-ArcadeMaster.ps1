@@ -80,7 +80,9 @@ foreach ($item in Get-ChildItem $top.FullName -Force) {
 foreach ($f in 'frontend\ArcadeMaster\settings.conf', 'frontend\ArcadeMaster\controls.conf') {
   if (-not (Test-Path (Join-Path $Root $f)) -and (Test-Path (Join-Path $top.FullName $f))) { Copy-Item (Join-Path $top.FullName $f) (Join-Path $Root $f) }
 }
-Remove-Item $tmp -Recurse -Force -ErrorAction SilentlyContinue
+# the download folder: deleted with the release's own Remove-AmTree, which never follows a folder link
+$amfs = Join-Path $Root 'repo\tools\lib\AmFs.ps1'
+if (Test-Path $amfs) { . $amfs; try { Remove-AmTree $tmp } catch { } }
 Say "unpacked into $Root"
 
 # 3. install

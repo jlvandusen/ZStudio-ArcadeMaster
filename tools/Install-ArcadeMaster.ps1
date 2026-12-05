@@ -36,7 +36,7 @@ param(
   [string]$Root,                         # the install folder (default: the release this script sits in)
   [string]$Cabinet,                      # a profile id from catalog\cabinets (default: machines.json, else generic)
   [string]$BiosFrom,                     # a folder of BIOS / firmware files to copy into <root>\bios
-  [string]$Nas = 'Z:\ArcadeMaster\installer',   # the studio's NAS: emulator download cache, older emulators, BIOS kit
+  [string]$Nas,                          # the studio's NAS: emulator cache, older emulators, BIOS kit (default: catalog\studio.json)
   [string[]]$Redo = @(),                 # steps to run again even though they are done
   [string[]]$Only = @(),                 # run only these steps
   [string[]]$Skip = @(),                 # never run these steps
@@ -60,7 +60,7 @@ $steps = 'preflight', 'runtimes', 'tools', 'core', 'folders', 'emulators', 'bios
 if (-not $Root) {
   $cand = Split-Path $repo
   if (Test-Path (Join-Path $cand 'frontend\ArcadeMaster')) { $Root = $cand }
-  else { throw 'Which folder? Pass -Root <folder> (for example -Root D:\ArcadeMaster), or run Get-ArcadeMaster.ps1 to download and unpack a release first.' }
+  else { throw 'Which folder? Pass -Root <folder> (for example -Root C:\ArcadeMaster), or run Get-ArcadeMaster.ps1 to download and unpack a release first.' }
 }
 $Root = [IO.Path]::GetFullPath($Root)
 $manifest = Join-Path $Root 'manifest'
@@ -162,6 +162,10 @@ if (-not (Test-Path $profilePath)) {
   throw ("No cabinet profile '{0}'. Choose one of: {1}" -f $Cabinet, ((Get-ChildItem $cabDir -Filter *.json | Where-Object Name -ne 'machines.json' | ForEach-Object BaseName) -join ', '))
 }
 $cab = Get-Content $profilePath -Raw | ConvertFrom-Json
+if (-not $Nas) {
+  $studio = Join-Path $repo 'catalog\studio.json'
+  if (Test-Path $studio) { $Nas = (Get-Content $studio -Raw | ConvertFrom-Json).nasInstaller }
+}
 $nasOk = $Nas -and (Test-Path $Nas)
 
 Say ''

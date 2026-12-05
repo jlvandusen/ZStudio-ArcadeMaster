@@ -97,7 +97,7 @@ INSTALL
      powershell -ExecutionPolicy Bypass -File Get-ArcadeMaster.ps1
   It downloads this zip, checks it, unpacks it (default: the drive with the most free space, \ArcadeMaster) and
   installs. Or by hand:
-  1. Unzip this folder anywhere, for example D:\ArcadeMaster
+  1. Unzip this folder anywhere, for example C:\ArcadeMaster
   2. Right-click Install.ps1 > Run with PowerShell (Windows asks once for administrator rights)
   3. It installs the Windows runtimes, downloads every emulator at its tested version, makes a folder per system for
      your games, checks your BIOS files, sets up the controls it finds, builds the game lists and checks it all.
