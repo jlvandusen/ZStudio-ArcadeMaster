@@ -136,6 +136,22 @@ function Get-Latest($e) {
     return @{ version = $v; tag = $raw; url = $u }
   }
   if ($l.pinned) { return @{ version = $l.pinned.version; tag = $l.pinned.version; url = $l.pinned.url } }
+  if ($l.githubBranch) {
+    # our own build of a fork (ZStudio's Cemu, 2026-12-05): the newest is the branch's last commit, written
+    # "<branch>-<8 hex>" and compared exactly (Get-Norm would drop the hash). How far the fork trails the original goes in
+    # the note.
+    $c = Get-Json "https://api.github.com/repos/$($l.githubBranch)/commits/$($l.branch)"
+    $v = "$($l.branch)-" + ([string]$c.sha).Substring(0, 8)
+    $why = $null
+    if ($l.upstream) {
+      try {
+        $up = $l.upstream -split '/'
+        $cmp = Get-Json "https://api.github.com/repos/$($l.githubBranch)/compare/$($l.branch)...$($up[0]):$($up[1]):$($l.upstreamBranch)"
+        if ([int]$cmp.ahead_by -gt 0) { $why = "$($e.note) The fork is $($cmp.ahead_by) change(s) behind $($l.upstream); bringing them in means updating the branch and building again." }
+      } catch { }
+    }
+    return @{ version = $v; tag = $v; exact = $true; why = $why }
+  }
   throw "the catalog names no source for $($e.id)"
 }
 # the same release written two ways counts as the same: "2.8.2.0" (Windows file version) = "2.8.2"; "v2.7-1-g44e4c7b50"
@@ -145,6 +161,11 @@ function Get-Norm([string]$v) {
   $v = $v -replace '-git-[0-9a-f]+$', '' -replace '-\d+-g[0-9a-f]{6,}$', '' -replace '-(?=[0-9]*[a-f])[0-9a-f]{7,40}$', ''
   while ($v -match '^\d+(\.\d+)+\.0$') { $v = $v -replace '\.0$', '' }
   $v
+}
+# true when the folder this entry's supersededBy names is on the cabinet (cemu-am replaces the stock Cemu)
+function Test-Superseded($e) {
+  if (-not $e.supersededBy) { return $false }
+  @(foreach ($r0 in $roots) { Get-ChildItem -LiteralPath $r0 -Directory -ErrorAction SilentlyContinue | Where-Object { $_.Name -match $e.supersededBy } }).Count -gt 0
 }
 function Get-Sha([string]$p) { (Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash.ToLower() }
 function Get-SafeName([string]$s) { $s -replace '[^\w.\-]', '_' }
@@ -343,11 +364,16 @@ foreach ($e in $cat) {
     $inst = Get-Installed $e $d.FullName
     $lat = $null; $err = $null
     if ($online) { try { $lat = Get-Latest $e } catch { $err = $_.Exception.Message } }
-    $status = if ($err) { 'unknown' } elseif (-not $lat) { 'installed' } elseif (-not $lat.version) { 'final' } elseif ((Get-Norm $inst) -eq (Get-Norm $lat.version)) { 'newest' } else { 'newer' }
+    $same = if ($lat.exact) { "$inst".ToLower() -eq "$($lat.version)".ToLower() } else { (Get-Norm $inst) -eq (Get-Norm $lat.version) }
+    $status = if ($err) { 'unknown' } elseif (-not $lat) { 'installed' } elseif (-not $lat.version) { 'final' } elseif ($same) { 'newest' } else { 'newer' }
+    # a copy another one replaced (the frontend's stock Cemu once ZStudio's own cemu-am is there) is shown only: no card
+    # offers to update a copy nothing runs (2P stand-up 2026-12-05)
+    $act = $e.action; $note = if ($err) { "could not check: $err" } elseif ($lat -and $lat.why) { $lat.why } else { $e.note }
+    if (Test-Superseded $e) { $act = 'report'; $note = $e.supersededNote }
     $rows += [pscustomobject][ordered]@{
       id = $e.id; name = $e.name; folder = $d.Name; path = $d.FullName; installed = $inst
-      latest = $(if ($lat) { $lat.version } else { $null }); status = $status; action = $e.action
-      note = $(if ($err) { "could not check: $err" } elseif ($lat -and $lat.why) { $lat.why } else { $e.note }); warn = $e.warn
+      latest = $(if ($lat) { $lat.version } else { $null }); status = $status; action = $act
+      note = $note; warn = $(if ($act -eq 'update') { $e.warn })
     }
   }
 }
@@ -364,6 +390,7 @@ if ($All) {
   $ids = @()
   foreach ($e in $cat) {
     if (-not $e.install) { continue }
+    if (Test-Superseded $e) { continue }   # ZStudio's own Cemu is here: no stock Cemu goes in beside it
     $have = @($rows | Where-Object { $_.id -eq $e.id })
     if (-not @($have | Where-Object { $_.installed })) { $ids += $e.id; continue }
     if ($e.action -ne 'update' -and $e.install.folder -match '\{(tag|v)\}') {
@@ -374,7 +401,7 @@ if ($All) {
       if ($f -and -not (Test-Path -LiteralPath (Join-Path (Join-Path $emuRoot $f) $e.exe))) { $ids += $e.id }
       continue
     }
-    if ($Latest -and $e.action -eq 'update' -and @($have | Where-Object { $_.status -eq 'newer' })) { $ids += $e.id }
+    if ($Latest -and $e.action -eq 'update' -and @($have | Where-Object { $_.status -eq 'newer' -and $_.action -eq 'update' })) { $ids += $e.id }
   }
   $failed = @()
   if (-not $ids) { Write-Host 'emulators: every catalog emulator is installed' }
@@ -393,7 +420,7 @@ if ($Legacy) { Invoke-Legacy; if (-not $Update) { return } }
 if (-not $Update) {
   foreach ($r in $rows) {
     $what = switch ($r.status) {
-      'newer' { switch ($r.action) { 'update' { 'UPDATE AVAILABLE (Tools > Emulator Updates)' } 'report' { 'newer exists - shown only' } 'own-updater' { 'use its own updater' } default { 'newer exists' } } }
+      'newer' { switch ($r.action) { 'update' { 'UPDATE AVAILABLE (Tools > Emulator Updates)' } 'report' { 'newer exists - shown only' } 'own-updater' { 'use its own updater' } 'rebuild' { 'our fork has newer changes - build it again' } default { 'newer exists' } } }
       'newest' { 'newest' } 'final' { if ($r.action -eq 'own-updater') { 'checks itself - Tools > Emulator Updates opens its updater' } else { 'no newer release' } } default { 'could not check' }
     }
     Write-Host ("{0,-26} {1,-24} -> {2,-26} {3}" -f $r.name, $r.installed, $(if ($r.latest) { $r.latest } else { '-' }), $what)
@@ -420,7 +447,8 @@ if (-not $r) {
   Install-Fresh $e
   return
 }
-if ($e.action -ne 'update') { Write-Host "$($e.name): $($r.note)"; return }
+# the row's action, not only the catalog's: a stock copy that ZStudio's own build replaced is never overwritten
+if ($e.action -ne 'update' -or ($r.action -and $r.action -ne 'update')) { Write-Host "$($e.name): $($r.note)"; return }
 if ($r.status -eq 'newest') { Write-Host "$($e.name) is already the newest ($($r.installed))"; return }
 $procName = [IO.Path]::GetFileNameWithoutExtension($e.exe)
 if (Get-Process -Name $procName -ErrorAction SilentlyContinue) { throw "$($e.name) is running - close the game first" }
