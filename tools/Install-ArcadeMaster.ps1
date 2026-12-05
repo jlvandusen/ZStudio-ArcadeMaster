@@ -44,6 +44,7 @@ param(
   [switch]$Developer,                    # also Git, the compiler and GStreamer (a cabinet that builds RetroFE itself)
   [switch]$NoStartup,                    # do not start ArcadeMaster with Windows
   [switch]$DefenderExclusion,            # ask Windows Defender to skip <root> (faster game loads; off unless asked)
+  [switch]$LegacyEmulators,              # also the older emulators the CoinOPS / Pipmick game packs use (NAS, 27 GB)
   [switch]$NoElevate,                    # do not ask for administrator rights (tests)
   [switch]$Test                          # a test install beside a live cabinet: no Startup shortcut, the system helpers,
                                          # power plan, Defender and extra programs are left alone
@@ -289,9 +290,16 @@ function Step-Emulators {
     return 'ok'
   }
   New-Item -ItemType Directory -Force (Join-Path $Root 'emulators') | Out-Null
+  # every emulator at its tested version (catalog\emulators.lock.json), read from the NAS mirror first
   $p = @{ Root = $Root; RetroFE = $fe; ManifestDir = $manifest; DownloadDir = (Join-Path $Root '_downloads\emulators') }
-  if ($nasOk) { $p['Mirror'] = (Join-Path $Nas 'emulators'); $p['Cache'] = (Join-Path $Nas 'emulators'); $p['LegacyFrom'] = (Join-Path $Nas 'legacy') }
-  $code = Invoke-Tool 'Update-Emulators.ps1' $p @('All', 'Legacy')
+  $sw = @('All')
+  if ($nasOk) { $p['Mirror'] = (Join-Path $Nas 'emulators') } else { $sw += 'NoMirror' }
+  # the older emulators the CoinOPS / Pipmick lists use (27 GB, from the NAS only): asked for with -LegacyEmulators
+  if ($LegacyEmulators) {
+    if ($nasOk) { $sw += 'Legacy'; $p['Build'] = (Split-Path $fe -Leaf); $p['LegacyDir'] = (Join-Path $Nas 'legacy') }
+    else { Say '    note    -LegacyEmulators needs the NAS (the older emulators are kept only there)' }
+  }
+  $code = Invoke-Tool 'Update-Emulators.ps1' $p $sw
   if ($code) { return 'failed' } else { return 'ok' }
 }
 

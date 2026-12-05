@@ -53,6 +53,7 @@ The log is `<root>\manifest\install.log`.
 | `-Developer` | Also the tools for building RetroFE on the cabinet |
 | `-NoStartup` | Do not start ArcadeMaster with Windows |
 | `-DefenderExclusion` | Ask Windows Defender to skip the root (faster loading; off unless asked) |
+| `-LegacyEmulators` | Also the older emulators the CoinOPS / Pipmick game packs use (MAME 0.196-0.231, Daphne, Dolphin Triforce, old Supermodel and TeknoParrot builds, Bit Wars ...): 27 GB from the NAS |
 
 ## Cabinet profiles
 
