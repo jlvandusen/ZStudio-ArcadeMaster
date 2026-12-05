@@ -125,7 +125,10 @@ STANDALONE = {
     "ps2": [("pcsx2", "pcsx2-qt.exe", '-batch -fullscreen -nogui "{rom}"', PCSX2_WINDOW), ("pcsx2", "pcsx2-qtx64.exe", '-batch -fullscreen -nogui "{rom}"', PCSX2_WINDOW)],
     "psp": [("ppsspp", "PPSSPPWindows64.exe", '--fullscreen "{rom}"')],
     "wiiu": [("cemu", "Cemu.exe", '-f -g "{rom}"')],
-    "switch": [("yuzu", "yuzu.exe", '-f -g "{rom}"'), ("yuzu", "suyu.exe", '-f -g "{rom}"'), ("ryujinx", "Ryujinx.exe", '--fullscreen "{rom}"')],
+    # Switch: Ryujinx (Ryubing, the maintained fork Update-Emulators installs) first, then the yuzu family (yuzu is dead;
+    # Eden / Citron keep its command line)
+    "switch": [("ryujinx", "Ryujinx.exe", '--fullscreen "{rom}"'), ("yuzu", "eden.exe", '-f -g "{rom}"'), ("yuzu", "citron.exe", '-f -g "{rom}"'),
+               ("yuzu", "yuzu.exe", '-f -g "{rom}"'), ("yuzu", "suyu.exe", '-f -g "{rom}"')],
     "xbox": [("xemu", "xemu.exe", '-full-screen -dvd_path "{rom}"')],
     # Xbox 360: Xenia-Edge first (Batocera 44's pick, Update-Emulators -Update xenia), then Canary, then the old Xenia
     "xbox360": [("xenia", "xenia_edge.exe", '--fullscreen "{rom}"'), ("xenia", "xenia_canary.exe", '--fullscreen "{rom}"'), ("xenia", "xenia.exe", '--fullscreen "{rom}"')],
