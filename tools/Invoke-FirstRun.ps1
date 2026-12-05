@@ -42,7 +42,8 @@ param(
   [string]$ImportFolder,             # take in this folder first (tools/Import-Folder.py: an emulator, a system's games, or many)
   [string]$ImportSystem,             # the system the folder's games are for, when its name does not say
   [string]$Library,                  # the game library's folder (kept in <manifest>\library.json; default <root>\library\roms)
-  [switch]$NoEmulatorDownloads       # step 4a: do not download / update emulators (offline, or a metered link)
+  [switch]$NoEmulatorDownloads,      # step 4a: do not download / update emulators (offline, or a metered link)
+  [switch]$NoSystemTasks             # step 5b: leave the system helpers alone (a test install beside a live cabinet)
 )
 $ErrorActionPreference = 'Stop'
 $tools = $PSScriptRoot
@@ -173,7 +174,8 @@ if ($Apply) {
   Step 'lights' $py @((Join-Path $tools 'New-LedColorsAuto.py'), '--manifest', $ManifestDir, '--retrofe', $RetroFE)
 } else { Say '--- content, lights: written with -Apply' }
 # 5b. the system helpers (GPU reset, USB self-heal ...): missing or older ones, with one admin prompt
-if ($Apply) { Step 'system helpers' 'powershell' @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $tools 'Install-SystemTasks.ps1'), '-ManifestDir', $ManifestDir) }
+if ($NoSystemTasks) { Say '--- system helpers: left alone (-NoSystemTasks)' }
+elseif ($Apply) { Step 'system helpers' 'powershell' @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $tools 'Install-SystemTasks.ps1'), '-ManifestDir', $ManifestDir) }
 else {
   # step 1 only looks: one plain line, not the JSON -Check gives the health check (its exit 1 just means "some waiting")
   Say '--- system helpers'

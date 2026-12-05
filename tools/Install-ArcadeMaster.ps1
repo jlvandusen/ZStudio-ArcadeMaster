@@ -44,11 +44,14 @@ param(
   [switch]$Developer,                    # also Git, the compiler and GStreamer (a cabinet that builds RetroFE itself)
   [switch]$NoStartup,                    # do not start ArcadeMaster with Windows
   [switch]$DefenderExclusion,            # ask Windows Defender to skip <root> (faster game loads; off unless asked)
-  [switch]$NoElevate                     # do not ask for administrator rights (tests)
+  [switch]$NoElevate,                    # do not ask for administrator rights (tests)
+  [switch]$Test                          # a test install beside a live cabinet: no Startup shortcut, the system helpers,
+                                         # power plan, Defender and extra programs are left alone
 )
 $ErrorActionPreference = 'Stop'
 # "-Redo a,b" reaches a script started with -File as ONE string: split every list
 $Redo = @($Redo | ForEach-Object { $_ -split ',' } | Where-Object { $_ }); $Only = @($Only | ForEach-Object { $_ -split ',' } | Where-Object { $_ }); $Skip = @($Skip | ForEach-Object { $_ -split ',' } | Where-Object { $_ })
+if ($Test) { $NoStartup = [switch]$true }
 $tools = $PSScriptRoot
 $repo = Split-Path $tools
 $steps = 'preflight', 'runtimes', 'tools', 'core', 'folders', 'emulators', 'bios', 'controls', 'setup', 'cabinet', 'check'
@@ -321,12 +324,13 @@ function Step-Controls {
 }
 
 function Step-Setup {
-  $sw = @('NoEmulatorDownloads'); if (-not $Check) { $sw += 'Apply' }
+  $sw = @('NoEmulatorDownloads'); if (-not $Check) { $sw += 'Apply' }; if ($Test) { $sw += 'NoSystemTasks' }
   $code = Invoke-Tool 'Invoke-FirstRun.ps1' @{ RetroFE = $fe; ManifestDir = $manifest; Library = (Join-Path $Root 'library\roms') } $sw
   if ($code) { return 'failed' } else { return 'ok' }
 }
 
 function Step-Cabinet {
+  if ($Test) { Say '    test install: the profile''s programs, cabinet mode, power plan and Defender are left alone'; return 'ok' }
   foreach ($w in @($cab.winget)) { if ($w) { $null = Install-Winget $w.id $w.what } }
   if (-not $Check) {
     $null = Invoke-Tool 'Set-CabinetMode.ps1' @{ RetroFE = $fe; ManifestDir = $manifest } @()
