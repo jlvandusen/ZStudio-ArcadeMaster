@@ -1,5 +1,5 @@
 {
-  "_comment": "Emulators tools/Update-Emulators.ps1 checks (System Health line 'emulators', Tools > Emulator Updates). folder: regex on the folder name under <RetroFE>\\emulators. version: how the installed version is read (am-version.txt written by our updates wins). latest: where the newest official release is published. action: update = download, verify, keep the listed settings / saves, back up every replaced file, copy in; report = shown only, with the reason; own-updater = the emulator's own updater does it; final = no newer release exists. keep: paths relative to the emulator folder (a folder keeps everything under it) never overwritten. install: an emulator not on the cabinet yet is downloaded by -Update <id> into <RetroFE>\\emulators\\<folder> ({tag} / {v} = the release); sfx = a self-extracting 7-Zip .exe, unpacked with 7-Zip and never run; portable = files that keep its settings beside the exe; needs = what has to be added by hand (BIOS, firmware ...).",
+  "_comment": "Emulators tools/Update-Emulators.ps1 checks (System Health line 'emulators', Tools > Emulator Updates). folder: regex on the folder name under <RetroFE>\\emulators. version: how the installed version is read (am-version.txt written by our updates wins). latest: where the newest official release is published. action: update = download, verify, keep the listed settings / saves, back up every replaced file, copy in; report = shown only, with the reason; own-updater = the emulator's own updater does it; final = no newer release exists; rebuild = our own build of a fork (latest.githubBranch / branch: the build is newest when am-version.txt names the branch's last commit; upstream: how far the fork trails the original), never replaced with the original's releases. supersededBy: a folder regex; when that folder exists, this copy is shown only, with supersededNote. keep: paths relative to the emulator folder (a folder keeps everything under it) never overwritten. install: an emulator not on the cabinet yet is downloaded by -Update <id> into <RetroFE>\\emulators\\<folder> ({tag} / {v} = the release); sfx = a self-extracting 7-Zip .exe, unpacked with 7-Zip and never run; portable = files that keep its settings beside the exe; needs = what has to be added by hand (BIOS, firmware ...).",
   "emulators": [
     { "id": "supermodel", "name": "Supermodel (Model 3)", "folder": "^Supermodel", "exe": "Supermodel.exe",
       "version": { "ascii": "Supermodel Version ([0-9a-z.\\-]+)" },
@@ -17,7 +17,13 @@
       "latest": { "github": "cemu-project/Cemu" }, "asset": "windows-x64\\.zip$",
       "action": "update", "keep": ["mlc01", "controllerProfiles", "settings.xml", "keys.txt", "graphicPacks", "gameProfiles", "shaderCache", "cemuhook.dll", "cemuhook.ini", "dbghelp.dll", "keystone.dll"],
       "warn": "Big jump: Cemu 2 no longer loads cemuhook. Games, saves and controller profiles are kept, but try Mario Kart 8 afterwards; the backup folder puts 1.x back.",
-      "note": "Games and saves (mlc01), controller profiles and settings are kept." },
+      "note": "Games and saves (mlc01), controller profiles and settings are kept.",
+      "supersededBy": "^cemu-am$", "supersededNote": "Not used: Wii U games run ZStudio's own Cemu (cemu-am). This copy is left as it is." },
+    { "id": "cemu-am", "name": "Cemu (Wii U, ZStudio build)", "folder": "^cemu-am$", "exe": "Cemu.exe",
+      "version": {},
+      "latest": { "githubBranch": "jlvandusen/Cemu", "branch": "arcademaster", "upstream": "cemu-project/Cemu", "upstreamBranch": "main" },
+      "action": "rebuild",
+      "note": "ZStudio's own Cemu, built from our fork (jlvandusen/Cemu, branch arcademaster) for Dolphin-style Wii Remote and Nunchuk handling. Never replaced with Cemu's own releases: a new version is built from the fork." },
     { "id": "mame", "name": "MAME", "folder": "^MAME", "exe": "mame.exe",
       "version": { "fileVersion": true },
       "latest": { "github": "mamedev/mame", "tagRx": "^mame(\\d)(\\d+)$", "tagFormat": "{1}.{2}" }, "asset": "^mame\\d+b_x64\\.exe$",

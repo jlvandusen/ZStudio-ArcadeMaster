@@ -78,6 +78,21 @@ function Get-Latest($e) {
     $v = $tags | Sort-Object { [int]$_ } -Descending | Select-Object -First 1
     return @{ version = $v; tag = $v; url = ($e.download -replace '\{v\}', $v) }
   }
+  if ($l.githubBranch) {
+    # our own build of a fork (ZStudio's Cemu): the newest is the branch's last commit, written "<branch>-<8 hex>";
+    # compared exactly (the hash is the whole version). How far the fork trails the original goes in the note.
+    $c = Get-Json "https://api.github.com/repos/$($l.githubBranch)/commits/$($l.branch)"
+    $v = "$($l.branch)-" + ([string]$c.sha).Substring(0, 8)
+    $why = $null
+    if ($l.upstream) {
+      try {
+        $owner = ($l.githubBranch -split '/')[0]; $up = $l.upstream -split '/'
+        $cmp = Get-Json "https://api.github.com/repos/$($l.githubBranch)/compare/$($l.branch)...$($up[0]):$($up[1]):$($l.upstreamBranch)"
+        if ([int]$cmp.ahead_by -gt 0) { $why = "$($e.note) The fork is $($cmp.ahead_by) change(s) behind $($l.upstream); bringing them in means updating the branch and building again." }
+      } catch { }
+    }
+    return @{ version = $v; tag = $v; exact = $true; why = $why }
+  }
 }
 # the same release written two ways counts as the same: "2.8.2.0" (Windows file version) = "2.8.2"; "v2.7-1-g44e4c7b50"
 # (a build one commit after 2.7) = "2.7"; "0.0.43-20669-3707d20f" = "0.0.43-20669". These showed as updates on the 2P.
@@ -96,11 +111,18 @@ foreach ($e in $cat) {
     $inst = Get-Installed $e $d.FullName
     $lat = $null; $err = $null
     try { $lat = Get-Latest $e } catch { $err = $_.Exception.Message }
-    $status = if ($err) { 'unknown' } elseif (-not $lat.version) { 'final' } elseif ((Get-Norm $inst) -eq (Get-Norm $lat.version)) { 'newest' } else { 'newer' }
+    $same = if ($lat.exact) { "$inst".ToLower() -eq "$($lat.version)".ToLower() } else { (Get-Norm $inst) -eq (Get-Norm $lat.version) }
+    $status = if ($err) { 'unknown' } elseif (-not $lat.version) { 'final' } elseif ($same) { 'newest' } else { 'newer' }
+    # a copy another one replaced (the frontend's stock Cemu once ZStudio's own cemu-am is there) is shown only: no card
+    # offers to update a copy nothing runs (2P stand-up 2026-12-05)
+    $act = $e.action; $note = if ($err) { "could not check: $err" } elseif ($lat -and $lat.why) { $lat.why } else { $e.note }
+    if ($e.supersededBy -and @(foreach ($root in $roots) { Get-ChildItem -LiteralPath $root -Directory -ErrorAction SilentlyContinue | Where-Object { $_.Name -match $e.supersededBy } }).Count) {
+      $act = 'report'; $note = $e.supersededNote
+    }
     $rows += [pscustomobject][ordered]@{
       id = $e.id; name = $e.name; folder = $d.Name; path = $d.FullName; installed = $inst
-      latest = $(if ($lat) { $lat.version } else { $null }); status = $status; action = $e.action
-      note = $(if ($err) { "could not check: $err" } elseif ($lat -and $lat.why) { $lat.why } else { $e.note }); warn = $e.warn
+      latest = $(if ($lat) { $lat.version } else { $null }); status = $status; action = $act
+      note = $note; warn = $(if ($act -eq 'update') { $e.warn })
     }
   }
 }
@@ -121,7 +143,7 @@ if ($All) {
       if ($f -and -not (Test-Path -LiteralPath (Join-Path (Join-Path $emuRoot $f) $e.exe))) { $ids += $e.id }
       continue
     }
-    if ($e.action -eq 'update' -and @($have | Where-Object { $_.status -eq 'newer' })) { $ids += $e.id }
+    if ($e.action -eq 'update' -and @($have | Where-Object { $_.status -eq 'newer' -and $_.action -eq 'update' })) { $ids += $e.id }
   }
   if (-not $ids) { Write-Host 'emulators: every catalog emulator is installed and up to date'; return }
   foreach ($id in $ids) {
@@ -133,7 +155,7 @@ if ($All) {
 if (-not $Update) {
   foreach ($r in $rows) {
     $what = switch ($r.status) {
-      'newer' { switch ($r.action) { 'update' { 'UPDATE AVAILABLE (Tools > Emulator Updates)' } 'report' { 'newer exists - shown only' } 'own-updater' { 'use its own updater' } default { 'newer exists' } } }
+      'newer' { switch ($r.action) { 'update' { 'UPDATE AVAILABLE (Tools > Emulator Updates)' } 'report' { 'newer exists - shown only' } 'own-updater' { 'use its own updater' } 'rebuild' { 'our fork has newer changes - build it again' } default { 'newer exists' } } }
       'newest' { 'newest' } 'final' { if ($r.action -eq 'own-updater') { 'checks itself - Tools > Emulator Updates opens its updater' } else { 'no newer release' } } default { 'could not check' }
     }
     Write-Host ("{0,-26} {1,-24} -> {2,-26} {3}" -f $r.name, $r.installed, $(if ($r.latest) { $r.latest } else { '-' }), $what)
@@ -165,7 +187,8 @@ if (-not $r) {
   $installing = $true
   Write-Host "installing $($e.name) $($lat0.version) into $($r.path)"
 }
-if ($e.action -ne 'update' -and -not $installing) { Write-Host "$($e.name): $($r.note)"; return }
+# the row's action, not only the catalog's: a stock copy that ZStudio's own build replaced is never overwritten
+if (($e.action -ne 'update' -or ($r.action -and $r.action -ne 'update')) -and -not $installing) { Write-Host "$($e.name): $($r.note)"; return }
 if ($r.status -eq 'newest') { Write-Host "$($e.name) is already the newest ($($r.installed))"; return }
 $procName = [IO.Path]::GetFileNameWithoutExtension($e.exe)
 if (Get-Process -Name $procName -ErrorAction SilentlyContinue) { throw "$($e.name) is running - close the game first" }
