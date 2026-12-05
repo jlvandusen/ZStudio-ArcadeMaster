@@ -1,5 +1,8 @@
 # 06 - Master input mapping (WheelMap)
 
+> New cabinet? Start with **"Automatic setup on a new cabinet"** at the end of this page: one command sets up the panel,
+> sticks, pads, guns, trackball and spinner. WheelMap (below) is still the tool for a wheel's per-game files.
+
 `tools\wheelmap\WheelMap.ps1` is one tool for every cabinet. It:
 
 1. **Detects** the attached controllers.
@@ -907,3 +910,139 @@ makes them Xbox pads.
 - **Controller cards with several pads:** each console list shows the plugged-in pad made for that console (the N64 pad
   on the N64 list, the Genesis pad on the Sega lists, the PS3 pad on the PlayStation lists). Every other list shows player
   1's pad. Set-PadCards does this at start and when a pad is plugged in or pulled out.
+
+## Automatic setup on a new cabinet (2026-12-04)
+
+One command sets up every control a cabinet has, with no hand mapping:
+
+```powershell
+tools\Set-CabinetInput.ps1 -Root <root> -Manifest <root>\manifest -DryRun   # shows everything, writes nothing
+tools\Set-CabinetInput.ps1 -Root <root> -Manifest <root>\manifest           # writes panel.json + the emulators' files
+```
+
+It refuses the configured live install unless `-Live` is given (the installer gives it for the install it is setting
+up). Other switches: `-Snapshot <file>` (use a recorded device list instead of detecting), `-SaveSnapshot <file>`,
+`-Hint <file>` (the cabinet's hand-made panel file; default `tools\panels\<COMPUTERNAME>.json`), `-Switch
+auto|ryujinx|yuzu-family`, `-Only retroarch,mame`, `-Fresh` (ignore learned keys).
+
+What it does, in order:
+
+1. **Detect** (read-only): `tools\wheelmap\WheelMap.ps1 -Detect` for DirectInput controllers, raw-input mice and XInput
+   pads, and the PnP list for keyboards, mice and other HID functions. A real run keeps what it saw in
+   `<manifest>\input-devices.json`.
+2. **Match** each device to a family in `catalog\input-families.json`: an exact USB id first, then an id prefix, then
+   the name. Light guns come from `tools\light-guns.json`, pads from `tools\pads\pads.json` and AmPads'
+   `tools\pad-profiles.json`, so each list is kept in one place.
+3. **Assign players**: keyboard encoders first (each board gives its players; two I-PAC boards make a 4-player panel),
+   else joystick encoders in DirectInput order, else arcade sticks, else pads. Pads beside a panel stay pads
+   (`panel.json` `pads`). Light guns get their player from their own id (AimTrak 1-8, Sinden / GUN4IR P1 / P2).
+4. **Write `<manifest>\panel.json`.** Every existing reader takes `players[].keys`, and that stays as it is. A player
+   who is not on keyboard keys also has:
+
+   | Field | Meaning |
+   |---|---|
+   | `input` | `keyboard`, `joystick` (DirectInput), `xinput`, or `sdl` (a pad the emulators read natively) |
+   | `device` | `family`, `label`, `usb`, `name`, `guid` (DirectInput instance), `joy` (DirectInput order), `xinput` (slot), `shared` (two players on one board) |
+   | `joy` | `P1B1` ... `P1START`, `P1COIN` = 1-based button numbers on that device; `STICK` = `axes`, `axes2` or `hat` |
+   | `xinput` / `sdl` | the same slots as Xbox / pad button names (`A`, `RB`, `Cross` ...) |
+   | `layoutConfirmed` | false = the maker's default layout, not yet pressed on a cabinet: check it with the Panel Test |
+
+   Top level, added when found: `flightStick.devices` (UltraStiks), `trackball` / `spinner` (`usb`, `raw` = the
+   raw-input mouse name, `rawIndex`), `guns`, `wheel` (axes, buttons, handbrake / pedals / shifter beside it), `pads`,
+   `inputSetup` (when, notes, devices it did not recognise). **Keys already learned (LEDBlinky import, AmPanel's Panel
+   Test) are kept**; the families' defaults fill only what is missing. Hand-made sections (`admin`, `pinball`,
+   `twinStick`, `pos`) are kept.
+5. **Write each emulator's input config** under `<root>\emulators` (each file backed up once as `<file>.am-bak`, an
+   unchanged file is not touched):
+
+   | Emulator | What | Written by |
+   |---|---|---|
+   | PCSX2, xemu, Xenia, Dolphin, PPSSPP, Citra / Azahar, Yuzu / Eden / Citron / Sudachi / Suyu, Flycast, Mesen 2, DuckStation, RPCS3, Model 2, Supermodel | the panel's keys | `Set-EmulatorPanelKeys.py` (unchanged) |
+   | RetroArch | `<manifest>\emulators\retroarch-am.cfg`: keyboard players' keys; a joystick or pad player kept on their own device (`input_playerN_reserved_device`) with its buttons; a two-player board's binds and `joypad_index`. `emulators\retroarch\autoconfig\dinput|xinput\AM <family> <id>.cfg` for a one-player joystick encoder | `New-DirectLaunchers.py retroarch_cfg` + `am_input.w_retroarch` |
+   | MAME | `ctrlr\arcademaster.cfg` (or the ctrlr `mame.ini` names): joystick players' buttons and stick on `JOYCODE_n`, each `n` pinned to its board with `mapdevice` (`<name> product_<pid><vid>-0000-0000-0000-504944564944 instance_<guid>`); trackball (`P1_TRACKBALL_X/Y`) and spinner (`P1_DIAL`) on their own `MOUSECODE_n`; `mame.ini` `ctrlr` and `multimouse 1`. Keyboard players keep MAME's own keys; Set-GunControls' `GUNCODE` pins stay | `am_input.w_mame` |
+   | Ryujinx (Switch) | `portable\Config.json` `input_config`: one `WindowKeyboard` entry per keyboard player (Switch layout = `system_buttons.NATIVE["switch"]`); its pad entries stay. Before Ryujinx's first start, the entries go to `<manifest>\emulators\ryujinx-input.json` | `am_input.w_switch_ryujinx` |
+   | Yuzu family (Eden ...) | already from Set-EmulatorPanelKeys | `SWITCH_WRITERS["yuzu-family"]` |
+   | Demul (Naomi / Atomiswave) | `padDemul.ini` `[JAMMA0_0/1]`, `[ATOMISWAVE0_0/1]`: `PUSH1-6`, `START`, `COIN`, `DIGITALUP...` as DirectInput scan codes | `am_input.w_demul` |
+   | Redream (Dreamcast) | `redream.cfg` `port0` = keyboard, `profile0` = player 1's keys (Dreamcast layout = `NATIVE["dreamcast"]`) | `am_input.w_redream` |
+   | TeknoParrot | every `UserProfiles\*.xml`: XInput binds (`<XInputButton>`, `<BindNameXi>`) for players 1-2 on an Xbox-type stick or pad (buttons 1-6, start, coin, directions; Test / Service on pad 1's R3 / L3); `Input API` set to XInput only when player 1 is on one. DirectInput / RawInput binds are left alone | `am_input.w_teknoparrot` |
+   | Supermodel (Model 3) | light guns: `InputSystem = rawinput`, `InputGunX/Y`, `InputTrigger`, `InputOffscreen` (and the `2` lines) on `MOUSE<n>` = the gun's raw-input mouse | `am_input.w_supermodel_guns` |
+   | Wheels | named in `panel.json` `wheel`; the per-game files stay WheelMap's (`-Seed` / `-Capture`, then `-Generate` / `-Apply`) | WheelMap |
+
+   The Switch writer is pluggable (`am_input.SWITCH_WRITERS`): whichever Switch emulator the installer picks, the
+   matching writer runs; `-Switch` forces one.
+
+A device it cannot recognise is listed under "Not recognised", with the way to teach it: AmPanel, Tools > Panel Test
+(or `tools\Watch-Inputs.ps1`), which saves what each control sends into panel.json.
+
+### PlayStation and Switch pads: native, not HidHide
+
+DualShock 4, DualSense, Switch Pro and 8BitDo D-input pads are left to each emulator's own pad support (SDL in
+RetroArch's autoconfig, Dolphin, DuckStation, PCSX2, Ryujinx / Eden, Cemu, xemu, Flycast), which knows their buttons
+and needs no driver. HidHide + a ViGEm Xbox pad (AmPads) would need a kernel driver, an admin install and a
+per-program allow list, and a hidden pad that AmPads is not running for is dead in every program. So: native by
+default; a pad an XInput-only program must see (TeknoParrot, many PC games) is added to `tools\pad-profiles.json`, and
+AmPads then gives it an Xbox pad, as for the DragonRise pads. A PS3 pad still needs DsHidMini (family `ps3`).
+
+### One id, two devices: input-hints.json
+
+`0079:0006` is both the Zero Delay encoder and the cheap N64-style pad. With a keyboard panel on the cabinet it is
+taken as a pad, without one as the panel's encoder. `<manifest>\input-hints.json` decides otherwise:
+`{"0079:0006": "pad"}` or `{"0079:0006": "joystick-encoder"}`.
+
+### The families
+
+`catalog\input-families.json`. **ids** = how its USB ids were checked ("name" = matched by name only, because no public
+id list has it). Layout = the default panel layout; "not confirmed" means nobody has pressed it on a cabinet yet.
+
+| Role | Family | Match | ids | Default layout |
+|---|---|---|---|---|
+| keyboard encoder | Ultimarc I-PAC Ultimate I/O | D209:0410, 0411 | pedestal | MAME keys P1-P4 (P3 / P4 = the pedestal's) |
+| keyboard encoder | Ultimarc Mini-PAC | D209:0440 | 2P stand-up | MAME keys P1-P2 |
+| keyboard encoder | Ultimarc I-PAC 2 / I-PAC 4 / J-PAC | D209:0301, D209:04xx; names | usb.ids / name | MAME keys (4 players for "I-PAC 4") |
+| keyboard encoder | Xin-Mo (keyboard mode) | 16C0:05E1; name | 2P stand-up | MAME keys |
+| keyboard encoder | X-Arcade | name | name | X-Arcade mode 1 (P1 stick on the keypad, coins 3 / 4); not confirmed |
+| joystick encoder | Zero Delay / DragonRise | 0079:0006 | usb.ids | K1-K8 = B1-B8, K9 coin, K10 start; not confirmed |
+| joystick encoder | Xin-Mo dual (joystick mode) | 16C0:05E1 | 2P stand-up | P1 1-10, P2 11-20; not confirmed |
+| joystick encoder | Ultimarc A-PAC / U-HID | D209:1571; name | usb.ids / name | as Zero Delay / Xin-Mo |
+| arcade stick | Brook boards; PlayStation-mode sticks (Qanba, Hori, Mad Catz, Victrix, Razer) | pads.json ids; names | pads.json | top row Square Triangle R1 L1, bottom Cross Circle R2 L2; not confirmed |
+| arcade stick | Xbox-mode sticks (Hori, Mad Catz, Qanba) | 0F0D:000A ... 0078, 0738:4718; names | usb.ids / pads.json | top row X Y RB LB, bottom A B RT LT; not confirmed |
+| analog stick | Ultimarc UltraStik 360 | D209:0501, 0511, 05xx | usb.ids / pedestal | the flight / analog stick |
+| pad | Xbox 360 / One / Series, 8BitDo X-input | 045E:..., 2DC8:2000 ... | pads.json | B1 = A, B2 = B ... (system_buttons PANEL) |
+| pad | DualShock 4, DualSense, Switch Pro, 8BitDo D-input, any pads.json pad | 054C:05C4 / 09CC / 0BA0 / 0CE6 / 0DF2, 057E:2009, 2DC8:* | pads.json | native (SDL) |
+| pad | AmPads pads | tools/pad-profiles.json | pad-profiles.json | an Xbox pad through AmPads |
+| wheel | Logitech G25 / G27 / G29 / G920 / G923 / DFGT | 046D:C24F, C260, C262 ... | usb.ids / wheels.json | steering X, gas Y, brake RotationZ, clutch Slider 0 (G29 measured) |
+| wheel | Thrustmaster T150 / TMX / T300 / T248 / TS-PC / TX / T80; TS-XW by name | 044F:B677 ... | wheels.json | pedal axes from their names; capture with WheelMap |
+| wheel | Fanatec CSL DD / DD Pro / ClubSport / Podium / CSL Elite; Moza | 0EB7:..., 346E:* | wheels.json | pedal axes from their names |
+| handbrake / shifter / pedals | MMJoy2 "handbrake" (8888:8888); TH8A, T3PA, ClubSport pedals by name | | cabinets / name | |
+| gun | Sinden, GUN4IR, AimTrak, OpenFIRE, GunCon; Retro Shooter / Blamcon by name | light-guns.json | light-guns.json | trigger = left button, reload = right |
+| spinner | Ultimarc spinner | D209:15A2; names | 2P stand-up | `P1_DIAL` |
+| trackball | U-Trak, Happ ... (a USB mouse) | names; a keyboard encoder's mouse channel | name | `P1_TRACKBALL_X/Y` |
+| touch | touch screens | 0483:5750; names | pedestal | |
+| other | ServoStik (D209:1700), foot switch (1A86:E026), DolphinBar (057E:0306) | | cabinets | handled by their own tools |
+
+Adding a device: put its family (or just its USB id in an existing family) in the catalog, with where the id comes
+from; never an id nobody has seen. Then run `python tools\tests\test_cabinet_input.py`.
+
+### Tested (2026-12-04)
+
+- `tools\tests\test_cabinet_input.py` (also in `Test-ArcadeMaster.ps1` as `cabinet-input`) feeds recorded device
+  lists through everything into a throw-away root seeded with small emulator configs: the pedestal's real scan,
+  RACE1 / RACE2, the 2P stand-up of docs/20, and made-up Zero Delay, Xin-Mo, stick-and-pads, pads-only,
+  Thrustmaster / Fanatec, Sinden and X-Arcade cabinets. 323 checks.
+- **On ARCADE-PEDESTAL, `-DryRun` against the attached hardware:** 4 keyboard players from the two I-PAC Ultimate I/O
+  boards, the two UltraStiks as the flight sticks, trackball and spinner on the boards' mouse channels (which channel is
+  which is a guess), the N64 / Genesis pads as AmPads pads, the Xbox pad as a pad, the touch board and the ServoStik
+  named. Against `tools\panels\ARCADE-PEDESTAL.json` everything matches (players, buttons, rows, columns, start, coin,
+  flight stick count, trackball, spinner) except `twinStick`, which only the hand file knows. Against the live learned
+  `panel.json` the defaults differ in one key (P1 button 8: V by default, T learned); with the learned file present
+  all 36 learned keys are kept.
+
+### Not done yet
+
+- The joystick encoder, Xin-Mo, PlayStation-stick and X-Arcade layouts are makers' defaults nobody has pressed on a
+  cabinet (`layoutConfirmed: false`): the first cabinet with one should run the Panel Test and correct the catalog.
+- Two identical one-player joystick encoders are reserved by USB id in RetroArch, so which board is player 1 follows
+  Windows' order; MAME pins them by instance id.
+- The trackball / spinner split on an I-PAC Ultimate is a guess of which board carries which (Panel Test to confirm).
+- Demul joystick codes are not decoded (keyboard players only); Redream gets player 1 only; a Thrustmaster or
+  Fanatec wheel still needs one WheelMap capture for its per-game files.

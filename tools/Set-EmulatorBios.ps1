@@ -8,10 +8,21 @@
     DuckStation <emu>\duckstation\bios  every PS1 BIOS (scph*.bin of 512 KB, psxonpsp660.bin) from bios
     Mesen 2  <emu>\mesen2\Firmware   syscard3.pce (PC Engine CD), gexpress.pce as gecard.pce, gba_bios.bin,
                                      colecovision.rom as bios.col, disksys.rom (Famicom Disk System)
-    xemu     <emu>\xemu\xemu.toml    bootrom / flashrom / eeprom / hdd paths, only where the current path is missing
+    xemu     <emu>\xemu\xemu.toml    bootrom / flashrom / eeprom / hdd paths (and screenshot_dir) in <root>: a path that is
+                                     missing or points outside <root> (a RetroBat folder) is rewritten to the file in
+                                     <root>\bios or <root>\saves\xbox, so a fresh cabinet needs nothing from RetroBat
     RPCS3    <emu>\rpcs3\dev_flash   the PS3 firmware (bios\PS3UPDAT.PUP), installed by RPCS3 itself (--installfw)
+    and every file catalog\staging.json gives a "place" (docs/25-games-and-bios.md), into each emulator folder under
+    <root>\emulators that has the named exe:
+    yuzu / Eden / Citron  user\keys\prod.keys + title.keys, user\nand\system\Contents\registered (the firmware)
+                          from bios\switch\ (Ryujinx: portable\system, when it runs portable)
+    Cemu     portable\keys.txt (or beside Cemu.exe) from bios\wiiu\keys.txt
+    Azahar / Citra  user\sysdata\aes_keys.txt from bios\3ds\aes_keys.txt
+  RetroArch needs nothing placed: its system_directory is <root>\bios (New-DirectLaunchers), which covers the Saturn,
+  melonDS (DS), Neo Geo CD, MSX, Sega CD, 3DO ... cores.
   A file is hard-linked when the emulator is on the same drive (no extra space), else copied. Nothing already there is
   replaced. Dry run by default; -Apply does it. -NoFirmware skips the RPCS3 firmware install (it opens RPCS3's window).
+  Fill <root>\bios first with tools\New-GameStaging.ps1 -BiosFrom <kit>; check it with tools\Test-Bios.ps1.
 .EXAMPLE
   tools\Set-EmulatorBios.ps1 -Root R:\ArcadeMaster -Apply
 #>
@@ -38,6 +49,12 @@ function Give([string]$src, [string]$dstDir, [string]$name) {
   Write-Host "  $how $dst"; $script:done++
 }
 
+# a path inside <root> (by its name: <root>\bios may itself be a link to another drive, which is fine)
+function Test-InRoot([string]$p) {
+  $r = $Root.TrimEnd('\') + '\'
+  $p.StartsWith($r, [StringComparison]::OrdinalIgnoreCase)
+}
+
 # ---- Flycast: Dreamcast / NAOMI / NAOMI 2 / Atomiswave BIOS in its data folder (portable Flycast reads data\ beside the exe)
 if (Test-Path -LiteralPath (Join-Path $emu 'flycast\flycast.exe')) {
   Write-Host 'Flycast'
@@ -51,9 +68,11 @@ if (Test-Path -LiteralPath (Join-Path $emu 'flycast\flycast.exe')) {
 if (Test-Path -LiteralPath (Join-Path $emu 'pcsx2\pcsx2-qt.exe')) {
   Write-Host 'PCSX2'
   # a PS2 BIOS is 4 MB (the 512 KB scph*.bin beside it are PS1 BIOS); its .MEC / .NVM go with it
-  $ps2 = @(Get-ChildItem -LiteralPath $bios -File | Where-Object { $_.Name -match '^scph[0-9a-z]+\.bin$' -and $_.Length -ge 4MB })
+  # in bios\ or bios\pcsx2\bios (where the libretro list keeps them, named ps2-0230a-20080220.bin ...)
+  $ps2dirs = @($bios, (Join-Path $bios 'pcsx2\bios')) | Where-Object { Test-Path -LiteralPath $_ }
+  $ps2 = @(Get-ChildItem -LiteralPath $ps2dirs -File | Where-Object { $_.Name -match '^(scph[0-9a-z]+|ps2-.+)\.bin$' -and $_.Length -ge 4MB })
   $names = @($ps2 | ForEach-Object { $_.BaseName.ToLower() })
-  $files = @($ps2) + @(Get-ChildItem -LiteralPath $bios -File | Where-Object { $_.Extension -match '^\.(mec|nvm)$' -and $names -contains $_.BaseName.ToLower() })
+  $files = @($ps2) + @(Get-ChildItem -LiteralPath $ps2dirs -File | Where-Object { $_.Extension -match '^\.(mec|nvm)$' -and $names -contains $_.BaseName.ToLower() })
   if (-not $ps2) { $missing += 'PCSX2: no PS2 BIOS (scph*.bin, 4 MB) in bios' }
   foreach ($f in $files) { Give $f.FullName (Join-Path $emu 'pcsx2\bios') }
 }
@@ -92,11 +111,23 @@ if (Test-Path -LiteralPath (Join-Path $emu 'xemu\xemu.exe')) {
   }
   $t = if (Test-Path -LiteralPath $toml) { Get-Content -LiteralPath $toml -Raw } else { "[sys.files]`n" }
   $changed = $false
+  # screenshots: into <root> too when the toml names a folder outside it
+  $sm = [regex]::Match($t, "(?m)^screenshot_dir\s*=\s*'([^']*)'")
+  if ($sm.Success -and $sm.Groups[1].Value -and -not (Test-InRoot $sm.Groups[1].Value)) {
+    $sd = Join-Path $Root 'screenshots\xemu'
+    $t = $t.Substring(0, $sm.Index) + "screenshot_dir = '$sd'" + $t.Substring($sm.Index + $sm.Length)
+    Write-Host "  screenshot_dir = '$sd'"; $changed = $true; $done++
+    if ($Apply) { New-Item -ItemType Directory -Force $sd | Out-Null }
+  }
   foreach ($k in $want.Keys) {
     $f = $want[$k] | Select-Object -First 1
     if (-not $f) { if ($k -ne 'eeprom_path') { $missing += "xemu: no file for $k" }; continue }
     $m = [regex]::Match($t, "(?m)^$k\s*=\s*'([^']*)'")
-    if ($m.Success -and $m.Groups[1].Value -and (Test-Path -LiteralPath $m.Groups[1].Value)) { continue }
+    # kept: a path that is there and inside <root>. Rewritten: missing, or outside <root> (R:\CP78\RetroBat\bios ...):
+    # a fresh cabinet must not depend on another frontend's folders
+    $cur = if ($m.Success) { $m.Groups[1].Value } else { '' }
+    if ($cur -and (Test-Path -LiteralPath $cur) -and (Test-InRoot $cur)) { continue }
+    if ($cur -eq $f.FullName) { continue }
     $line = "$k = '$($f.FullName)'"
     if ($m.Success) { $t = $t.Substring(0, $m.Index) + $line + $t.Substring($m.Index + $m.Length) }
     elseif ($t -match '(?m)^\[sys\.files\]\s*$') { $t = $t -replace '(?m)^\[sys\.files\]\s*$', "[sys.files]`n$line" }
@@ -159,6 +190,39 @@ if (Test-Path -LiteralPath $rp) {
     }
     if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue }
     if (Test-Path -LiteralPath $vsh) { Write-Host '  firmware installed'; $done++ } else { $missing += 'RPCS3: firmware install did not finish - RPCS3: File > Install Firmware' }
+  }
+}
+
+# ---- every file catalog\staging.json gives a "place": Switch keys + firmware, Wii U keys, 3DS keys ...
+. (Join-Path $PSScriptRoot 'lib\AmStaging.ps1')
+$st = Get-AmStaging
+$emuDirs = @(Get-ChildItem -LiteralPath $emu -Directory -ErrorAction SilentlyContinue)
+foreach ($gid in (Get-AmBiosGroupIds $st)) {
+  $g = Get-AmBiosGroup $st $gid
+  foreach ($f in @($g.files | Where-Object { $_.place })) {
+    $src = ConvertTo-AmOsPath $Root $f.path
+    foreach ($pl in $f.place) {
+      foreach ($d in $emuDirs) {
+        if (-not @($pl.exe | Where-Object { Test-Path -LiteralPath (Join-Path $d.FullName $_) }).Count) { continue }
+        if ($pl.ifDir -and -not (Test-Path -LiteralPath (Join-Path $d.FullName $pl.ifDir))) { continue }
+        if ($pl.ifNotDir -and (Test-Path -LiteralPath (Join-Path $d.FullName $pl.ifNotDir))) { continue }
+        $dst = if ($pl.dir) { Join-Path $d.FullName $pl.dir } else { $d.FullName }
+        if (-not (Test-Path -LiteralPath $src)) {
+          if ($g.need -eq 'required') {
+            $have = if ($f.kind -eq 'folder') { @(Get-ChildItem -LiteralPath $dst -Force -ErrorAction SilentlyContinue).Count } else { Test-Path -LiteralPath (Join-Path $dst (Split-Path $src -Leaf)) }
+            if (-not $have) { $missing += "$($d.Name): no $($f.path -replace '/', '\') in <root> ($($g.title))" }
+          }
+          continue
+        }
+        Write-Host "$($d.Name): $($g.title)"
+        if ($f.kind -eq 'folder') {
+          foreach ($x in @(Get-ChildItem -LiteralPath $src -Recurse -File -Force)) {
+            $rel = $x.FullName.Substring($src.Length + 1)
+            Give $x.FullName (Split-Path (Join-Path $dst $rel)) $x.Name
+          }
+        } else { Give $src $dst }
+      }
+    }
   }
 }
 

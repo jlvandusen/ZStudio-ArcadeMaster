@@ -128,7 +128,8 @@ def title_card(title, pic, out):
         except Exception:
             pass
     label = re.sub(r"\s*\([^)]*\)", "", title).strip() or title
-    size = 52
+    # with no console picture beside it the name has the whole card: twice as big, and in the middle
+    size = 52 if x > 20 else 104
     lines = [label]
     while size > 18:
         f = tiles.font(size)
@@ -148,7 +149,10 @@ def title_card(title, pic, out):
     y0 = (H * S - lh * len(lines)) / 2 + lh / 2
     for i, l in enumerate(lines):
         for dx, dy in ((3, 3), (0, 0)):
-            d.text((x * S + dx, y0 + i * lh + dy), l, font=f, fill=((0, 0, 0, 170) if dx else (255, 255, 255, 255)), anchor="lm")
+            if x > 20:
+                d.text((x * S + dx, y0 + i * lh + dy), l, font=f, fill=((0, 0, 0, 170) if dx else (255, 255, 255, 255)), anchor="lm")
+            else:
+                d.text((W * S / 2 + dx, y0 + i * lh + dy), l, font=f, fill=((0, 0, 0, 170) if dx else (255, 255, 255, 255)), anchor="mm")
     im = im.resize((W, H), Image.LANCZOS)
     im.save(out)
 
@@ -262,7 +266,12 @@ def main():
         # AM_TP_ TeknoParrot lists: list.path = ...\UserProfiles) is a game list; 2Spicy and Savage Quest had an empty
         # line in the menu (James 2026-11-29, pedestal and 2P)
         own_path = re.search(r"(?m)^\s*list\.path\s*=", open(sc, encoding="latin-1").read())
-        if not own_path and any(f.startswith("ARCADEMASTER-") for f in os.listdir(os.path.join(cols, c))):
+        # ... and so is one ArcadeMaster wrote the games of into its own roms folder (AM_PC: a .bat per Windows game).
+        # V-Rally 4 had no logo and no name in Racing on RACE1 (James 2026-12-05)
+        files = os.listdir(os.path.join(cols, c))
+        roms = os.path.join(cols, c, "roms")
+        own_games = not any(f.endswith(".sub") for f in files) and os.path.isdir(roms) and bool(os.listdir(roms))
+        if not own_path and not own_games and any(f.startswith("ARCADEMASTER-") for f in files):
             continue
         seen_sys.add(c.lower()); systems_all.append(c)
     for maker in [None]:
@@ -303,9 +312,12 @@ def main():
                         # a made card shows the game's title from the list's details (an arcade set "2020bb" is
                         # "2020 SUPER BASEBALL"), redrawn when that title changes
                         text = card_text(titles.get(it.lower()) or it)
-                        if not have(logo_dir, it) or (tag in generated and drawn.get(tag) != text):
+                        # "	big": the card was drawn in the big centred style (a card without a console picture
+                        # made before 2026-12-05 is drawn again once)
+                        mark = text if pic else text + "	big"
+                        if not have(logo_dir, it) or (tag in generated and drawn.get(tag) != mark):
                             title_card(text, pic, os.path.join(logo_dir, it + ".png"))
-                            generated.add(tag); drawn[tag] = text; stats["logo_card"] += 1
+                            generated.add(tag); drawn[tag] = mark; stats["logo_card"] += 1
                 # cover: the libretro thumbnail library
                 if not have(cover_dir, it) and lr and not a.no_download and (not a.limit or downloads < a.limit):
                     got = False

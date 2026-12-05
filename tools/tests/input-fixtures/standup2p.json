@@ -1,0 +1,20 @@
+{
+  "_source": "DESKTOP-ARCADE (2-player stand-up) as docs/20 records it from the Panel Test and Detect Controllers (2026-11-27): Mini-PAC D209:0440 (keys + trackball on its mouse channel), spinner D209:15A2, Xinmotek 16C0:05E1 (the Tron stick's trigger = button 13), AimTrak 1 / 2 D209:1601 / 1602, foot switch 1A86:E026 (now F13-F15), Mayflash DolphinBar 057E:0306. Instance GUIDs and PnP instance suffixes are made up for the test; the USB ids are the cabinet's.",
+  "machine": "DESKTOP-ARCADE",
+  "cabinetDevices": [
+    { "joy": 1, "name": "Xinmotek Controller", "id": "VID_16C0&PID_05E1", "type": "Joystick", "role": "controller", "axes": ["X:X Axis", "Y:Y Axis"], "buttons": 22, "hats": 0, "guid": "d6f70e20-8570-11ed-800f-444553540000" },
+    { "joy": 2, "name": "ATRAK Device #1", "id": "VID_D209&PID_1601", "type": "Joystick", "role": "controller", "axes": ["X:X Axis", "Y:Y Axis"], "buttons": 3, "hats": 0, "guid": "11111111-0000-11ed-8001-444553540000" },
+    { "joy": 3, "name": "ATRAK Device #2", "id": "VID_D209&PID_1602", "type": "Joystick", "role": "controller", "axes": ["X:X Axis", "Y:Y Axis"], "buttons": 3, "hats": 0, "guid": "22222222-0000-11ed-8001-444553540000" },
+    { "joy": 4, "name": "2 axis 8 button gamepad", "id": "VID_1A86&PID_E026", "type": "Joystick", "role": "controller", "axes": ["X:X Axis", "Y:Y Axis"], "buttons": 8, "hats": 0, "guid": "33333333-0000-11ed-8001-444553540000" }
+  ],
+  "rawMice": [ "D209:0440", "D209:15A2", "D209:1601", "D209:1602" ],
+  "pnp": [
+    { "class": "USB", "id": "USB\\VID_D209&PID_0440\\5&1&0&1", "name": "USB Composite Device", "status": "OK" },
+    { "class": "Keyboard", "id": "HID\\VID_D209&PID_0440&MI_00\\7&1&0&0000", "name": "HID Keyboard Device", "status": "OK" },
+    { "class": "Mouse", "id": "HID\\VID_D209&PID_0440&MI_01&COL03\\7&2&0&0002", "name": "HID-compliant mouse", "status": "OK" },
+    { "class": "Mouse", "id": "HID\\VID_D209&PID_15A2&MI_01\\7&3&0&0000", "name": "HID-compliant mouse", "status": "OK" },
+    { "class": "Keyboard", "id": "HID\\VID_1A86&PID_E026&MI_00\\7&4&0&0000", "name": "HID Keyboard Device", "status": "OK" },
+    { "class": "HIDClass", "id": "HID\\VID_057E&PID_0306&MI_00\\8&5&0&0000", "name": "HID-compliant game controller", "status": "OK" },
+    { "class": "Keyboard", "id": "HID\\VID_413C&PID_2113&MI_00\\7&6&0&0000", "name": "HID Keyboard Device", "status": "OK" }
+  ]
+}
