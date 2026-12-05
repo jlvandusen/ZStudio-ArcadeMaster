@@ -87,13 +87,17 @@ foreach ($d in $scanDrives) {
   try { foreach ($a in [IO.Directory]::GetDirectories($dr)) { if ((Split-Path $a -Leaf) -match '^(\$|System Volume Information|Windows|Program Files|ProgramData|Users|Recovery)') { continue }; $bases.Add($a); try { foreach ($b in [IO.Directory]::GetDirectories($a)) { $bases.Add($b) } } catch { } } } catch { }
   foreach ($b in $bases) {
     if ($b.TrimEnd('\') -ieq $root.TrimEnd('\')) { continue }   # our own tree
+    # another ArcadeMaster install (a test install, a second copy): its folders are its own, never a game source.
+    # 2026-12-05: a test install on E: had its empty ps3 folder (only _README.txt) linked into the live library
+    if ((Test-Path -LiteralPath (Join-Path $b 'ArcadeMaster.config.json')) -or (Test-Path -LiteralPath (Join-Path $b 'manifest\install-state.json')) -or (Test-Path -LiteralPath (Join-Path $b 'repo\tools\Install-ArcadeMaster.ps1'))) { continue }
     $romDirs = @((Join-Path $b 'roms'), (Join-Path $b 'library\roms')) | Where-Object { Test-Path -LiteralPath $_ }
     $emuDirs = @((Join-Path $b 'emulators')) | Where-Object { Test-Path -LiteralPath $_ }
     foreach ($rd in $romDirs) {
       foreach ($s in [IO.Directory]::GetDirectories($rd)) {
         $dst = Join-Path $root "library\roms\$(Split-Path $s -Leaf)"
         if (Test-Path -LiteralPath $dst) { continue }
-        $any = $false; try { $any = [IO.Directory]::EnumerateFileSystemEntries($s).GetEnumerator().MoveNext() } catch { }
+        # games, not just the staging folder's _README.txt
+        $any = $false; try { $any = @([IO.Directory]::EnumerateFileSystemEntries($s) | Where-Object { (Split-Path $_ -Leaf) -notmatch '^_README' } | Select-Object -First 1).Count -gt 0 } catch { }
         if (-not $any) { continue }
         if ($NoFix) { $linked += "roms\$(Split-Path $s -Leaf) (would link $s)"; continue }
         try { New-Item -ItemType Directory -Force (Split-Path $dst) | Out-Null; New-Item -ItemType Junction -Path $dst -Target $s -ErrorAction Stop | Out-Null; $linked += "roms\$(Split-Path $s -Leaf) <- $s" } catch { $broken += "could not link $s`: $($_.Exception.Message)" }
