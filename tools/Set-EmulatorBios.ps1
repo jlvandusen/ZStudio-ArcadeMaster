@@ -170,11 +170,17 @@ if (Test-Path -LiteralPath $rp) {
     # Automation: Yes / Continue; the Welcome box's desktop and Start Menu shortcut boxes are unticked first).
     Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
     $uia = [Windows.Automation.AutomationElement]; $byPid = New-Object Windows.Automation.PropertyCondition($uia::ProcessIdProperty, $p.Id)
+    $isWin = New-Object Windows.Automation.PropertyCondition($uia::ControlTypeProperty, [Windows.Automation.ControlType]::Window)
     function Find-Named($w, [string]$n) { $w.FindFirst([Windows.Automation.TreeScope]::Descendants, (New-Object Windows.Automation.PropertyCondition($uia::NameProperty, $n))) }
     $vsh = Join-Path $emu 'rpcs3\dev_flash\vsh\module\vsh.self'; $sw = [Diagnostics.Stopwatch]::StartNew(); $ok = $false
     while (-not $p.HasExited -and $sw.Elapsed.TotalMinutes -lt 10) {
       Start-Sleep 2
-      foreach ($w in @($uia::RootElement.FindAll([Windows.Automation.TreeScope]::Children, $byPid))) {
+      # the boxes are top-level windows on some RPCS3 builds and children of the main window on others (RACE1,
+      # 0.0.44-20685, 2026-12-05: main_window > "RPCS3 Firmware Installer"), so every window inside RPCS3's own windows
+      # is looked at too
+      $tops = @($uia::RootElement.FindAll([Windows.Automation.TreeScope]::Children, $byPid))
+      $wins = @($tops) + @($tops | ForEach-Object { @($_.FindAll([Windows.Automation.TreeScope]::Descendants, $isWin)) })
+      foreach ($w in $wins) {
         try {
           $title = $w.Current.Name
           if ($title -eq 'Success!') { $ok = $true; continue }
