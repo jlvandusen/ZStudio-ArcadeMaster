@@ -457,6 +457,24 @@ if ($introCurrent) { $script:timings.Add('intro unchanged') }
 $bgArt = @($procs | Where-Object { -not $_.wait })
 
 $jtk = Join-Path $Root 'JoyToKey\JoyToKey.exe'
+# JoyToKey's settings file holds its licence and "start hidden": blank, it shows its notice at every start and somebody
+# has to close it. RACE1 2026-12-05: an unclean restart left the file as 2,066 zero bytes. A good copy is kept beside
+# it (.am-good) and put back when the file is empty or blank.
+try {
+  $jini = Join-Path (Split-Path $jtk) 'JoyToKey.ini'; $jgood = "$jini.am-good"
+  if (Test-Path -LiteralPath $jini) {
+    $jb = [IO.File]::ReadAllBytes($jini); $jblank = $true; foreach ($x in $jb) { if ($x -ne 0 -and $x -ne 32 -and $x -ne 13 -and $x -ne 10) { $jblank = $false; break } }
+    if ($jblank) {
+      if (Test-Path -LiteralPath $jgood) {
+        Get-Process JoyToKey -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+        Copy-Item -LiteralPath $jgood $jini -Force; Write-Log 'JoyToKey: its settings file was blank - the kept good copy is back (JoyToKey.ini.am-good)'
+      } else { Write-Log 'JoyToKey: its settings file is blank and no good copy is kept - it will show its notice until its settings are put back' }
+    }
+    elseif ([Text.Encoding]::Default.GetString($jb) -match '\[LastStatus\]') {
+      if (-not (Test-Path -LiteralPath $jgood) -or (Get-Item -LiteralPath $jgood).LastWriteTimeUtc -ne (Get-Item -LiteralPath $jini).LastWriteTimeUtc) { Copy-Item -LiteralPath $jini $jgood -Force }
+    }
+  }
+} catch { Write-Log "JoyToKey settings check: $($_.Exception.Message)" }
 if ((Test-Path $jtk) -and -not (Get-Process JoyToKey -ErrorAction SilentlyContinue)) { Start-Process $jtk -WorkingDirectory (Split-Path $jtk) -WindowStyle Minimized; Write-Log 'JoyToKey started' }
 
 # self-healing: check (and conservatively repair) the install before every boot. Repair-ArcadeHealth -Fast (branch
