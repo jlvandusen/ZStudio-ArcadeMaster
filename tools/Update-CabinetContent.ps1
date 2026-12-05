@@ -51,6 +51,24 @@ try {
     @('game meta', 'Fill-GameMeta.py', @('--retrofe', $RetroFE, '--manifest', $ManifestDir)),   # year / maker / genre for arcade sets
     @('search index', 'New-SearchIndex.py', @('--retrofe', $RetroFE, '--manifest', $ManifestDir))
   )
+  # a cabinet with no games yet (a fresh install; RACE1 2026-12-05: 22 minutes of LaunchBox logos and 25+ of ArcadeDB
+  # art for an empty cabinet) skips the two big downloads; they run on the first refresh after games are added
+  $hasGames = $false
+  foreach ($c in @(Get-ChildItem (Join-Path $RetroFE 'collections') -Directory -ErrorAction SilentlyContinue)) {
+    $conf = Join-Path $c.FullName 'settings.conf'
+    if (-not (Test-Path -LiteralPath $conf) -or (Test-Path -LiteralPath (Join-Path $c.FullName 'menu.txt'))) { continue }
+    if ($c.Name -match '^(Main|Tools|SETTINGS.*|Recently Played|zzzShutdown)$') { continue }
+    $inc = Join-Path $c.FullName 'include.txt'
+    if ((Test-Path -LiteralPath $inc) -and @(Get-Content -LiteralPath $inc | Where-Object { $_.Trim() }).Count) { $hasGames = $true; break }
+    $lp = Select-String -LiteralPath $conf -Pattern '^\s*list\.path\s*=\s*(.+?)\s*$' | Select-Object -First 1
+    $dir = if ($lp) { $lp.Matches[0].Groups[1].Value } else { Join-Path $c.FullName 'roms' }
+    if (-not [IO.Path]::IsPathRooted($dir)) { $dir = Join-Path $RetroFE $dir }
+    try { if (@([IO.Directory]::EnumerateFiles($dir) | Select-Object -First 1).Count) { $hasGames = $true; break } } catch { }
+  }
+  if (-not $hasGames) {
+    $steps = @($steps | Where-Object { $_[1] -notin 'Get-LaunchBoxDb.py', 'Get-ArcadeDbArt.py' })
+    Say 'no games yet: LaunchBox logos and ArcadeDB art skipped until games are added'
+  }
   foreach ($s in $steps) {
     $script = Join-Path $t $s[1]
     if (-not (Test-Path $script)) { continue }
