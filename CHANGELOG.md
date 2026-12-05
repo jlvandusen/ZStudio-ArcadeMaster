@@ -52,6 +52,10 @@ BIOS files, emulators or game art.
 - The older CoinOPS / Pipmick emulators the LEGENDS lists still use are packed on the NAS (MAME 0.196 / 0.215 / 0.231,
   the three RetroArch builds, Daphne, Dolphin Triforce, Model 3, TeknoParrot, Pipmick WinUAE, Bit Wars), without the
   games. `Update-Emulators ... -Legacy` puts them back on a new cabinet (docs/15-emulators.md).
+### PlayStation 3 games
+- Rebuild Game Menus now makes a PlayStation 3 list (under Sony and Classic Systems) when RPCS3 and a `ps3` game folder are on the PC. Each game is a folder (`<Game>\PS3_GAME\USRDIR\EBOOT.BIN`) and shows in the menu under its folder name.
+- Picking a game starts RPCS3 full screen with no RPCS3 window around it. A game copied into the folder shows up at the next Rebuild Game Menus.
+- RPCS3 needs the PS3 firmware once: put `PS3UPDAT.PUP` in `bios` and run `tools\Set-EmulatorBios.ps1 -Apply`, or use RPCS3's File > Install Firmware.
 
 ### Console games light only the buttons they use
 - The controls card and the panel lights of a console game now show that game's own buttons and what each one does ("B · JUMP", "ZR · DODGE"), not the console's whole pad. Before this, every Wii U game lit all 8 buttons. This covers about 3,600 games on 19 consoles: Genesis, SNES, Saturn, 32X, Sega CD, N64, GBA, DS, 3DS, GameCube, Wii, Wii U, Switch, PS1, PS2, PSP, Xbox, Xbox 360 and Dreamcast.
