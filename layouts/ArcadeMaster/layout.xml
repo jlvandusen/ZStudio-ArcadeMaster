@@ -606,6 +606,9 @@
     <onMenuEnter><set duration=".2"><animate type="alpha" to="0"/></set></onMenuEnter>
     <onEnter><set duration=".2"><animate type="alpha" to="0"/></set></onEnter>
   </text>
+  <!-- ================= NOTICE: a control this cabinet had before is not answering (tools/Set-CabinetMode.ps1 draws
+       images/am_notice.png at every start; an empty picture when all is well) ================= -->
+  <image src="images/am_notice.png" x="960" y="6" xOrigin="center" width="1500" height="100" alpha="1" layer="16"/>
   <!-- ================= ATTRACT MODE: cinema bars + PRESS ANY BUTTON while the list plays itself (tools/New-ArcadeThemes.py x_attract) ================= -->
   <image src="images/black.png" x="0" y="-92" width="1920" height="92" alpha="1" layer="17">
     <onAttractEnter><set duration=".7"><animate type="y" to="0" algorithm="easeOutQuintic"/></set></onAttractEnter>

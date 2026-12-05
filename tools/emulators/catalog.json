@@ -24,6 +24,8 @@
     "ares":        { "exe": ["ares.exe"], "systems": ["n64", "snes", "megadrive"] },
     "melonds":     { "exe": ["melonDS.exe"], "systems": ["nds"] },
     "bigpemu":     { "exe": ["BigPEmu.exe"], "systems": ["jaguar", "jaguarcd"] },
+    "winuae":      { "exe": ["winuae64.exe", "winuae.exe"], "systems": ["amiga", "amigacd32"] },
+    "hypseus":     { "exe": ["hypseus.exe"], "systems": ["daphne", "singe"] },
     "mesen":       { "exe": ["Mesen.exe"], "systems": ["nes", "snes", "gb", "gbc", "gba", "pcengine", "pcenginecd", "supergrafx", "mastersystem", "gamegear", "sg1000", "sg-1000", "colecovision", "wswan", "wswanc"] }
   },
   "romFolders": {

@@ -1,0 +1,387 @@
+{
+    "machine":  "ARCADE-PEDESTAL",
+    "taken":  "2026-12-04T20:27:56",
+    "directinput":  "DirectInput game controllers (enumeration order = Supermodel/m2emulator JOYn):\r\n  JOY1  Generic   USB  Joystick  \r\n        VID_0079\u0026PID_0006  type=Joystick  role-guess=controller  FFB=False  axes=5 buttons=12 hats=1\r\n        pad           Nintendo 64 controller (n64): A B Z L R Start C-Up C-Down C-Left C-Right\r\n        instance GUID 33bda4b0-ec3e-11f1-802f-444553540000   (TeknoParrot \u003cJoystickGuid\u003e, Cemu \u003cuuid\u003e)\r\n        registry      VID_0079\u0026PID_0006\\Calibration\\0  (matches)\r\n        MAME JOYCODE  2 (guess; winhybrid numbers XInput pads first)\r\n          Axis  RotationZ                \u0027Z Rotation\u0027\r\n          Axis  Z                        \u0027Z Axis\u0027\r\n          Axis  Z                        \u0027Z Axis\u0027\r\n          Axis  Y                        \u0027Y Axis\u0027\r\n          Axis  X                        \u0027X Axis\u0027\r\n          POV   PointOfViewControllers0  \u0027Hat Switch\u0027\r\n  JOY2  Ultimarc Ultra-Stik Player 1\r\n        VID_D209\u0026PID_0511  type=Joystick  role-guess=controller  FFB=False  axes=2 buttons=15 hats=0\r\n        instance GUID e3204ee0-e67a-11f1-8006-444553540000   (TeknoParrot \u003cJoystickGuid\u003e, Cemu \u003cuuid\u003e)\r\n        registry      VID_D209\u0026PID_0511\\Calibration\\2  (matches)\r\n        MAME JOYCODE  3 (guess; winhybrid numbers XInput pads first)\r\n          Axis  Y                        \u0027Y Axis\u0027\r\n          Axis  X                        \u0027X Axis\u0027\r\n  JOY3  Controller (XBOX 360 For Windows)\r\n        VID_045E\u0026PID_028E  type=Gamepad  role-guess=pad  FFB=False  axes=5 buttons=10 hats=1\r\n        pad           Xbox controller (xbox): A B X Y LB RB LT RT View Menu LS RS Xbox\r\n        instance GUID 3d279a60-ea68-11f1-8001-444553540000   (TeknoParrot \u003cJoystickGuid\u003e, Cemu \u003cuuid\u003e)\r\n        registry      VID_045E\u0026PID_028E\\Calibration\\0  (matches)\r\n        MAME JOYCODE   (guess; winhybrid numbers XInput pads first)\r\n          Axis  Y                        \u0027Y Axis\u0027\r\n          Axis  X                        \u0027X Axis\u0027\r\n          Axis  RotationY                \u0027Y Rotation\u0027\r\n          Axis  RotationX                \u0027X Rotation\u0027\r\n          Axis  Z                        \u0027Z Axis\u0027\r\n          POV   PointOfViewControllers0  \u0027Hat Switch\u0027\r\n  JOY4  USB Gamepad \r\n        VID_0079\u0026PID_0011  type=Joystick  role-guess=controller  FFB=False  axes=6 buttons=10 hats=0\r\n        pad           Genesis-style controller (genesis): A B C X Y Z L R Mode Start\r\n        instance GUID 2fc8c3d0-ec3e-11f1-802e-444553540000   (TeknoParrot \u003cJoystickGuid\u003e, Cemu \u003cuuid\u003e)\r\n        registry      VID_0079\u0026PID_0011\\Calibration\\0  (matches)\r\n        MAME JOYCODE  4 (guess; winhybrid numbers XInput pads first)\r\n          Axis  Y                        \u0027Y Axis\u0027\r\n          Axis  X                        \u0027X Axis\u0027\r\n          Axis  X                        \u0027X Axis\u0027\r\n          Axis  X                        \u0027X Axis\u0027\r\n          Axis  X                        \u0027X Axis\u0027\r\n          Axis                           \u0027Axis 9\u0027\r\n  JOY5  Ultimarc Ultra-Stik Player 1\r\n        VID_D209\u0026PID_0511  type=Joystick  role-guess=controller  FFB=False  axes=2 buttons=15 hats=0\r\n        instance GUID e333afd0-e67a-11f1-800c-444553540000   (TeknoParrot \u003cJoystickGuid\u003e, Cemu \u003cuuid\u003e)\r\n        registry      VID_D209\u0026PID_0511\\Calibration\\3  (matches)\r\n        MAME JOYCODE  5 (guess; winhybrid numbers XInput pads first)\r\n          Axis  Y                        \u0027Y Axis\u0027\r\n          Axis  X                        \u0027X Axis\u0027\r\nRawInput mice (mouse-mode light guns appear here):\r\n  \\\\?\\HID#VID_D209\u0026PID_0511\u0026MI_01#8\u0026120f6b8a\u00260\u00260000#{378de44c-56ef-11d1-bc8c-00a0c91405dd}\r\n  \\\\?\\HID#VID_D209\u0026PID_0411\u0026MI_01\u0026Col03#7\u002615bf10dd\u00260\u00260002#{378de44c-56ef-11d1-bc8c-00a0c91405dd}\r\n  \\\\?\\HID#VID_D209\u0026PID_0410\u0026MI_01\u0026Col03#7\u00262ee0ae83\u00260\u00260002#{378de44c-56ef-11d1-bc8c-00a0c91405dd}\r\n  \\\\?\\HID#VID_D209\u0026PID_0511\u0026MI_01#8\u002615b7aabd\u00260\u00260000#{378de44c-56ef-11d1-bc8c-00a0c91405dd}\r\nXInput pads connected: 0\r\n",
+    "pnp":  [
+                {
+                    "class":  "HIDClass",
+                    "id":  "HID\\VID_D209\u0026PID_0511\u0026MI_00\\8\u0026398EE87F\u00260\u00260000",
+                    "name":  "HID-compliant game controller",
+                    "status":  "OK"
+                },
+                {
+                    "class":  "USB",
+                    "id":  "USB\\VID_045B\u0026PID_0209\\7\u00262DE07489\u00260\u00261",
+                    "name":  "Generic USB Hub",
+                    "status":  "OK"
+                },
+                {
+                    "class":  "HIDClass",
+                    "id":  "USB\\VID_D209\u0026PID_0511\u0026MI_02\\7\u00262607886D\u00260\u00260002",
+                    "name":  "USB Input Device",
+                    "status":  "OK"
+                },
+                {
+                    "class":  "USB",
+                    "id":  "USB\\VID_045B\u0026PID_0210\\5\u0026873C117\u00260\u002617",
+                    "name":  "Generic SuperSpeed USB Hub",
+                    "status":  "OK"
+                },
+                {
+                    "class":  "USB",
+                    "id":  "USB\\VID_045B\u0026PID_0210\\6\u00261FF763B0\u00260\u00261",
+                    "name":  "Generic SuperSpeed USB Hub",
+                    "status":  "OK"
+                },
+                {
+                    "class":  "HIDClass",
+                    "id":  "HID\\VID_D209\u0026PID_0511\u0026MI_02\\8\u0026E1F9305\u00260\u00260000",
+                    "name":  "HID-compliant device",
+                    "status":  "OK"
+                },
+                {
+                    "class":  "HIDClass",
+                    "id":  "HID\\VID_0079\u0026PID_0011\\8\u0026EA62585\u00260\u00260000",
+                    "name":  "HID-compliant game controller",
+                    "status":  "OK"
+                },
+                {
+                    "class":  "Keyboard",
+                    "id":  "HID\\VID_D209\u0026PID_0411\u0026MI_00\\7\u002639964E9F\u00260\u00260000",
+                    "name":  "HID Keyboard Device",
+                    "status":  "OK"
+                },
+                {
+                    "class":  "HIDClass",
+                    "id":  "USB\\VID_D209\u0026PID_0511\u0026MI_02\\7\u00262BC7B3A9\u00260\u00260002",
+                    "name":  "USB Input Device",
+                    "status":  "OK"
+                },
+                {
+                    "class":  "HIDClass",
+                    "id":  "HID\\VID_D209\u0026PID_0411\u0026MI_01\u0026COL01\\7\u002615BF10DD\u00260\u00260000",
+                    "name":  "HID-compliant system controller",
+                    "status":  "OK"
+                },
+                {
+                    "class":  "HIDClass",
+                    "id":  "HID\\VID_187C\u0026PID_0550\\6\u00261C2BC3D3\u00260\u00260000",
+                    "name":  "HID-compliant vendor-defined device",
+                    "status":  "OK"
+                },
+                {
+                    "class":  "HIDClass",
+                    "id":  "USB\\VID_258A\u0026PID_0001\u0026MI_00\\9\u00261F263187\u00260\u00260000",
+                    "name":  "USB Input Device",
+                    "status":  "OK"
+                },
+                {
+                    "class":  "HIDClass",
+                    "id":  "HID\\VID_D209\u0026PID_0410\u0026MI_02\u0026COL01\\7\u00261BB09245\u00260\u00260000",
+                    "name":  "HID-compliant device",
+                    "status":  "OK"
+                },
+                {
+                    "class":  "USB",
+                    "id":  "USB\\VID_045B\u0026PID_0209\\6\u0026234EDCAB\u00260\u00261",
+                    "name":  "Generic USB Hub",
+                    "status":  "OK"
+                },
+                {
+                    "class":  "HIDClass",
+                    "id":  "HID\\VID_D209\u0026PID_0410\u0026MI_01\u0026COL01\\7\u00262EE0AE83\u00260\u00260000",
+                    "name":  "HID-compliant system controller",
+                    "status":  "OK"
+                },
+                {
+                    "class":  "HIDClass",
+                    "id":  "HID\\VID_D209\u0026PID_0511\u0026MI_02\\8\u002629D2F7CF\u00260\u00260000",
+                    "name":  "HID-compliant device",
+                    "status":  "OK"
+                },
+                {
+                    "class":  "HIDClass",
+                    "id":  "HID\\VID_0483\u0026PID_5750\\6\u0026FEC5774\u00260\u00260000",
+                    "name":  "HID-compliant touch screen",
+                    "status":  "OK"
+                },
+                {
+                    "class":  "HIDClass",
+                    "id":  "HID\\VID_0FD9\u0026PID_0080\\7\u0026112F49FC\u00260\u00260000",
+                    "name":  "HID-compliant consumer control device",
+                    "status":  "OK"
+                },
+                {
+                    "class":  "HIDClass",
+                    "id":  "USB\\VID_D209\u0026PID_0411\u0026MI_00\\6\u00262A775707\u00260\u00260000",
+                    "name":  "USB Input Device",
+                    "status":  "OK"
+                },
+                {
+                    "class":  "HIDClass",
+                    "id":  "USB\\VID_187C\u0026PID_0550\\00.01",
+                    "name":  "USB Input Device",
+                    "status":  "OK"
+                },
+                {
+                    "class":  "Keyboard",
+                    "id":  "HID\\VID_258A\u0026PID_0001\u0026MI_00\\A\u002619F525FC\u00260\u00260000",
+                    "name":  "HID Keyboard Device",
+                    "status":  "OK"
+                },
+                {
+                    "class":  "HIDClass",
+                    "id":  "HID\\VID_D209\u0026PID_1700\\8\u00262FD16BB3\u00260\u00260000",
+                    "name":  "HID-compliant device",
+                    "status":  "OK"
+                },
+                {
+                    "class":  "HIDClass",
+                    "id":  "USB\\VID_D209\u0026PID_1700\\9",
+                    "name":  "USB Input Device",
+                    "status":  "OK"
+                },
+                {
+                    "class":  "HIDClass",
+                    "id":  "USB\\VID_0079\u0026PID_0011\\7\u00262DE07489\u00260\u00264",
+                    "name":  "USB Input Device",
+                    "status":  "OK"
+                },
+                {
+                    "class":  "HIDClass",
+                    "id":  "HID\\VID_D209\u0026PID_0411\u0026MI_02\u0026COL01\\7\u00262D829D22\u00260\u00260000",
+                    "name":  "HID-compliant device",
+                    "status":  "OK"
+                },
+                {
+                    "class":  "HIDClass",
+                    "id":  "HID\\VID_D209\u0026PID_0411\u0026MI_01\u0026COL02\\7\u002615BF10DD\u00260\u00260001",
+                    "name":  "HID-compliant consumer control device",
+                    "status":  "OK"
+                },
+                {
+                    "class":  "Bluetooth",
+                    "id":  "USB\\VID_0CF3\u0026PID_E009\\5\u0026873C117\u00260\u002614",
+                    "name":  "Qualcomm QCA9377 Bluetooth",
+                    "status":  "OK"
+                },
+                {
+                    "class":  "HIDClass",
+                    "id":  "HID\\VID_258A\u0026PID_0001\u0026MI_01\u0026COL03\\A\u002623199B7\u00260\u00260002",
+                    "name":  "HID-compliant vendor-defined device",
+                    "status":  "OK"
+                },
+                {
+                    "class":  "Keyboard",
+                    "id":  "HID\\VID_D209\u0026PID_0410\u0026MI_00\\7\u002667600BA\u00260\u00260000",
+                    "name":  "HID Keyboard Device",
+                    "status":  "OK"
+                },
+                {
+                    "class":  "HIDClass",
+                    "id":  "HID\\VID_258A\u0026PID_0001\u0026MI_01\u0026COL02\\A\u002623199B7\u00260\u00260001",
+                    "name":  "HID-compliant consumer control device",
+                    "status":  "OK"
+                },
+                {
+                    "class":  "HIDClass",
+                    "id":  "USB\\VID_258A\u0026PID_0001\u0026MI_01\\9\u00261F263187\u00260\u00260001",
+                    "name":  "USB Input Device",
+                    "status":  "OK"
+                },
+                {
+                    "class":  "HIDClass",
+                    "id":  "HID\\VID_D209\u0026PID_0410\u0026MI_02\u0026COL02\\7\u00261BB09245\u00260\u00260001",
+                    "name":  "HID-compliant device",
+                    "status":  "OK"
+                },
+                {
+                    "class":  "HIDClass",
+                    "id":  "HID\\VID_258A\u0026PID_0001\u0026MI_01\u0026COL01\\A\u002623199B7\u00260\u00260000",
+                    "name":  "HID-compliant system controller",
+                    "status":  "OK"
+                },
+                {
+                    "class":  "Mouse",
+                    "id":  "HID\\VID_D209\u0026PID_0511\u0026MI_01\\8\u002615B7AABD\u00260\u00260000",
+                    "name":  "HID-compliant mouse",
+                    "status":  "OK"
+                },
+                {
+                    "class":  "HIDClass",
+                    "id":  "HID\\VID_D209\u0026PID_0410\u0026MI_01\u0026COL02\\7\u00262EE0AE83\u00260\u00260001",
+                    "name":  "HID-compliant consumer control device",
+                    "status":  "OK"
+                },
+                {
+                    "class":  "HIDClass",
+                    "id":  "HID\\VID_D209\u0026PID_0511\u0026MI_00\\8\u002635E6A94C\u00260\u00260000",
+                    "name":  "HID-compliant game controller",
+                    "status":  "OK"
+                },
+                {
+                    "class":  "HIDClass",
+                    "id":  "USB\\VID_D209\u0026PID_0411\u0026MI_01\\6\u00262A775707\u00260\u00260001",
+                    "name":  "USB Input Device",
+                    "status":  "OK"
+                },
+                {
+                    "class":  "USB",
+                    "id":  "USB\\VID_258A\u0026PID_0001\\8\u002631808261\u00260\u00261",
+                    "name":  "USB Composite Device",
+                    "status":  "OK"
+                },
+                {
+                    "class":  "HIDClass",
+                    "id":  "HID\\VID_0079\u0026PID_0006\\8\u002624FFF32\u00260\u00260000",
+                    "name":  "HID-compliant game controller",
+                    "status":  "OK"
+                },
+                {
+                    "class":  "HIDClass",
+                    "id":  "USB\\VID_0483\u0026PID_5750\\8EF1ECDCD727",
+                    "name":  "USB Input Device",
+                    "status":  "OK"
+                },
+                {
+                    "class":  "HIDClass",
+                    "id":  "HID\\VID_D209\u0026PID_0411\u0026MI_02\u0026COL02\\7\u00262D829D22\u00260\u00260001",
+                    "name":  "HID-compliant device",
+                    "status":  "OK"
+                },
+                {
+                    "class":  "USB",
+                    "id":  "USB\\VID_D209\u0026PID_0511\\6\u0026234EDCAB\u00260\u00264",
+                    "name":  "USB Composite Device",
+                    "status":  "OK"
+                },
+                {
+                    "class":  "Mouse",
+                    "id":  "HID\\VID_D209\u0026PID_0411\u0026MI_01\u0026COL03\\7\u002615BF10DD\u00260\u00260002",
+                    "name":  "HID-compliant mouse",
+                    "status":  "OK"
+                },
+                {
+                    "class":  "HIDClass",
+                    "id":  "USB\\VID_D209\u0026PID_0511\u0026MI_00\\7\u00262607886D\u00260\u00260000",
+                    "name":  "USB Input Device",
+                    "status":  "OK"
+                },
+                {
+                    "class":  "Mouse",
+                    "id":  "HID\\VID_D209\u0026PID_0511\u0026MI_01\\8\u0026120F6B8A\u00260\u00260000",
+                    "name":  "HID-compliant mouse",
+                    "status":  "OK"
+                },
+                {
+                    "class":  "USB",
+                    "id":  "USB\\VID_D209\u0026PID_0410\\4",
+                    "name":  "USB Composite Device",
+                    "status":  "OK"
+                },
+                {
+                    "class":  "Mouse",
+                    "id":  "HID\\VID_D209\u0026PID_0410\u0026MI_01\u0026COL03\\7\u00262EE0AE83\u00260\u00260002",
+                    "name":  "HID-compliant mouse",
+                    "status":  "OK"
+                },
+                {
+                    "class":  "USB",
+                    "id":  "USB\\VID_D209\u0026PID_0411\\4",
+                    "name":  "USB Composite Device",
+                    "status":  "OK"
+                },
+                {
+                    "class":  "HIDClass",
+                    "id":  "USB\\VID_D209\u0026PID_0410\u0026MI_02\\6\u0026775B4AA\u00260\u00260002",
+                    "name":  "USB Input Device",
+                    "status":  "OK"
+                },
+                {
+                    "class":  "HIDClass",
+                    "id":  "USB\\VID_045E\u0026PID_028E\u0026IG_00\\2\u00269C6DEB5\u00261\u002600",
+                    "name":  "USB Input Device",
+                    "status":  "OK"
+                },
+                {
+                    "class":  "HIDClass",
+                    "id":  "USB\\VID_D209\u0026PID_0410\u0026MI_01\\6\u0026775B4AA\u00260\u00260001",
+                    "name":  "USB Input Device",
+                    "status":  "OK"
+                },
+                {
+                    "class":  "HIDClass",
+                    "id":  "USB\\VID_D209\u0026PID_0411\u0026MI_02\\6\u00262A775707\u00260\u00260002",
+                    "name":  "USB Input Device",
+                    "status":  "OK"
+                },
+                {
+                    "class":  "HIDClass",
+                    "id":  "USB\\VID_D209\u0026PID_0410\u0026MI_00\\6\u0026775B4AA\u00260\u00260000",
+                    "name":  "USB Input Device",
+                    "status":  "OK"
+                },
+                {
+                    "class":  "USB",
+                    "id":  "USB\\VID_045B\u0026PID_0210\\7\u002636901DB1\u00260\u00261",
+                    "name":  "Generic SuperSpeed USB Hub",
+                    "status":  "OK"
+                },
+                {
+                    "class":  "HIDClass",
+                    "id":  "USB\\VID_D209\u0026PID_0511\u0026MI_00\\7\u00262BC7B3A9\u00260\u00260000",
+                    "name":  "USB Input Device",
+                    "status":  "OK"
+                },
+                {
+                    "class":  "HIDClass",
+                    "id":  "USB\\VID_D209\u0026PID_0511\u0026MI_01\\7\u00262607886D\u00260\u00260001",
+                    "name":  "USB Input Device",
+                    "status":  "OK"
+                },
+                {
+                    "class":  "HIDClass",
+                    "id":  "USB\\VID_0079\u0026PID_0006\\7\u00262DE07489\u00260\u00263",
+                    "name":  "USB Input Device",
+                    "status":  "OK"
+                },
+                {
+                    "class":  "USB",
+                    "id":  "USB\\VID_045B\u0026PID_0209\\5\u0026873C117\u00260\u00261",
+                    "name":  "Generic USB Hub",
+                    "status":  "OK"
+                },
+                {
+                    "class":  "HIDClass",
+                    "id":  "USB\\VID_0FD9\u0026PID_0080\\DL15L2A09638",
+                    "name":  "USB Input Device",
+                    "status":  "OK"
+                },
+                {
+                    "class":  "XnaComposite",
+                    "id":  "USB\\VID_045E\u0026PID_028E\\0000001",
+                    "name":  "Xbox 360 Controller for Windows",
+                    "status":  "OK"
+                },
+                {
+                    "class":  "USB",
+                    "id":  "USB\\VID_D209\u0026PID_0511\\1",
+                    "name":  "USB Composite Device",
+                    "status":  "OK"
+                },
+                {
+                    "class":  "HIDClass",
+                    "id":  "HID\\VID_045E\u0026PID_028E\u0026IG_00\\3\u0026B0CCF9\u00260\u00260000",
+                    "name":  "HID-compliant game controller",
+                    "status":  "OK"
+                },
+                {
+                    "class":  "HIDClass",
+                    "id":  "USB\\VID_D209\u0026PID_0511\u0026MI_01\\7\u00262BC7B3A9\u00260\u00260001",
+                    "name":  "USB Input Device",
+                    "status":  "OK"
+                }
+            ],
+    "virtualPads":  0,
+    "_source":  "ARCADE-PEDESTAL, recorded by tools/Set-CabinetInput.ps1 -DryRun -SaveSnapshot on 2026-12-04 (WheelMap -Detect text + PnP list of USB / HID functions)"
+}

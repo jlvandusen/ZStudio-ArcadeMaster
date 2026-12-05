@@ -1,0 +1,230 @@
+{
+  "_about": "Every kind of arcade input device ArcadeMaster sets up by itself (tools/Set-CabinetInput.ps1). Data, not code: tools/lib/am_input.py reads it. A family says how to recognise a device (match), what it is on a cabinet (role), how it talks to Windows (api) and, by default, which physical button or key is each panel button (layout, from 'layouts' below). Match order: an exact USB id (usb) beats a USB id prefix (usbPrefix), which beats a name (names, regular expressions on the name Windows gives the device). 'kinds' limits a family to how the device shows up: keyboard (a keyboard interface), mouse (a raw-input mouse), joystick (DirectInput), xinput, hid (any other HID/USB function). A family whose ids nobody could check has idsVerified false and matches by name only; never add a USB id that you have not seen on a cabinet or in a public id list. Layout button numbers are 1-based joystick buttons as Windows' Game Controllers panel counts them; confirmed false = a maker's default nobody has pressed yet on a cabinet, so the Panel Test (AmPanel, Tools > Panel Test) should check it.",
+  "_sources": {
+    "usb.ids": "the public USB id list (github.com/usbids/usbids, read 2026-12-04): D209:0301 I-PAC, D209:0501 Ultra-Stik Player 1, D209:1571 A-PAC, 0079:0006 / 0079:0011 DragonRise, 0F0D:000A/000D/0011/0016/001B/0063/0078 Hori sticks, 046D:C294-C29B / C24F / C260 / C262 Logitech wheels, 044F:B677 T150",
+    "pads.json": "tools/pads/pads.json (the public SDL controller list, 583 pads): Sony, Nintendo, Microsoft, 8BitDo, Brook, Qanba, Mad Catz, Hori ids",
+    "wheels.json": "tools/wheels/wheels.json (Linux hid-ids.h, new-lg4ff, hid-tmff2, hid-fanatecff, SDL, oversteer; checked 2026-11-23)",
+    "light-guns.json": "tools/light-guns.json (Sinden, GUN4IR, OpenFIRE, AimTrak, GunCon ids and the name rules for Retro Shooter / Blamcon)",
+    "cabinets": "seen on ArcadeMaster cabinets: ARCADE-PEDESTAL (D209:0410 / 0411 I-PAC Ultimate I/O, D209:0511 UltraStik 360, D209:1700 ServoStik, 0483:5750 touch board), DESKTOP-ARCADE (D209:0440 Mini-PAC, D209:15A2 spinner, 16C0:05E1 Xinmotek, D209:1601 / 1602 AimTrak, 1A86:E026 foot switch), DESKTOP-RACE1 / RACE2 (046D:C24F G29, 8888:8888 MMJoy2 'handbrake')"
+  },
+  "layouts": {
+    "mame-keys": {
+      "_note": "MAME's default keys, which every I-PAC / Mini-PAC / J-PAC / Xin-Mo board in keyboard mode ships with (players 1-2). Players 3-4: the keys ARCADE-PEDESTAL's 4-player I-PAC panel sends (its LEDBlinky map and MAME default.cfg) - another 4-player panel is checked by the Panel Test.",
+      "confirmed": true,
+      "players": {
+        "1": { "keys": { "B1": "LCONTROL", "B2": "LALT", "B3": "SPACE", "B4": "LSHIFT", "B5": "Z", "B6": "X", "B7": "C", "B8": "V", "START": "1", "COIN": "5" },
+               "stick": { "UP": "UP", "DOWN": "DOWN", "LEFT": "LEFT", "RIGHT": "RIGHT" } },
+        "2": { "keys": { "B1": "A", "B2": "S", "B3": "Q", "B4": "W", "B5": "I", "B6": "K", "B7": "J", "B8": "L", "START": "2", "COIN": "6" },
+               "stick": { "UP": "R", "DOWN": "F", "LEFT": "D", "RIGHT": "G" } },
+        "3": { "keys": { "B1": "BACKSLASH", "B2": "SLASH", "B3": "F7", "B4": "O", "B5": "F5", "B6": "F6", "START": "3", "COIN": "7" },
+               "stick": { "UP": "EQUALS", "DOWN": "MINUS", "LEFT": "COMMA", "RIGHT": "STOP" }, "confirmed": false },
+        "4": { "keys": { "B1": "B", "B2": "E", "B3": "H", "B4": "M", "B5": "F9", "B6": "F10", "START": "4", "COIN": "8" },
+               "stick": { "UP": "Y", "DOWN": "N", "LEFT": "V", "RIGHT": "U" }, "confirmed": false }
+      }
+    },
+    "xarcade-mode1": {
+      "_note": "X-Arcade (Tankstick / Dual) in its PC 'mode 1': MAME's keys, except player 1's stick is the keypad and the coin buttons are 3 / 4 (X-Arcade's own key chart). Not yet pressed on a cabinet.",
+      "confirmed": false,
+      "players": {
+        "1": { "keys": { "B1": "LCONTROL", "B2": "LALT", "B3": "SPACE", "B4": "LSHIFT", "B5": "Z", "B6": "X", "B7": "C", "B8": "5", "START": "1", "COIN": "3" },
+               "stick": { "UP": "KEYPAD8", "DOWN": "KEYPAD2", "LEFT": "KEYPAD4", "RIGHT": "KEYPAD6" } },
+        "2": { "keys": { "B1": "A", "B2": "S", "B3": "Q", "B4": "W", "B5": "E", "B6": "OPENBRACE", "B7": "CLOSEBRACE", "B8": "6", "START": "2", "COIN": "4" },
+               "stick": { "UP": "R", "DOWN": "F", "LEFT": "D", "RIGHT": "G" } }
+      }
+    },
+    "kbutton": {
+      "_note": "A one-player joystick encoder (Zero Delay / DragonRise, Brook, U-HID / A-PAC in gamepad mode): wire panel button n to the board's input Kn; K9 = coin (select), K10 = start. The stick is the board's X / Y (or its hat in 'digital' mode).",
+      "confirmed": false,
+      "players": {
+        "1": { "joy": { "B1": 1, "B2": 2, "B3": 3, "B4": 4, "B5": 5, "B6": 6, "B7": 7, "B8": 8, "COIN": 9, "START": 10 }, "stick": "axes" }
+      }
+    },
+    "xinmo-dual": {
+      "_note": "Xin-Mo / Xinmotek dual board in joystick mode: one USB device for two players. Player 1 = inputs 1-10, player 2 = inputs 11-20 (button 9 / 19 coin, 10 / 20 start). DESKTOP-ARCADE's Tron trigger arrived as button 13 = player 2 button 3, which fits. Not checked button by button.",
+      "confirmed": false,
+      "players": {
+        "1": { "joy": { "B1": 1, "B2": 2, "B3": 3, "B4": 4, "B5": 5, "B6": 6, "B7": 7, "B8": 8, "COIN": 9, "START": 10 }, "stick": "axes" },
+        "2": { "joy": { "B1": 11, "B2": 12, "B3": 13, "B4": 14, "B5": 15, "B6": 16, "B7": 17, "B8": 18, "COIN": 19, "START": 20 }, "stick": "axes2" }
+      }
+    },
+    "ps-dinput-stick": {
+      "_note": "A PlayStation-mode arcade stick or fighting board (Brook, Qanba, Hori, Mad Catz PS3 / PS4) read through DirectInput: Sony's button numbers (1 Square, 2 Cross, 3 Circle, 4 Triangle, 5 L1, 6 R1, 7 L2, 8 R2, 9 Share, 10 Options). Physical places: top row Square Triangle R1 L1 = panel 1-4, bottom row Cross Circle R2 L2 = panel 5-8.",
+      "confirmed": false,
+      "players": {
+        "1": { "joy": { "B1": 1, "B2": 4, "B3": 6, "B4": 5, "B5": 2, "B6": 3, "B7": 8, "B8": 7, "COIN": 9, "START": 10 }, "stick": "hat" }
+      }
+    },
+    "xinput-fightstick": {
+      "_note": "An Xbox-mode arcade stick (Hori, Qanba, Mad Catz, Victrix, Brook in X-input mode): top row X Y RB LB = panel 1-4, bottom row A B RT LT = panel 5-8, Start = start, Back / View = coin.",
+      "confirmed": false,
+      "players": {
+        "1": { "xinput": { "B1": "X", "B2": "Y", "B3": "RB", "B4": "LB", "B5": "A", "B6": "B", "B7": "RT", "B8": "LT", "START": "Start", "COIN": "Back" }, "stick": "dpad" }
+      }
+    },
+    "xinput-pad": {
+      "_note": "A hand-held Xbox-type pad: the panel buttons by what they do (tools/system_buttons.py PANEL: B1 = the bottom face button ...), so a console game gets the same buttons as on the panel.",
+      "confirmed": true,
+      "players": {
+        "1": { "xinput": { "B1": "A", "B2": "B", "B3": "RB", "B4": "RT", "B5": "X", "B6": "Y", "B7": "LB", "B8": "LT", "START": "Start", "COIN": "Back" }, "stick": "dpad+left" }
+      }
+    },
+    "ps-pad": {
+      "_note": "A PlayStation pad (DualShock 4, DualSense) read natively through SDL by the emulators: same places as xinput-pad.",
+      "confirmed": true,
+      "players": {
+        "1": { "sdl": { "B1": "Cross", "B2": "Circle", "B3": "R1", "B4": "R2", "B5": "Square", "B6": "Triangle", "B7": "L1", "B8": "L2", "START": "Options", "COIN": "Share" }, "stick": "dpad+left" }
+      }
+    },
+    "switch-pad": {
+      "_note": "A Switch Pro controller read natively through SDL (Nintendo places: B bottom, A right).",
+      "confirmed": true,
+      "players": {
+        "1": { "sdl": { "B1": "B", "B2": "A", "B3": "R", "B4": "ZR", "B5": "Y", "B6": "X", "B7": "L", "B8": "ZL", "START": "Plus", "COIN": "Minus" }, "stick": "dpad+left" }
+      }
+    },
+    "logitech-wheel": {
+      "_note": "Logitech wheels on Logitech's driver with separate pedal axes (G HUB / LGS). G29 measured on RACE1 / RACE2: steering X, gas Y, brake RotationZ, clutch Slider 0, right paddle button 5, left paddle 6, Share 9 = coin, Options 10 = start (tools/wheelmap/profiles/G29.json). G25 / G27 / G920 / G923 use the same driver; their numbers are a maker default nobody has pressed here.",
+      "confirmed": true,
+      "wheel": { "steering": "X", "gas": "Y", "brake": "RotationZ", "clutch": "Sliders0", "shiftUp": 5, "shiftDown": 6, "start": 10, "coin": 9 }
+    },
+    "wheel-by-axis-name": {
+      "_note": "Any other wheel (Thrustmaster, Fanatec, Moza ...): the pedal axes are read from the names the driver gives them ('Accelerator', 'Brake', 'Clutch'); what cannot be named is captured once with tools/wheelmap/WheelMap.ps1 -Capture.",
+      "confirmed": false,
+      "wheel": { "steering": "X", "byName": true }
+    },
+    "mouse-gun": {
+      "_note": "A light gun in mouse mode: trigger = left button, the side / pump button = right button (off-screen reload).",
+      "confirmed": true,
+      "gun": { "trigger": "LEFT", "reload": "RIGHT", "aim": "mouse" }
+    },
+    "mouse-trackball": { "confirmed": true, "mouse": { "x": "TRACKBALL_X", "y": "TRACKBALL_Y" } },
+    "mouse-spinner": { "confirmed": true, "mouse": { "x": "DIAL" } }
+  },
+  "families": [
+    { "id": "ipac-ultimate", "label": "Ultimarc I-PAC Ultimate I/O", "role": "keyboard-encoder", "api": "keyboard", "kinds": ["keyboard", "mouse"],
+      "match": { "usb": ["D209:0410", "D209:0411"], "names": ["(?i)i-?pac ultimate"] }, "idsVerified": true, "source": "cabinets",
+      "players": 4, "layout": "mame-keys", "mouseRole": "trackball-or-spinner" },
+    { "id": "minipac", "label": "Ultimarc Mini-PAC", "role": "keyboard-encoder", "api": "keyboard", "kinds": ["keyboard", "mouse"],
+      "match": { "usb": ["D209:0440"], "names": ["(?i)mini-?pac"] }, "idsVerified": true, "source": "cabinets",
+      "players": 2, "layout": "mame-keys", "mouseRole": "trackball" },
+    { "id": "ipac4", "label": "Ultimarc I-PAC 4", "role": "keyboard-encoder", "api": "keyboard", "kinds": ["keyboard", "mouse"],
+      "match": { "names": ["(?i)i-?pac ?4\\b"] }, "idsVerified": false, "source": "name only: Ultimarc publishes no id list",
+      "players": 4, "layout": "mame-keys" },
+    { "id": "jpac", "label": "Ultimarc J-PAC", "role": "keyboard-encoder", "api": "keyboard", "kinds": ["keyboard"],
+      "match": { "names": ["(?i)j-?pac"] }, "idsVerified": false, "source": "name only",
+      "players": 2, "layout": "mame-keys" },
+    { "id": "ipac2", "label": "Ultimarc I-PAC 2", "role": "keyboard-encoder", "api": "keyboard", "kinds": ["keyboard", "mouse"],
+      "match": { "usb": ["D209:0301"], "usbPrefix": ["D209:04"], "names": ["(?i)i-?pac"] }, "idsVerified": true,
+      "source": "usb.ids (D209:0301 'I-PAC Arcade Control Interface'); D209:04xx = Ultimarc's PAC keyboard boards (AmPanel Capture.cs); a board named '4' is matched above",
+      "players": 2, "layout": "mame-keys" },
+    { "id": "xinmo-keyboard", "label": "Xin-Mo / Xinmotek encoder (keyboard mode)", "role": "keyboard-encoder", "api": "keyboard", "kinds": ["keyboard"],
+      "match": { "usb": ["16C0:05E1"], "names": ["(?i)xin-?mo|xinmotek"] }, "idsVerified": true, "source": "cabinets (DESKTOP-ARCADE)",
+      "players": 2, "layout": "mame-keys" },
+    { "id": "xarcade", "label": "X-Arcade (keyboard mode)", "role": "keyboard-encoder", "api": "keyboard", "kinds": ["keyboard"],
+      "match": { "names": ["(?i)x-?arcade|xgaming"] }, "idsVerified": false, "source": "name only",
+      "players": 2, "layout": "xarcade-mode1" },
+    { "id": "footswitch", "label": "PCsensor foot switch", "role": "foot-switch", "api": "keyboard", "kinds": ["keyboard", "joystick", "hid"],
+      "match": { "usb": ["1A86:E026"], "names": ["(?i)foot ?switch"] }, "idsVerified": true, "source": "cabinets (DESKTOP-ARCADE)" },
+
+    { "id": "xinmo-joystick", "label": "Xin-Mo / Xinmotek dual encoder (joystick mode)", "role": "joystick-encoder", "api": "dinput", "kinds": ["joystick"],
+      "match": { "usb": ["16C0:05E1"], "names": ["(?i)xin-?mo|xinmotek"] }, "idsVerified": true, "source": "cabinets (DESKTOP-ARCADE)",
+      "players": 2, "layout": "xinmo-dual" },
+    { "id": "zero-delay", "label": "Zero Delay / DragonRise joystick encoder", "role": "joystick-encoder", "api": "dinput", "kinds": ["joystick"],
+      "match": { "usb": ["0079:0006"], "names": ["(?i)zero ?delay|dragonrise"] }, "idsVerified": true,
+      "source": "usb.ids (0079:0006 DragonRise); the same id is the cheap N64-style USB pad, so tools/pad-profiles.json and <manifest>/input-hints.json decide",
+      "ambiguousWith": "pad", "players": 1, "layout": "kbutton" },
+    { "id": "apac", "label": "Ultimarc A-PAC (gamepad encoder)", "role": "joystick-encoder", "api": "dinput", "kinds": ["joystick"],
+      "match": { "usb": ["D209:1571"], "names": ["(?i)a-?pac"] }, "idsVerified": true, "source": "usb.ids",
+      "players": 2, "layout": "xinmo-dual" },
+    { "id": "uhid", "label": "Ultimarc U-HID (gamepad mode)", "role": "joystick-encoder", "api": "dinput", "kinds": ["joystick"],
+      "match": { "names": ["(?i)u-?hid"] }, "idsVerified": false, "source": "name only",
+      "players": 1, "layout": "kbutton" },
+    { "id": "brook", "label": "Brook fighting board", "role": "arcade-stick", "api": "dinput", "kinds": ["joystick", "hid"],
+      "match": { "usb": ["0C12:0E30", "0C12:0E31", "0C12:0E20", "0C12:0E21"], "names": ["(?i)\\bbrook\\b"] }, "idsVerified": true, "source": "pads.json",
+      "players": 1, "layout": "ps-dinput-stick" },
+    { "id": "ps-arcade-stick", "label": "PlayStation-mode arcade stick (Qanba, Hori, Mad Catz, Victrix, Razer)", "role": "arcade-stick", "api": "dinput", "kinds": ["joystick", "hid"],
+      "match": { "usb": ["2C22:2000", "2C22:2010", "2C22:2012", "2C22:2300", "2C22:2302", "2C22:2500", "2C22:2502", "0F0D:0087", "0F0D:0088", "0738:3180", "0738:3285", "0738:3384", "0738:3480", "0738:3481", "0738:8180", "0738:8384", "0738:8480", "0738:8481", "0738:8818", "0738:8838", "0E6F:0124", "0E6F:0203", "0E6F:0207", "1532:1008", "0079:181A", "0079:181B"],
+                 "names": ["(?i)fight ?stick|arcade ?(stick|joystick)|qanba|real arcade pro|hit ?box"] }, "idsVerified": true, "source": "pads.json",
+      "players": 1, "layout": "ps-dinput-stick", "padPath": "native-sdl" },
+    { "id": "ultrastik", "label": "Ultimarc UltraStik 360 (analog stick)", "role": "analog-stick", "api": "dinput", "kinds": ["joystick", "mouse", "hid"],
+      "match": { "usb": ["D209:0501", "D209:0511"], "usbPrefix": ["D209:05"], "names": ["(?i)ultra-?stik"] }, "idsVerified": true, "source": "usb.ids + cabinets",
+      "mouseRole": "ignore" },
+    { "id": "servostik", "label": "Ultimarc ServoStik (4 / 8-way restrictor)", "role": "restrictor", "api": "hid", "kinds": ["hid", "joystick"],
+      "match": { "usb": ["D209:1700"], "names": ["(?i)servo-?stik"] }, "idsVerified": true, "source": "cabinets" },
+
+    { "id": "xinput-arcade-stick", "label": "Xbox-mode arcade stick (Hori, Qanba, Mad Catz, Victrix)", "role": "arcade-stick", "api": "xinput", "kinds": ["xinput", "joystick", "hid"],
+      "match": { "usb": ["0F0D:000A", "0F0D:000D", "0F0D:0011", "0F0D:0016", "0F0D:001B", "0F0D:0063", "0F0D:0078", "0738:4718"],
+                 "names": ["(?i)fight ?stick|arcade ?(stick|joystick)|real arcade pro|qanba|hit ?box"] }, "idsVerified": true, "source": "usb.ids + pads.json",
+      "players": 1, "layout": "xinput-fightstick" },
+    { "id": "xbox", "label": "Xbox 360 / One / Series pad", "role": "pad", "api": "xinput", "kinds": ["xinput", "joystick", "hid"],
+      "match": { "usb": ["045E:028E", "045E:0291", "045E:0719", "045E:02D1", "045E:02DD", "045E:02E0", "045E:02EA", "045E:02FD", "045E:0B12", "045E:0B13", "045E:0B20", "045E:0B05", "045E:0B22"],
+                 "names": ["(?i)xbox|x-?input"] }, "idsVerified": true, "source": "pads.json",
+      "players": 1, "layout": "xinput-pad", "padPath": "xinput" },
+    { "id": "8bitdo-xinput", "label": "8BitDo pad in X-input mode", "role": "pad", "api": "xinput", "kinds": ["xinput", "joystick", "hid"],
+      "match": { "usb": ["2DC8:2000", "2DC8:2003", "2DC8:200A", "2DC8:2019", "2DC8:2025", "2DC8:2101", "2DC8:901B"], "names": ["(?i)8bitdo.*xbox"] }, "idsVerified": true, "source": "pads.json",
+      "players": 1, "layout": "xinput-pad", "padPath": "xinput" },
+    { "id": "8bitdo-dinput", "label": "8BitDo pad in D-input mode", "role": "pad", "api": "dinput", "kinds": ["joystick", "hid"],
+      "match": { "usbPrefix": ["2DC8:"], "names": ["(?i)8bitdo"] }, "idsVerified": true, "source": "pads.json (vendor 2DC8 = 8BitDo, usb.ids)",
+      "players": 1, "layout": "ps-pad", "padPath": "native-sdl" },
+    { "id": "ds4", "label": "Sony DualShock 4", "role": "pad", "api": "hid", "kinds": ["joystick", "hid"],
+      "match": { "usb": ["054C:05C4", "054C:09CC", "054C:0BA0"], "names": ["(?i)dualshock ?4|^wireless controller$"] }, "idsVerified": true, "source": "pads.json",
+      "players": 1, "layout": "ps-pad", "padPath": "native-sdl" },
+    { "id": "dualsense", "label": "Sony DualSense", "role": "pad", "api": "hid", "kinds": ["joystick", "hid"],
+      "match": { "usb": ["054C:0CE6", "054C:0DF2"], "names": ["(?i)dualsense"] }, "idsVerified": true, "source": "pads.json",
+      "players": 1, "layout": "ps-pad", "padPath": "native-sdl" },
+    { "id": "switch-pro", "label": "Nintendo Switch Pro controller", "role": "pad", "api": "hid", "kinds": ["joystick", "hid"],
+      "match": { "usb": ["057E:2009", "057E:2069"], "names": ["(?i)pro controller"] }, "idsVerified": true, "source": "pads.json",
+      "players": 1, "layout": "switch-pad", "padPath": "native-sdl" },
+    { "id": "ps3", "label": "Sony DualShock 3", "role": "pad", "api": "hid", "kinds": ["joystick", "hid"],
+      "match": { "usb": ["054C:0268"], "names": ["(?i)playstation\\(r\\)3|sixaxis|dualshock ?3"] }, "idsVerified": true, "source": "pads.json",
+      "players": 1, "layout": "ps-pad", "padPath": "dshidmini", "note": "needs the DsHidMini driver (Install-DriverUpdates.ps1), which makes it an Xbox pad" },
+    { "id": "ampads-pad", "label": "Plain USB pad made an Xbox pad by AmPads", "role": "pad", "api": "dinput", "kinds": ["joystick"],
+      "match": { "padProfiles": true }, "idsVerified": true, "source": "tools/pad-profiles.json",
+      "players": 1, "layout": "xinput-pad", "padPath": "ampads" },
+    { "id": "pad", "label": "Hand-held pad (tools/pads/pads.json)", "role": "pad", "api": "dinput", "kinds": ["joystick", "hid"],
+      "match": { "padCatalog": true }, "idsVerified": true, "source": "pads.json",
+      "players": 1, "layout": "ps-pad", "padPath": "native-sdl" },
+
+    { "id": "logitech-wheel", "label": "Logitech wheel (G25 / G27 / G29 / G920 / G923 / DFGT)", "role": "wheel", "api": "dinput", "kinds": ["joystick", "hid"],
+      "match": { "usb": ["046D:C24F", "046D:C260", "046D:C262", "046D:C261", "046D:C266", "046D:C267", "046D:C26E", "046D:C26D", "046D:C29B", "046D:C299", "046D:C29A", "046D:C298", "046D:C294"],
+                 "names": ["(?i)\\bG(25|27|29|920|923)\\b|driving force"] }, "idsVerified": true, "source": "usb.ids + wheels.json",
+      "layout": "logitech-wheel", "note": "C294 = a G29 still in its basic mode (G HUB not started yet, docs/06)" },
+    { "id": "thrustmaster-wheel", "label": "Thrustmaster wheel (T150 / TMX / T300 / T248 / TS-PC / TS-XW / TX / T80)", "role": "wheel", "api": "dinput", "kinds": ["joystick", "hid"],
+      "match": { "usb": ["044F:B677", "044F:B67F", "044F:B66E", "044F:B66F", "044F:B66D", "044F:B65D", "044F:B696", "044F:B689", "044F:B669", "044F:B664", "044F:B668", "044F:B66A"],
+                 "names": ["(?i)\\bT(150|300|248|80|128|818|-?GT)\\b|\\bTMX\\b|TS-?(PC|XW)|thrustmaster.*(wheel|racer)"] }, "idsVerified": true,
+      "source": "wheels.json (TS-XW: name only, its id is not in a public list)", "layout": "wheel-by-axis-name" },
+    { "id": "fanatec-wheel", "label": "Fanatec wheel base (CSL DD / GT DD Pro / ClubSport / Podium / CSL Elite)", "role": "wheel", "api": "dinput", "kinds": ["joystick", "hid"],
+      "match": { "usb": ["0EB7:0020", "0EB7:0E03", "0EB7:0005", "0EB7:0006", "0EB7:0007", "0EB7:0001", "0EB7:0004", "0EB7:038E"], "names": ["(?i)fanatec|csl ?dd|clubsport|podium"] },
+      "idsVerified": true, "source": "wheels.json", "layout": "wheel-by-axis-name" },
+    { "id": "moza-wheel", "label": "Moza wheel base", "role": "wheel", "api": "dinput", "kinds": ["joystick", "hid"],
+      "match": { "usbPrefix": ["346E:"], "names": ["(?i)\\bmoza\\b"] }, "idsVerified": true, "source": "wheels.json", "layout": "wheel-by-axis-name" },
+    { "id": "handbrake", "label": "Handbrake (MMJoy2 / Thrustmaster TSS / Heusinkveld)", "role": "handbrake", "api": "dinput", "kinds": ["joystick"],
+      "match": { "usb": ["8888:8888"], "names": ["(?i)hand ?brake|\\bTSS\\b"] }, "idsVerified": true, "source": "cabinets (RACE1 / RACE2: an MMJoy2 board named 'handbrake')" },
+    { "id": "shifter", "label": "Separate shifter (Thrustmaster TH8A / TH8S, Fanatec ClubSport shifter)", "role": "shifter", "api": "dinput", "kinds": ["joystick"],
+      "match": { "names": ["(?i)\\bTH8[AS]?\\b|shifter"] }, "idsVerified": false, "source": "name only" },
+    { "id": "pedals", "label": "Separate pedal set (Thrustmaster T3PA / T-LCM, Fanatec ClubSport / CSL pedals, Heusinkveld)", "role": "pedals", "api": "dinput", "kinds": ["joystick"],
+      "match": { "names": ["(?i)pedals?\\b|T3PA|T-?LCM|sprint|ultimate\\+"] }, "idsVerified": false, "source": "name only" },
+
+    { "id": "sinden", "label": "Sinden light gun", "role": "gun", "api": "rawinput", "kinds": ["mouse", "joystick", "hid"],
+      "match": { "guns": "Sinden" }, "idsVerified": true, "source": "light-guns.json", "layout": "mouse-gun", "note": "its software (Lightgun.exe) must run: Set-GunControls starts it" },
+    { "id": "gun4ir", "label": "GUN4IR (and AE Lightgun)", "role": "gun", "api": "rawinput", "kinds": ["mouse", "joystick", "hid"],
+      "match": { "guns": "GUN4IR|AE Lightgun" }, "idsVerified": true, "source": "light-guns.json", "layout": "mouse-gun" },
+    { "id": "aimtrak", "label": "Ultimarc AimTrak", "role": "gun", "api": "rawinput", "kinds": ["mouse", "joystick", "hid"],
+      "match": { "guns": "AimTrak" }, "idsVerified": true, "source": "light-guns.json (D209:1601-1608 = id 1-8)", "layout": "mouse-gun" },
+    { "id": "openfire", "label": "OpenFIRE gun", "role": "gun", "api": "rawinput", "kinds": ["mouse", "joystick", "hid"],
+      "match": { "guns": "OpenFIRE" }, "idsVerified": true, "source": "light-guns.json", "layout": "mouse-gun" },
+    { "id": "retro-shooter", "label": "Retro Shooter / Blamcon gun", "role": "gun", "api": "rawinput", "kinds": ["mouse", "joystick", "hid"],
+      "match": { "guns": "Retro Shooter|Blamcon" }, "idsVerified": false, "source": "light-guns.json (name only: the makers publish no id)", "layout": "mouse-gun" },
+    { "id": "guncon", "label": "Namco GunCon 2 / 3", "role": "gun", "api": "hid", "kinds": ["mouse", "joystick", "hid"],
+      "match": { "guns": "GunCon" }, "idsVerified": true, "source": "light-guns.json", "layout": "mouse-gun", "note": "needs its own driver or emulator support (PCSX2 GunCon 2)" },
+
+    { "id": "ultimarc-spinner", "label": "Ultimarc spinner (SpinTrak / U-HID mouse)", "role": "spinner", "api": "rawinput", "kinds": ["mouse"],
+      "match": { "usb": ["D209:15A2"], "names": ["(?i)spin-?trak|spinner|tornado|slikstik"] }, "idsVerified": true, "source": "cabinets (DESKTOP-ARCADE)", "layout": "mouse-spinner" },
+    { "id": "trackball", "label": "Trackball (U-Trak, X-Arcade, Happ: a USB mouse)", "role": "trackball", "api": "rawinput", "kinds": ["mouse"],
+      "match": { "names": ["(?i)u-?trak|trackball|track ?ball"] }, "idsVerified": false, "source": "name only", "layout": "mouse-trackball" },
+    { "id": "touch", "label": "Touch screen", "role": "touch", "api": "hid", "kinds": ["mouse", "hid"],
+      "match": { "usb": ["0483:5750"], "names": ["(?i)touch ?screen|touch digitizer|egalax|ilitek|goodix|eeti|weida"] }, "idsVerified": true, "source": "cabinets (ARCADE-PEDESTAL)" },
+    { "id": "dolphinbar", "label": "Mayflash DolphinBar (Wii Remotes)", "role": "wii", "api": "hid", "kinds": ["hid", "joystick", "mouse", "keyboard"],
+      "match": { "usb": ["057E:0306"], "names": ["(?i)dolphinbar|RVL-CNT"] }, "idsVerified": true, "source": "cabinets (DESKTOP-ARCADE); Set-DolphinControllers.ps1 sets it up" }
+  ]
+}

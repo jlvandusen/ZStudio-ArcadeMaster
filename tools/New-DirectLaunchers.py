@@ -38,6 +38,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "lib"))
 import am_launchers  # noqa: E402  the launcher lock + guard rails (tools/lib/am_launchers.py)
+import am_folder_games  # noqa: E402  systems whose games are folders (PlayStation 3), listed through include.txt
 
 # system -> RetroArch cores in order of preference (the first one installed is used)
 CORES = {
@@ -125,7 +126,15 @@ STANDALONE = {
     "ps2": [("pcsx2", "pcsx2-qt.exe", '-batch -fullscreen -nogui "{rom}"', PCSX2_WINDOW), ("pcsx2", "pcsx2-qtx64.exe", '-batch -fullscreen -nogui "{rom}"', PCSX2_WINDOW)],
     "psp": [("ppsspp", "PPSSPPWindows64.exe", '--fullscreen "{rom}"')],
     "wiiu": [("cemu", "Cemu.exe", '-f -g "{rom}"')],
-    "switch": [("yuzu", "yuzu.exe", '-f -g "{rom}"'), ("yuzu", "suyu.exe", '-f -g "{rom}"'), ("ryujinx", "Ryujinx.exe", '--fullscreen "{rom}"')],
+    # PlayStation 3: RPCS3 through tools/rpcs3/am-ps3.bat (copied beside rpcs3.exe, see standalone_conf), which turns
+    # the game folder into the full path of its PS3_GAME\USRDIR\EBOOT.BIN. RPCS3's own options (RPCS3/rpcs3,
+    # rpcs3/rpcs3.cpp): --no-gui, --fullscreen (only with --no-gui), then the game. The firmware (PS3UPDAT.PUP) is
+    # installed once by tools/Set-EmulatorBios.ps1 -Apply.
+    "ps3": [("rpcs3", "rpcs3.exe", '--no-gui --fullscreen "{rom}"')],
+    # Switch: Ryujinx (Ryubing, the maintained fork Update-Emulators installs) first, then the yuzu family (yuzu is dead;
+    # Eden / Citron keep its command line)
+    "switch": [("ryujinx", "Ryujinx.exe", '--fullscreen "{rom}"'), ("yuzu", "eden.exe", '-f -g "{rom}"'), ("yuzu", "citron.exe", '-f -g "{rom}"'),
+               ("yuzu", "yuzu.exe", '-f -g "{rom}"'), ("yuzu", "suyu.exe", '-f -g "{rom}"')],
     "xbox": [("xemu", "xemu.exe", '-full-screen -dvd_path "{rom}"')],
     # Xbox 360: Xenia-Edge first (Batocera 44's pick, Update-Emulators -Update xenia), then Canary, then the old Xenia
     "xbox360": [("xenia", "xenia_edge.exe", '--fullscreen "{rom}"'), ("xenia", "xenia_canary.exe", '--fullscreen "{rom}"'), ("xenia", "xenia.exe", '--fullscreen "{rom}"')],
@@ -206,6 +215,44 @@ def keyname(k):
     return k.lower()
 
 
+# Xbox names (panel.json "xinput", catalog/input-families.json) -> RetroArch's XInput button numbers
+RA_XI = {"A": 0, "B": 1, "X": 2, "Y": 3, "LB": 4, "RB": 5, "Start": 6, "Back": 7, "LS": 8, "RS": 9}   # RetroArch's autoconfig/xinput
+
+
+def joystick_player_lines(n, p):
+    """RetroArch lines for a panel player who is not on keyboard keys (panel.json players[].input / device / joy /
+    xinput, written by tools/Set-CabinetInput.ps1): the device kept on this player's port (input_playerN_reserved_device,
+    its USB id and name) and, for a joystick encoder, its buttons - a fallback for the autoconfig file
+    Set-CabinetInput writes, and the only binds for a two-player board (Xin-Mo), whose two players share one device."""
+    dev = p.get("device") or {}
+    out = []
+    usb = (dev.get("usb") or "").lower()
+    if usb and not dev.get("shared"):
+        out += ['input_player%d_reserved_device = "%s %s"' % (n, usb, dev.get("name", "")),
+                'input_player%d_device_reservation_type = "2"' % n]
+    joy = {k[len("P%d" % n):]: v for k, v in (p.get("joy") or {}).items() if k.startswith("P%d" % n) and isinstance(v, int)}
+    for pad, btn in PAD.items():
+        if btn in joy:
+            out.append('input_player%d_%s_btn = "%d"' % (n, pad, joy[btn] - 1))
+    xi = {k[len("P%d" % n):]: v for k, v in (p.get("xinput") or {}).items() if k.startswith("P%d" % n)}
+    for pad, btn in PAD.items():
+        v = xi.get(btn)
+        if v in RA_XI:
+            out.append('input_player%d_%s_btn = "%d"' % (n, pad, RA_XI[v]))
+        elif v in ("LT", "RT"):
+            out.append('input_player%d_%s_axis = "+%d"' % (n, pad, 4 if v == "LT" else 5))
+    stick = (p.get("joy") or {}).get("STICK") or (p.get("xinput") or {}).get("STICK")
+    if stick in ("axes", "axes2"):
+        a = 0 if stick == "axes" else 2
+        out += ['input_player%d_up_axis = "-%d"' % (n, a + 1), 'input_player%d_down_axis = "+%d"' % (n, a + 1),
+                'input_player%d_left_axis = "-%d"' % (n, a), 'input_player%d_right_axis = "+%d"' % (n, a)]
+    elif stick:
+        out += ['input_player%d_%s_btn = "h0%s"' % (n, d, d) for d in ("up", "down", "left", "right")]
+    if dev.get("shared") and dev.get("joy"):
+        out.append('input_player%d_joypad_index = "%d"' % (n, int(dev["joy"]) - 1))   # DirectInput order; check in RetroArch
+    return out
+
+
 def retroarch_cfg(manifest, panel, retrofe=None):
     lines = ['# ArcadeMaster (tools/New-DirectLaunchers.py): appended to RetroArch with --appendconfig - do not edit',
              'video_fullscreen = "true"', 'video_windowed_fullscreen = "true"', 'pause_nonactive = "false"',
@@ -232,6 +279,9 @@ def retroarch_cfg(manifest, panel, retrofe=None):
             k = keys.get("P%d%s" % (n, btn))
             if k:
                 lines.append('input_player%d_%s = "%s"' % (n, pad, keyname(k)))
+        if p.get("input") in ("joystick", "xinput", "sdl"):
+            lines += joystick_player_lines(n, p)           # a player on a joystick encoder / stick / pad (Set-CabinetInput)
+            continue
         sticks = dict(DIRS.get(n, {}))
         sticks.update(learned.get(n, {}))                  # the panel's own keys, as the frontend MAME has them
         for d, k in sticks.items():
@@ -819,6 +869,20 @@ def standalone_conf(c, sysname, pick, bezel=True):
         if os.path.exists(helper):
             conf = ["executable = %s" % os.path.join(os.environ.get("SystemRoot", r"C:\WINDOWS"), "System32", "cmd.exe"),
                     'arguments = /C ""%s" "%%ITEM_FILEPATH%%""' % helper, "currentDirectory = %s" % os.path.dirname(pick[0])]
+    # PlayStation 3 through am-ps3.bat (tools/rpcs3/am-ps3.bat, copied beside rpcs3.exe): a PS3 game is a folder, which
+    # the frontend cannot list, so the list names its folders in include.txt (tools/lib/am_folder_games.py) and the
+    # helper gets the folder as %ITEM_DIRECTORY%%ITEM_NAME% (there is no game file for %ITEM_FILEPATH%). A dry run
+    # names the helper too, so it shows the launcher the real run writes.
+    if sysname == "ps3":
+        helper = os.path.join(os.path.dirname(pick[0]), "am-ps3.bat")
+        if not c.dry_run:
+            try:
+                shutil.copyfile(os.path.join(HERE, "rpcs3", "am-ps3.bat"), helper)
+            except OSError:
+                pass
+        if c.dry_run or os.path.exists(helper):
+            conf = ["executable = %s" % os.path.join(os.environ.get("SystemRoot", r"C:\WINDOWS"), "System32", "cmd.exe"),
+                    'arguments = /C ""%s" "%%ITEM_DIRECTORY%%%%ITEM_NAME%%""' % helper, "currentDirectory = %s" % os.path.dirname(pick[0])]
     if layer:
         layer_set(c, sysname, layer)
         return conf, os.path.basename(pick[0]) + " +bezel layer"
@@ -980,6 +1044,12 @@ def main():
             conf, how = r
             if not a.dry_run:
                 am_launchers.write_conf(os.path.join(c.launchers, name + ".conf"), "\n".join(conf) + "\n")
+            if am_folder_games.is_folder_system(sysname) and lp:
+                # folder games (PlayStation 3): the list's include.txt names its game folders, made again every run
+                gdir = lp.group(1) if os.path.isabs(lp.group(1)) else os.path.join(os.path.dirname(c.cols), lp.group(1))
+                games, _ = am_folder_games.write_include(os.path.join(c.cols, col), gdir, sysname, a.dry_run)
+                t = am_folder_games.settings_for_folders(t, sysname)
+                how += ", %d game folders in include.txt" % len(games)
         print("[%d/%d] %s: direct launcher %s (%s)" % (i, len(todo), col, name, how))
         if not a.dry_run:
             t = am_launchers.set_launcher(t, name)

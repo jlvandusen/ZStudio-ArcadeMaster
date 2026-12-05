@@ -334,7 +334,10 @@ function Paint-Choice($g, [float]$y, [float]$h) {
   [AmDraw]::Text($g, "$($c.prompt)", $fnt.small, [AmPal]::Dim, (Rect ($SW * 0.45) $y ($SW * 0.55 - $pad) ($SH * 0.05)), 'Far', 'Center')
   $rects = @(Get-ChoiceRects $y $h); $pulse = 0.5 + 0.5 * [Math]::Sin(((Get-Date) - $c.at).TotalSeconds * 5)
   for ($i = 0; $i -lt $rects.Count; $i++) {
-    $o = $c.opts[$i]; $r = $rects[$i]; $sel = $i -eq $c.idx; $col = [AmPal]::Hex($o.color)
+    $o = $c.opts[$i]; $r = $rects[$i]; $sel = $i -eq $c.idx
+    # an option with no colour of its own (Emulator Updates sends none) takes the tool's colour: Hex('') threw here and the
+    # page showed its question with no cards under it (2P stand-up 2026-12-05)
+    $col = if ($o.color) { [AmPal]::Hex($o.color) } else { $toolColor }
     if ($sel) { $r = [Drawing.RectangleF]::Inflate($r, $SH * 0.004, $SH * 0.004) }
     [AmDraw]::Card($g, $r, $(if ($sel) { $col } else { [AmPal]::Faint }), $r.Height * 0.12, $sel)
     if ($sel -and $c.confirmed) { [AmDraw]::Check($g, (Rect ($r.Right - $r.Height * 0.32) ($r.Y + $r.Height * 0.08) ($r.Height * 0.24) ($r.Height * 0.24)), 2, 0) }
