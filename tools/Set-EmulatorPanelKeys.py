@@ -4,13 +4,22 @@ panel never sends). Player 1's buttons and stick from <manifest>\panel.json, in 
 tools/system_buttons.py (the same table the controls cards and the button lights use); player 2's stick is the right
 stick / C-stick (camera). Each file is kept once as <file>.am-bak before the first change.
 
-  PS2       PCSX2      inis\PCSX2.ini              [Pad1]  (the pad's XInput-0 lines from New-DirectLaunchers stay)
-  Xbox      xemu       xemu.toml                   [input.keyboard_controller_scancode_map]
-  Xbox 360  Xenia      xenia-canary.config.toml    keybind_*
-  GameCube  Dolphin    User\Config\GCPadNew.ini    [GCPad1]
-  PSP       PPSSPP     memstick\PSP\SYSTEM\controls.ini [ControlMapping] (made when missing)
-  3DS       Citra      user\config\qt-config.ini   profiles\1\*
-  Switch    Yuzu       user\config\qt-config.ini   player_0_*
+  PS2       PCSX2      inis\PCSX2.ini              [Pad1] [Pad2] (the pad's XInput-0 lines stay); [Hotkeys]: panel-key
+                                                   hotkeys off, OpenPauseMenu also on the admin SETUP key (Tab)
+  Xbox      xemu       xemu.toml                   [input.keyboard_controller_scancode_map]; the panel on port 1;
+                                                   other entries on panel keys (stick clicks) cleared
+  Xbox 360  Xenia      xenia-edge / xenia-canary.config.toml  keybind_*
+  GameCube  Dolphin    User\Config\GCPadNew.ini    [GCPad1] [GCPad2]; Hotkeys.ini: panel-key hotkeys off
+  Wii       Dolphin    User\Config\WiimoteNew.ini  [Wiimote1] (emulated, unless a real remote is paired)
+  PSP       PPSSPP     <memory stick>\PSP\SYSTEM\controls.ini [ControlMapping] - the memory stick is where PPSSPP
+                       looks (installed.txt first); other lines lose panel keys; Pause = Esc + the SETUP key (Tab)
+  3DS       Citra      user\config\qt-config.ini   profiles\1\*; HOME / Power / Debug off panel keys; shortcuts
+  Switch    Yuzu       user\config\qt-config.ini   player_0_*; L3 / R3 / SL / SR off panel keys; shortcuts
+  (Wii U    Cemu: tools\Set-CemuPlayer1.py and New-DirectLaunchers.py cemu_profile / cemu_players, players 1-4)
+
+  A hotkey or shortcut is cleared when EVERY key of it is one the panel sends (players 1-4, start, coin, the four
+  sticks, admin HOME once known) or the admin SETUP / TEST key; Esc (exit) stays. HOME on the Wii U, Switch and 3DS =
+  panel.json "admin" HOME, unbound until that button's key is learned.
   Naomi / Atomiswave / Dreamcast  Flycast  mappings\SDL_Keyboard[_arcade].cfg + emu.cfg [input]  players 1-4
   NES, SNES, GB / GBC / GBA, PC Engine, SMS / GG / SG-1000, ColecoVision, WonderSwan  Mesen 2  settings.json  players 1-4 + pads
   PlayStation  DuckStation  settings.ini [Pad1]-[Pad4] (+ the first pad on Pad1), hotkeys off
@@ -36,15 +45,78 @@ SDL = {"LCONTROL": 224, "LSHIFT": 225, "LALT": 226, "SPACE": 44, "UP": 82, "DOWN
        "RCONTROL": 228, "RSHIFT": 229, "RALT": 230, "ENTER": 40, "TAB": 43, "BACKSLASH": 49, "SLASH": 56, "EQUALS": 46,
        "MINUS": 45, "COMMA": 54, "PERIOD": 55, "STOP": 55}
 VK = {"LCONTROL": "0xA2", "LALT": "0xA4", "LSHIFT": "0xA0", "SPACE": "0x20", "UP": "0x26", "DOWN": "0x28", "LEFT": "0x25", "RIGHT": "0x27"}
-PCSX2 = {"LCONTROL": "Control", "LALT": "Alt", "LSHIFT": "Shift", "SPACE": "Space", "UP": "Up", "DOWN": "Down", "LEFT": "Left", "RIGHT": "Right"}
+PCSX2 = {"LCONTROL": "Control", "LALT": "Alt", "LSHIFT": "Shift", "SPACE": "Space", "UP": "Up", "DOWN": "Down", "LEFT": "Left", "RIGHT": "Right",
+         "TAB": "Tab", "ESC": "Escape", "EQUALS": "Equal", "MINUS": "Minus", "COMMA": "Comma", "PERIOD": "Period",
+         "SLASH": "Slash", "BACKSLASH": "Backslash", "ENTER": "Return"}
 DINPUT = {"LCONTROL": "LCONTROL", "LALT": "LMENU", "LSHIFT": "LSHIFT", "SPACE": "SPACE", "UP": "UP", "DOWN": "DOWN", "LEFT": "LEFT", "RIGHT": "RIGHT"}
 QT = {"LCONTROL": 16777249, "LALT": 16777251, "LSHIFT": 16777248, "SPACE": 32, "UP": 16777235, "DOWN": 16777237, "LEFT": 16777234, "RIGHT": 16777236}
 QT_F12 = 16777275                       # the stick "half speed" modifier: a key the panel never sends
-NK = {"LCONTROL": 113, "LALT": 57, "LSHIFT": 59, "SPACE": 62, "UP": 19, "DOWN": 20, "LEFT": 21, "RIGHT": 22, "ESCAPE": 111}
+# Android key codes (PPSSPP): KEYCODE_TAB 61, ENTER 66, F1 131, EQUALS 70, MINUS 69, COMMA 55, PERIOD 56, SLASH 76,
+# BACKSLASH 73, PAGE_UP 92, PAGE_DOWN 93, MOVE_HOME 122
+NK = {"LCONTROL": 113, "LALT": 57, "LSHIFT": 59, "SPACE": 62, "UP": 19, "DOWN": 20, "LEFT": 21, "RIGHT": 22, "ESCAPE": 111,
+      "ESC": 111, "TAB": 61, "ENTER": 66, "EQUALS": 70, "MINUS": 69, "COMMA": 55, "PERIOD": 56, "SLASH": 76, "BACKSLASH": 73,
+      "PAGEUP": 92, "PAGEDOWN": 93, "HOME": 122}
+
+
+# ---- emulator hotkeys that the panel can fire (pedestal audit 2026-12-05: PCSX2 paused on Space = R1, Yuzu stopped on F5
+# = player 3's button 5, Ctrl+Q = B1 + player 2's B3 quit Yuzu, Dolphin loaded states from player 3's buttons ...). A
+# hotkey "clashes" when EVERY key of its combination is a key the panel sends - only then can players set it off. The
+# panel's keys: every player's buttons, start and coin, the four sticks (DIRS), the admin HOME button once panel.json
+# knows its key, and the admin SETUP / TEST key (TAB), which only an emulator's own menu may use (see menu_key).
+ALIAS = {"STOP": "PERIOD", "ESCAPE": "ESC", "LCTRL": "LCONTROL", "CTRL": "LCONTROL", "CONTROL": "LCONTROL", "ALT": "LALT",
+         "LMENU": "LALT", "MENU": "LALT", "SHIFT": "LSHIFT", "RETURN": "ENTER", "PGDN": "PAGEDOWN", "PGUP": "PAGEUP",
+         "NEXT": "PAGEDOWN", "PRIOR": "PAGEUP", "EQUAL": "EQUALS", "SUBTRACT": "NUMPADMINUS", "ADD": "NUMPADPLUS",
+         "-": "MINUS", "=": "EQUALS", ",": "COMMA", ".": "PERIOD", "/": "SLASH", "\\": "BACKSLASH", "BACKTAB": "BACKTAB"}
+
+
+def canon(k):
+    k = (k or "").strip().strip("`").strip().upper().replace(" ", "")
+    return ALIAS.get(k, k)
+
+
+def admin_key(panel, name):
+    """an admin button's key from panel.json "admin" (EXIT ESC, SETUP / TEST TAB, PAUSE P ...), or None"""
+    v = (panel.get("admin") or {}).get(name)
+    return canon(v) if isinstance(v, str) and v.strip() else None
+
+
+def panel_keys(panel, players):
+    ks = set()
+    for n, k in players:
+        ks |= {canon(v) for v in k.values() if isinstance(v, str) and v.strip()}
+        ks |= {canon(v) for v in DIRS[n].values()}
+    home = admin_key(panel, "HOME")
+    if home:
+        ks.add(home)
+    return ks
+
+
+def menu_key(panel, ks):
+    """the admin SETUP / TEST key (TAB on the second I-PAC: LEDBlinky's TEST/SETUP, AmPanel's game options, MAME's
+    menu) - given to an emulator's own pause menu when no player button uses it"""
+    k = admin_key(panel, "SETUP") or admin_key(panel, "TEST")
+    return k if k and k not in ks and k != "ESC" else None
+
+
+def clashes(tokens, ks):
+    toks = [canon(t) for t in tokens if canon(t)]
+    return bool(toks) and all(t in ks for t in toks)
+
+
+def qt_seq_tokens(seq):
+    """a Qt key sequence as written by Yuzu / Citra (Ctrl+Q, "=", Ctrl++, -) -> its keys"""
+    s = (seq or "").strip().strip('"')
+    if not s:
+        return []
+    if s == "+":
+        return ["+"]
+    if s.endswith("++"):
+        return s[:-2].split("+") + ["+"]
+    return s.split("+")
 
 
 def sdl(k):
-    k = k.upper()
+    k = canon(k)
     if k in SDL: return SDL[k]
     if len(k) == 1 and k.isalpha(): return ord(k) - ord("A") + 4
     if len(k) == 1 and k.isdigit(): return 39 if k == "0" else 29 + int(k)
@@ -251,22 +323,41 @@ def vk(k):
 
 
 def pcsx2(k):
-    k = k.upper()
+    k = canon(k)
     return "Keyboard/" + PCSX2.get(k, k)
 
 
 def dinput(k):
-    return DINPUT.get(k.upper(), k.upper())
+    k = canon(k)
+    return DINPUT.get(k, k)
+
+
+QT_SYM = {"EQUALS": "=", "MINUS": "-", "COMMA": ",", "PERIOD": ".", "SLASH": "/", "BACKSLASH": "\\"}
+QT_MORE = {"TAB": 16777217, "ENTER": 16777220, "ESC": 16777216, "PAGEUP": 16777238, "PAGEDOWN": 16777239, "HOME": 16777232}
 
 
 def qt(k):
-    k = k.upper()
-    return QT.get(k, ord(k) if len(k) == 1 else None)
+    k = canon(k)
+    if k in QT:
+        return QT[k]
+    if k in QT_MORE:
+        return QT_MORE[k]
+    if k in QT_SYM:
+        return ord(QT_SYM[k])
+    if re.match(r"^F([1-9]|1[0-9]|2[0-4])$", k):
+        return 16777263 + int(k[1:])                   # Qt::Key_F1 = 0x01000030
+    return ord(k) if len(k) == 1 else None
+
+
+def qt_name(code, ks):
+    """the panel key (of ks) a Qt key code stands for, or None"""
+    return next((k for k in ks if qt(k) == code), None)
 
 
 def nk(k):
-    k = k.upper()
+    k = canon(k)
     if k in NK: return NK[k]
+    if re.match(r"^F([1-9]|1[0-2])$", k): return 130 + int(k[1:])
     if len(k) == 1 and k.isalpha(): return ord(k) - ord("A") + 29
     if len(k) == 1 and k.isdigit(): return 7 + int(k)
     return None
@@ -320,9 +411,12 @@ def backup(p):
         shutil.copy2(p, p + ".am-bak")
 
 
-def set_ini(path, section, values, drop=None):
-    """Set key = value lines inside [section] (keys matched case-insensitively); drop = a test for lines to remove."""
-    lines = open(path, encoding="utf-8-sig", errors="replace").read().splitlines() if os.path.exists(path) else []
+def set_ini(path, section, values, drop=None, text=None):
+    """Set key = value lines inside [section] (keys matched case-insensitively); drop = a test for lines to remove.
+    text = work on this text instead of the file's (a second section of the same file, no temporary file)."""
+    if text is None:
+        text = open(path, encoding="utf-8-sig", errors="replace").read() if os.path.exists(path) else ""
+    lines = text.splitlines()
     out, sec, done, found = [], None, set(), False
     def flush():
         for k, v in values.items():
@@ -421,6 +515,11 @@ def main():
     E = a.emulators
     players = sorted(((int(re.sub(r"\D", "", pl.get("position", "P1")) or 1), pl.get("keys") or {}) for pl in panel["players"]),
                      key=lambda x: x[0])[:4]
+    ks = panel_keys(panel, players)                  # every key the panel sends (players, sticks, admin HOME)
+    mk = menu_key(panel, ks)                         # the admin SETUP key (TAB): an emulator's own menu only
+    hk = ks | ({mk} if mk else set())                # what an emulator hotkey must not sit on
+    home = admin_key(panel, "HOME")                  # the pedestal's HOME button: its key is set in panel.json "admin"
+    # once it is learned (12-05: not known yet) - until then the consoles' HOME (Wii U, Switch, 3DS) stays unbound
     # ---- Flycast (portable: emu.cfg and mappings\ next to flycast.exe). Read from Flycast's source: core/input/mapping.cpp
     # (button names; a trailing 1 / 2 / 3 on a name = Dreamcast port 2 / 3 / 4 - until 2026-11-30 player 2 was written
     # with a "2", i.e. port 3), gamepad_device.cpp (make_mapping_filename: "<api>_<device>[_arcade].cfg"; a device on
@@ -536,20 +635,39 @@ def main():
             for d, k in (rstick or {}).items():
                 kb["R" + d.capitalize()] = pcsx2(k)
             pads[sec_name] = kb
-        # PCSX2 keeps each binding of a button as its own line: our keyboard lines + the pad lines (XInput-0/...) stay
+        # PCSX2 keeps each binding of a button as its own line: our keyboard lines + the pad lines (XInput-0/...) stay.
+        # [Hotkeys]: a hotkey the panel can set off goes (pedestal audit 2026-12-05: TogglePause on Space = P1 B3 / R1
+        # froze the game; F5 / F6 / F9 on player 3 / 4 buttons, HoldTurbo on Period = player 3's stick, Shift + R);
+        # PCSX2 only fills in default hotkeys when its settings are reset (pcsx2/ImGui/FullscreenUI "Restore Defaults").
+        # Its pause menu (OpenPauseMenu, on Esc) also gets the admin SETUP key (Tab), the menu button of the panel.
+        def pcsx2_tokens(val):
+            return [x.strip()[len("Keyboard/"):] if x.strip().startswith("Keyboard/") else "~" + x.strip() for x in val.split("&")]
         lines = open(p, encoding="utf-8-sig").read().splitlines()
         out, sec, seen = [], None, set()
+        menu_line = "OpenPauseMenu = " + pcsx2(mk) if mk else None
         for l in lines:
             s = l.strip()
             if s.startswith("["):
                 if sec in pads:
                     out += ["%s = %s" % kv for kv in pads[sec].items()]
+                if sec == "Hotkeys" and menu_line and menu_line not in out:
+                    while out and not out[-1].strip():
+                        out.pop()
+                    out += [menu_line, ""]
                 sec = s[1:-1]; seen.add(sec)
             elif sec in pads and "Keyboard/" in l:
                 continue
+            elif sec == "Hotkeys" and "=" in l:
+                name, val = [x.strip() for x in l.split("=", 1)]
+                if l.strip() == menu_line:
+                    pass
+                elif clashes(pcsx2_tokens(val), hk):
+                    continue
             out.append(l)
         if sec in pads:
             out += ["%s = %s" % kv for kv in pads[sec].items()]
+        if sec == "Hotkeys" and menu_line and menu_line not in out:
+            out.append(menu_line)
         for sec_name, kb in pads.items():
             if sec_name not in seen:
                 out += ["", "[%s]" % sec_name, "Type = DualShock2"] + ["%s = %s" % kv for kv in kb.items()]
@@ -567,10 +685,31 @@ def main():
         body = "".join("%s = %d\n" % kv for kv in v.items() if kv[1] is not None)
         sec = re.search(r"(?ms)^\[input\.keyboard_controller_scancode_map\]\n(.*?)(?=^\[|\Z)", t)
         if sec:
-            keep = "".join(l + "\n" for l in sec.group(1).splitlines() if l.strip() and l.split("=")[0].strip() not in v)
+            # an entry the table does not set (lstick_btn / rstick_btn were A / S = player 2's B1 / B2, pedestal audit
+            # 2026-12-05) is cleared when it sits on a panel key: 0 = SDL_SCANCODE_UNKNOWN, a key never pressed
+            sdl_panel = {sdl(k) for k in hk if sdl(k)}
+            keep = ""
+            for l in sec.group(1).splitlines():
+                nm = l.split("=")[0].strip()
+                if not l.strip() or nm in v:
+                    continue
+                try:
+                    code = int(l.split("=", 1)[1].strip())
+                except (IndexError, ValueError):
+                    code = None
+                keep += ("%s = 0\n" % nm) if code in sdl_panel else l + "\n"
             t = t[:sec.start(1)] + body + keep + "\n" + t[sec.end(1):]
         else:
             t += "\n[input.keyboard_controller_scancode_map]\n" + body
+        # the panel is Xbox controller port 1 (RetroBat had put the keyboard on port 2 and left port 1 empty, pedestal
+        # audit 2026-12-05). xemu's config: [input.bindings] port1-port4 = a pad's GUID or 'keyboard'.
+        b = re.search(r"(?ms)^\[input\.bindings\]\n(.*?)(?=^\[|\Z)", t)
+        if b:
+            rest = [l for l in b.group(1).splitlines() if l.strip() and not re.match(r"^\s*port1\s*=", l)
+                    and not re.match(r"^\s*port[2-4]\s*=\s*'keyboard'", l)]
+            t = t[:b.start(1)] + "port1 = 'keyboard'\n" + "".join(l + "\n" for l in rest) + "\n" + t[b.end(1):]
+        else:
+            t += "\n[input.bindings]\nport1 = 'keyboard'\n"
         write(p, t)
     # ---- Xbox 360: Xenia (virtual-key codes)
     # Xenia-Edge (emulators\xenia, xenia-edge.config.toml - the Batocera 44 pick, installed by Update-Emulators -Update
@@ -617,24 +756,42 @@ def main():
         p = os.path.join(dol, "User", "Config", "GCPadNew.ini")
         m = emu_fields("dolphin-gc")
         # RetroBat's analog-trigger and modifier keys sat on Home / End / Insert / Delete: off
-        drop = lambda k, l: k in ("Triggers/L-Analog", "Triggers/R-Analog", "Main Stick/Modifier", "C-Stick/Modifier")
         text = None
         for section, keys, dirs, cstick in (("GCPad1", key, DIRS1, None if p2pan else DIRS2), ("GCPad2", keyP2, DIRS2, None)):
             if section == "GCPad2" and not p2pan:
                 continue
+            # a C-stick without keys loses its lines: Dolphin drops empty lines when it saves, so "C-Stick/Up = " never
+            # stayed and --check reported drift (pedestal audit 2026-12-05)
+            drop = (lambda k, l, cs=cstick: k in ("Triggers/L-Analog", "Triggers/R-Analog", "Main Stick/Modifier", "C-Stick/Modifier")
+                    or (cs is None and k in ("C-Stick/Up", "C-Stick/Down", "C-Stick/Left", "C-Stick/Right")))
             v = {"Device": "DInput/0/Keyboard Mouse"}
             # a button the panel does not have (L on a 6-button panel) is cleared: a pad name there means nothing
             v.update({n: (dinput(keys[pad]) if keys.get(pad) else "") for n, pad in m.items()})
             for d, k in dirs.items():
                 v["Main Stick/" + d.capitalize()] = dinput(k); v["D-Pad/" + d.capitalize()] = dinput(k)
-            for d in DIRS1:
-                v["C-Stick/" + d.capitalize()] = dinput(cstick[d]) if cstick else ""
-            if text is not None:
-                open(p + ".am-tmp", "w", encoding="utf-8").write(text)
-                text = set_ini(p + ".am-tmp", section, v, drop); os.remove(p + ".am-tmp")
-            else:
-                text = set_ini(p, section, v, drop)
+            if cstick:
+                for d in DIRS1:
+                    v["C-Stick/" + d.capitalize()] = dinput(cstick[d])
+            text = set_ini(p, section, v, drop, text)
         write(p, text)
+        # Hotkeys.ini: a hotkey the panel can set off is cleared (pedestal audit 2026-12-05: Load State 5-7 on F5-F7 =
+        # player 3's buttons, Toggle Pause on F10 = player 4's, Alt + F5..F8 / Alt + E / Alt + S = B2 + a player 3 / 2 / 4
+        # key connected Wii Remotes, ejected the disc). Expressions: `F10`, @(Alt+RETURN), @(`Ctrl`+`Shift`+`O`); pad
+        # inputs (Back + `Button X`) are no panel keys. General/Exit stays on Esc.
+        hp = os.path.join(dol, "User", "Config", "Hotkeys.ini")
+        if os.path.exists(hp):
+            off = {}
+            for l in open(hp, encoding="utf-8-sig", errors="replace").read().splitlines():
+                if "=" not in l or l.strip().startswith("["):
+                    continue
+                name, val = [x.strip() for x in l.split("=", 1)]
+                if name == "Device" or not val:
+                    continue
+                alts = [re.sub(r"^@\((.*)\)$", r"\1", x.strip()) for x in val.split("|")]
+                if any(clashes(alt.split("+"), hk) for alt in alts):
+                    off[name] = ""
+            if off:
+                write(hp, set_ini(hp, "Hotkeys", off))
     # ---- Model 2: m2emulator CFG\<rom>.input. One little-endian DWORD per control slot, then a 2-DWORD trailer
     # (tools/wheelmap/templates/m2emulator.json). The fighting / action / gun games share one 25-slot table: per player
     # Up, Down, Left, Right, Button 1-4, Start, Coin (P1 slots 0-9, P2 10-19), then Service, Test and 3 debug keys.
@@ -717,19 +874,52 @@ def main():
     # ---- PSP: PPSSPP (keyboard = device 1, Android key codes)
     exe = os.path.join(E, "ppsspp", "PPSSPPWindows64.exe")
     if os.path.exists(exe):
-        # PPSSPP's own rule: settings live in memstick\ beside the program unless installed.txt says otherwise (the 2P's
-        # copy has no portable.txt and keeps memstick\ - the panel keys went to Documents, which it never reads)
-        local = os.path.join(E, "ppsspp", "memstick")
-        portable = os.path.exists(os.path.join(E, "ppsspp", "portable.txt")) or os.path.isdir(local) \
-            or not os.path.exists(os.path.join(E, "ppsspp", "installed.txt"))
-        mem = local if portable else os.path.join(os.path.expanduser("~"), "Documents", "PPSSPP")
+        # PPSSPP's own rule (Windows/main.cpp InitMemstickDirectory): installed.txt beside the program wins - its first
+        # line is the memory stick folder (empty: Documents\PPSSPP); without it, memstick\ beside the program. A
+        # portable.txt or a memstick\ folder does not count while installed.txt is there (pedestal audit 2026-12-05:
+        # installed.txt pointed at R:\CP78\RetroBat\saves\psp, so the keys written to memstick\ were never read and
+        # PPSSPP played on RetroBat's Z / X / A / S / Space keys)
+        inst = os.path.join(E, "ppsspp", "installed.txt")
+        mem = os.path.join(E, "ppsspp", "memstick")
+        if os.path.exists(inst):
+            try:
+                first = (open(inst, encoding="utf-8-sig", errors="replace").readline() or "").rstrip("\r\n")
+            except OSError:
+                first = ""
+            mem = first if first.strip() else os.path.join(os.path.expanduser("~"), "Documents", "PPSSPP")
         p = os.path.join(mem, "PSP", "SYSTEM", "controls.ini")
-        m = emu_fields("ppsspp")
-        v = {n: "1-%d" % nk(key[pad]) for n, pad in m.items() if key.get(pad)}
-        for d, k in DIRS1.items():
-            v[d.capitalize()] = "1-%d" % nk(k); v["An." + d.capitalize()] = "1-%d" % nk(k)
-        v["Pause"] = "1-%d" % NK["ESCAPE"]
-        write(p, set_ini(p, "ControlMapping", v))
+        if not os.path.isdir(mem):
+            print("  PPSSPP: its memory stick folder %s is not there - controls not written" % mem)
+        else:
+            m = emu_fields("ppsspp")
+            v = {n: "1-%d" % nk(key[pad]) for n, pad in m.items() if key.get(pad)}
+            for d, k in DIRS1.items():
+                v[d.capitalize()] = "1-%d" % nk(k); v["An." + d.capitalize()] = "1-%d" % nk(k)
+            # Pause = PPSSPP's pause menu: Esc, and the admin SETUP key (Tab), the panel's menu button
+            v["Pause"] = ",".join("1-%d" % c for c in [NK["ESC"]] + ([nk(mk)] if mk and nk(mk) else []))
+            # every other line (RetroBat's: RapidFire on LShift = B4, Fast-forward on Tab ...) loses its keyboard keys
+            # that the panel sends; a pad's binding (10-...) on the same line stays
+            nk_panel = {nk(k) for k in hk if nk(k)}
+            ours = {x.lower(): x for x in v}
+            old = open(p, encoding="utf-8-sig", errors="replace").read() if os.path.exists(p) else ""
+            cleaned, sec = [], None
+            for l in old.splitlines():
+                s = l.strip()
+                if s.startswith("[") and s.endswith("]"):
+                    sec = s[1:-1]
+                elif sec == "ControlMapping" and "=" in l:
+                    name, val = [x.strip() for x in l.split("=", 1)]
+                    parts = [x.strip() for x in val.split(",") if x.strip()]
+                    if name.lower() in ours:
+                        # ours: the panel's key(s) first, then the line's pad bindings (10-... XInput, 20-... DirectInput)
+                        nm = ours[name.lower()]
+                        v[nm] = ",".join([v[nm]] + [x for x in parts if not x.startswith("1-") and x not in v[nm].split(",")])
+                    else:
+                        keep = [x for x in parts if not (x.startswith("1-") and x[2:].isdigit() and int(x[2:]) in nk_panel)]
+                        if keep != parts:
+                            l = "%s = %s" % (name, ",".join(keep))
+                cleaned.append(l)
+            write(p, set_ini(p, "ControlMapping", v, text="\n".join(cleaned)))
     # ---- 3DS: Citra / Azahar (Qt key codes)
     for name in ("citra-canary", "citra", "azahar", "lime3ds"):
         p = os.path.join(E, name, "user", "config", "qt-config.ini")
@@ -746,7 +936,17 @@ def main():
             t = set_qt(t, r"profiles\1\%s" % k2, '"code:%d,engine:keyboard"' % val)
         t = set_qt(t, r"profiles\1\circle_pad", '"%s"' % stick(DIRS1))
         t = set_qt(t, r"profiles\1\c_stick", '"%s"' % stick(DIRS2))
-        write(p, t)
+        # HOME, Power, Debug, GPIO14 sat on player 3 / 4 keys (B = P4 B1 went to the HOME menu, V = P4's stick left
+        # pressed Power, O = P3 B4 Debug; pedestal audit 2026-12-05): unbound (code 0, a key never pressed); HOME takes
+        # the pedestal's HOME button once panel.json "admin" knows its key
+        for b in ("button_home", "button_power", "button_debug", "button_gpio14"):
+            if b == "button_home" and home and qt(home):
+                t = set_qt(t, r"profiles\1\%s" % b, '"code:%d,engine:keyboard"' % qt(home))
+                continue
+            mm = re.search(r'(?m)^profiles\\1\\%s="code:(\d+),engine:keyboard"' % b, t)
+            if b == "button_home" or (mm and qt_name(int(mm.group(1)), hk)):
+                t = set_qt(t, r"profiles\1\%s" % b, '"code:0,engine:keyboard"')
+        write(p, qt_shortcuts_off(t, hk))
     # ---- Switch: Yuzu and its forks (Qt key codes)
     for name in ("yuzu", "suyu", "sudachi", "citron", "eden"):
         p = os.path.join(E, name, "user", "config", "qt-config.ini")
@@ -764,7 +964,20 @@ def main():
             t = set_qt(t, "player_0_" + k2.replace("button_dup", "button_dup"), '"engine:keyboard,code:%d,toggle:0"' % val)
         t = set_qt(t, "player_0_lstick", '"%s"' % stick(DIRS1))
         t = set_qt(t, "player_0_rstick", '"%s"' % stick(DIRS2))
-        write(p, t)
+        # L3 / R3 were F / G = player 2's stick (moving it clicked the sticks), SL / SR on Q / E = P2 B3 / P4 B2
+        # (pedestal audit 2026-12-05): a button not in the table that sits on a panel key is unbound (code 0, the way
+        # yuzu writes an empty one); HOME takes the pedestal's HOME button once panel.json "admin" knows its key
+        for b in ("button_lstick", "button_rstick", "button_sl", "button_sr", "button_slleft", "button_srleft",
+                  "button_slright", "button_srright", "button_home", "button_screenshot"):
+            if b in v:
+                continue
+            if b == "button_home" and home and qt(home):
+                t = set_qt(t, "player_0_" + b, '"engine:keyboard,code:%d,toggle:0"' % qt(home))
+                continue
+            mm = re.search(r'(?m)^player_0_%s="engine:keyboard,code:(\d+),toggle:0"' % b, t)
+            if mm and qt_name(int(mm.group(1)), hk):
+                t = set_qt(t, "player_0_" + b, '"engine:keyboard,code:0,toggle:0"')
+        write(p, qt_shortcuts_off(t, hk))
     if a.check:
         for d in drift:
             print(d)
@@ -774,6 +987,17 @@ def main():
     for d in done:
         print("  " + d)
     print("panel keys: %d emulator configs%s" % (len(done), " (dry run)" if a.dry_run else ""))
+
+
+def qt_shortcuts_off(t, hk):
+    """Yuzu's / Citra's keyboard shortcuts (Shortcuts\\<window>\\<name>\\KeySeq=Ctrl+Q) that the panel can set off are
+    emptied (pedestal audit 2026-12-05: F5 Stop Emulation = player 3's B5, F6 Restart = P3 B6, Ctrl+Q = B1 + P2 B3 quit,
+    Ctrl+C = B1 + B7, Ctrl+Shift, "-" / "=" = player 3's stick). Esc (exit full screen) is no panel key and stays; the
+    controller shortcuts (Controller_KeySeq: Minus+Plus ...) are the emulated pad's and stay too."""
+    for mm in list(re.finditer(r"(?m)^(Shortcuts\\.*\\KeySeq)=(.*)$", t)):
+        if clashes(qt_seq_tokens(mm.group(2)), hk):
+            t = set_qt(t, mm.group(1), "")
+    return t
 
 
 def set_qt(t, k, val):
