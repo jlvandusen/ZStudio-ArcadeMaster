@@ -79,12 +79,13 @@ def from_controls(players, buttons):
     return out
 
 
-def system_lights(retrofe, out):
+def system_lights(retrofe, out, panel=None):
     """"@<collection>": the buttons a console's games use, for every game in that list (James 2026-11-27, Wii U: "light
     up the buttons that are active and color them"). Only for direct launchers whose keys we write ourselves
     (tools/New-DirectLaunchers.py): RetroArch (players 1-4 from panel.json) and Cemu (player 1). The colours are the
-    controls card's chips (system_buttons.CHIP), so the panel shows what the card says."""
-    from system_buttons import NATIVE, PAD, led_rgb, game_buttons, _games
+    controls card's chips (system_buttons.CHIP), so the panel shows what the card says. EXIT, the menu button and HOME
+    light in the card's green where they work in that system (system_buttons.admin_lights)."""
+    from system_buttons import NATIVE, PAD, led_rgb, game_buttons, _games, admin_lights
     cols = os.path.join(retrofe, "collections")
     launchers = os.path.join(retrofe, "launchers.windows")
     n = 0
@@ -109,7 +110,8 @@ def system_lights(retrofe, out):
         if exe == "retroarch.exe":
             players = (1, 2)              # the panel's 4p keys are all mapped; light the two main seats
         elif exe in ("cemu.exe", "pcsx2-qt.exe", "pcsx2-qtx64.exe", "xemu.exe", "xenia_canary.exe", "xenia_edge.exe", "xenia.exe",
-                     "dolphin.exe", "ppssppwindows64.exe", "citra-qt.exe", "azahar.exe", "yuzu.exe", "suyu.exe", "supermodel.exe"):
+                     "dolphin.exe", "ppssppwindows64.exe", "citra-qt.exe", "azahar.exe", "yuzu.exe", "suyu.exe", "supermodel.exe",
+                     "eden.exe", "citron.exe", "sudachi.exe", "flycast.exe"):
             players = (1,)                # player 1's keys written by New-DirectLaunchers / Set-EmulatorPanelKeys
         else:
             continue                      # a standalone whose keys we don't write yet: no promise on the panel
@@ -119,6 +121,8 @@ def system_lights(retrofe, out):
             for pad in NATIVE[system]:
                 btn = PAD[pad]
                 lights["P%d%s" % (p, btn)] = led_rgb(btn)
+        adm = admin_lights(system, panel)
+        lights.update(adm)
         out["@" + c] = lights
         n += 1
         # "@<collection>/<item>" (item lower case; AmPanel's lookup ignores case): a game in tools/console-buttons
@@ -133,6 +137,7 @@ def system_lights(retrofe, out):
                 for pad in list(used) + ["start", "select"]:
                     if pad in NATIVE[system] and pad in PAD:
                         g["P%d%s" % (p, PAD[pad])] = led_rgb(PAD[pad])
+            g.update(adm)
             out["@%s/%s" % (c, item)] = g
     return n
 
@@ -241,7 +246,9 @@ def main():
                 if f.lower().endswith(".bat"):
                     out[os.path.splitext(f)[0]] = ui
     out["__chooser"] = {"P1B1": PALETTE[2], "P1START": WHITE}
-    n_sys = system_lights(a.retrofe, out)
+    pj = os.path.join(a.manifest, "panel.json")
+    panel = json.load(open(pj, encoding="utf-8-sig")) if os.path.exists(pj) else {}
+    n_sys = system_lights(a.retrofe, out, panel)
     print("system lights: %d console lists light their own buttons" % n_sys)
     path = os.path.join(a.manifest, "led-colors-auto.json")
     with open(path + ".tmp", "w", encoding="utf-8") as f:

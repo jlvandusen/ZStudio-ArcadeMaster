@@ -95,6 +95,17 @@ art.render_card(w, 2, 4)
 p2 = art.pad_sig("ps2")
 check(("SETUP", "PAUSE MENU") in p2.pad[8], "PS2 card does not show the menu button = pause menu: %r" % (p2.pad[8],))
 check(SB.exit_hold("c64") and not SB.exit_hold("wiiu"), "exit-rules.json: C64 must need Exit held, Wii U not")
+# the panel's lights follow the card: the card's chip colour on each console button, the admin line's green on EXIT,
+# the menu button and HOME where they work (New-LedColorsAuto.system_lights)
+green = [round(v * 48 / 255) for v in art.GREEN]
+for pb in ("B1", "B4", "START", "COIN"):
+    check(SB.led_rgb(pb) == [round(int(SB.CHIP[pb][i:i + 2], 16) * 48 / 255) for i in (0, 2, 4)], "led_rgb(%s) is not its chip" % pb)
+lw = SB.admin_lights("wiiu", art.PANEL)
+check(lw.get("EXIT") == green and lw.get("HOME") == green, "Wii U lights: EXIT and HOME in the card's green: %r" % lw)
+lp = SB.admin_lights("ps2", art.PANEL)
+check(lp.get("TEST") == green and "HOME" not in lp, "PS2 lights: the menu button (TEST) green, no HOME: %r" % lp)
+del art.PANEL["admin"]["HOME"]
+check("HOME" not in SB.admin_lights("wiiu", art.PANEL), "Wii U lights HOME before its key is learned")
 del art.PANEL["admin"]
 helpgen = os.path.join(TOOLS, "New-ControlsHelp.py")
 r = subprocess.run([sys.executable, "-u", helpgen, "--check"], capture_output=True, text=True)

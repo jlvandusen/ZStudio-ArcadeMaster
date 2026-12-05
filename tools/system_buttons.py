@@ -183,6 +183,24 @@ def admin_live(system, panel):
     return out
 
 
+# the lights of the cabinet's own buttons during a console game (James 2026-12-05: "ensure that all LED work on the
+# controls are properly assigned and aligned"). The card's green HOME / MENU / EXIT line names them, so they light in
+# that green: EXIT always, HOME and the menu button where admin_live says they work. LED labels are LEDBlinky's input
+# map names (the menu button, Tab, is labelled TEST on the pedestal).
+ADMIN_LED = {"EXIT": ("EXIT",), "SETUP": ("SETUP", "TEST"), "HOME": ("HOME",)}
+ADMIN_RGB = "3ddc84"        # New-PanelControlsArt.py GREEN, the admin line's colour
+
+
+def admin_lights(system, panel):
+    """{LED label: [r,g,b] 0-48} for the cabinet buttons that work in `system`'s games"""
+    rgb = [round(int(ADMIN_RGB[i:i + 2], 16) * 48 / 255) for i in (0, 2, 4)]
+    out = {}
+    for name in ["EXIT"] + list(admin_live(system, panel)):
+        for label in ADMIN_LED.get(name, (name,)):
+            out[label] = rgb
+    return out
+
+
 _HOLD = None
 
 

@@ -19,6 +19,7 @@ BIOS files, emulators or game art.
 - HOME on the Wii U, Switch and 3DS goes to the pedestal's HOME button once that button's key is known; until then it stays unbound.
 - The controls card now shows the cabinet's own buttons for each console: the HOME button on Wii U / Switch / 3DS, the menu button for the PS2 and PSP pause menus, and Exit (held on C64 and Amiga).
 - Help has a controls page for every console family, and the game menu (menu button on a highlighted game) has a new CONTROLS entry that opens the page for that game's system. Cards, Help and the emulators all read one table, so they always agree.
+- During a console game the button lights match the card: each game button in its card colour, and EXIT, the menu button and HOME (where they work in that system) in the card's green. Before, EXIT and the menu button went dark.
 
 ### One installer for a new cabinet
 - `Get-ArcadeMaster.ps1` is the only file a new PC needs: it downloads the newest release (or takes one from the NAS), checks it, unpacks it and installs. `Install.ps1` in a release does the same from its own folder.
