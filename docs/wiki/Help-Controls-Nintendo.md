@@ -18,7 +18,7 @@
 
 ## GameCube
 - Top buttons 1 to 4: A, X, Z, R.
-- Bottom buttons 5 to 8: B, Y, -, L.
+- Bottom buttons 5 to 8: B, Y, not used, L.
 - Start = Start. Coin is not used.
 - Stick = D-pad + main stick. On a one-player panel, player 2's stick = the C-stick.
 - Exit ends the game.
@@ -31,8 +31,8 @@
 - Exit ends the game.
 
 ## Nintendo 64
-- Top buttons 1 to 4: B, A, R, -.
-- Bottom buttons 5 to 8: -, -, L, Z.
+- Top buttons 1 to 4: B, A, R, not used.
+- Bottom buttons 5 to 8: not used, not used, L, Z.
 - Start = Start. Coin is not used.
 - Stick = D-pad.
 - Exit ends the game.

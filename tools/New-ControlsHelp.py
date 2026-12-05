@@ -56,7 +56,7 @@ def word(s):
 def row(system, buttons):
     names = SB.NATIVE.get(system, {})
     by_btn = {b: pad for pad, b in SB.PAD.items()}
-    return [word(names[by_btn[b]]) if by_btn.get(b) in names else "-" for b in buttons]
+    return [word(names[by_btn[b]]) if by_btn.get(b) in names else "not used" for b in buttons]
 
 
 def bullets(system):
@@ -64,9 +64,9 @@ def bullets(system):
     names = SB.NATIVE.get(system, {})
     top, bottom = row(system, ["B1", "B2", "B3", "B4"]), row(system, ["B5", "B6", "B7", "B8"])
     out = []
-    if any(x != "-" for x in top):
+    if any(x != "not used" for x in top):
         out.append("Top buttons 1 to 4: " + ", ".join(top) + ".")
-    if any(x != "-" for x in bottom):
+    if any(x != "not used" for x in bottom):
         out.append("Bottom buttons 5 to 8: " + ", ".join(bottom) + ".")
     st, co = names.get("start"), names.get("select")
     out.append("Start = %s. %s" % (word(st) if st else "not used", ("Coin = %s." % word(co)) if co else "Coin is not used."))

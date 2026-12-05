@@ -17,8 +17,8 @@
 - Menu button = pause menu. Exit ends the game.
 
 ## PSP
-- Top buttons 1 to 4: Cross, Circle, R, -.
-- Bottom buttons 5 to 8: Square, Triangle, L, -.
+- Top buttons 1 to 4: Cross, Circle, R, not used.
+- Bottom buttons 5 to 8: Square, Triangle, L, not used.
 - Start = Start. Coin = Select.
 - Stick = D-pad + analog.
 - Menu button = pause menu. Exit ends the game.

@@ -9,15 +9,15 @@
 - Exit ends the game.
 
 ## Neo Geo
-- Top buttons 1 to 4: A, B, -, -.
-- Bottom buttons 5 to 8: C, D, -, -.
+- Top buttons 1 to 4: A, B, not used, not used.
+- Bottom buttons 5 to 8: C, D, not used, not used.
 - Start = Start. Coin = Coin.
 - Stick = D-pad.
 - Exit ends the game.
 
 ## Neo Geo CD
-- Top buttons 1 to 4: A, B, -, -.
-- Bottom buttons 5 to 8: C, D, -, -.
+- Top buttons 1 to 4: A, B, not used, not used.
+- Bottom buttons 5 to 8: C, D, not used, not used.
 - Start = Start. Coin = Select.
 - Stick = D-pad.
 - Exit ends the game.
