@@ -98,7 +98,11 @@ else { Step 'game events to AmPanel: switch them on (Set-ButtonLights -Engine Ar
 # ---- 4. the game list view
 try {
   $cur = [string](& (Join-Path $PSScriptRoot 'Set-GameListView.ps1') -RetroFE $RetroFE -Current | Select-Object -Last 1)
-  if ($cur -eq $View) { Say 'ok' "game lists: $View view" }
+  # the view goes on the big lists (Racing, all games: the ones with *.sub files). A new install has none until the menus
+  # are built, and then nothing would change: say so instead of counting a change that did not happen.
+  $big = @(Get-ChildItem -LiteralPath (Join-Path $RetroFE 'collections') -Directory -ErrorAction SilentlyContinue | Where-Object { $_.Name -notin 'Main', 'SETTINGS', 'Settings', 'Tools', 'Controller' -and @(Get-ChildItem -LiteralPath $_.FullName -Filter *.sub -File -ErrorAction SilentlyContinue).Count })
+  if (-not $big) { Say 'info' "game lists: this install has no big lists (Racing, all games) yet, so the $View view has nothing to go on - run this again once they are built. A system's own list gets a view in Cabinet Settings > SYSTEM LISTS (off by default)" }
+  elseif ($cur -eq $View) { Say 'ok' "game lists: $View view" }
   elseif ($cur -and $cur -ne 'default') { Say 'ok' "game lists: this cabinet chose the $cur view - left as chosen" }
   else { Step "game lists: the $View view (Cabinet Settings > MENUS > GAME LIST VIEW changes it)" { & (Join-Path $PSScriptRoot 'Set-GameListView.ps1') -RetroFE $RetroFE -View $View | Out-Null } }
 } catch { Say 'skip' "game lists: no game lists yet ($($_.Exception.Message))" }
