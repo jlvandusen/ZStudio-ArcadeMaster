@@ -19,6 +19,7 @@ import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "lib"))
 import am_launchers  # noqa: E402  the launcher lock + guard rails (tools/lib/am_launchers.py)
+import am_folder_games  # noqa: E402  systems whose games are folders (PlayStation 3), listed through include.txt
 
 MARK = "am-discovery.txt"          # this collection was made from discovery
 NAMES = {
@@ -132,6 +133,13 @@ def main():
             more = True
         exts = sorted({os.path.splitext(f)[1].lower().lstrip(".") for f in os.listdir(folder)
                        if os.path.isfile(os.path.join(folder, f)) and os.path.splitext(f)[1] and os.path.splitext(f)[1].lower() not in SKIP_EXT})
+        folder_games = am_folder_games.game_names(folder, system) if am_folder_games.is_folder_system(system) else None
+        if folder_games is not None:
+            # PlayStation 3: each game is a folder; the frontend lists files only, so the list names the folders in
+            # include.txt and shows them all (list.includeMissingItems = true) - tools/lib/am_folder_games.py
+            if not folder_games:
+                continue
+            exts = [am_folder_games.EXTENSIONS[system]]
         if not exts:
             continue
         name = own + " (More Games)" if more else NAMES[system]
@@ -162,8 +170,10 @@ def main():
         open(os.path.join(cdir, MARK), "w", encoding="utf-8").write("system=%s\n" % system)
         with open(sc, "w", newline="\r\n", encoding="latin-1") as f:
             f.write((dl.MARKER % (system, "tools/New-ListsFromDiscovery.py")) + "\n")
-            f.write("list.path = %s\nlist.extensions = %s\nlist.includeMissingItems = false\nlist.menuSort = yes\nlauncher = %s\n"
-                    % (folder, ",".join(exts), lname))
+            f.write("list.path = %s\nlist.extensions = %s\nlist.includeMissingItems = %s\nlist.menuSort = yes\nlauncher = %s\n"
+                    % (folder, ",".join(exts), "true" if folder_games else "false", lname))
+        if folder_games:
+            am_folder_games.write_include(cdir, folder, system)
     if made and not a.dry_run:
         menu = os.path.join(cols, "Classic Systems")
         os.makedirs(menu, exist_ok=True)

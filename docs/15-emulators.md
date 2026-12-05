@@ -97,11 +97,14 @@ James, 2026-11-30: *"Reduce need for RetroArch"*. `New-DirectLaunchers.py` (and 
 | NES, SNES, Game Boy, Game Boy Color, GBA, PC Engine, SuperGrafx, Master System, Game Gear, SG-1000, ColecoVision, WonderSwan (Color) | Mesen 2.1.1 (`emulators\mesen2\Mesen.exe`) | `--fullscreen --doNotSaveSettings "<game>"` | PC Engine CD only for `.cue` games: Mesen 2.1.1 does not open `.chd`, so a `.chd` list stays on RetroArch |
 | PlayStation | DuckStation (`emulators\duckstation`) | `-batch -fullscreen -- "<game>"` | its own border overlay carries the bezel |
 | Dreamcast, Naomi, Naomi 2, Atomiswave | Flycast (`emulators\flycast`) | `-config window:fullscreen=yes "<game>"` | |
+| PlayStation 3 | RPCS3 (`emulators\rpcs3`) | `am-ps3.bat "<game folder>"` (copied beside `rpcs3.exe` from `tools\rpcs3`), which runs `rpcs3.exe --no-gui --fullscreen "<folder>\PS3_GAME\USRDIR\EBOOT.BIN"` | A PS3 game is a folder, and the frontend lists files only: RetroFE adds a file of `list.path` whose name ends in one of `list.extensions`, never a folder (`CollectionInfoBuilder::ImportRomDirectory`). So the PlayStation 3 list names its game folders in `include.txt` with `list.includeMissingItems = true`, made again at every Rebuild Game Menus (`tools\lib\am_folder_games.py`). The firmware (PS3UPDAT.PUP) is a hand step: `tools\Set-EmulatorBios.ps1 -Apply`, or RPCS3's File > Install Firmware |
 
 What each was checked against (not guessed): Mesen's systems are `Core/Shared/RomInfo.h` (RomFormat) and the 2.1.0 /
 2.1.1 release notes; its switches `UI/Utilities/CommandLineHelper.cs` at tag 2.1.1 (`--fullscreen`,
 `--doNotSaveSettings`; a game is any argument that is an existing file); its file types
-`UI/Utilities/FileDialogHelper.cs`. DuckStation's switches are its own `-help`.
+`UI/Utilities/FileDialogHelper.cs`. DuckStation's switches are its own `-help`. RPCS3's are `rpcs3/rpcs3.cpp` in
+RPCS3/rpcs3: `--no-gui`, `--fullscreen` ("only used when no-gui is set"), and the first plain argument is the game it
+boots, made absolute.
 
 **The cabinet's choice**, `<manifest>\systems-cabinet.json` (one entry per system; other keys in an entry - the
 `emulator` / `core` that `Import-RetroBatSystems.py` records - are left alone):

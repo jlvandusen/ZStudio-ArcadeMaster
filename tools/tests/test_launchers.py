@@ -257,6 +257,51 @@ try:
         win = rec[3].get("window", "") if len(rec) > 3 else ""
         check(win and "fullscreen=yes" not in win and "-fullscreen" not in win, "%s: %s has no windowed start for the bezel layer" % (s, emu))
     check(not any(len(x) > 3 and x[3].get("window") for x in dl.STANDALONE["psx"]), "psx: DuckStation draws its own bezel - it must not use the layer")
+
+    # ---- 6. folder games: PlayStation 3 (each game a folder <Game>\PS3_GAME\USRDIR\EBOOT.BIN). The frontend lists
+    # files only, so the list names the folders in include.txt with list.includeMissingItems = true, and the launcher
+    # runs am-ps3.bat beside rpcs3.exe with %ITEM_DIRECTORY%%ITEM_NAME% (tools/lib/am_folder_games.py) ----
+    p3 = os.path.join(tmp, "PS3")
+    p3fe = os.path.join(p3, "AM", "frontend", "build")
+    p3man = os.path.join(p3, "AM", "manifest")
+    p3roms = os.path.join(p3, "AM", "library", "roms", "ps3")
+    p3emu = os.path.join(p3, "AM", "emulators", "rpcs3")
+    for d in (os.path.join(p3fe, "collections", "Main"), os.path.join(p3fe, "launchers.windows"), p3man):
+        os.makedirs(d, exist_ok=True)
+    put(os.path.join(p3emu, "rpcs3.exe"), "MZ")
+    for g in ("Fake Game (USA)", "Dante's Fake (USA) (En,Ja)", "Other Fake.ps3"):
+        put(os.path.join(p3roms, g, "PS3_GAME", "USRDIR", "EBOOT.BIN"), "")
+    os.makedirs(os.path.join(p3roms, "Not A Game", "PS3_GAME"), exist_ok=True)
+    o = subprocess.run([py, "-u", os.path.join(TOOLS, "Find-Emulators.py"), "--manifest", p3man, "--roots", p3], capture_output=True, text=True)
+    pdisc = json.load(open(os.path.join(p3man, "discovery.json"))) if o.returncode == 0 else {}
+    pg = ((pdisc.get("systems") or {}).get("ps3") or {}).get("games") or [{}]
+    check(pg[0].get("games") == 3, "discovery did not count the 3 PS3 game folders: %s\n%s" % (pg, (o.stdout + o.stderr)[-800:]))
+    for tool, extra in (("New-ListsFromDiscovery.py", []), ("New-DirectLaunchers.py", ["--no-panel-keys", "--bezels", "none"])):
+        o = subprocess.run([py, "-u", os.path.join(TOOLS, tool), "--retrofe", p3fe, "--manifest", p3man] + extra, capture_output=True, text=True)
+        check(o.returncode == 0, "%s (PS3) exit %d:\n%s" % (tool, o.returncode, (o.stdout + o.stderr)[-1500:]))
+    pcol = os.path.join(p3fe, "collections", "PlayStation 3")
+    st = open(os.path.join(pcol, "settings.conf"), encoding="latin-1").read() if os.path.exists(os.path.join(pcol, "settings.conf")) else ""
+    check(re.search(r"^list\.includeMissingItems = true$", st, re.M) and re.search(r"^launcher = AM_DL_ps3$", st, re.M)
+          and re.search(r"^list\.extensions = \S", st, re.M), "the PlayStation 3 list's settings.conf is wrong:\n%s" % st)
+    inc = open(os.path.join(pcol, "include.txt"), encoding="latin-1").read().splitlines() if os.path.exists(os.path.join(pcol, "include.txt")) else []
+    check(inc == ["Dante's Fake (USA) (En,Ja)", "Fake Game (USA)", "Other Fake"], "the PlayStation 3 include.txt does not name the game folders: %s" % inc)
+    lc = os.path.join(p3fe, "launchers.windows", "AM_DL_ps3.conf")
+    lt = open(lc, encoding="latin-1").read() if os.path.exists(lc) else ""
+    helper = os.path.join(p3emu, "am-ps3.bat")
+    check(os.path.exists(helper), "am-ps3.bat was not copied beside rpcs3.exe")
+    check(('arguments = /C ""%s" "%%ITEM_DIRECTORY%%%%ITEM_NAME%%""' % helper) in lt and "cmd.exe" in lt,
+          "AM_DL_ps3.conf does not run am-ps3.bat with the game folder:\n%s" % lt)
+    if os.name == "nt" and os.path.exists(helper):
+        env = dict(os.environ, AM_PS3_DRYRUN="1")
+        for arg, want in ((p3roms + os.sep + "Fake Game (USA)", os.path.join(p3roms, "Fake Game (USA)", "PS3_GAME", "USRDIR", "EBOOT.BIN")),
+                          (p3roms + os.sep + "Other Fake", os.path.join(p3roms, "Other Fake.ps3", "PS3_GAME", "USRDIR", "EBOOT.BIN")),
+                          ("Dante's Fake (USA) (En,Ja)", os.path.join(p3roms, "Dante's Fake (USA) (En,Ja)", "PS3_GAME", "USRDIR", "EBOOT.BIN"))):
+            o = subprocess.run('cmd.exe /C ""%s" "%s""' % (helper, arg), capture_output=True, text=True, env=env)
+            line = o.stdout.strip()
+            check(o.returncode == 0 and line == '"%s" --no-gui --fullscreen "%s"' % (os.path.join(p3emu, "rpcs3.exe"), want),
+                  "am-ps3.bat %s gave: %s" % (arg, line or o.stderr.strip()))
+        o = subprocess.run('cmd.exe /C ""%s" "%s""' % (helper, os.path.join(p3roms, "Not A Game")), capture_output=True, text=True, env=env)
+        check(o.returncode == 1, "am-ps3.bat started a folder with no EBOOT.BIN: %s" % o.stdout.strip())
 finally:
     shutil.rmtree(tmp, ignore_errors=True)
 
@@ -265,4 +310,4 @@ if fails:
         print("FAIL " + f)
     sys.exit(1)
 print("ok: no tool writes an AM_RB_ / emulatorLauncher launcher; first run keeps direct lists, moves AM_RB_ ones, skips "
-      "systems without a recipe, honours the lock, uses ArcadeMaster's RetroArch; standalone first, RetroArch the fallback")
+      "systems without a recipe, honours the lock, uses ArcadeMaster's RetroArch; standalone first, RetroArch the fallback; PS3 game folders listed and started")
