@@ -17,10 +17,18 @@ import time
 
 SKIP = {"windows", "$recycle.bin", "system volume information", "windowsapps", "programdata", "appdata", "node_modules",
         ".git", "medium_artwork", "system_artwork", "videos", "images", "manuals", "snaps", "screenshots", "shaders",
-        "_archive", "am-bak", "saves", "states"}
+        "_archive", "am-bak", "saves", "states",
+        "bios"}   # a BIOS kit's folders are named after systems (bios/dc): never games (RACE1, 2026-12-05)
 ROM_EXT = {".zip", ".7z", ".chd", ".iso", ".cue", ".bin", ".rvz", ".wbfs", ".gcz", ".nsp", ".xci", ".3ds", ".cia", ".cso",
            ".pbp", ".nes", ".sfc", ".smc", ".gb", ".gbc", ".gba", ".nds", ".md", ".gen", ".sms", ".gg", ".pce", ".a26",
            ".n64", ".z64", ".v64", ".wux", ".wua", ".rpx", ".xex", ".d64", ".adf", ".lha", ".cdi", ".gdi", ".m3u", ".dsk"}
+
+
+def not_games(path):
+    """a folder named after a system that holds an emulator's or a game's own files, not games (RACE1, 2026-12-05:
+    Dolphin's Sys/GC and User/GBA, User/Wii, also inside TeknoParrot's CrediarDolphin; a PC game's assets/flash/wii)"""
+    parts = [x.lower() for x in os.path.normpath(path).split(os.sep)]
+    return (len(parts) > 1 and parts[-2] in ("sys", "user")) or "assets" in parts[:-1]
 
 
 def local_drives():
@@ -93,6 +101,8 @@ def main():
                         found_emus.append(e)
             # a game folder: its name means a system and it holds game files
             sysnames = folder_sys.get(os.path.basename(dirpath).lower())
+            if sysnames and not_games(dirpath):
+                sysnames = None
             if sysnames:
                 games = [f for f in filenames if os.path.splitext(f)[1].lower() in ROM_EXT]
                 if games:
