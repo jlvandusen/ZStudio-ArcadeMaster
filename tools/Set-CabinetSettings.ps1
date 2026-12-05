@@ -12,6 +12,8 @@
     MENUS            game story panel, special-control reminders (manifest\ui.json -> Set-LayoutUi.ps1),
                      attract mode start / next game (attractModeTime / attractModeNextTime),
                      force feedback (ffb), performance log (perfLog)
+    SYSTEM LISTS     a game list view for one system's own list (manifest\game-list-views.json): a switch, off by
+                     default, and with it on one line per system to step through the views
     LIGHTS AND DECK  button lights (LEDBlinkyDirectory: off = the line is commented out, the path is kept),
                      lights off when the arcade closes (LEDBlinkyCloseOnExit), Stream Deck on/off (ui.json),
                      Stream Deck idle dim (tools\streamdeck\deck.json idleDimMinutes)
@@ -167,6 +169,35 @@ if ($hasFfb -or (IsYes (Conf 'ffb'))) {
 $S.perfLog = @{ group = 'MENUS'; label = 'PERFORMANCE LOG'; detail = 'Frame times, p99 and hitches written to log.txt every 10 s'; kind = 'switch'; default = $false
   get = { [int]("0" + (Conf 'perfLog')) -gt 0 }
   set = { param($on) SetConf 'perfLog' $(if ($on) { '10' } else { '0' }); '' } }
+
+# The same views for the per-system lists (MAME, Sega Model 2 ...). James 2026-12-05: "allow for it in settings, off by
+# default, a selection list of systems to apply and what theme to apply to each". <ManifestDir>\game-list-views.json holds
+# the switch and each system's choice; the choices are kept while the switch is off and come back when it goes on.
+$glv = Join-Path $t 'Set-GameListView.ps1'; $slvFile = Join-Path $ManifestDir 'game-list-views.json'
+function Get-Slv { $o = @{ on = $false; lists = @{} }
+  if (Test-Path -LiteralPath $slvFile) { try { $j = Get-Content -LiteralPath $slvFile -Raw | ConvertFrom-Json; $o.on = [bool]$j.on; if ($j.lists) { foreach ($q in $j.lists.PSObject.Properties) { $o.lists[$q.Name] = [string]$q.Value } } } catch { } }
+  $o }
+function Save-Slv($o) { ([ordered]@{ on = [bool]$o.on; lists = $o.lists }) | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath $slvFile -Encoding ascii }
+function Set-SlvView([string[]]$names, [string]$v) { $o = & $glv -RetroFE $RetroFE -Lists $names -View $v 6>&1 | Out-String; (($o.Trim() -split "`r?`n") | Select-Object -Last 1) }
+function Get-SlvOne([string]$name) { $v = (Get-Slv).lists[$name]; if ($v) { $v } else { 'default' } }
+function Set-SlvOne([string]$name, [string]$v) { $o = Get-Slv; if ($v -eq 'default') { $o.lists.Remove($name) } else { $o.lists[$name] = $v }; Save-Slv $o; Set-SlvView @($name) $v }
+$sysLists = @(); try { $sysLists = @(& $glv -RetroFE $RetroFE -SystemLists) } catch { }
+if ($sysLists) {
+  $S.systemListViews = @{ group = 'SYSTEM LISTS'; label = 'VIEWS ON SYSTEM LISTS'; detail = 'A system''s own list (MAME, Sega Model 2 ...) can have a view too. ON: a line for each system appears below - step each one through the views. OFF: every system list has the default look; your choices are kept'; kind = 'switch'; default = $false
+    get = { (Get-Slv).on }
+    set = { param($on) $o = Get-Slv; $o.on = [bool]$on; Save-Slv $o
+      if (-not $on) { [void](Set-SlvView $sysLists 'default'); return 'every system list has the default look again' }
+      $n = 0; foreach ($v in @($o.lists.Values | Select-Object -Unique)) { $names = @($sysLists | Where-Object { $o.lists[$_] -eq $v }); if ($names) { [void](Set-SlvView $names $v); $n += $names.Count } }
+      if ($n) { "$n system list$(if ($n -ne 1) { 's' }) got the view chosen before" } else { 'pick a view for each system below' } } }
+  if ((Get-Slv).on) {
+    foreach ($n in $sysLists) {
+      $q = $n -replace "'", "''"
+      $S['sysView_' + ($n -replace '[^A-Za-z0-9]', '_')] = @{ group = 'SYSTEM LISTS'; label = $n.ToUpper(); detail = "How the $n list looks: DEFAULT, WALL, PITWALL, SPLIT or COCKPIT"; kind = 'cycle'; presets = @('default', 'wall', 'pitwall', 'split', 'cockpit')
+        get = [scriptblock]::Create("Get-SlvOne '$q'"); show = { param($v) "$v".ToUpper() }
+        set = [scriptblock]::Create("param(`$v) Set-SlvOne '$q' `$v") }
+    }
+  }
+}
 
 $S.buttonLights = @{ group = 'LIGHTS AND DECK'; label = 'BUTTON LIGHTS (LEDBLINKY)'; detail = 'LEDBlinky lights the buttons each game uses'; kind = 'switch'
   get = { [bool](Conf 'LEDBlinkyDirectory') }

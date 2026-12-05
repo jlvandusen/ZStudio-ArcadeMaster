@@ -19,17 +19,22 @@
                  (tools\New-GameTiles.py; only missing ones).
   -View default  takes those files away again. Only files this tool wrote are removed (they carry its mark).
   A list that already has a layout of its own that is not ours is left alone and reported.
+  The per-system lists (one system's own games: MAME, Sega Model 2 ...) keep the default view unless they are named
+  with -Lists; Tools > Cabinet Settings > SYSTEM LISTS does that, one system at a time (off until switched on).
   With the frontend open, the open page is rebuilt at once (the cabinet link's "reload"); otherwise at the next start.
 .EXAMPLE
   tools\Set-GameListView.ps1 -RetroFE D:\ArcadeMaster\frontend\DRIVE-coinops -View wall
   tools\Set-GameListView.ps1 -RetroFE D:\ArcadeMaster\frontend\DRIVE-coinops -View pitwall
   tools\Set-GameListView.ps1 -RetroFE D:\ArcadeMaster\frontend\DRIVE-coinops -View default
   tools\Set-GameListView.ps1 -RetroFE D:\ArcadeMaster\frontend\DRIVE-coinops            # which view each list has
+  tools\Set-GameListView.ps1 -RetroFE D:\ArcadeMaster\frontend\DRIVE-coinops -SystemLists          # the per-system lists
+  tools\Set-GameListView.ps1 -RetroFE D:\ArcadeMaster\frontend\DRIVE-coinops -Lists MAME -View wall # one system's list
 #>
 param(
   [Parameter(Mandatory)][string]$RetroFE,
   [string]$View = '',
   [string[]]$Lists,                 # default: every collection that has *.sub files, without the tool menus
+  [switch]$SystemLists,             # print the names of the per-system lists (MAME, Sega Model 2 ...), one a line
   [switch]$NoTiles,                 # tests: do not draw tiles
   [switch]$NoReload,                # do not tell the running frontend to rebuild its page
   [switch]$Current,                 # print only the name of the view the cabinet's lists have (default / wall / ...)
@@ -47,6 +52,13 @@ if (-not (Test-Path -LiteralPath $lroot)) { throw "no layout folder $lroot" }
 # game lists = the merged lists (they have *.sub files), without the menus that are built the same way but hold tools
 $notGames = 'Main', 'SETTINGS', 'Settings', 'Tools', 'Controller'
 if (-not $Lists) { $Lists = @(Get-ChildItem -LiteralPath (Join-Path $RetroFE 'collections') -Directory | Where-Object { $notGames -notcontains $_.Name -and @(Get-ChildItem -LiteralPath $_.FullName -Filter *.sub -File -ErrorAction SilentlyContinue).Count } | ForEach-Object Name) }
+# per-system lists = one system's own games: a list with a launcher of its own and no *.sub files
+if ($SystemLists) {
+  Get-ChildItem -LiteralPath (Join-Path $RetroFE 'collections') -Directory | Where-Object {
+    $notGames -notcontains $_.Name -and -not @(Get-ChildItem -LiteralPath $_.FullName -Filter *.sub -File -ErrorAction SilentlyContinue).Count -and
+    (Test-Path -LiteralPath (Join-Path $_.FullName 'settings.conf')) -and (Select-String -LiteralPath (Join-Path $_.FullName 'settings.conf') -Pattern '^\s*launcher\s*=' -Quiet) } | ForEach-Object Name
+  return
+}
 function Get-ViewOf([string]$f) {      # '' = no file, a view name = ours, '?' = somebody else's layout
   if (-not (Test-Path -LiteralPath $f)) { return '' }
   $mm = [regex]::Match([IO.File]::ReadAllText($f), $markRx); if (-not $mm.Success) { return '?' }

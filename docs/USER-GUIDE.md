@@ -294,6 +294,12 @@ ArcadeMaster goes back to the last one that worked.
 | Split Screen | The game left, the list as a strip down the middle, what it is and how often it was played right |
 | Cockpit | The preview in a windscreen, the games as a row of logos, a dash with gauges (racing cabinets) |
 
+That setting is for the big lists (Racing, Flight, Arcade, all games). A single system's own list (MAME, Sega Model 2
+...) keeps the default look unless you turn on **VIEWS ON SYSTEM LISTS** in the SYSTEM LISTS group of Cabinet Settings.
+It is off to begin with. With it on, a line for each system appears under it: press a system's line to step it through
+Default, Wall, Pit Wall, Split and Cockpit, so each system can have a different view. Turning the switch off gives every
+system list the default look again and remembers what you picked for the next time it is on.
+
 ### 5.6 Screens
 
 - **The second screen** shows the touch surface (or a marquee). Turn it on or off with Tools > Second Screen On-Off.

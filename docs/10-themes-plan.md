@@ -178,6 +178,12 @@ chosen in Cabinet Settings > MENUS > GAME LIST VIEW, or with `tools\Set-GameList
 A view changes the game lists only; the main menu, Tools and Settings keep the theme's look. `-View default` takes it
 away again. With the frontend open the page is rebuilt at once.
 
+**Per-system lists (2026-12-05).** The setting above covers the merged lists (the ones with `*.sub` files). A system's
+own list keeps the default view unless Cabinet Settings > SYSTEM LISTS > VIEWS ON SYSTEM LISTS is on (off by default);
+then every system has its own line that steps through the views. The switch and each system's choice are kept in
+`manifest\game-list-views.json`. By hand: `tools\Set-GameListView.ps1 -SystemLists` lists the systems, and
+`-Lists "Sega Model 2" -View cockpit` gives one of them a view.
+
 **A logo in a white box with grey squares.** Some logos were saved from a picture site's preview, with the
 "see-through" squares painted in. `python tools\Repair-CheckerLogos.py --retrofe <frontend>` lists them; add `--apply`
 to take the squares out. The original is kept in `medium_artwork\logo_before_squares`.
