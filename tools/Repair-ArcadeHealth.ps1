@@ -929,7 +929,9 @@ if ($Fast -or $Deferred) {
 # a full check: lines the on-the-fly heals wrote that no check here makes (the after-game heal ...) are kept
 $oldH = Read-AmHealthFile $ManifestDir
 $mine = @($results | ForEach-Object { $_.id }) + @($checks.Keys)
-foreach ($c in @($oldH.checks)) { if ($mine -notcontains $c.id) { $results.Add($c) } }
+# not @($oldH.checks): a List of ordered tables inside @() throws "Argument types do not match" in PowerShell 5.1
+# (RACE1 2026-12-05: on every full check; the self-test's cabinet check failed on it)
+if ($oldH.checks) { foreach ($c in $oldH.checks) { if ($mine -notcontains $c.id) { $results.Add($c) } } }
 # summary + last-known-good snapshot
 $warn = @($results | Where-Object { $_.state -eq 'WARN' }).Count; $fixed = @($results | Where-Object { $_.state -eq 'FIXED' }).Count
 $summary = [ordered]@{ at = (Get-Date).ToString('s'); ok = @($results | Where-Object { $_.state -eq 'OK' }).Count; fixed = $fixed; warn = $warn; checks = $results; lkg = $null }

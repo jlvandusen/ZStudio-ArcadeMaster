@@ -19,6 +19,7 @@ import json
 import os
 import re
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 
@@ -28,17 +29,36 @@ KINDS = [("video", "url_video_shortplay", ".mp4"), ("marquee", "url_image_marque
          ("cover", "url_image_flyer", ".png"), ("fanart", "url_image_ingame", ".png")]
 
 
+class SiteDown(Exception):
+    pass
+
+
+# the site not answering at all (RACE1 2026-12-05: adb.arcadeitalia.net stuck in SynSent; every request waited out its
+# timeout, 25 files in 52 minutes) stops the run after DOWN_AFTER failed requests in a row; the next refresh tries again
+DOWN_AFTER = 4
+down = [0]
+
+
 def fetch(url, tries=3):
+    if down[0] >= DOWN_AFTER:
+        raise SiteDown("ArcadeDB did not answer %d requests in a row" % down[0])
     for i in range(tries):
         try:
-            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=90) as r:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=30) as r:
                 data = r.read()
                 # ArcadeDB answers gzipped even when asked not to
                 if data[:2] == bytes([0x1F, 0x8B]):
                     data = gzip.decompress(data)
+                down[0] = 0
                 return data, r.headers.get("Content-Type", "")
+        except urllib.error.HTTPError:
+            down[0] = 0                         # the site answered (404 and the like): it is up
+            if i == tries - 1:
+                raise
+            time.sleep(3)
         except Exception:
             if i == tries - 1:
+                down[0] += 1
                 raise
             time.sleep(3)
 
@@ -87,7 +107,11 @@ def main():
         ap.error("--list or --all-arcade")
     for l in lists:
         a.list = l
-        one_list(a)
+        try:
+            one_list(a)
+        except SiteDown as e:
+            print("stopped: %s - the next content refresh tries again" % e)
+            return
 
 
 def one_list(a):
@@ -96,7 +120,10 @@ def one_list(a):
     generated = set(open(gen_p, encoding="utf-8").read().splitlines()) if os.path.exists(gen_p) else set()
     got, none, failed = 0, [], []
     kinds = [k for k in KINDS if k[0] in a.kinds.split(",")]
+    stop = None
     for it in ([a.item] if a.item else items_of(a.retrofe, a.list)):
+        if down[0] >= DOWN_AFTER:
+            stop = SiteDown("ArcadeDB did not answer %d requests in a row" % down[0]); break
         def have(kind):
             d = os.path.join(art, kind)
             made = ("%s\t%s\t%s" % (kind, a.list, it)) in generated
@@ -140,6 +167,8 @@ def one_list(a):
         open(gen_p, "w", encoding="utf-8").write("\n".join(sorted(generated)) + "\n")
     print("%s: %d file(s) %s; ArcadeDB does not know: %s; failed: %s" % (
         a.list, got, "fetched" if not a.dry_run else "(dry run)", ", ".join(none) or "-", "; ".join(failed) or "-"))
+    if stop:
+        raise stop
 
 
 if __name__ == "__main__":
