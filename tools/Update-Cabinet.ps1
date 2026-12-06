@@ -202,6 +202,25 @@ try {
 
   # 2. the build this repo wants. With retrofe\fork.txt (2026-11-27, docs/21) that is one commit of our RetroFE fork;
   #    without it, the CoinOPS commit plus retrofe\patches as before
+  # Old builds are cleared out of the build folder: every patch change adds one of about 435 MB (RACE1 had 29 of them,
+  # 11.9 GB, on 2026-12-05). Kept: the builds named in $keep, and the newest other one when that leaves fewer than two.
+  # Only folders named retrofe-<10 hex digits> (and a set-aside copy such as retrofe-<key>.bad-16-patches) and their
+  # build logs are touched; a folder link is removed, never followed (Remove-AmTree).
+  function Remove-OldBuilds([string[]]$keep) {
+    try {
+      $keep = @($keep | Where-Object { $_ } | Select-Object -Unique)
+      $dirs = @(Get-ChildItem -LiteralPath $BuildRoot -Directory -ErrorAction SilentlyContinue | Where-Object { $_.Name -match '^retrofe-([0-9a-f]{10})(\..+)?$' })
+      $keyOf = { param($n) [regex]::Match($n, '^retrofe-([0-9a-f]{10})').Groups[1].Value }
+      if ($keep.Count -lt 2) { $extra = $dirs | Where-Object { $_.Name -match '^retrofe-[0-9a-f]{10}$' -and $keep -notcontains (& $keyOf $_.Name) } | Sort-Object LastWriteTime -Descending | Select-Object -First 1; if ($extra) { $keep += (& $keyOf $extra.Name) } }
+      $gone = 0; $bytes = 0L
+      foreach ($d in $dirs) {
+        if ($keep -contains (& $keyOf $d.Name) -and $d.Name -match '^retrofe-[0-9a-f]{10}$') { continue }
+        try { $bytes += [long](Get-ChildItem -LiteralPath $d.FullName -Recurse -File -Force -ErrorAction SilentlyContinue | Measure-Object Length -Sum).Sum; Remove-AmTree $d.FullName; $gone++ } catch { }
+      }
+      foreach ($f in @(Get-ChildItem -LiteralPath $BuildRoot -File -ErrorAction SilentlyContinue | Where-Object { $_.Name -match '^retrofe-([0-9a-f]{10})(\..+)?\.build\.log(\.err)?$' -and $keep -notcontains $Matches[1] })) { try { [IO.File]::Delete($f.FullName) } catch { } }
+      if ($gone) { Say ("cleared {0} old RetroFE build(s) from the build folder, {1:N1} GB (kept: {2})" -f $gone, ($bytes / 1GB), ($keep -join ', ')) }
+    } catch { }
+  }
   $forkFile = Join-Path $repo 'retrofe\fork.txt'
   $fork = $null
   if (Test-Path $forkFile) {
@@ -238,6 +257,7 @@ try {
         Say "retrofe.exe was not build $key - put back (the other exe kept as $(Split-Path $stray -Leaf))"
       }
     }
+    Remove-OldBuilds @($key)
     Write-Host "RetroFE is up to date (build $key, $(if ($fork) { 'fork ' + $fork.commit.Substring(0, 8) } else { "$($parts.Count - 1) patches" }))"; return
   }
 
@@ -361,6 +381,7 @@ if (-not $pwsh) { $pwsh = (Get-Command powershell -ErrorAction SilentlyContinue)
   }
   if ((Get-FileHash (Join-Path $built 'retrofe.exe')).Hash -ne (Get-FileHash (Join-Path $rtDir 'retrofe.exe')).Hash) { Say "deploy of RetroFE $key did not take (retrofe.exe differs) - previous files in $prev"; return }
   Say "installed RetroFE $key into $rtDir (was $(if ($have) { $have } else { 'unknown' }); previous files kept in $prev)"
+  Remove-OldBuilds @($key, $have)
 } finally {
   Remove-Item $deployFlag -Force -ErrorAction SilentlyContinue
   Remove-Item $lock -Force -ErrorAction SilentlyContinue

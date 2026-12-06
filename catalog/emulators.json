@@ -1,5 +1,5 @@
 {
- "_comment": "Emulators tools/Update-Emulators.ps1 checks (System Health line 'emulators', Tools > Emulator Updates). folder: regex on the folder name under <RetroFE>\\emulators. version: how the installed version is read (am-version.txt written by our updates wins). latest: where the newest official release is published. action: update = download, verify, keep the listed settings / saves, back up every replaced file, copy in; report = shown only, with the reason; own-updater = the emulator's own updater does it; final = no newer release exists. keep: paths relative to the emulator folder (a folder keeps everything under it) never overwritten. install: an emulator not on the cabinet yet is downloaded by -Update <id> into <RetroFE>\\emulators\\<folder> ({tag} / {v} = the release); sfx = a self-extracting 7-Zip .exe, unpacked with 7-Zip and never run; portable = files that keep its settings beside the exe; needs = what has to be added by hand (BIOS, firmware ...). Fresh installs (Update-Emulators -Root <root> -All, 2026-12-04): the tested build in catalog/emulators.lock.json unless -Latest. latest.page = the project's own download page (rx finds the link, (?<v>) = the version; pick maxVersion = the highest on the page; download = a URL pattern with {v}; vSep = the version separator in the link), latest.gitea = a Gitea / Forgejo server's repo API, latest.pinned = a fixed URL for a site with no API. install.parts = more downloads unpacked into the same folder (into = a sub-folder; cores = only the RetroArch cores New-DirectLaunchers.py CORES names, plus extraCores; githubTag = a release whose tag never changes). install.source.mirror = a file kept on the NAS mirror only. install.portableDirs = folders that turn on portable mode. smoke = how tools/Test-EmulatorInstall.ps1 starts it with no window.",
+ "_comment": "Emulators tools/Update-Emulators.ps1 checks (System Health line 'emulators', Tools > Emulator Updates). folder: regex on the folder name under <RetroFE>\\emulators. version: how the installed version is read (am-version.txt written by our updates wins). latest: where the newest official release is published. action: update = download, verify, keep the listed settings / saves, back up every replaced file, copy in; report = shown only, with the reason; own-updater = the emulator's own updater does it; final = no newer release exists. supersededBy: a folder regex; when that folder is on the cabinet this copy is shown only (supersededNote) and never installed beside it. keep: paths relative to the emulator folder (a folder keeps everything under it) never overwritten. install: an emulator not on the cabinet yet is downloaded by -Update <id> into <RetroFE>\\emulators\\<folder> ({tag} / {v} = the release); sfx = a self-extracting 7-Zip .exe, unpacked with 7-Zip and never run; portable = files that keep its settings beside the exe; needs = what has to be added by hand (BIOS, firmware ...). Fresh installs (Update-Emulators -Root <root> -All, 2026-12-04): the tested build in catalog/emulators.lock.json unless -Latest. latest.page = the project's own download page (rx finds the link, (?<v>) = the version; pick maxVersion = the highest on the page; download = a URL pattern with {v}; vSep = the version separator in the link), latest.gitea = a Gitea / Forgejo server's repo API, latest.pinned = a fixed URL for a site with no API. install.parts = more downloads unpacked into the same folder (into = a sub-folder; cores = only the RetroArch cores New-DirectLaunchers.py CORES names, plus extraCores; githubTag = a release whose tag never changes). install.source.mirror = a file kept on the NAS mirror only. install.portableDirs = folders that turn on portable mode. smoke = how tools/Test-EmulatorInstall.ps1 starts it with no window.",
  "mirror": "Z:\\ArcadeMaster\\installer\\emulators",
  "emulators": [
   {
@@ -41,8 +41,23 @@
     "keep": ["mlc01", "controllerProfiles", "settings.xml", "keys.txt", "graphicPacks", "gameProfiles", "shaderCache", "cemuhook.dll", "cemuhook.ini", "dbghelp.dll", "keystone.dll"],
     "warn": "Big jump: Cemu 2 no longer loads cemuhook. Games, saves and controller profiles are kept, but try Mario Kart 8 afterwards; the backup folder puts 1.x back.",
     "note": "Games and saves (mlc01), controller profiles and settings are kept.",
-    "install": {"folder": "cemu", "portableDirs": ["portable"], "needs": "keys.txt and the Wii U games (mlc01); controller profiles by tools/Set-EmulatorPanelKeys.py"}
-  },
+    "install": {"folder": "cemu", "portableDirs": ["portable"], "needs": "keys.txt and the Wii U games (mlc01); controller profiles by tools/Set-EmulatorPanelKeys.py"},
+     "supersededBy": "^cemu-am$",
+     "supersededNote": "Not used: Wii U games run ZStudio's own Cemu (cemu-am). This copy is left as it is."
+   },
+   {
+     "id": "cemu-am",
+     "name": "Cemu (Wii U, ZStudio build)",
+     "folder": "^cemu-am$",
+     "exe": "Cemu.exe",
+     "version": {},
+     "latest": {"github": "jlvandusen/Cemu"},
+     "asset": "^cemu-arcademaster-.*-windows-x64\\.zip$",
+     "action": "update",
+     "keep": ["mlc01", "portable", "controllerProfiles", "settings.xml", "keys.txt", "graphicPacks", "gameProfiles", "shaderCache", "am-wiiu.bat"],
+     "install": {"folder": "cemu-am", "portableDirs": ["portable"], "needs": "keys.txt and the Wii U games (mlc01); am-wiiu.bat by tools/New-DirectLaunchers.py, controller profiles by tools/Set-EmulatorPanelKeys.py and tools/Set-CemuPlayer1.py"},
+     "note": "ZStudio's own Cemu, made for Dolphin-style Wii Remote and Nunchuk handling. Built by our fork (jlvandusen/Cemu, branch arcademaster) whenever our fixes change and every Monday with Cemu's own newest changes, and never replaced with Cemu's own releases. Games and saves (mlc01), settings and controller profiles are kept."
+   },
   {
     "id": "mame",
     "name": "MAME",

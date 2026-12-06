@@ -118,7 +118,7 @@ function Add-Result([string]$id, [string]$label, [string]$state, [string]$detail
 }
 $fix = -not $NoFix
 $cab = $null; $cf = Join-Path $ManifestDir 'cabinet.json'; if (Test-Path $cf) { $cab = Get-Content $cf -Raw | ConvertFrom-Json }
-$checks = [ordered]@{ runtime = 'RetroFE runtime'; settings = 'Settings'; controls = 'Controls file'; screens = 'Second-screen layouts'; menu = 'Main menu'; launchers = 'Launchers'; games = 'Games that can start'; pedals = 'Pedals in TeknoParrot games'; wheel = 'Wheel bindings in TeknoParrot games'; updates = 'Automatic updates'; system = 'System helpers'; tactile = 'Bass shakers'; crashes = 'Games that crashed'; ffbdriver = 'Wheel force feedback driver'; ghub = 'Logitech G HUB'; gpu = 'Graphics driver'; emulators = 'Emulator versions'; previews = 'Game preview videos'; panel = 'Control panel keys'; logs = 'Logs'; disk = 'Disk space'; art = 'Intro + Tools art'; devices = 'Controllers and devices'; storage = 'Storage links' }
+$checks = [ordered]@{ runtime = 'RetroFE runtime'; settings = 'Settings'; controls = 'Controls file'; screens = 'Second-screen layouts'; menu = 'Main menu'; launchers = 'Launchers'; games = 'Games that can start'; pedals = 'Pedals in TeknoParrot games'; wheel = 'Wheel bindings in TeknoParrot games'; forces = 'Wheel force settings'; updates = 'Automatic updates'; system = 'System helpers'; tactile = 'Bass shakers'; crashes = 'Games that crashed'; ffbdriver = 'Wheel force feedback driver'; ghub = 'Logitech G HUB'; gpu = 'Graphics driver'; emulators = 'Emulator versions'; previews = 'Game preview videos'; panel = 'Control panel keys'; logs = 'Logs'; disk = 'Disk space'; art = 'Intro + Tools art'; devices = 'Controllers and devices'; storage = 'Storage links' }
 foreach ($k in $checks.Keys) { if (Want $k) { Emit @{ type = 'step'; id = $k; label = $checks[$k]; status = 'pending' } } }
 
 # every theme's 'layout - N.xml' (the screens check), found by walking the layouts tree (thousands of pictures: 73 s on
@@ -521,6 +521,25 @@ else {
     elseif ([int]$sum.Groups[4].Value -gt 0) { Add-Result 'wheel' $checks.wheel 'WARN' ("{0} control(s) to look at in {1} - run tools\Test-WheelBindings.ps1, fix with WheelMap" -f $sum.Groups[4].Value, (($games | Select-Object -First 6) -join ', ') + $(if ($games.Count -gt 6) { " (+$($games.Count - 6) more)" })) }
     else { Add-Result 'wheel' $checks.wheel 'OK' ("{0} driving games, all {1} controls on the G29" -f $sum.Groups[1].Value, $sum.Groups[2].Value); Set-Content $wfpFile $wfp -Encoding ascii }
   }
+}
+# forces: how hard each game pushes the wheel is as the repo's list says (catalog\wheel-forces.json, compared by
+# Set-WheelForces.ps1, read-only here). Only reported: a game somebody is tuning differs on purpose until it is captured.
+# Not for the self-test's temporary frontends (their games are the live cabinet's).
+Emit @{ type = 'step'; id = 'forces'; label = $checks.forces; status = 'run' }
+if ($RetroFE.StartsWith($env:TEMP, [StringComparison]::OrdinalIgnoreCase)) { Add-Result 'forces' $checks.forces 'OK' 'temporary frontend - not checked' }
+elseif (-not ($cab -and $cab.capabilities -and $cab.capabilities.wheel)) { Add-Result 'forces' $checks.forces 'OK' 'no wheel on this cabinet - nothing to compare' }
+# finding the settings files takes ~15 s the first time (then a week from memory): never in the quick check at boot
+elseif ($Fast -and -not (Test-Path -LiteralPath (Join-Path $ManifestDir 'wheel-forces.files.json'))) { Add-Result 'forces' $checks.forces 'OK' 'not looked at yet - the next full check does' }
+else {
+  try {
+    $fo = & (Join-Path $PSScriptRoot 'Set-WheelForces.ps1') -Cache (Join-Path $ManifestDir 'wheel-forces.files.json') *>&1 | Out-String
+    $fsum = [regex]::Match($fo, 'wheel forces: (\d+) games as the catalog says, (\d+) differ')
+    $fgames = @([regex]::Matches($fo, '(?m)^  (\S[^\r\n]*?)\s*$') | ForEach-Object { $_.Groups[1].Value } | Where-Object { $_ -notlike 'not in the catalog*' })
+    if ($fo -match 'no FFBPlugin\.ini found') { Add-Result 'forces' $checks.forces 'OK' 'no game with the force feedback plug-in here' }
+    elseif (-not $fsum.Success) { Add-Result 'forces' $checks.forces 'WARN' 'Set-WheelForces.ps1 gave no result' }
+    elseif ([int]$fsum.Groups[2].Value -gt 0) { Add-Result 'forces' $checks.forces 'WARN' ("{0} game(s) differ from the list: {1} - run tools\Set-WheelForces.ps1 to see them; -Apply puts the list's values back, -Capture keeps this cabinet's" -f $fsum.Groups[2].Value, (($fgames | Select-Object -First 6) -join ', ') + $(if ($fgames.Count -gt 6) { " (+$($fgames.Count - 6) more)" })) }
+    else { Add-Result 'forces' $checks.forces 'OK' ("{0} games, all as the list says" -f $fsum.Groups[1].Value) }
+  } catch { Add-Result 'forces' $checks.forces 'WARN' "could not compare: $($_.Exception.Message)" }
 }
 # updates: the cabinet keeps itself on the latest main + RetroFE build (Update-Cabinet.ps1, scheduled task "ArcadeMaster
 # Update"). A missing task is put back (AM_SYSTEM_DRYRUN=1: only shown); the last failed pull / build is reported.

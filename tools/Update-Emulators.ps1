@@ -146,6 +146,11 @@ function Get-Norm([string]$v) {
   while ($v -match '^\d+(\.\d+)+\.0$') { $v = $v -replace '\.0$', '' }
   $v
 }
+# true when the folder this entry's supersededBy names is on the cabinet (cemu-am replaces the stock Cemu)
+function Test-Superseded($e) {
+  if (-not $e.supersededBy) { return $false }
+  @(foreach ($r0 in $roots) { Get-ChildItem -LiteralPath $r0 -Directory -ErrorAction SilentlyContinue | Where-Object { $_.Name -match $e.supersededBy } }).Count -gt 0
+}
 function Get-Sha([string]$p) { (Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash.ToLower() }
 function Get-SafeName([string]$s) { $s -replace '[^\w.\-]', '_' }
 
@@ -344,10 +349,14 @@ foreach ($e in $cat) {
     $lat = $null; $err = $null
     if ($online) { try { $lat = Get-Latest $e } catch { $err = $_.Exception.Message } }
     $status = if ($err) { 'unknown' } elseif (-not $lat) { 'installed' } elseif (-not $lat.version) { 'final' } elseif ((Get-Norm $inst) -eq (Get-Norm $lat.version)) { 'newest' } else { 'newer' }
+    # a copy another one replaced (the frontend's stock Cemu once ZStudio's own cemu-am is there) is shown only: no card
+    # offers to update a copy nothing runs (2P stand-up 2026-12-05)
+    $act = $e.action; $note = if ($err) { "could not check: $err" } elseif ($lat -and $lat.why) { $lat.why } else { $e.note }
+    if (Test-Superseded $e) { $act = 'report'; $note = $e.supersededNote }
     $rows += [pscustomobject][ordered]@{
       id = $e.id; name = $e.name; folder = $d.Name; path = $d.FullName; installed = $inst
-      latest = $(if ($lat) { $lat.version } else { $null }); status = $status; action = $e.action
-      note = $(if ($err) { "could not check: $err" } elseif ($lat -and $lat.why) { $lat.why } else { $e.note }); warn = $e.warn
+      latest = $(if ($lat) { $lat.version } else { $null }); status = $status; action = $act
+      note = $note; warn = $(if ($act -eq 'update') { $e.warn })
     }
   }
 }
@@ -364,6 +373,8 @@ if ($All) {
   $ids = @()
   foreach ($e in $cat) {
     if (-not $e.install) { continue }
+    # ZStudio's own Cemu is here, or this run installs it: no stock Cemu goes in beside it
+    if ((Test-Superseded $e) -or @($cat | Where-Object { $_.install -and $_.folder -eq $e.supersededBy }).Count) { continue }
     $have = @($rows | Where-Object { $_.id -eq $e.id })
     if (-not @($have | Where-Object { $_.installed })) { $ids += $e.id; continue }
     if ($e.action -ne 'update' -and $e.install.folder -match '\{(tag|v)\}') {
@@ -374,7 +385,7 @@ if ($All) {
       if ($f -and -not (Test-Path -LiteralPath (Join-Path (Join-Path $emuRoot $f) $e.exe))) { $ids += $e.id }
       continue
     }
-    if ($Latest -and $e.action -eq 'update' -and @($have | Where-Object { $_.status -eq 'newer' })) { $ids += $e.id }
+    if ($Latest -and $e.action -eq 'update' -and @($have | Where-Object { $_.status -eq 'newer' -and $_.action -eq 'update' })) { $ids += $e.id }
   }
   $failed = @()
   if (-not $ids) { Write-Host 'emulators: every catalog emulator is installed' }
@@ -420,7 +431,8 @@ if (-not $r) {
   Install-Fresh $e
   return
 }
-if ($e.action -ne 'update') { Write-Host "$($e.name): $($r.note)"; return }
+# the row's action, not only the catalog's: a stock copy that ZStudio's own build replaced is never overwritten
+if ($e.action -ne 'update' -or ($r.action -and $r.action -ne 'update')) { Write-Host "$($e.name): $($r.note)"; return }
 if ($r.status -eq 'newest') { Write-Host "$($e.name) is already the newest ($($r.installed))"; return }
 $procName = [IO.Path]::GetFileNameWithoutExtension($e.exe)
 if (Get-Process -Name $procName -ErrorAction SilentlyContinue) { throw "$($e.name) is running - close the game first" }

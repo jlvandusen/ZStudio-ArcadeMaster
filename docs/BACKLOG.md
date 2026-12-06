@@ -460,8 +460,16 @@ Mark an item `[RACE1]` or `[PEDESTAL]` when you start it, so the two cabinets ne
 - [x] [RACE1] WheelMap's FFBPlugin generator wrote one id into every config (it would have re-broken the 13 fixed
       games). It now picks the id per folder from that folder's SDL2.dll version (CRC-16 of the device name for SDL 2.26+).
       It also found MAME's plugin (E:\DRIVE Collection\emulators\MAME) with the same wrong id: fixed, 34 of 34 now.
-- [ ] Controls: per-game wheel force settings (strength, spring) kept in the repo and applied when the game starts.
-      Today: MinForce 0 everywhere, MaxForce 100 in most, 90 / 75 / 45 in a few.
+- [x] [RACE1] Controls: per-game wheel force settings (strength, spring) kept in the repo.
+      `catalog\wheel-forces.json` holds RACE1's values for 34 games (39 differences from the usual value);
+      `tools\Set-WheelForces.ps1` lists what differs on a cabinet, `-Apply` puts the catalog's values back (backup first),
+      `-Capture` makes a cabinet the reference. Tried on copies only; no game was driven for this.
+- [x] [RACE1] Controls: the health check compares the wheel force settings with the catalog ("Wheel force settings":
+      RACE1 34 games, all as the list says; 15 s the first time, 0.5 s after). It only reports.
+- [x] [RACE1] Controls: the racing set-up (Set-RacingRig, also run by the installer) compares the wheel force settings
+      with the catalog and says how many games differ. It never changes them: a rig's own tuning may be meant.
+- [ ] Controls: RACE2 - run `tools\Set-WheelForces.ps1` there and look at what differs from RACE1 before any -Apply
+      (needs RACE2 switched on; whether RACE2 takes RACE1's values is James's call).
 - [x] [RACE1] Controls: flight games. Check the stick and throttle bindings and list any game that has none.
       All 3 (After Burner Climax, MachStorm, Star Wars Battle Pod) had NOTHING bound on RACE1 (no flight stick). Now flown
       with the G29 (tools\Set-FlightOnWheel.ps1: wheel, paddles = nose up / down, pedals = throttle / air brake).
@@ -522,8 +530,9 @@ Mark an item `[RACE1]` or `[PEDESTAL]` when you start it, so the two cabinets ne
 - [ ] Self-test: fails 8 of 9 now and then, only right after heavy work (video encoding, menu rebuilds; twice on 2026-11-25),
       never when idle (8 of 8 runs). Probably a timing-based watchdog check under load. Capture the FAIL lines next time
       (RACE1's merge step now stops and keeps them) and give that check more time.
-- [ ] Self-healing: Update-Cabinet removes old RetroFE builds from its build folder (keeps the installed one and the one
-      before); each is ~435 MB and every patch change adds one (RACE1: 3 builds, 1.3 GB on 2026-11-25).
+- [x] [RACE1] Self-healing: Update-Cabinet removes old RetroFE builds from its build folder (keeps the installed one and
+      the one before); each is ~435 MB and every patch change adds one (RACE1: 29 builds, 11.9 GB on 2026-12-05).
+      Only folders named retrofe-<10 hex digits> and their build logs; folder links are never followed.
 - [x] [RACE1] Game feature: favourites, as CoinOPS does them. The wheel's Options button marks / unmarks the selected
       game, Share jumps to the Favourites list, and Favourites is second in the P cycle (skipped while empty). Set by
       New-SeriesPlaylists (Rebuild Game Menus). Tested live: marked Auto Modellista, unmarked it again (2026-11-25).
