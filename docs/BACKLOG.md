@@ -530,8 +530,9 @@ Mark an item `[RACE1]` or `[PEDESTAL]` when you start it, so the two cabinets ne
 - [ ] Self-test: fails 8 of 9 now and then, only right after heavy work (video encoding, menu rebuilds; twice on 2026-11-25),
       never when idle (8 of 8 runs). Probably a timing-based watchdog check under load. Capture the FAIL lines next time
       (RACE1's merge step now stops and keeps them) and give that check more time.
-- [ ] Self-healing: Update-Cabinet removes old RetroFE builds from its build folder (keeps the installed one and the one
-      before); each is ~435 MB and every patch change adds one (RACE1: 3 builds, 1.3 GB on 2026-11-25).
+- [x] [RACE1] Self-healing: Update-Cabinet removes old RetroFE builds from its build folder (keeps the installed one and
+      the one before); each is ~435 MB and every patch change adds one (RACE1: 29 builds, 11.9 GB on 2026-12-05).
+      Only folders named retrofe-<10 hex digits> and their build logs; folder links are never followed.
 - [x] [RACE1] Game feature: favourites, as CoinOPS does them. The wheel's Options button marks / unmarks the selected
       game, Share jumps to the Favourites list, and Favourites is second in the P cycle (skipped while empty). Set by
       New-SeriesPlaylists (Rebuild Game Menus). Tested live: marked Auto Modellista, unmarked it again (2026-11-25).
