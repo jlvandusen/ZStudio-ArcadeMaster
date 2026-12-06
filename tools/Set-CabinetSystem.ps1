@@ -6,7 +6,11 @@
                     (Sysinternals Autologon if present, else netplwiz) - the password is typed there and
                     never stored by ArcadeMaster. OFF clears AutoAdminLogon (needs admin, asks UAC).
     autoStartArcade Start-ArcadeMaster.ps1 at logon (Startup shortcut, hidden console).
-    quietStartup    stop OneDrive / Teams / Edge etc. auto-launching (keeps G HUB, JoyToKey, gun / DolphinBar tools).
+    quietStartup    stop OneDrive / Teams / Edge etc. auto-launching (keeps G HUB, JoyToKey, gun / DolphinBar tools). Each
+                    one is also marked "disabled" in Windows' startup list (as Task Manager does): Teams and OneDrive put
+                    their entry back when they run, and -Sweep (every start, Start-ArcadeMaster) takes it out again.
+    noWinUpgrade    Windows stays on the feature version it has now (no 24H2 -> 25H2 style upgrade) and never restarts by
+                    itself while somebody is signed in. Security updates still install. Needs admin (one UAC prompt).
     noOverlays      Xbox Game Bar capture overlay + Windows notification toasts off - nothing pops over a game.
     gameBezels      MAME bezel / overlay / backdrop artwork shown around games (mame.ini use_bezels ...).
     alwaysOn        display + sleep timeouts off on AC power.
@@ -19,7 +23,8 @@ param(
   [string[]]$Set,
   [string]$RetroFE = 'D:\ArcadeMaster\frontend\DRIVE-coinops',
   [string]$ManifestDir = 'D:\ArcadeMaster\manifest',
-  [switch]$NoUi          # never open Windows dialogs (scripts / tests)
+  [switch]$NoUi,         # never open Windows dialogs (scripts / tests)
+  [switch]$Sweep         # quietStartup is on: take out startup entries that came back (silent when there are none)
 )
 $ErrorActionPreference = 'Stop'
 $savedKey = 'HKCU:\Software\ArcadeMaster\Saved'
@@ -40,6 +45,22 @@ $runKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
 $usbSub = '2a737441-1930-4402-8d77-b2bebba308a3'; $usbSuspend = '48e6b7a6-50f5-4782-a5d4-53bb8f07e226'   # USB settings > USB selective suspend
 $keepRun ='(?i)lghub|logitech|joytokey|sinden|dolphinbar|mayflash|gun4ir|ultimarc|ledblinky|desk.?console|arcademaster|nvidia|realtek|audio'
 $noisyRun = '(?i)onedrive|teams|msedge|edge|spotify|discord|steam|epic|skype|dropbox|googledrive|adobe|cortana|xbox'
+$approvedKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run'
+$wuKey = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate'
+# quietStartup: every noisy Run entry out (saved, for OFF) and marked disabled in StartupApproved (03 = turned off by
+# the user, the Task Manager way), which Teams / OneDrive do not undo when they put their Run entry back
+function Invoke-QuietSweep {
+  $p = Get-ItemProperty $runKey -ErrorAction SilentlyContinue; $moved = @()
+  foreach ($x in $p.PSObject.Properties) {
+    if ($x.Name -like 'PS*') { continue }
+    if ($x.Name -match $noisyRun -and $x.Name -notmatch $keepRun -and "$($x.Value)" -notmatch $keepRun) {
+      Save-Value 'quietStartup' $x.Name $x.Value; Remove-ItemProperty $runKey -Name $x.Name
+      Confirm-Key $approvedKey; New-ItemProperty $approvedKey -Name $x.Name -Value ([byte[]](3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)) -PropertyType Binary -Force | Out-Null
+      $moved += $x.Name
+    }
+  }
+  $moved
+}
 
 $S = [ordered]@{
   autoLogin = @{ label = 'AUTO LOGIN'; detail = 'Windows signs in by itself after power-on'
@@ -67,12 +88,27 @@ $S = [ordered]@{
   quietStartup = @{ label = 'QUIET STARTUP'; detail = 'OneDrive, Teams, Edge... stop launching with Windows (wheel / gun tools stay)'
     get = { $null -ne (Get-Saved 'quietStartup') }
     on = {
-      $p = Get-ItemProperty $runKey -ErrorAction SilentlyContinue; $moved = @()
-      foreach ($x in $p.PSObject.Properties) { if ($x.Name -like 'PS*') { continue }; if ($x.Name -match $noisyRun -and $x.Name -notmatch $keepRun -and "$($x.Value)" -notmatch $keepRun) { Save-Value 'quietStartup' $x.Name $x.Value; Remove-ItemProperty $runKey -Name $x.Name; $moved += $x.Name } }
+      $moved = @(Invoke-QuietSweep)
       if (-not $moved) { Save-Value 'quietStartup' '_none' '' }
       "stopped: $(if ($moved) { $moved -join ', ' } else { 'nothing noisy found' })"
     }
-    off = { $s = Get-Saved 'quietStartup'; $back = @(); if ($s) { foreach ($k in $s.Keys) { if ($k -ne '_none') { Set-Reg $runKey $k $s[$k] 'String'; $back += $k } } }; Clear-Saved 'quietStartup'; "restored: $(if ($back) { $back -join ', ' } else { 'nothing' })" }
+    off = { $s = Get-Saved 'quietStartup'; $back = @(); if ($s) { foreach ($k in $s.Keys) { if ($k -ne '_none') { Set-Reg $runKey $k $s[$k] 'String'; Remove-ItemProperty $approvedKey -Name $k -ErrorAction SilentlyContinue; $back += $k } } }; Clear-Saved 'quietStartup'; "restored: $(if ($back) { $back -join ', ' } else { 'nothing' })" }
+  }
+  noWinUpgrade = @{ label = 'NO WINDOWS UPGRADES'; detail = 'Windows keeps its version and never restarts by itself while signed in (security updates still install)'
+    get = { (Get-Reg $wuKey 'TargetReleaseVersion') -eq 1 -and (Get-Reg "$wuKey\AU" 'NoAutoRebootWithLoggedOnUsers') -eq 1 }
+    on = {
+      $ver = [string](Get-Reg 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion' 'DisplayVersion')
+      $prod = if ([int](Get-Reg 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion' 'CurrentBuildNumber') -ge 22000) { 'Windows 11' } else { 'Windows 10' }
+      if ($ver -notmatch '^\d\dH\d$') { return "Windows version not readable ('$ver') - nothing changed" }
+      $cmd = "`$k='$wuKey'; if (-not (Test-Path `$k)) { New-Item `$k -Force | Out-Null }; if (-not (Test-Path `"`$k\AU`")) { New-Item `"`$k\AU`" -Force | Out-Null }; " +
+             "New-ItemProperty `$k -Name TargetReleaseVersion -Value 1 -PropertyType DWord -Force | Out-Null; New-ItemProperty `$k -Name ProductVersion -Value '$prod' -PropertyType String -Force | Out-Null; " +
+             "New-ItemProperty `$k -Name TargetReleaseVersionInfo -Value '$ver' -PropertyType String -Force | Out-Null; New-ItemProperty `"`$k\AU`" -Name NoAutoRebootWithLoggedOnUsers -Value 1 -PropertyType DWord -Force | Out-Null"
+      if (Invoke-Elevated $cmd) { "stays on $prod $ver; no restarts while signed in" } else { 'Windows did not allow the change (admin needed)' }
+    }
+    off = {
+      $cmd = "`$k='$wuKey'; foreach (`$n in 'TargetReleaseVersion','ProductVersion','TargetReleaseVersionInfo') { Remove-ItemProperty `$k -Name `$n -ErrorAction SilentlyContinue }; Remove-ItemProperty `"`$k\AU`" -Name NoAutoRebootWithLoggedOnUsers -ErrorAction SilentlyContinue"
+      if (Invoke-Elevated $cmd) { 'Windows upgrades and restarts as usual' } else { 'Windows did not allow the change (admin needed)' }
+    }
   }
   noOverlays = @{ label = 'NO WINDOWS POP-UPS'; detail = 'Xbox Game Bar overlay and notification toasts stay away from games'
     get = { (Get-Reg 'HKCU:\System\GameConfigStore' 'GameDVR_Enabled') -eq 0 -and (Get-Reg 'HKCU:\Software\Microsoft\Windows\CurrentVersion\PushNotifications' 'ToastEnabled') -eq 0 }
@@ -142,6 +178,10 @@ if ($dry) {
 }
 function Get-State { @(foreach ($k in $S.Keys) { $on = $false; try { $on = [bool](& $S[$k].get) } catch { }; [ordered]@{ id = $k; label = $S[$k].label; detail = $S[$k].detail; on = $on } }) }
 
+if ($Sweep) {
+  if (-not $dry -and $null -ne (Get-Saved 'quietStartup')) { $m = @(Invoke-QuietSweep); if ($m) { Write-Host "quiet startup: stopped again: $($m -join ', ')" } }
+  if (-not $Set -and -not $List) { return }
+}
 $results = @()
 foreach ($pair in $Set) {
   foreach ($p in ($pair -split ',')) {
