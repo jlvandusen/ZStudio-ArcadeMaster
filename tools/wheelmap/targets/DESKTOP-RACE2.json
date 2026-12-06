@@ -51,7 +51,8 @@
   "mame": [
     {
       "root": "E:\\DRIVE Collection\\emulators\\MAME",
-      "reference": "E:\\DRIVE Collection\\controllers\\MAME\\G29"
+      "reference": "E:\\DRIVE Collection\\controllers\\MAME\\G29",
+      "share": "Z:\\ArcadeMaster\\shared\\mame\\racing"
     }
   ],
   "cemu": [

@@ -21,7 +21,7 @@
     { "ini": "E:\\DRIVE Collection\\emulators\\Supermodel\\Config\\Supermodel.ini" }
   ],
   "mame": [
-    { "root": "E:\\DRIVE Collection\\emulators\\MAME", "reference": "E:\\DRIVE Collection\\controllers\\MAME\\G29" }
+    { "root": "E:\\DRIVE Collection\\emulators\\MAME", "reference": "E:\\DRIVE Collection\\controllers\\MAME\\G29", "share": "Z:\\ArcadeMaster\\shared\\mame\\racing" }
   ],
   "cemu": [
     { "root": "E:\\DRIVE Collection\\emulators\\Cemu", "reference": "E:\\DRIVE Collection\\controllers\\Cemu\\G29" }
