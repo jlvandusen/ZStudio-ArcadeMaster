@@ -55,6 +55,21 @@ foreach ($p in $roles.PSObject.Properties) {
   foreach ($x in $t) { $k = $x.ToLower(); if (-not $owner.ContainsKey($k)) { $owner[$k] = @() }; $owner[$k] += $p.Name }
 }
 
+# amGamesLeftRight (racing cabinets, catalog\frontend-settings\racing.conf; James 2026-12-06): in the game lists Left /
+# Right go through the games and Up / Down change the filter. The pedals go through the games too, so every pedal axis
+# moves from up / down to left / right (previous game = left, next = right): a press on the gas must not flip filters.
+$gamesLR = $false
+foreach ($sf in 'settings.conf', 'settings8.conf') { $sp = Join-Path $RetroFE $sf; if ((Test-Path -LiteralPath $sp) -and @(Get-Content -LiteralPath $sp | Where-Object { $_ -match '^\s*amGamesLeftRight\s*=\s*(yes|true|1)\s*$' }).Count) { $gamesLR = $true } }
+if ($gamesLR -and $pedals) {
+  $move = [ordered]@{}
+  foreach ($r in 'up', 'down') { foreach ($t in @($want[$r])) { if ($t -match '^joyAxis[1-9]\d*[+-]$') { $move[$t] = $(if ($r -eq 'up') { 'left' } else { 'right' }) } } }
+  foreach ($l in [IO.File]::ReadAllLines($cc)) {
+    if ($l -match '^\s*(up|down)\s*=\s*(.*)$') { $dest = $(if ($Matches[1] -ieq 'up') { 'left' } else { 'right' }); foreach ($t in ($Matches[2] -split ',')) { $t = $t.Trim(); if ($t -match '^joyAxis[1-9]\d*[+-]$' -and -not $move.Contains($t)) { $move[$t] = $dest } } }
+  }
+  foreach ($r in 'up', 'down') { $want[$r] = @($want[$r] | Where-Object { -not $move.Contains($_) }) }
+  foreach ($t in $move.Keys) { $want[$move[$t]] = @($want[$move[$t]]) + $t; $owner[$t.ToLower()] = @($move[$t]) }
+}
+
 $lines = [System.Collections.Generic.List[string]]([IO.File]::ReadAllLines($cc))
 $seen = @{}; $changes = @()
 for ($i = 0; $i -lt $lines.Count; $i++) {
