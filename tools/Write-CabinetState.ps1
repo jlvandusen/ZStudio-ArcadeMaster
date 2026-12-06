@@ -63,6 +63,23 @@ $lx = Join-Path $Root 'layouts\ArcadeMaster\layout.xml'; $rx = Join-Path $repo '
 $s.gameListLayoutIsMain = (Test-Path $lx) -and (Test-Path $rx) -and ((Get-FileHash $lx).Hash -eq (Get-FileHash $rx).Hash)
 $s.cabinetType = Setting 'cabinetType'
 $cm = J (Join-Path $ManifestDir 'cabinet-mode.json'); $s.cabinetModeNow = if ($cm) { $cm.effective } else { $null }
+# the look this rig should have and the one it shows (James 2026-12-06: every cabinet "properly detect and display based
+# on themes based on the RIG"). Set-LayoutThemes picks the family from the effective mode and records what it put on
+# screen in manifest\layout-style.txt ("<skin>|<family>=<skin>,...+realwheel2:..."); its default, used when the mode is
+# unknown or the family has no art, is racing - so a stand-up or pedestal showing racing is the thing to catch.
+$mode1 = if ($s.cabinetModeNow) { ([string]$s.cabinetModeNow -split '\+')[0] } else { '' }
+$wantFamily = @{ racing = 'racing'; simulation = 'racing'; flight = 'flight'; lightgun = 'lightgun'; standup = 'arcade'; multicade = 'arcade'; pedestal = 'arcade' }[$mode1]
+$styleTxt = Join-Path $ManifestDir 'layout-style.txt'
+$shown = if (Test-Path -LiteralPath $styleTxt) { ((Get-Content -LiteralPath $styleTxt -Raw).Trim() -split '[|+]')[0] } else { '' }
+$shownFamily = if ($shown) { ($shown -split '-')[0] } else { '' }
+$sk = J (Join-Path $ManifestDir 'skins.json')
+$s.style = [ordered]@{
+  expected    = $wantFamily
+  shown       = $shown
+  matchesRig  = [bool]($wantFamily -and $shownFamily -eq $wantFamily)
+  skins       = if ($sk) { (@($sk.PSObject.Properties | ForEach-Object { "$($_.Name)=$($_.Value)" }) -join ', ') } else { '' }
+  layoutForMode = if ($mode1) { Setting "cabinetTheme.$mode1" } else { '(default)' }
+}
 $menu = Join-Path $Root 'collections\Main\menu.txt'; $s.mainMenu = if (Test-Path $menu) { @(Get-Content $menu | Where-Object { $_.Trim() }) -join ', ' } else { '' }
 $th = J (Join-Path $ManifestDir 'themes.json'); $s.themes = if ($th) { @($th.themes | ForEach-Object { $_.name }) + @($th.PSObject.Properties | Where-Object { $_.Name -ne 'themes' -and $_.Value.name } | ForEach-Object { $_.Value.name }) | Select-Object -Unique } else { @() }
 # hardware
