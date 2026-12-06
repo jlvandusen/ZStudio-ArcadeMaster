@@ -8,6 +8,9 @@
   "bigpemu": { "version": "1221", "tag": "1221", "tested": "2026-12-04 ARCADE-PEDESTAL: exe present, Windows program (no windowless start)", "files": [
     {"name":"main","url":"https://www.richwhitehouse.com/jaguar/builds/BigPEmu_v1221.zip","file":"BigPEmu_v1221.zip","sha256":"90b49dff119c66f8e8bd6eb45c1c5f24959dde165778e3d0e7fb5f7c46ee8c3d","size":10805979}
   ]},
+  "cemu-am": { "version": "am-20261206-r6", "tag": "am-20261206-r6", "tested": "2026-12-06 DESKTOP-ARCADE: James played Mario Kart 8 with a Wii Remote + Nunchuk on the DolphinBar - buttons, Nunchuk stick and plug-in, motion and pointer over the whole screen", "files": [
+    {"name":"main","url":"https://github.com/jlvandusen/Cemu/releases/download/am-20261206-r6/cemu-arcademaster-am-20261206-r6-windows-x64.zip","file":"cemu-arcademaster-am-20261206-r6-windows-x64.zip","sha256":"2903e60d9d14ceccb897cccea9bbd2afe27d91d0e6617de8235d0189e0422834","size":27972875}
+  ]},
   "cemu": { "version": "2.6", "tag": "v2.6", "tested": "2026-12-04 ARCADE-PEDESTAL: exe present, Windows program (no windowless start)", "files": [
     {"name":"main","url":"https://github.com/cemu-project/Cemu/releases/download/v2.6/cemu-2.6-windows-x64.zip","file":"cemu-2.6-windows-x64.zip","sha256":"a6bcc2bc42a362d10213819948f3152fae7d47f70067f25939b51d3ddcfb0896","size":26374093}
   ]},
