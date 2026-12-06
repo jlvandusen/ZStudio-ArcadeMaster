@@ -290,6 +290,16 @@ function Install-Fresh($e) {
         continue
       }
       New-Item -ItemType Directory -Force $into | Out-Null
+      if ($part -and $part.only) {
+        # only these files of the part, straight into the folder (Xenia's dxil.dll from the DirectX Shader Compiler
+        # release: without it Xenia stops at a "Download now?" box before the game starts)
+        foreach ($o in @($part.only)) {
+          $src1 = Join-Path $from ($o -replace '/', '\')
+          if (-not (Test-Path -LiteralPath $src1)) { throw "$($g.file) has no $o" }
+          Copy-Item -LiteralPath $src1 (Join-Path $into (Split-Path $src1 -Leaf)) -Force; $copied++
+        }
+        continue
+      }
       foreach ($f in Get-ChildItem -LiteralPath $from -Recurse -File -Force) {
         $t = Join-Path $into $f.FullName.Substring($from.Length).TrimStart('\')
         New-Item -ItemType Directory -Force (Split-Path $t) | Out-Null
