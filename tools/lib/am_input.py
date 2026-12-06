@@ -1103,6 +1103,98 @@ def w_teknoparrot(ctx, out):
                 out.write(path, new, "TeknoParrot")
 
 
+# ---- TeknoParrot games that only offer DirectInput / XInput (Tekken 7, Soulcalibur II, Skullgirls ... - 30 on the 2P):
+# DirectInput reads the keyboard too, as the fixed device GUID_SysKeyboard, so the panel's keyboard players are bound
+# there (2P, 2026-12-06 - the audit had taken these games for pad-only). TeknoParrot's key number is DirectInput's key
+# code + 47 on the main block (Escape 1 -> 48, Left Ctrl 29 -> 76, Space 57 -> 104 - in every bound profile of the
+# packs); the arrows have their own numbers there (Up 152, Left 154, Right 155, Down 157) and any other extended key is
+# left unbound rather than guessed. Button n = the panel's Bn, as the XInput binds above. Only a profile on DirectInput
+# whose player 1 / 2 controls have no DirectInput bind at all is filled: a pack's own layout or someone's pad stays.
+TP_KEYBOARD = "6f1d2b61-d5a0-11cf-bfc7-444553540000"
+TP_ARROWS = {"UP": (152, "105"), "LEFT": (154, "107"), "RIGHT": (155, "108"), "DOWN": (157, "110")}
+TP_KEYNAME = {"LCONTROL": "LeftControl", "RCONTROL": "RightControl", "LALT": "LeftAlt", "LSHIFT": "LeftShift",
+              "RSHIFT": "RightShift", "SPACE": "Space", "ENTER": "Return", "RETURN": "Return", "TAB": "Tab", "ESC": "Escape"}
+
+
+def tp_key(name):
+    """(TeknoParrot DirectInput keyboard button, its bind name) for a panel key name, or None"""
+    k = str(name or "").upper()
+    if k in TP_ARROWS:
+        return TP_ARROWS[k]
+    code = DIK.get(k)
+    if not code or code > 0x58:                      # main block only (see above)
+        return None
+    nm = TP_KEYNAME.get(k) or ("D" + k if k.isdigit() else k.capitalize() if len(k) > 1 else k)
+    return code + 47, nm
+
+
+def w_teknoparrot_keys(ctx, out):
+    kp = [(n, p) for n, p in _players(ctx["panel"]) if p.get("input", "keyboard") == "keyboard" and n in (1, 2)]
+    if not kp:
+        out.note("TeknoParrot keys", "no keyboard player on the panel - DirectInput binds stay as they are")
+        return
+    want = {}
+    for n, p in kp:
+        k = p.get("keys") or {}
+        for i in range(1, 7):
+            want["P%dButton%d" % (n, i)] = k.get("P%dB%d" % (n, i))
+            want["JvsTwoP%dButton%d" % (n, i)] = k.get("P%dB%d" % (n, i))
+        want["P%dButtonStart" % n] = k.get("P%dSTART" % n)
+        want["JvsTwoP%dButtonStart" % n] = k.get("P%dSTART" % n)
+        want["Coin%d" % n] = k.get("P%dCOIN" % n)
+        for d, key in stick_keys(n, p).items():
+            want["P%dButton%s" % (n, d.capitalize())] = key
+            want["JvsTwoP%dButton%s" % (n, d.capitalize())] = key
+    want = {slot: tp_key(key) for slot, key in want.items() if tp_key(key)}
+    base = os.path.join(ctx["root"], "emulators")
+    dirs = [os.path.join(base, d, "UserProfiles") for d in (os.listdir(base) if os.path.isdir(base) else [])
+            if d.lower().startswith("teknoparrot") and os.path.isdir(os.path.join(base, d, "UserProfiles"))]
+    filled = []
+    for d in dirs:
+        for f in sorted(os.listdir(d)):
+            if not f.lower().endswith(".xml"):
+                continue
+            path = os.path.join(d, f)
+            t = _read(path)
+            if not t or "<JoystickButtons>" not in t:
+                continue
+            api = re.search(r"<FieldName>Input API</FieldName>\s*<FieldValue>([^<]*)</FieldValue>", t)
+            if not api or api.group(1) != "DirectInput":
+                continue
+            if re.search(r"<AnalogType>(Wheel|Gas|Brake)</AnalogType>", t):
+                continue                              # a driving game: its binds come from the wheel setup (WheelMap)
+            blocks = re.findall(r"<JoystickButtons>(?:(?!<JoystickButtons>).)*?</JoystickButtons>", t, re.S)
+            player = [b for b in blocks if re.search(r"<InputMapping>(JvsTwo)?(P[12]Button|Coin[12]<)", b)]
+            if not player or any("<JoystickGuid>" in b for b in player):
+                continue                              # nothing for a player here, or already bound: left as it is
+
+            def fix(m):
+                block = m.group(0)
+                im = re.search(r"<InputMapping>([^<]+)</InputMapping>", block)
+                if not im or im.group(1) not in want or "<DirectInputButton>" in block:
+                    return block
+                btn, nm = want[im.group(1)]
+                di = ("<DirectInputButton>\n        <Button>%d</Button>\n        <IsAxis>false</IsAxis>\n"
+                      "        <IsAxisMinus>false</IsAxisMinus>\n        <IsFullAxis>false</IsFullAxis>\n"
+                      "        <PovDirection>0</PovDirection>\n        <IsReverseAxis>false</IsReverseAxis>\n"
+                      "        <JoystickGuid>%s</JoystickGuid>\n      </DirectInputButton>\n      " % (btn, TP_KEYBOARD))
+                block = block.replace("<InputMapping>", di + "<InputMapping>", 1)
+                names = "<BindNameDi>Keyboard Button %s</BindNameDi>\n      <BindName>Keyboard Button %s</BindName>" % (nm, nm)
+                block = re.sub(r"<BindNameDi\s*/>|<BindNameDi>[^<]*</BindNameDi>", "", block)
+                block = re.sub(r"<BindName\s*/>|<BindName>[^<]*</BindName>", "", block)
+                if re.search(r"<AnalogType>[^<]*</AnalogType>", block):
+                    block = re.sub(r"(<AnalogType>[^<]*</AnalogType>)", lambda mm: mm.group(1) + "\n      " + names, block, count=1)
+                else:
+                    block = block.replace("</InputMapping>", "</InputMapping>\n      " + names, 1)
+                return block
+            new = re.sub(r"<JoystickButtons>(?:(?!<JoystickButtons>).)*?</JoystickButtons>", fix, t, flags=re.S)
+            if new != t:
+                out.write(path, new, "TeknoParrot")
+                filled.append(os.path.splitext(f)[0])
+    if filled:
+        out.note("TeknoParrot keys", "panel keys bound through DirectInput for %d game(s): %s" % (len(filled), ", ".join(sorted(set(filled)))))
+
+
 # ---- Supermodel (Model 3) light guns: each gun its own mouse (raw input), gun 1 / 2 by the guns' player numbers
 def w_supermodel_guns(ctx, out):
     guns = ctx["panel"].get("guns") or []
@@ -1137,7 +1229,8 @@ def w_supermodel_guns(ctx, out):
 
 
 WRITERS = [("panel keys", w_panel_keys), ("RetroArch", w_retroarch), ("MAME", w_mame), ("Switch", w_switch),
-           ("Demul", w_demul), ("Redream", w_redream), ("TeknoParrot", w_teknoparrot), ("Supermodel", w_supermodel_guns)]
+           ("Demul", w_demul), ("Redream", w_redream), ("TeknoParrot", w_teknoparrot), ("TeknoParrot keys", w_teknoparrot_keys),
+           ("Supermodel", w_supermodel_guns)]
 
 
 # ---------------------------------------------------------------------------------------------------------- run
