@@ -204,8 +204,15 @@ def admin_lights(system, panel):
     out = {}
     # panel.json "adminNames" {"LED": "HOME"}: the input map's label for that button (the pedestal's HOME is its LED port)
     alias = (panel or {}).get("adminNames") or {}
+    adm = (panel or {}).get("admin") or {}
     for name in ["EXIT"] + list(admin_live(system, panel)):
-        for label in list(ADMIN_LED.get(name, (name,))) + [l for l, n in alias.items() if n == name]:
+        labels = list(ADMIN_LED.get(name, (name,))) + [l for l, n in alias.items() if n == name]
+        # a label the panel knows lights only when it sends this button's key: the pedestal's TEST moved off Tab to 0
+        # (James 2026-12-06, "test and setup are still lighting each other"), so the menu button lights SETUP alone
+        key = adm.get(name) or (adm.get("TEST") if name == "SETUP" else None)
+        for label in labels:
+            if key and adm.get(label) and adm.get(label) != key and alias.get(label) != name:
+                continue
             out[label] = rgb
     return out
 

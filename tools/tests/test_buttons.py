@@ -109,6 +109,10 @@ check(lp.get("TEST") == green and "HOME" not in lp, "PS2 lights: the menu button
 art.PANEL["adminNames"] = {"LED": "HOME"}
 check(SB.admin_lights("wiiu", art.PANEL).get("LED") == green, "adminNames LED = HOME: the LED port lights as HOME")
 del art.PANEL["adminNames"]
+art.PANEL["admin"]["TEST"] = "0"
+check("TEST" not in SB.admin_lights("ps2", art.PANEL) and "SETUP" in SB.admin_lights("ps2", art.PANEL),
+      "TEST moved off Tab: the PS2 menu button lights SETUP only")
+art.PANEL["admin"]["TEST"] = "TAB"
 del art.PANEL["admin"]["HOME"]
 check("HOME" not in SB.admin_lights("wiiu", art.PANEL), "Wii U lights HOME before its key is learned")
 del art.PANEL["admin"]
