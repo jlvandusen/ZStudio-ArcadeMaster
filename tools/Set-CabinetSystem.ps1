@@ -35,7 +35,8 @@ function Get-Saved([string]$setting) { $k = "$savedKey\$setting"; if (Test-Path 
 function Clear-Saved([string]$setting) { Remove-Item "$savedKey\$setting" -Recurse -Force -ErrorAction SilentlyContinue }
 function Get-Reg([string]$path, [string]$name) { (Get-ItemProperty $path -Name $name -ErrorAction SilentlyContinue).$name }
 function Set-Reg([string]$path, [string]$name, $value, [string]$type = 'DWord') { Confirm-Key $path; New-ItemProperty $path -Name $name -Value $value -PropertyType $type -Force | Out-Null }
-function Invoke-Elevated([string]$script) { $p = Start-Process powershell -Verb RunAs -WindowStyle Hidden -ArgumentList '-NoProfile', '-Command', $script -PassThru -Wait; return $p.ExitCode -eq 0 }
+# a refused or timed-out UAC prompt is 'not allowed', not an error
+function Invoke-Elevated([string]$script) { try { $p = Start-Process powershell -Verb RunAs -WindowStyle Hidden -ArgumentList '-NoProfile', '-Command', $script -PassThru -Wait -ErrorAction Stop; return $p.ExitCode -eq 0 } catch { return $false } }
 function Get-MameInis {
   $t = Join-Path $PSScriptRoot "wheelmap\targets\$env:COMPUTERNAME.json"; if (-not (Test-Path $t)) { $t = Join-Path $PSScriptRoot 'wheelmap\targets\default.json' }
   @((Get-Content $t -Raw | ConvertFrom-Json).mame | ForEach-Object { Join-Path $_.root 'mame.ini' } | Where-Object { Test-Path $_ })
