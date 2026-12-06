@@ -129,14 +129,27 @@ class ExitGuard
         uint upid; GetWindowThreadProcessId(fg, out upid);
         string exe = Name((int)upid);
         if (exe == null || Never.Contains(exe)) return false;
+        // the emulator itself, or what started it (a TeknoParrot game's window is the game's own exe, started by
+        // TeknoParrotUi / OpenParrotLoader)
         bool listed = false;
-        foreach (var r in rules) if (r.Exe != null && r.Exe.Equals(exe, StringComparison.OrdinalIgnoreCase)) { listed = true; break; }
+        Dictionary<int, int> parents = null;
+        int pid = (int)upid;
+        for (int step = 0; step < 6 && exe != null && !listed; step++)
+        {
+            if (Never.Contains(exe)) break;
+            foreach (var r in rules) if (r.Exe != null && r.Exe.Equals(exe, StringComparison.OrdinalIgnoreCase)) { listed = true; break; }
+            if (listed) break;
+            if (parents == null) parents = ParentMap();
+            int pp;
+            if (!parents.TryGetValue(pid, out pp)) break;
+            pid = pp; exe = Name(pid);
+        }
         if (!listed) return false;
         RECT wr;
         if (!GetWindowRect(fg, out wr)) return false;
         var s = System.Windows.Forms.Screen.FromHandle(fg).Bounds;
         bool full = wr.Left <= s.Left && wr.Top <= s.Top && wr.Right >= s.Right && wr.Bottom >= s.Bottom;
-        if (full) log("exit guard: " + exe + " is full screen in front without a game started by the frontend - ending it");
+        if (full) log("exit guard: " + Name((int)upid) + " (" + exe + ") is full screen in front without a game started by the frontend - ending it");
         return full;
     }
 
