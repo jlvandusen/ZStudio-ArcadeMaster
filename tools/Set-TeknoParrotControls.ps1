@@ -141,7 +141,7 @@ foreach ($game in $cfg.PSObject.Properties | Where-Object { $_.Name -notlike '_*
     $f = Join-Path $tp.FullName "UserProfiles\$($game.Name).xml"
     if (-not (Test-Path $f)) { continue }
     [xml]$x = Get-Content $f -Raw
-    $n = 0
+    $n = 0; $same = 0
     # "_inputApi": "RawInput" - the panel is a keyboard, which a game set to DirectInput (joysticks) does not read
     # (Ikaruga: "not mapped", 2P stand-up 2026-11-29)
     $api = $game.Value.PSObject.Properties['_inputApi']
@@ -155,7 +155,11 @@ foreach ($game in $cfg.PSObject.Properties | Where-Object { $_.Name -notlike '_*
       $d = $dev[$dn]
       $jb = $x.GameProfile.JoystickButtons.JoystickButtons | Where-Object { $_.ButtonName -eq $b.Name } | Select-Object -First 1
       if (-not $jb) { Write-Warning "$($game.Name): no button '$($b.Name)'"; continue }
+      # only a button that really changes counts: the cabinet's own games were saved again on every plug-in (and listed
+      # as changes in every dry run) though they were already right (2P stand-up 2026-12-06, a failing frontend disk)
+      $before = $jb.OuterXml
       $label = Set-Binding $x $jb $d $dn $what
+      if ($jb.OuterXml -eq $before) { $same++; continue }
       $n++
       Write-Host ("  {0,-8} {1,-22} = {2}" -f $game.Name, $b.Name, $label)
     }
@@ -164,5 +168,6 @@ foreach ($game in $cfg.PSObject.Properties | Where-Object { $_.Name -notlike '_*
       $x.Save($f)   # keeps the file's own declaration and encoding (TeknoParrot reads it with .NET's XmlSerializer)
       Write-Host "$($game.Name): $n button(s) written -> $f"
     } elseif ($n) { Write-Host "$($game.Name): $n button(s) (dry run - add -Apply) -> $f" }
+    elseif ($same) { Write-Host "$($game.Name): already set ($same button(s)) -> $f" }
   }
 }
