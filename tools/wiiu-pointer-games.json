@@ -1,0 +1,8 @@
+{
+  "_comment": "Wii U games that use the Wii Remote's pointer (aim at the screen). With a light gun plugged in and no real Wii Remote on, tools/Set-CemuPlayer1.py makes Wii Remote 1 the gun for these games only: our Cemu then takes the remote's pointer from the gun and its trigger as B (AM_WIIMOTE_MOUSE=1). Every other game keeps player 2 on the panel's Pro Controller. match = a regular expression on the game's path (its folder name is in it), case-insensitive with (?i). Add a game when it is known to use the pointer; a guess here only costs player 2 the Pro Controller in that game.",
+  "games": [
+    { "match": "(?i)wii ?sports ?club", "title": "Wii Sports Club", "why": "aimed with the Wii Remote Plus in its menus and Golf / Bowling set-up" },
+    { "match": "(?i)wii ?party ?u", "title": "Wii Party U", "why": "the Wii Remote pointer picks in its menus and several mini-games" },
+    { "match": "(?i)nintendo ?land", "title": "Nintendo Land", "why": "the Wii Remote players aim at the screen in several attractions" }
+  ]
+}

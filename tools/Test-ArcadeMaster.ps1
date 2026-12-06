@@ -224,6 +224,11 @@ else {
   $co = @(& $lpy -u (Join-Path $repo 'tools\tests\test_console_buttons.py') 2>&1 | ForEach-Object { "$_" })
   $ccode = $LASTEXITCODE; $ErrorActionPreference = $eap
   if ($ccode) { $cb = @($co | Where-Object { $_ -match '^FAIL|Error' }); if (-not $cb) { $cb = @("test_console_buttons.py exit $ccode") }; $bad += $cb }
+  # 2026-12-06: Cemu's controllers follow the pads, Wii Remotes and light guns plugged in (tools\tests\test_cemu_controls.py)
+  $eap = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
+  $wo = @(& $lpy -u (Join-Path $repo 'tools\tests\test_cemu_controls.py') 2>&1 | ForEach-Object { "$_" })
+  $wcode = $LASTEXITCODE; $ErrorActionPreference = $eap
+  if ($wcode) { $wb = @($wo | Where-Object { $_ -match '^FAIL|Error' }); if (-not $wb) { $wb = @("test_cemu_controls.py exit $wcode") }; $bad += $wb }
 }
 Report 'buttons' $bad 'controls cards, Cemu and every emulator key map are built from tools\system_buttons.py and agree'
 
