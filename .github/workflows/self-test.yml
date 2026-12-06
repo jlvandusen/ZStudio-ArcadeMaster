@@ -28,6 +28,10 @@ jobs:
         with:
           python-version: '3.12'
 
+      # what Install-Prerequisites.ps1 -Runtime gives every cabinet: Python 3.12 + Pillow (controls cards, art)
+      - name: Pillow
+        run: python -m pip install --quiet --disable-pip-version-check pillow
+
       - name: Commit checks on, as in every clone (CLAUDE.md step 5)
         shell: pwsh
         run: git config core.hooksPath tools/git-hooks
