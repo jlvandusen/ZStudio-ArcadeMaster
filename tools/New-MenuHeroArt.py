@@ -179,6 +179,61 @@ def neon_text(text, px, color, dst, max_w=1800):
     im.save(dst)
 
 
+# entries with no game art behind them (James 2026-12-06: "need to have graphics and animations on each choice RACING,
+# TOOLS and EXIT always" - EXIT showed a bare dial, TOOLS nothing): a drawn backdrop, the entry's logo as the picture,
+# and its own lines for the captions and the facts. Any other entry without art gets the same look in blue.
+PLAIN = {
+    "Tools": ("ffb000", ["CABINET SETTINGS", "BUTTONS, SCREENS, SOUND AND THEMES", "MENU BUTTONS AND LIGHTS"]),
+    "Settings": ("ffb000", ["CABINET SETTINGS", "BUTTONS, SCREENS, SOUND AND THEMES", "MENU BUTTONS AND LIGHTS"]),
+    "EXIT": ("ff3b3b", ["LEAVE THE ARCADE", "THANKS FOR PLAYING", "SEE YOU NEXT TIME"]),
+}
+
+
+def plain_bg(title, color, dst):
+    """A 1920x1080 backdrop: dark, the entry's colour glowing in from one corner, its name huge and faint."""
+    from PIL import ImageDraw, ImageFilter
+    col = tuple(int(color[i:i + 2], 16) for i in (0, 2, 4))
+    im = Image.new("RGB", (1920, 1080), (8, 6, 20))
+    glow = Image.new("L", (1920, 1080), 0)
+    ImageDraw.Draw(glow).ellipse((900, -300, 2500, 1100), fill=95)
+    glow = glow.filter(ImageFilter.GaussianBlur(220))
+    im = Image.composite(Image.new("RGB", im.size, col), im, glow)
+    f = font(420)
+    word = Image.new("L", (1920, 1080), 0)
+    ImageDraw.Draw(word).text((1420, 560), title, font=f, fill=45, anchor="mm")
+    im = Image.composite(Image.new("RGB", im.size, (255, 255, 255)), im, word)
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    im.save(dst, quality=90)
+
+
+def plain_hero(retrofe, layout, out, entry, force):
+    """The hero show for an entry without game art. Returns the number of files written."""
+    color, lines = PLAIN.get(entry, ("2e8bff", [entry.upper()]))
+    title = entry.upper()
+    made = 0
+    bg = os.path.join(out, "am_hero_bg", entry + ".jpg")
+    if force or not os.path.exists(bg):
+        plain_bg(title, color, bg)
+        made += 1
+    logo = os.path.join(out, "logo", entry + ".png")
+    if not os.path.exists(logo):
+        logo = os.path.join(out, "am_hero_title", entry + ".png")
+        neon_text(title, 200, color, logo, 1000)
+    for i in range(3):
+        made += write_fit(logo, os.path.join(out, "am_hero_console%d" % (i + 1), entry + ".png"), 1000, 640, force)
+        neon_text(lines[i % len(lines)], 44, color, os.path.join(out, "am_hero_caption%d" % (i + 1), entry + ".png"), 900)
+    neon_text(title, 54, color, os.path.join(out, "am_hero_stats", entry + ".png"), 1500)
+    for i in range(FACT_SLOTS):
+        neon_text(([title] + lines)[i % (len(lines) + 1)], 46, color, os.path.join(out, "am_hero_fact%d" % (i + 1), entry + ".png"), 1600)
+    blank = os.path.join(retrofe, "layouts", layout, "images", "blank.png")
+    sp = os.path.join(out, "am_spinner", entry + ".png")
+    if os.path.exists(blank) and not os.path.exists(sp):   # no bare dial (it showed a lone number) over the art
+        os.makedirs(os.path.dirname(sp), exist_ok=True)
+        Image.open(blank).save(sp)
+        made += 1
+    return made + 1
+
+
 def entry_collections(retrofe, entry):
     """The game lists behind a main-menu entry: a maker's menu.txt, a merged list's .sub files, or the list itself."""
     d = os.path.join(retrofe, "collections", entry)
@@ -361,6 +416,10 @@ def main():
         print("menu heroes: no RELOAD theme art - the makers' own systems give the pictures (system_artwork)")
     menu = os.path.join(a.retrofe, "collections", "Main", "menu.txt")
     entries = [l.strip() for l in open(menu, encoding="utf-8", errors="replace")] if os.path.exists(menu) else list(HEROES)
+    # the main menu's own items (EXIT.bat): shown as choices too, so they get the show as well
+    roms = os.path.join(a.retrofe, "collections", "Main", "roms")
+    if os.path.isdir(roms):
+        entries += [os.path.splitext(f)[0] for f in sorted(os.listdir(roms)) if f.lower().endswith(".bat") and os.path.splitext(f)[0] not in entries]
     out = os.path.join(a.retrofe, "layouts", a.layout, "collections", "Main", "medium_artwork")
     blank = os.path.join(a.retrofe, "layouts", a.layout, "images", "blank.png")
     bgdir, chardir, condir = (os.path.join(a.theme, d) for d in ("background fanart", "characters", "consoles")) if not own else ("", "", "")
@@ -368,7 +427,11 @@ def main():
     manifest = a.manifest or os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(a.retrofe))), "manifest")
     counts = game_counts(manifest)
     for entry in entries:
-        if not entry or entry not in HEROES:
+        if not entry:
+            continue
+        if entry not in HEROES:
+            made += plain_hero(a.retrofe, a.layout, out, entry, a.force)
+            heroes.append(entry)
             continue
         key, consoles = HEROES[entry]
         colls = entry_collections(a.retrofe, entry)
@@ -388,7 +451,8 @@ def main():
             ch = find(chardir, key, (".png",))
             cons = [p for p in (find(condir, c, (".png",)) for c in consoles) if p]
         if not (bg or ch or cons):
-            missing.append(entry)
+            made += plain_hero(a.retrofe, a.layout, out, entry, a.force)
+            heroes.append(entry)
             continue
         heroes.append(entry)
         if bg:
