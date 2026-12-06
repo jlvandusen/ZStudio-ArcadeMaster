@@ -15,6 +15,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
+using System.Text;
 using System.Threading;
 using Microsoft.Win32.SafeHandles;
 
@@ -359,6 +360,17 @@ class WiiRemotes
         return CemuReadsRemote();
     }
     static int cemuPid; static bool cemuReads;
+    [DllImport("kernel32.dll", SetLastError = true)] static extern IntPtr OpenProcess(int access, bool inherit, int pid);
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)] static extern bool QueryFullProcessImageName(IntPtr h, int flags, StringBuilder name, ref int size);
+    [DllImport("kernel32.dll")] static extern bool CloseHandle(IntPtr h);
+    static string ProcessPath(int pid)
+    {
+        IntPtr h = OpenProcess(0x1000, false, pid);   // PROCESS_QUERY_LIMITED_INFORMATION: works on 64-bit from 32-bit
+        if (h == IntPtr.Zero) return null;
+        try { var sb = new StringBuilder(1024); int n = sb.Capacity; return QueryFullProcessImageName(h, 0, sb, ref n) ? sb.ToString(0, n) : null; }
+        finally { CloseHandle(h); }
+    }
+
     static bool CemuReadsRemote()
     {
         var ps = Process.GetProcessesByName("Cemu");
@@ -369,7 +381,13 @@ class WiiRemotes
             cemuPid = ps[0].Id; cemuReads = false;
             // a portable Cemu (ours, emulators\cemu-am) keeps its profiles in portable\controllerProfiles - missed there,
             // AmPanel kept re-setting the remote under Cemu and its A stopped working (James 2026-12-06)
-            string exeDir = Path.GetDirectoryName(ps[0].MainModule.FileName);
+            // The path through QueryFullProcessImageName: AmPanel is 32-bit and Cemu 64-bit, and Process.MainModule throws
+            // across that line - every check came out "Cemu does not read the remote", so AmPanel kept polling the
+            // DolphinBar every 5 s and put the remote back in its menu report mode (no motion, no pointer) under Cemu
+            // (2P, 2026-12-06: half of the remote's reports had no motion in Mario Kart 8)
+            string exe = ProcessPath(ps[0].Id);
+            if (exe == null) { cemuReads = true; return true; }   // cannot tell: stay out of Cemu's way
+            string exeDir = Path.GetDirectoryName(exe);
             foreach (var dir in new[] { Path.Combine(exeDir, "portable", "controllerProfiles"), Path.Combine(exeDir, "controllerProfiles") })
             {
                 if (!Directory.Exists(dir)) continue;
