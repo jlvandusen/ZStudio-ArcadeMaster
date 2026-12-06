@@ -79,13 +79,32 @@ def from_controls(players, buttons):
     return out
 
 
+def _list_items(settings_conf):
+    """the game files a list shows (list.path files with list.extensions, as RetroFE lists them); empty if unknown"""
+    conf = {}
+    for line in open(settings_conf, encoding="latin-1"):
+        m = re.match(r"\s*([\w.]+)\s*=\s*(.*?)\s*$", line)
+        if m and not line.lstrip().startswith("#"):
+            conf[m.group(1)] = m.group(2)
+    path = conf.get("list.path", "")
+    exts = {"." + e.strip().lower() for e in conf.get("list.extensions", "").split(",") if e.strip()}
+    if not path or not os.path.isdir(path):
+        return []
+    out = []
+    for e in os.scandir(path):
+        stem, ext = os.path.splitext(e.name)
+        if not e.name.startswith((".", "_")) and ext.lower() in exts and e.is_file():
+            out.append(stem)
+    return out
+
+
 def system_lights(retrofe, out, panel=None):
     """"@<collection>": the buttons a console's games use, for every game in that list (James 2026-11-27, Wii U: "light
     up the buttons that are active and color them"). Only for direct launchers whose keys we write ourselves
     (tools/New-DirectLaunchers.py): RetroArch (players 1-4 from panel.json) and Cemu (player 1). The colours are the
     controls card's chips (system_buttons.CHIP), so the panel shows what the card says. EXIT, the menu button and HOME
     light in the card's green where they work in that system (system_buttons.admin_lights)."""
-    from system_buttons import NATIVE, PAD, led_rgb, game_buttons, _games, admin_lights
+    from system_buttons import NATIVE, PAD, led_rgb, game_buttons, game_entry, _games, admin_lights
     cols = os.path.join(retrofe, "collections")
     launchers = os.path.join(retrofe, "launchers.windows")
     n = 0
@@ -106,7 +125,8 @@ def system_lights(retrofe, out, panel=None):
                 # a wrapper (Wii U: cmd /C emulators\cemu\am-wiiu.bat): the emulator is the folder it runs in
                 cd = re.search(r"^currentDirectory\s*=\s*(.+)$", lt, re.M)
                 folder = os.path.basename(cd.group(1).strip().rstrip("\\/")).lower() if cd else ""
-                exe = {"cemu": "cemu.exe"}.get(folder, exe)
+                # our own Cemu build lives in emulators\cemu-am (catalog id cemu-am), the stock one in emulators\cemu
+                exe = "cemu.exe" if folder in ("cemu", "cemu-am") else exe
         if exe == "retroarch.exe":
             players = (1, 2)              # the panel's 4p keys are all mapped; light the two main seats
         elif exe in ("cemu.exe", "pcsx2-qt.exe", "pcsx2-qtx64.exe", "xemu.exe", "xenia_canary.exe", "xenia_edge.exe", "xenia.exe",
@@ -128,9 +148,11 @@ def system_lights(retrofe, out, panel=None):
         # "@<collection>/<item>" (item lower case; AmPanel's lookup ignores case): a game in tools/console-buttons
         # lights only its own buttons + START / COIN. LedEngine.LightGame checks it before "@<collection>" (James
         # 2026-12-01, Wii U: "these game systems don't use all 8 buttons").
-        for item in sorted(_games().get(system, {})):
-            if item.startswith("~"):
-                continue
+        # the table's own names, and every game file in the list that the table knows by its title ("Virtua Tennis 3"
+        # for "Virtua Tennis 3 (USA) (En,Ja,...)"): the controls card finds those by title, so the lights must too
+        names = {i for i in _games().get(system, {}) if not i.startswith("~")}
+        names |= {i.lower() for i in _list_items(sc) if game_entry(system, i) is not None}
+        for item in sorted(names):
             used = game_buttons(system, item) or {}
             g = {}
             for p in players:
