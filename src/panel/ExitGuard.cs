@@ -41,6 +41,8 @@ class ExitGuard
     [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
     [DllImport("user32.dll")] static extern short GetAsyncKeyState(int vk);
     [DllImport("user32.dll")] static extern void keybd_event(byte vk, byte scan, int flags, IntPtr extra);
+    [StructLayout(LayoutKind.Sequential)] struct RECT { public int Left, Top, Right, Bottom; }
+    [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr h, out RECT r);
     const int WH_KEYBOARD_LL = 13, WM_KEYDOWN = 0x0100, WM_SYSKEYDOWN = 0x0104, WM_CLOSE = 0x0010, KEYUP = 2;
 
     class Rule { public string Exe, Class, Emulator, Close = "close"; public int Grace = 1500, Hold; }
@@ -106,12 +108,36 @@ class ExitGuard
 
     IntPtr Hook(int code, IntPtr w, IntPtr l)
     {
-        if (code >= 0 && GameRunning && ((int)w == WM_KEYDOWN || (int)w == WM_SYSKEYDOWN) && Marshal.ReadInt32(l) == exitVk && Interlocked.CompareExchange(ref busy, 1, 0) == 0)
+        if (code >= 0 && ((int)w == WM_KEYDOWN || (int)w == WM_SYSKEYDOWN) && Marshal.ReadInt32(l) == exitVk && Interlocked.CompareExchange(ref busy, 1, 0) == 0)
         {
             IntPtr fg = GetForegroundWindow();
-            ThreadPool.QueueUserWorkItem(delegate { try { EndGame(fg, true); } catch (Exception e) { log("exit guard: " + e.Message); } finally { Interlocked.Exchange(ref busy, 0); } });
+            bool armed = GameRunning;
+            ThreadPool.QueueUserWorkItem(delegate {
+                try { if (armed || ListedFullScreen(fg)) EndGame(fg, true); }
+                catch (Exception e) { log("exit guard: " + e.Message); }
+                finally { Interlocked.Exchange(ref busy, 0); } });
         }
         return CallNextHookEx(hook, code, w, l);   // the key always reaches the game too
+    }
+
+    // A game started without the frontend (James 2026-12-06: Cemu and the gun games are tested on their own, "exit didnt
+    // close cemu" - Cemu's own Esc only left full screen): the exit key still ends it when the window in front is an
+    // emulator named in exit-rules.json ("exe") and fills its screen. A settings window of the same emulator (Dolphin's
+    // or Cemu's own menus) is not full screen, so Esc there stays an ordinary key.
+    bool ListedFullScreen(IntPtr fg)
+    {
+        uint upid; GetWindowThreadProcessId(fg, out upid);
+        string exe = Name((int)upid);
+        if (exe == null || Never.Contains(exe)) return false;
+        bool listed = false;
+        foreach (var r in rules) if (r.Exe != null && r.Exe.Equals(exe, StringComparison.OrdinalIgnoreCase)) { listed = true; break; }
+        if (!listed) return false;
+        RECT wr;
+        if (!GetWindowRect(fg, out wr)) return false;
+        var s = System.Windows.Forms.Screen.FromHandle(fg).Bounds;
+        bool full = wr.Left <= s.Left && wr.Top <= s.Top && wr.Right >= s.Right && wr.Bottom >= s.Bottom;
+        if (full) log("exit guard: " + exe + " is full screen in front without a game started by the frontend - ending it");
+        return full;
     }
 
     // the exit key, now (pipe "endgame", Stream Deck, tests): no hold, no key needed

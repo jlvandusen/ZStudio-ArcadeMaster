@@ -54,7 +54,7 @@
      "latest": {"github": "jlvandusen/Cemu"},
      "asset": "^cemu-arcademaster-.*-windows-x64\\.zip$",
      "action": "update",
-     "keep": ["mlc01", "portable", "controllerProfiles", "settings.xml", "keys.txt", "graphicPacks", "gameProfiles", "shaderCache", "am-wiiu.bat"],
+     "keep": ["mlc01", "portable", "controllerProfiles", "settings.xml", "keys.txt", "graphicPacks", "gameProfiles", "shaderCache", "am-wiiu.bat", "am-wiiu.cfg"],
      "install": {"folder": "cemu-am", "portableDirs": ["portable"], "needs": "keys.txt and the Wii U games (mlc01); am-wiiu.bat by tools/New-DirectLaunchers.py, controller profiles by tools/Set-EmulatorPanelKeys.py and tools/Set-CemuPlayer1.py"},
      "note": "ZStudio's own Cemu, made for Dolphin-style Wii Remote and Nunchuk handling. Built by our fork (jlvandusen/Cemu, branch arcademaster) whenever our fixes change and every Monday with Cemu's own newest changes, and never replaced with Cemu's own releases. Games and saves (mlc01), settings and controller profiles are kept."
    },

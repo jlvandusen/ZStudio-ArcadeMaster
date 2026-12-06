@@ -32,4 +32,14 @@ if not defined RPX (
   exit /b 1
 )
 cd /d "%CEMU%"
+rem Player 1 follows what is plugged in right now, for this game (James 2026-12-06: "detect and auto configure ... if
+rem its not seen then default to keyboard"): a Wii Remote that answers and a game that takes one -> the Wii Remote +
+rem Nunchuk; otherwise the GamePad on the panel + pad. Also undoes a change saved from Cemu's own input window.
+rem am-wiiu.cfg (python= tool= manifest=) is written beside this file by tools\New-DirectLaunchers.py.
+set "AM_python=" & set "AM_tool=" & set "AM_manifest="
+if exist "%CEMU%am-wiiu.cfg" for /f "usebackq tokens=1,* delims==" %%a in ("%CEMU%am-wiiu.cfg") do set "AM_%%a=%%b"
+if not defined AM_python goto run
+if not exist "%AM_tool%" goto run
+"%AM_python%" "%AM_tool%" --cemu "%CEMU%." --manifest "%AM_manifest%" --game "%RPX%" --live > "%CEMU%am-wiiu-controls.log" 2>&1
+:run
 start "" /wait "%CEMU%Cemu.exe" -f -g "%RPX%"

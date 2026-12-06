@@ -864,6 +864,9 @@ def standalone_conf(c, sysname, pick, bezel=True):
         helper = os.path.join(os.path.dirname(pick[0]), "am-wiiu.bat")
         try:
             shutil.copyfile(os.path.join(HERE, "cemu", "am-wiiu.bat"), helper)
+            # what the helper runs before each game: Set-CemuPlayer1.py sets player 1 from the controllers there now
+            with open(os.path.join(os.path.dirname(pick[0]), "am-wiiu.cfg"), "w", encoding="ascii", errors="replace") as cf:
+                cf.write("python=%s\ntool=%s\nmanifest=%s\n" % (sys.executable, os.path.join(HERE, "Set-CemuPlayer1.py"), c.manifest))
         except OSError:
             pass
         if os.path.exists(helper):
