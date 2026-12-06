@@ -80,8 +80,6 @@ def bullets(system):
     adm = []
     for name, does in SB.ADMIN.get(system, {}).items():
         btn = SB.ADMIN_BUTTON.get(name, name).capitalize().replace("Home button", "HOME button")
-        if name == "HOME":
-            btn += " (the TEST button on the 4-player pedestal)"
         adm.append("%s = %s" % (btn, does.lower() if does != "HOME" else "HOME"))
     ex = SB.exit_text(system).capitalize().replace("exit", "Exit")
     out.append((". ".join(adm) + ". " if adm else "") + ex + ".")
