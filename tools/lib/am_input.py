@@ -398,8 +398,13 @@ def build_panel(players, devs, catalog, existing=None, hint=None, machine=""):
         if o:
             merged = copy.deepcopy(o)
             ok = merged.get("keys") or {}
-            # learned keys stay; our defaults fill only what is missing
-            merged["keys"] = dict(e["keys"], **ok) if e["input"] == "keyboard" else ok
+            # learned keys stay; our defaults fill only what is missing - and only up to the buttons this player really
+            # has: the 2P's Panel Test found 6 a side, and the encoder's defaults for buttons 7 / 8 (C, J) are its extra
+            # control and the Tron stick's second button there (2026-12-06)
+            nb = int(o.get("buttons") or 0)
+            dk = {k: v for k, v in e["keys"].items()
+                  if not (nb and re.match(r"^P\d+B(\d+)$", k) and int(re.match(r"^P\d+B(\d+)$", k).group(1)) > nb)}
+            merged["keys"] = dict(dk, **ok) if e["input"] == "keyboard" else ok
             for k, v in e.items():
                 if k not in merged or k in ("device", "input", "joy", "xinput", "sdl", "layoutConfirmed"):
                     merged[k] = v
@@ -514,7 +519,10 @@ class Out:
         b = data.encode("utf-8") if isinstance(data, str) else data
         if os.path.exists(path):
             with open(path, "rb") as f:
-                if f.read() == b:
+                # the same lines with Windows line ends (New-DirectLaunchers writes retroarch-am.cfg in text mode) are
+                # not a change
+                cur = f.read()
+                if cur == b or cur.replace(b"\r\n", b"\n") == b.replace(b"\r\n", b"\n"):
                     self.done.append((who, path, "unchanged"))
                     return
         if self.dry:
@@ -594,6 +602,11 @@ def w_retroarch(ctx, out):
         text = open(p, encoding="utf-8").read()
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
+    # the file is made in a temporary folder, where New-DirectLaunchers finds no bios folder beside it: the real one's
+    # line goes back in (without it a run dropped RetroArch's BIOS folder - PlayStation, Sega CD, Lynx ...; 2P 2026-12-06)
+    bios = os.path.join(os.path.dirname(os.path.normpath(ctx["manifest"])), "bios")
+    if os.path.isdir(bios) and "system_directory" not in text:
+        text = re.sub(r'(?m)^(input_exit_emulator = .*\n)', lambda m: m.group(1) + 'system_directory = "%s"\n' % bios, text, count=1)
     out.write(os.path.join(ctx["manifest"], "emulators", "retroarch-am.cfg"), text, "RetroArch")
     ra = _emu(ctx["root"], "retroarch")
     for n, p in _players(ctx["panel"], "joystick"):

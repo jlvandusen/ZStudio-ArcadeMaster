@@ -91,6 +91,15 @@ if ($py -and (Changed 'guns' ([ordered]@{ mice = @($nowCab.rawMice); guns = @($n
   $tpFixed = [regex]::Matches($tg, '(?m)^\S+: \d+ filled').Count
   $notes += "light guns set up again in every emulator ($(([regex]::Matches($gc, '(?m)^\s+gun P')).Count) gun(s)$(if ($tpFixed) { ", $tpFixed TeknoParrot game(s) fixed" }))"
 }
+# 3a. MAME's own per-game controls (tools\mame-controls.json + mame-controls.<PC>.json: the twin-stick games, the 2P's Tron
+#     stick): applied when those lists or the tool change. Nothing ran it before - on the 2P only Tron had been applied
+#     by hand, so Assault and Vindicators had no second stick (2026-12-06).
+$mameCtl = @('Set-MameControls.ps1', 'mame-controls.json', "mame-controls.$env:COMPUTERNAME.json") | ForEach-Object { $f = Join-Path $t $_; if (Test-Path $f) { "$_ $((Get-Item $f).LastWriteTimeUtc.Ticks)" } }
+if ((Test-Path (Join-Path $RetroFE 'emulators\mame\mame.ini')) -and (Changed 'mame-controls' ([ordered]@{ files = @($mameCtl) }))) {
+  $mc = Step 'mame-controls' { & (Join-Path $t 'Set-MameControls.ps1') -RetroFE $RetroFE -Apply }
+  $mcGames = [regex]::Matches($mc, '(?m)^(\S+)\s*: \d+ input\(s\) written').Count
+  if ($mcGames) { $notes += "MAME controls set for $mcGames game(s)" }
+}
 # 3b. the console lists' controls cards follow the hand-held pad plugged in now (PS3 / Xbox / generic, or the panel's
 #     own cards when none) - live, not at the next start. Set-PadCards writes nothing when the pad kind is the same.
 if (Changed 'padcards' ([ordered]@{ pads = @($devs | Where-Object { $_.t -notmatch 'Driving|Flight' }); n = $now.gamepads })) {
