@@ -357,6 +357,8 @@ try {
   }
 } catch { Write-Log "main menu order failed: $($_.Exception.Message)" }
 }   # checks
+# quiet startup is on: Teams / OneDrive put their startup entry back whenever they run - take it out again (silent if none)
+try { $qs = Invoke-Tool 'Set-CabinetSystem.ps1' @('-Sweep', '-NoUi'); if ($qs) { Write-Log ($qs -join ' ') } } catch { Write-Log "quiet startup sweep failed: $($_.Exception.Message)" }
 # one menu control layout on every cabinet type (catalog\menu-controls.json); quick and silent once it matches
 try { $mc = Invoke-Tool 'Set-MenuControls.ps1' @('-RetroFE', $Root, '-ManifestDir', $ManifestDir, '-Apply'); if ($mc -match 'change\(s\) written') { Write-Log ('menu controls: ' + (($mc -split "`r?`n" | Where-Object { $_ -match '^\s+\S' } | ForEach-Object { $_.Trim() }) -join '; ')) } } catch { Write-Log "menu controls failed: $($_.Exception.Message)" }
 
