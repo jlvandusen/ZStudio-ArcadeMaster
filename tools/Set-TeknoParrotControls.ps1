@@ -143,7 +143,7 @@ foreach ($game in $cfg.PSObject.Properties | Where-Object { $_.Name -notlike '_*
     [xml]$x = Get-Content $f -Raw
     $n = 0; $same = 0
     # "_inputApi": "RawInput" - for games whose keyboard binds are RawInput ones (Ikaruga). A game on DirectInput can
-    # read the panel too, through DirectInput's keyboard device - tools\libm_input.py (TeknoParrot keys) binds those
+    # read the panel too, through DirectInput's keyboard device - tools\lib\am_input.py (TeknoParrot keys) binds those
     # (Ikaruga: "not mapped", 2P stand-up 2026-11-29)
     $api = $game.Value.PSObject.Properties['_inputApi']
     if ($api) {
