@@ -12,6 +12,7 @@
     Esc, Backspace, P1 button 2      back to the list; on the list close Help
     touch / mouse                    tap a topic, tap CLOSE HELP; on a topic page the buttons along the bottom
     F8                               closes at once; no input for -IdleCloseSec closes it too
+  -Topic <id>                      opens on that topic; Esc / Back then closes Help (back to the game list)
   Started by Show-ToolScreen.ps1 -Tool Help (the Tools menu item), or on its own.
 .EXAMPLE
   tools\Show-HelpScreen.ps1 -HelpDir tools\tests\help-fixtures -RenderDir $env:TEMP\help-png -RenderSize 1280x720
@@ -31,7 +32,10 @@ param(
   # draw to PNG files instead of opening a window
   [string]$RenderDir,
   [string]$RenderSize = '1920x1080',
-  [int]$RenderSelect = 0
+  [int]$RenderSelect = 0,
+  # open straight on one topic (its id: Controls-Nintendo, the Help-<id>.md name). AmPanel's game menu passes the
+  # highlighted game's system's controls page (tools/New-ControlsHelp.py --topic-of); Back then closes Help at once
+  [string]$Topic
 )
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'lib\AmVisual.ps1')
@@ -221,7 +225,7 @@ function Paint-Footer($g) {
       $c = @([AmPal]::Cyan, [AmPal]::Amber, [AmPal]::Cyan, [AmPal]::Red)[$i]
       [AmDraw]::Card($g, $rects[$i], $c, $rects[$i].Height * 0.3, $false); [AmDraw]::Text($g, $topicButtons[$i].label, (Fit-Font $g $topicButtons[$i].label @($fnt.btn, $fnt.label, $fnt.chip) ($rects[$i].Width * 0.92)), $c, $rects[$i], 'Center', 'Center')
     }
-    $txt = 'STICK LEFT / RIGHT: PREVIOUS / NEXT TOPIC   -   A BUTTON OR BACK: ALL TOPICS'
+    $txt = if ($S.direct) { 'STICK LEFT / RIGHT: PREVIOUS / NEXT TOPIC   -   A BUTTON: ALL TOPICS   -   BACK: BACK TO THE GAMES' } else { 'STICK LEFT / RIGHT: PREVIOUS / NEXT TOPIC   -   A BUTTON OR BACK: ALL TOPICS' }
   }
   $left = $IdleCloseSec - ((Get-Date) - $S.lastInput).TotalSeconds
   if (-not $render -and $left -lt 20) { $txt = "Nothing pressed for a while: Help closes in $([Math]::Max(0, [int][Math]::Ceiling($left))) s" }
@@ -247,6 +251,18 @@ function Paint-All($g) {
 $mBmp = New-Object Drawing.Bitmap 8, 8; $mG = [Drawing.Graphics]::FromImage($mBmp); [AmDraw]::Hq($mG)
 $screens = @(Get-Screens $mG); $mG.Dispose(); $mBmp.Dispose()
 
+# -Topic: start on that topic's first screen (an unknown id, or a topic this cabinet does not list: the list as usual)
+$S.direct = $false
+if ($Topic) {
+  for ($t = 0; $t -lt $topics.Count; $t++) {
+    if ($topics[$t].id -eq $Topic) {
+      $S.idx = $t; $S.page = 'topic'; $S.direct = $true
+      for ($i = 0; $i -lt $screens.Count; $i++) { if ($screens[$i].topic -eq $t) { $S.screen = $i; break } }
+      break
+    }
+  }
+}
+
 # ---------------- render to files ----------------
 if ($render) {
   New-Item -ItemType Directory -Force $RenderDir | Out-Null
@@ -255,6 +271,7 @@ if ($render) {
     $bmp = New-Object Drawing.Bitmap ([int]$SW), ([int]$SH); $g = [Drawing.Graphics]::FromImage($bmp)
     try { Paint-All $g } finally { $g.Dispose() }
     $p = Join-Path $RenderDir $name; $bmp.Save($p, [Drawing.Imaging.ImageFormat]::Png); $bmp.Dispose(); $p }
+  if ($S.direct) { $out += & $save ("help-start-{0}.png" -f $Topic); $S.page = 'list' }
   $S.idx = [Math]::Max(0, [Math]::Min($nItems - 1, $RenderSelect)); $out += & $save 'help-list.png'
   for ($i = 0; $i -lt $screens.Count; $i++) { $S.page = 'topic'; $S.screen = $i; $sc = $screens[$i]
     $out += & $save ("help-topic-{0}{1}.png" -f $topics[$sc.topic].id, $(if ($sc.pages -gt 1) { "-page$($sc.page)" })) }
@@ -275,7 +292,7 @@ function Open-Selected {
   for ($i = 0; $i -lt $screens.Count; $i++) { if ($screens[$i].topic -eq $S.idx) { $S.screen = $i; break } }
   $S.page = 'topic'
 }
-function Show-List { $S.idx = $screens[$S.screen].topic; $S.page = 'list' }
+function Show-List { $S.idx = $screens[$S.screen].topic; $S.page = 'list'; $S.direct = $false }
 # previous / next screen: the next page of a split topic, then the next topic (round)
 function Step-Topic([int]$d) { if ($screens.Count) { $S.screen = ($S.screen + $d + $screens.Count) % $screens.Count } }
 # one move: dx = -1 / +1 (left / right, also the wheel), dy = -1 / +1 (up / down)
@@ -285,7 +302,7 @@ function Move-Sel([int]$dx, [int]$dy) {
   elseif ($dy) { $j = $S.idx + 3 * $dy; if ($j -ge 0 -and $j -lt $nItems) { $S.idx = $j } elseif ($dy -gt 0) { $S.idx = $nItems - 1 } else { $S.idx = [Math]::Min($S.idx, 0) } }
 }
 function Do-Choose { if ($S.page -eq 'list') { Open-Selected } else { Show-List } }
-function Do-Back { if ($S.page -eq 'list') { Close-Help 'back' } else { Show-List } }
+function Do-Back { if ($S.page -eq 'list' -or $S.direct) { Close-Help 'back' } else { Show-List } }
 function Get-LiveJoys {
   if (((Get-Date) - $S.joyAt).TotalSeconds -gt 3) { $S.joy = [AmJoyLive]::List(); $S.joyAt = Get-Date } else { foreach ($d in $S.joy) { [void][AmJoyLive]::Read($d) } }
   return $S.joy

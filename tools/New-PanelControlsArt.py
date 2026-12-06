@@ -54,7 +54,7 @@ VIOLET, GREEN, RED, ORANGE = (123, 92, 255), (61, 220, 132), (255, 90, 90), (255
 TEXT, DIM, FAINT = (230, 233, 240), (154, 163, 178), (60, 66, 84)
 PLAYER = [(0xff, 0x3b, 0x3b), (0x2e, 0x8b, 0xff), (0x3d, 0xdc, 0x84), (0xff, 0xcc, 0x00)]
 BTN_COLORS = [MAGENTA, CYAN, AMBER, GREEN, VIOLET, ORANGE, (155, 231, 255), RED]
-CARD_VERSION = 18  # bump to force a re-render of every signature card (links follow: files are rewritten in place)
+CARD_VERSION = 19  # bump to force a re-render of every signature card (links follow: files are rewritten in place)
 
 LINK_MAX = 1000           # NTFS caps a file at 1023 names; leave headroom
 W, H, S = 1100, 300, 2   # card size, supersampling factor
@@ -430,7 +430,10 @@ def pad_sig(key: str, players=1, alt=False, game_buttons=None, game_labels=(), u
     coin = names.get('select', '') if not fb else 'COIN'
     if used is not None and not fb:
         full = []                       # the game's own buttons are all on the panel (game_buttons drops the rest)
-    missing = [b for b in full if b not in on_panel and b not in (start, coin)]
+    # the cabinet's own buttons that work in this console's emulator (system_buttons.ADMIN: HOME on the pedestal's HOME
+    # button, the menu button = the emulator's pause menu) - a console button they carry is on the panel after all
+    admin = SB.admin_live(key, PANEL) if not fb else {}
+    missing = [b for b in full if b not in on_panel and b not in (start, coin) and b not in admin.values()]
     stick, second, mode = (SB.STICKS.get(key) or ('D-PAD' if not fb else 'JOYSTICK', None, None))
     has_p2 = len(PANEL.get('players') or []) > 1
     second_txt = ''
@@ -440,7 +443,7 @@ def pad_sig(key: str, players=1, alt=False, game_buttons=None, game_labels=(), u
         else:
             missing.append(second)
     s.pad = (key, start or '', coin or '', tuple(missing), stick, second_txt, key not in SB.NATIVE and not fb,
-             used is not None and not fb)
+             used is not None and not fb, tuple(sorted(admin.items())))
     return s
 
 
@@ -1047,7 +1050,7 @@ def render_card(sig: Sig, rows: int, cols: int) -> Image.Image:
 def render_pad_facts(c: Card, sig: Sig, x0, x1):
     """the right half of a console card: what the stick is, how many pad buttons the panel carries, START / COIN as
     the pad's own buttons, the second stick, and every pad control the panel does NOT have"""
-    key, start, coin, missing, stick, second, bypos, per_game = sig.pad
+    key, start, coin, missing, stick, second, bypos, per_game, admin = sig.pad
     pills = []
     for label, col, y in ((('START = ' + start) if start and start != 'START' else 'START', TEXT, 128),
                           (('COIN = ' + coin) if coin and coin != 'COIN' else 'COIN', AMBER if coin else FAINT, 176)):
@@ -1075,19 +1078,43 @@ def render_pad_facts(c: Card, sig: Sig, x0, x1):
     if missing:
         c.text((x0, y), fit_label(c, 'NOT ON THE PANEL:  ' + '  '.join(missing), x1 - x0, 20), font('semi', 20),
                AMBER + (255,), 'lm')
+        y += 28
     elif per_game:
         c.text((x0, y), "ONLY THE BUTTONS THIS GAME USES ARE LIT", font('semi', 20), DIM + (255,), 'lm')
+        y += 28
     elif bypos:
         c.text((x0, y), 'NAMED BY PAD POSITION (NO TABLE YET)', font('semi', 20), DIM + (255,), 'lm')
+        y += 28
     elif key in FBNEO_KEYS:
         c.text((x0, y), "IN FINALBURN NEO'S BUTTON ORDER", font('semi', 20), DIM + (255,), 'lm')
+        y += 28
     elif not second:
         c.text((x0, y), 'EVERY PAD BUTTON IS ON THE PANEL', font('semi', 20), DIM + (255,), 'lm')
+        y += 28
+    # the cabinet's own buttons (system_buttons.ADMIN / ADMIN_BUTTON): HOME, the menu button, and EXIT, which ends
+    # every game (AmPanel's ExitGuard). A free line takes them; else they share the RUNS ON line, on the right.
+    # ("HOME BUTTON" alone when the console's button has the same name)
+    adm = '  ·  '.join([SB.ADMIN_BUTTON.get(n, n) if d == n else f'{SB.ADMIN_BUTTON.get(n, n)} = {d}' for n, d in admin]
+                       + [SB.exit_text(key)])
+    if y <= 244:
+        px = 20
+        while px > 15 and c.width(adm, font('semi', px)) > x1 - x0:
+            px -= 1
+        c.text((x0, y), fit_label(c, adm, x1 - x0, px), font('semi', px), GREEN + (255,), 'lm')
+        adm = ''
+    run_w = 0
     if sig.emu:
         f = font('semi', 20)
         c.text((x0, 276), 'RUNS ON', f, DIM + (255,), 'lm')
-        c.text((x0 + c.width('RUNS ON', f) + 12, 276), fit_label(c, sig.emu, x1 - x0 - 110, 20), font('semi', 20),
-               TEXT + (255,), 'lm')
+        run_w = c.width('RUNS ON', f) + 12
+        emu_s = fit_label(c, sig.emu, x1 - x0 - 110 if not adm else 150, 20)
+        c.text((x0 + run_w, 276), emu_s, font('semi', 20), TEXT + (255,), 'lm')
+        run_w += c.width(emu_s, f) + 24
+    if adm:
+        room, px = x1 - x0 - run_w, 20
+        while px > 14 and c.width(adm, font('semi', px)) > room:
+            px -= 1
+        c.text((x1, 276), fit_label(c, adm, room, px), font('semi', px), GREEN + (255,), 'rm')
 
 
 # ------------------------------------------------------------------ special-control reminder (am_hint)

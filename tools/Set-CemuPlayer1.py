@@ -8,7 +8,8 @@ controllerProfiles\controller0.xml (in a portable Cemu's portable\ folder, else 
          the real remote (Cemu's Wiimote API: its buttons, the Nunchuk stick read directly - our Cemu build checks the
          calibration like Dolphin - motion for shakes, rumble on), the panel's P1 keys, and the first XInput pad
   no remote -> emulated Wii U GamePad from the panel's P1 keys + the first XInput pad (as before)
-Further remotes are players 2-4 (tools\Set-DolphinControllers.ps1). The old file is kept once as controller0.xml.am-bak.
+Further remotes are players 2-4 (tools\Set-DolphinControllers.ps1); without one, players 2-4 are Wii U Pro
+Controllers on the panel's player 2-4 keys + pads 2-4 (New-DirectLaunchers.py cemu_players, controller1-3.xml). The old file is kept once as controller0.xml.am-bak.
   python tools/Set-CemuPlayer1.py --cemu D:/ArcadeMaster/emulators/cemu-am --manifest D:/ArcadeMaster/manifest [--dry-run]
 """
 import argparse
@@ -61,9 +62,16 @@ def main():
         slots = [int(s) for s in json.load(open(os.path.join(a.manifest, "wii-remotes.json"), encoding="utf-8-sig")).get("slots", [])]
     except (OSError, ValueError):
         slots = []
+    def players_2_4():
+        # Wii U players 2-4 = Pro Controllers on the panel's player 2-4 keys + pads 2-4 (dl.cemu_players); a real Wii
+        # Remote's file (tools/Set-DolphinControllers.ps1) is left to that tool
+        for f in dl.cemu_players(exe, panel, dry_run=a.dry_run):
+            print("Cemu: %s %s" % ("would write" if a.dry_run else "wrote", f))
     if not slots:
-        f = None if a.dry_run else dl.cemu_profile(exe, panel)
+        f = None if a.dry_run else dl.cemu_profile(exe, panel)      # cemu_profile writes players 2-4 too
         print("Cemu player 1: Wii U GamePad = panel + pad (no Wii Remote synced)%s" % (" -> %s" % f if f else ""))
+        if a.dry_run:
+            players_2_4()
         return
     p1 = next((p for p in (panel.get("players") or []) if p.get("position") == "P1"), None) or {}
     keys = p1.get("keys") or {}
@@ -72,6 +80,10 @@ def main():
         code = dl.vk(keys.get("P1" + dl.PAD[pad]))
         if code:
             kb.append((mid, code))
+    # the remote's HOME (id 17) also on the pedestal's HOME button once panel.json "admin" HOME has its key
+    home = dl.vk((panel.get("admin") or {}).get("HOME"))
+    if home and dl.admin_does("wiiu", "HOME"):
+        kb.append((17, home))
     for dname, ids in WIIMOTE_DIRS.items():
         for mid in ids:
             kb.append((mid, dl.vk(dl.DIRS[1][dname])))
@@ -86,11 +98,13 @@ def main():
     f = os.path.join(d, "controller0.xml")
     print("Cemu player 1: Wii Remote + Nunchuk = remote (DolphinBar slot %d, motion, rumble) + panel + pad -> %s" % (slots[0], f))
     if a.dry_run:
+        players_2_4()
         return
     os.makedirs(d, exist_ok=True)
     if os.path.exists(f) and not os.path.exists(f + ".am-bak") and "ArcadeMaster" not in open(f, encoding="utf-8", errors="replace").read():
         shutil.copy2(f, f + ".am-bak")
     open(f, "w", encoding="utf-8").write(xml)
+    players_2_4()
 
 
 if __name__ == "__main__":

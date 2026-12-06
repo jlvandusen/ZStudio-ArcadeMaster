@@ -100,12 +100,17 @@ class GameOptions
             if (mapWhat != null) menu.Add(Tile("map", "MAP BUTTONS", "gamepad"));
             string wiiId = mapWhat == "dolphin" ? WiiId(coll, item) : null;
             if (wiiId != null) menu.Add(Tile("wii", "WII CONTROLS: " + WiiLayout(wiiId).ToUpperInvariant(), "joystick"));
+            // the controls of this game's system, the Help page made from the same table as the emulators and the card
+            // (James 2026-12-05: "ensure these controls are mapped to the UI as well and stored in a contextual help")
+            string helpTopic = ControlsTopic(current) ?? ControlsTopic(baseL);
+            if (helpTopic != null) menu.Add(Tile("controls", "CONTROLS", "gamepad"));
             if (Changed(collName, item)) menu.Add(Tile("reset", "BACK TO DEFAULT", "mouse"));
             if (OpenSearch != null) menu.Add(Tile("search", "SEARCH ALL GAMES", "keyboard"));
             menu.Add(Tile("close", "CLOSE", "analog"));
             string pick = Ask(title, "GAME OPTIONS", menu, null, theme);
             if (pick == null || pick == "close") return;
             if (pick == "search") { OpenSearch(); return; }
+            if (pick == "controls") { OpenControlsHelp(helpTopic); return; }
             if (pick == "emulator")
             {
                 var tiles = alts.Select(a => Tile(a, Label(a), "joystick")).ToList();
@@ -358,6 +363,35 @@ class GameOptions
         if (tool == null || !File.Exists(tool)) return;
         try { Process.Start(new ProcessStartInfo("powershell.exe", "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File \"" + tool + "\" -ManifestDir \"" + manifestDir + "\"") { UseShellExecute = false, CreateNoWindow = true }); }
         catch (Exception e) { log("game options: Dolphin not updated - " + e.Message); }
+    }
+
+    // ---------------------------------------------------------------- controls help
+    // tools\controls-topics.json (tools/New-ControlsHelp.py): system -> Help topic. The system is the one in the list's
+    // launcher name (AM_DL_wiiu -> wiiu); a launcher without one has no CONTROLS entry.
+    string ControlsTopic(string launcher)
+    {
+        var m = Regex.Match(launcher ?? "", @"^AM_(?:DL|RB)_(\S+)$", RegexOptions.IgnoreCase);
+        if (!m.Success || ToolsDir == null) return null;
+        object topics, t;
+        var d = ReadJson(Path.Combine(ToolsDir, "controls-topics.json"));
+        if (!d.TryGetValue("topics", out topics)) return null;
+        var map = topics as Dictionary<string, object>;
+        if (map == null || !map.TryGetValue(m.Groups[1].Value.ToLowerInvariant(), out t) || t == null) return null;
+        string s = Convert.ToString(t);
+        return File.Exists(Path.Combine(Path.GetDirectoryName(ToolsDir), "docs", "wiki", "Help-" + s + ".md")) ? s : null;
+    }
+    // the Help screen, opened on that topic: Back closes it again (Show-HelpScreen.ps1 -Topic)
+    void OpenControlsHelp(string topic)
+    {
+        string tool = ToolsDir == null ? null : Path.Combine(ToolsDir, "Show-HelpScreen.ps1");
+        if (topic == null || tool == null || !File.Exists(tool)) { log("game options: no controls help (" + topic + ")"); return; }
+        try
+        {
+            Process.Start(new ProcessStartInfo("powershell.exe", "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File \"" + tool +
+                "\" -Topic " + topic + " -RetroFE \"" + root + "\" -ManifestDir \"" + manifestDir + "\"") { UseShellExecute = false, CreateNoWindow = true });
+            log("game options: controls help " + topic);
+        }
+        catch (Exception e) { log("game options: controls help did not open - " + e.Message); }
     }
 
     // ---------------------------------------------------------------- json

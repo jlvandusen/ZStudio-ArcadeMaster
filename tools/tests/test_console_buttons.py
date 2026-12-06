@@ -96,8 +96,9 @@ with tempfile.TemporaryDirectory() as t:
     check(g is not None, f"a per-game light entry is written: {sorted(out)[:4]}")
     if g:
         want = {"P1" + SB.PAD[p] for p in ("b", "y", "r2", "start", "select")}
+        want |= set(SB.admin_lights("wiiu", {}))     # EXIT, in the card's green
         check(set(g) == want, f"lights = the game's buttons + START / COIN: {sorted(g)} vs {sorted(want)}")
-    check(len(out.get("@Wii U", {})) == 10, "the list-wide entry (games without data) still lights the whole pad")
+    check(len(out.get("@Wii U", {})) == 10 + len(SB.admin_lights("wiiu", {})), "the list-wide entry (games without data) still lights the whole pad")
 
 for f_ in fails:
     print("FAIL", f_)

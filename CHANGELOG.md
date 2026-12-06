@@ -8,6 +8,19 @@ BIOS files, emulators or game art.
 
 ## Next release
 
+### The panel works the same in every console emulator
+- PSP: PPSSPP read its controls from RetroBat's old save folder, so almost no panel button worked in a PSP game. The panel's keys now go where PPSSPP actually looks, and its gamepad bindings stay.
+- No more surprise pauses, stops or quits from the panel. Emulator shortcuts that panel buttons could set off are now off: R1 paused PS2 games (Space), player 3 / 4 buttons stopped or restarted Switch and 3DS games and loaded GameCube / Wii save states, and button 1 + player 2's button 3 closed the Switch emulator. Esc still ends a game.
+- The menu button (Tab, SETUP on the second I-PAC) opens PCSX2's and PPSSPP's own pause menu, and no longer fast-forwards PS2 or PSP games.
+- Wii U: players 2, 3 and 4 now play from their side of the panel (and pads 2-4) as Wii U Pro Controllers; before, only player 1 existed.
+- Switch: moving player 2's stick no longer clicks the stick buttons. 3DS: player 4's buttons no longer open the HOME menu or press Power.
+- Xbox: the panel is now player 1 (it was plugged in as player 2), and player 2's buttons no longer click the sticks.
+- Jaguar CD: BigPEmu keeps its settings in its own folder.
+- HOME on the Wii U, Switch and 3DS goes to the pedestal's HOME button once that button's key is known; until then it stays unbound.
+- The controls card now shows the cabinet's own buttons for each console: the HOME button on Wii U / Switch / 3DS, the menu button for the PS2 and PSP pause menus, and Exit (held on C64 and Amiga).
+- Help has a controls page for every console family, and the game menu (menu button on a highlighted game) has a new CONTROLS entry that opens the page for that game's system. Cards, Help and the emulators all read one table, so they always agree.
+- During a console game the button lights match the card: each game button in its card colour, and EXIT, the menu button and HOME (where they work in that system) in the card's green. Before, EXIT and the menu button went dark.
+
 ### One installer for a new cabinet
 - `Get-ArcadeMaster.ps1` is the only file a new PC needs: it downloads the newest release (or takes one from the NAS), checks it, unpacks it and installs. `Install.ps1` in a release does the same from its own folder.
 - The installer does everything in order: Windows runtimes (Visual C++ 2005-2022, DirectX 9, .NET), Python and ffmpeg, a folder per system for your games with a guide, every emulator at its tested version, your BIOS files placed and checked, your controls recognised and set up in every emulator, the game lists, art and lights, a power plan that never sleeps, and a health check. INSTALL-REPORT.md says what is ready and what is left.

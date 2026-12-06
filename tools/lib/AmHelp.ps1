@@ -12,9 +12,14 @@
 #>
 
 # the order topics are shown in; any other Help-*.md comes after these, by name
-$script:AmHelpOrder = @('Getting-Around', 'Playing-a-Game', 'Controls-Card', 'Favourites-and-Search', 'Racing', 'Light-Guns',
+# the Controls-<family> pages are made by tools/New-ControlsHelp.py from tools/system_buttons.py (AmPanel's game menu opens
+# the one of the highlighted game's system)
+$script:AmHelpOrder = @('Getting-Around', 'Playing-a-Game', 'Controls-Card', 'Controls-Nintendo', 'Controls-Nintendo-Classic',
+  'Controls-PlayStation', 'Controls-Xbox', 'Controls-Sega', 'Controls-Arcade-Boards', 'Controls-Other-Systems', 'Favourites-and-Search', 'Racing', 'Light-Guns',
   'Touch-Screen', 'Wii-Remotes', 'Leap-Motion', 'Getting-Unstuck')
-$script:AmHelpIcons = @{ 'Getting-Around' = 'joystick'; 'Playing-a-Game' = 'gamepad'; 'Controls-Card' = 'buttons'; 'Favourites-and-Search' = 'list'
+$script:AmHelpIcons = @{ 'Getting-Around' = 'joystick'; 'Playing-a-Game' = 'gamepad'; 'Controls-Card' = 'buttons'; 'Controls-Nintendo' = 'gamepad'; 'Controls-Nintendo-Classic' = 'gamepad'
+  'Controls-PlayStation' = 'gamepad'; 'Controls-Xbox' = 'gamepad'; 'Controls-Sega' = 'gamepad'; 'Controls-Arcade-Boards' = 'joystick'
+  'Controls-Other-Systems' = 'gamepad'; 'Favourites-and-Search' = 'list'
   'Racing' = 'wheel'; 'Light-Guns' = 'gun'; 'Touch-Screen' = 'touch'; 'Wii-Remotes' = 'wiimote'; 'Leap-Motion' = 'hand'; 'Getting-Unstuck' = 'repair' }
 $script:AmHelpNeedIcons = @{ lightgun = 'gun'; touch = 'touch'; wii = 'wiimote'; leap = 'hand'; wheel = 'wheel'; trackball = 'trackball'; spinner = 'trackball' }
 $script:AmHelpNeeds = @('any', 'lightgun', 'touch', 'wii', 'leap', 'wheel', 'trackball', 'spinner')

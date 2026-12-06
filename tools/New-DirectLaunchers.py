@@ -143,7 +143,9 @@ STANDALONE = {
     "atomiswave": [("flycast", "flycast.exe", '-config window:fullscreen=yes "{rom}"', FLYCAST_WINDOW)],
     # Naomi 2: standalone Flycast only (2.0 and later; RetroArch's older Flycast cores do not run it)
     "naomi2": [("flycast", "flycast.exe", '-config window:fullscreen=yes "{rom}"', FLYCAST_WINDOW)],
-    "jaguarcd": [("bigpemu", "BigPEmu.exe", '"{rom}"')],
+    # -localdata: BigPEmu keeps its settings in userdata\ beside the program (ReadMe.txt, "Added -localdata as a command
+    # line option"); without it, it read an empty %APPDATA%\BigPEmu and played on its defaults (pedestal audit 2026-12-05)
+    "jaguarcd": [("bigpemu", "BigPEmu.exe", '"{rom}" -localdata')],
     "3ds": [("citra", "azahar.exe", '-f "{rom}"'), ("citra", "citra-qt.exe", '-f "{rom}"'), ("citra", "lime3ds-gui.exe", '-f "{rom}"')],
 }
 
@@ -159,7 +161,7 @@ def screen_size():
 
 # RetroBat's "bottom row" panel layout: retropad button -> panel button (1-8, START, COIN); shared with the controls
 # cards and the button lights
-from system_buttons import PAD, emu_fields
+from system_buttons import PAD, admin_does, emu_fields
 
 # bezels (James 2026-11-27: "Snes needs bezels"): RetroBat's decoration sets, a png per system and a .info that says
 # where the game's picture goes. Not for arcade lists (vertical games would sit in a sideways frame).
@@ -348,7 +350,10 @@ CEMU_DIRS = {"up": (11, 17), "down": (12, 18), "left": (13, 19), "right": (14, 2
 CEMU_RSTICK = {"up": 21, "down": 22, "left": 23, "right": 24}
 # panel.json key names -> Windows virtual-key codes (Cemu stores those; it tells left and right Ctrl / Alt / Shift apart)
 VK = {"LCONTROL": 162, "RCONTROL": 163, "LALT": 164, "RALT": 165, "LSHIFT": 160, "RSHIFT": 161, "SPACE": 32,
-      "ENTER": 13, "TAB": 9, "BACKSLASH": 220, "SLASH": 191, "UP": 38, "DOWN": 40, "LEFT": 37, "RIGHT": 39}
+      "ENTER": 13, "TAB": 9, "BACKSLASH": 220, "SLASH": 191, "UP": 38, "DOWN": 40, "LEFT": 37, "RIGHT": 39,
+      # player 3's stick (= - , .) and the admin keys, Windows virtual-key codes
+      "EQUALS": 187, "MINUS": 189, "COMMA": 188, "PERIOD": 190, "STOP": 190, "ESC": 27, "ESCAPE": 27, "PGUP": 33,
+      "PAGEUP": 33, "PGDN": 34, "PAGEDOWN": 34, "HOME": 36}
 
 
 def vk(k):
@@ -383,6 +388,12 @@ def cemu_profile(exe, panel):
             maps.append((mid, vk(DIRS[1][dname])))
     for dname, mid in CEMU_RSTICK.items():
         maps.append((mid, vk(DIRS[2][dname])))       # player 2's stick turns the camera
+    # HOME (VPAD id 27, src/input/emulated/VPADController.h) = the pedestal's own HOME button, read from panel.json
+    # "admin" HOME once its key is learned (12-05: not known yet, so HOME stays unbound). Stick clicks (15 / 16) have
+    # no free panel key on an 8-button panel: the pad's thumb buttons below give them.
+    home = vk((panel.get("admin") or {}).get("HOME"))
+    if home and admin_does("wiiu", "HOME"):
+        maps.append((27, home))
     def block(api, uuid, name, pairs):
         entries = "".join("\t\t\t<entry>\n\t\t\t\t<mapping>%d</mapping>\n\t\t\t\t<button>%d</button>\n\t\t\t</entry>\n" % m
                           for m in sorted(pairs))
@@ -404,7 +415,72 @@ def cemu_profile(exe, panel):
         import shutil
         shutil.copy2(f, f + ".am-bak")
     open(f, "w", encoding="utf-8").write(xml)
+    cemu_players(exe, panel)
     return f
+
+
+# Wii U Pro Controller mapping ids (cemu-project/Cemu src/input/emulated/ProController.h ButtonId): A 1, B 2, X 3, Y 4,
+# L 5, R 6, ZL 7, ZR 8, + 9, - 10, HOME 11, Up 12, Down 13, Left 14, Right 15, StickL 16, StickR 17, left stick
+# 18-21 (up, down, left, right), right stick 22-25. The face and shoulder buttons share the GamePad's numbers.
+CEMU_PRO_DIRS = {"up": (12, 18), "down": (13, 19), "left": (14, 20), "right": (15, 21)}
+# the XInput pad of the same number (Cemu XInputController: wButtons bit i = button i; 38-47 the stick / trigger axes),
+# laid out as the GamePad's pad. The pad's Guide button is not read (Cemu calls the plain XInputGetState), so no HOME.
+CEMU_PRO_XINPUT = [(1, 13), (2, 12), (3, 15), (4, 14), (5, 8), (6, 9), (7, 42), (8, 43), (9, 4), (10, 5), (12, 0), (13, 1),
+                   (14, 2), (15, 3), (16, 6), (17, 7), (18, 39), (19, 45), (20, 44), (21, 38), (22, 41), (23, 47), (24, 46),
+                   (25, 40)]
+CEMU_PANEL_TAG = "ArcadeMaster: panel player"
+
+
+def cemu_players(exe, panel, dry_run=False):
+    """Wii U players 2-4 (controllerProfiles\\controller1-3.xml): an emulated Wii U Pro Controller from the panel's player
+    2 / 3 / 4 keys, the same button for the same panel position as player 1 (system_buttons.NATIVE["wiiu"]), plus the
+    XInput pad of the same number (pedestal audit 2026-12-05: only player 1 existed, so the panel's player 2 side did
+    nothing in a Wii U game). A file that is not ours is left alone: Set-DolphinControllers.ps1's real Wii Remotes
+    ("ArcadeMaster Wii Remote" - it keeps our file aside while a remote plays and puts it back) or someone's own.
+    Returns the files written (dry_run: that would be written)."""
+    base = os.path.dirname(exe)
+    d = os.path.join(base, "portable") if os.path.isdir(os.path.join(base, "portable")) else os.path.join(os.environ.get("APPDATA", ""), "Cemu")
+    d = os.path.join(d, "controllerProfiles")
+    out = []
+    for pl in panel.get("players") or []:
+        n = int(re.sub(r"\D", "", pl.get("position", "")) or 0)
+        if n < 2 or n > 4:
+            continue
+        keys = pl.get("keys") or {}
+        maps = []
+        for pad, mid in CEMU_IDS.items():                  # ids 1-10: the same numbers on the Pro Controller
+            code = vk(keys.get("P%d%s" % (n, PAD[pad])))
+            if code:
+                maps.append((mid, code))
+        for dname, ids in CEMU_PRO_DIRS.items():
+            c = vk(DIRS[n][dname])
+            if c:
+                maps += [(mid, c) for mid in ids]
+
+        def block(api, uuid, name, pairs):
+            entries = "".join("\t\t\t<entry>\n\t\t\t\t<mapping>%d</mapping>\n\t\t\t\t<button>%d</button>\n\t\t\t</entry>\n" % m
+                              for m in sorted(pairs))
+            return ("\t<controller>\n\t\t<api>%s</api>\n\t\t<uuid>%s</uuid>\n\t\t<display_name>%s</display_name>\n"
+                    "\t\t<axis>\n\t\t\t<deadzone>0.25</deadzone>\n\t\t\t<range>1</range>\n\t\t</axis>\n"
+                    "\t\t<rotation>\n\t\t\t<deadzone>0.25</deadzone>\n\t\t\t<range>1</range>\n\t\t</rotation>\n"
+                    "\t\t<trigger>\n\t\t\t<deadzone>0.25</deadzone>\n\t\t\t<range>1</range>\n\t\t</trigger>\n"
+                    "\t\t<mappings>\n%s\t\t</mappings>\n\t</controller>\n") % (api, uuid, name, entries)
+        xml = ('<?xml version="1.0" encoding="utf-8"?>\n<!-- %s %d + pad %d (tools/New-DirectLaunchers.py cemu_players) -->\n'
+               "<emulated_controller>\n\t<type>Wii U Pro Controller</type>\n" % (CEMU_PANEL_TAG, n, n)
+               + block("Keyboard", "keyboard", "Keyboard", maps)
+               + block("XInput", str(n - 1), "Controller %d" % n, CEMU_PRO_XINPUT) + "</emulated_controller>\n")
+        f = os.path.join(d, "controller%d.xml" % (n - 1))
+        cur = open(f, encoding="utf-8", errors="replace").read() if os.path.exists(f) else None
+        if cur is not None and cur.strip() and CEMU_PANEL_TAG not in cur:
+            print("  Cemu player %d: %s is not ArcadeMaster's panel file (a Wii Remote or someone's own) - left as it is" % (n, f))
+            continue
+        if cur == xml:
+            continue
+        out.append(f)
+        if not dry_run:
+            os.makedirs(d, exist_ok=True)
+            open(f, "w", encoding="utf-8").write(xml)
+    return out
 
 
 # PCSX2 pad 1 = the panel's keys (RetroBat wrote them) + the first XInput pad (James 2026-11-27: "properly map to use

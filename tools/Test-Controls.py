@@ -127,7 +127,8 @@ def main():
             used = SB.game_buttons(system, i) or {}
             want = {SB.PAD[p] for p in list(used) + ["start", "select"] if p in SB.NATIVE[system] and p in SB.PAD}
             got = auto.get(f"@{c}/{i}".lower())
-            got_b = {re.sub(r"^P\d", "", k) for k in got} if got else None
+            # the player buttons only: EXIT / the menu button / HOME light too, in the card's green (system_buttons.admin_lights)
+            got_b = {re.sub(r"^P\d", "", k) for k in got if re.match(r"^P\d", k)} if got else None
             if got_b != want:
                 bad_led.append(i)
         lines.append(f"{c:42} {system:11} {len(items):5} games  cards {len(items) - len(no_card):5}  "

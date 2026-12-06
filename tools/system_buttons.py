@@ -152,6 +152,80 @@ STICKS = {
     "wii": ("D-PAD + NUNCHUK STICK", None, None), "psx": ("D-PAD + LEFT STICK", "RIGHT STICK", "never"),
 }
 
+# what the cabinet's own admin buttons do in each console (James 2026-12-05: "Wii U home can be the home button on the
+# pedestal"; the menu button on the second I-PAC sends the SETUP / TEST key, Tab). The emulator writers bind them only
+# where this table says so (Set-EmulatorPanelKeys.py, Cemu in New-DirectLaunchers.py / Set-CemuPlayer1.py), and the
+# controls card and the Help pages (New-PanelControlsArt.py, New-ControlsHelp.py) print them from here, so the screen
+# and the emulator cannot disagree. HOME needs the button's key in panel.json "admin" HOME: until it is learned the
+# console's HOME stays unbound and the card lists HOME as not on the panel. EXIT (Esc) ends every game (AmPanel's
+# ExitGuard; computers want it held).
+ADMIN = {
+    "wiiu": {"HOME": "HOME"}, "switch": {"HOME": "HOME"}, "3ds": {"HOME": "HOME"},
+    "ps2": {"SETUP": "PAUSE MENU"}, "psp": {"SETUP": "PAUSE MENU"},
+}
+ADMIN_BUTTON = {"HOME": "HOME BUTTON", "SETUP": "MENU BUTTON", "EXIT": "EXIT BUTTON"}
+
+
+def admin_does(system, name):
+    """what the admin button `name` (HOME, SETUP) does in `system`'s emulator, or None"""
+    return ADMIN.get((system or "").lower(), {}).get(name)
+
+
+def admin_live(system, panel):
+    """{admin button: console action} that really work on this panel: HOME only once panel.json "admin" has its key,
+    SETUP (the menu button) when the panel has one"""
+    adm = (panel or {}).get("admin") or {}
+    out = {}
+    for name, does in ADMIN.get((system or "").lower(), {}).items():
+        key = adm.get(name) or (adm.get("TEST") if name == "SETUP" else None)
+        if key:
+            out[name] = does
+    return out
+
+
+# the lights of the cabinet's own buttons during a console game (James 2026-12-05: "ensure that all LED work on the
+# controls are properly assigned and aligned"). The card's green HOME / MENU / EXIT line names them, so they light in
+# that green: EXIT always, HOME and the menu button where admin_live says they work. LED labels are LEDBlinky's input
+# map names (the menu button, Tab, is labelled TEST on the pedestal).
+ADMIN_LED = {"EXIT": ("EXIT",), "SETUP": ("SETUP", "TEST"), "HOME": ("HOME",)}
+ADMIN_RGB = "3ddc84"        # New-PanelControlsArt.py GREEN, the admin line's colour
+
+
+def admin_lights(system, panel):
+    """{LED label: [r,g,b] 0-48} for the cabinet buttons that work in `system`'s games"""
+    rgb = [round(int(ADMIN_RGB[i:i + 2], 16) * 48 / 255) for i in (0, 2, 4)]
+    out = {}
+    for name in ["EXIT"] + list(admin_live(system, panel)):
+        for label in ADMIN_LED.get(name, (name,)):
+            out[label] = rgb
+    return out
+
+
+_HOLD = None
+
+
+def exit_hold(system):
+    """True when the Exit button must be HELD to end this system's games (tools/exit-rules.json "hold": computers use
+    Esc in their games - C64 RUN/STOP, Amiga), so a tap stays a key press for the game"""
+    global _HOLD
+    if _HOLD is None:
+        _HOLD = set()
+        try:
+            rules = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "exit-rules.json"),
+                                   encoding="utf-8-sig"))
+            for r in (rules.get("rules", rules) if isinstance(rules, dict) else rules):
+                if isinstance(r, dict) and r.get("hold") and r.get("emulator"):
+                    _HOLD.add(re.sub(r"^am_rb_", "", str(r["emulator"]).lower()))
+        except (OSError, ValueError):
+            pass
+    s = (system or "").lower()
+    return any(s == h or (len(h) >= 3 and s.startswith(h)) for h in _HOLD)
+
+
+def exit_text(system):
+    """the Exit button's line on the controls card and in Help"""
+    return "HOLD EXIT TO END THE GAME" if exit_hold(system) else "EXIT ENDS THE GAME"
+
 
 # a modern pad, for systems without a sure table: the button by its place
 GENERIC = {"b": "BOTTOM", "a": "RIGHT", "y": "LEFT", "x": "TOP", "l": "L", "r": "R", "l2": "L2", "r2": "R2",
