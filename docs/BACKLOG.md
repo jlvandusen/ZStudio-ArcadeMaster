@@ -466,8 +466,10 @@ Mark an item `[RACE1]` or `[PEDESTAL]` when you start it, so the two cabinets ne
       `-Capture` makes a cabinet the reference. Tried on copies only; no game was driven for this.
 - [x] [RACE1] Controls: the health check compares the wheel force settings with the catalog ("Wheel force settings":
       RACE1 34 games, all as the list says; 15 s the first time, 0.5 s after). It only reports.
-- [ ] Controls: the racing set-up of a new install (Set-RacingRig) applies the wheel force catalog. RACE2: run
-      `tools\Set-WheelForces.ps1` there and look at what differs before any -Apply.
+- [x] [RACE1] Controls: the racing set-up (Set-RacingRig, also run by the installer) compares the wheel force settings
+      with the catalog and says how many games differ. It never changes them: a rig's own tuning may be meant.
+- [ ] Controls: RACE2 - run `tools\Set-WheelForces.ps1` there and look at what differs from RACE1 before any -Apply
+      (needs RACE2 switched on; whether RACE2 takes RACE1's values is James's call).
 - [x] [RACE1] Controls: flight games. Check the stick and throttle bindings and list any game that has none.
       All 3 (After Burner Climax, MachStorm, Star Wars Battle Pod) had NOTHING bound on RACE1 (no flight stick). Now flown
       with the G29 (tools\Set-FlightOnWheel.ps1: wheel, paddles = nose up / down, pedals = throttle / air brake).
