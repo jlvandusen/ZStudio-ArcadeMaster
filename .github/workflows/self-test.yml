@@ -1,0 +1,40 @@
+# Runs the repo self-test (tools\Test-ArcadeMaster.ps1 -Watchdog) on every pull request and every push to main, on a
+# clean Windows machine with no cabinet: no frontend, no emulators, no NAS. Nothing it does touches a cabinet.
+# The same command is still the one to run by hand before opening or merging a PR (CLAUDE.md); this makes sure a PR
+# opened from any machine has a result attached, and that main never stops passing unnoticed.
+name: Self-test
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: self-test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  self-test:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Commit checks on, as in every clone (CLAUDE.md step 5)
+        shell: pwsh
+        run: git config core.hooksPath tools/git-hooks
+
+      # Windows PowerShell 5.1, as on the cabinets: the self-test's parse and encoding checks are about 5.1
+      - name: tools\Test-ArcadeMaster.ps1 -Watchdog
+        shell: powershell
+        run: |
+          powershell -NoProfile -ExecutionPolicy Bypass -File tools\Test-ArcadeMaster.ps1 -Watchdog
+          exit $LASTEXITCODE
