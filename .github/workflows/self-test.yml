@@ -1,0 +1,54 @@
+# Runs the repo self-test (tools\Test-ArcadeMaster.ps1 -Watchdog) on every pull request and every push to main, on a
+# clean Windows machine with no cabinet: no frontend, no emulators, no NAS. Nothing it does touches a cabinet.
+# The same command is still the one to run by hand before opening or merging a PR (CLAUDE.md); this makes sure a PR
+# opened from any machine has a result attached, and that main never stops passing unnoticed.
+name: Self-test
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: self-test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  self-test:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      # what Install-Prerequisites.ps1 -Runtime gives every cabinet: Python 3.12 + Pillow (controls cards, art)
+      # into the Python the tools themselves pick (tools\lib\AmPython.ps1), which need not be the one on PATH
+      - name: Pillow
+        shell: powershell
+        run: |
+          . .\tools\lib\AmPython.ps1
+          $py = Find-AmPython
+          if (-not $py) { throw 'no Python found by Find-AmPython' }
+          Write-Host "Python the tools use: $py"
+          & $py -m pip install --quiet --disable-pip-version-check pillow
+          if ($LASTEXITCODE) { throw 'pip install pillow failed' }
+          & $py -c "import PIL; print('Pillow', PIL.__version__)"
+          exit $LASTEXITCODE
+
+      - name: Commit checks on, as in every clone (CLAUDE.md step 5)
+        shell: pwsh
+        run: git config core.hooksPath tools/git-hooks
+
+      # Windows PowerShell 5.1, as on the cabinets: the self-test's parse and encoding checks are about 5.1
+      - name: tools\Test-ArcadeMaster.ps1 -Watchdog
+        shell: powershell
+        run: |
+          powershell -NoProfile -ExecutionPolicy Bypass -File tools\Test-ArcadeMaster.ps1 -Watchdog
+          exit $LASTEXITCODE
