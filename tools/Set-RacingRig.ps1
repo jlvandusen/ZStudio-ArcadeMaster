@@ -13,6 +13,8 @@
     3. The menu tells AmPanel when a game starts, so one press of exit ends it (settings.conf LEDBlinkyDirectory =
        ampanel-shim). Repair-ArcadeHealth also does this at every start; here it is done before the first one.
     4. The game list view the racing rigs use (cockpit), unless the cabinet already has one chosen.
+    5. How hard each game pushes the wheel is compared with the repo's list (catalog\wheel-forces.json) and reported.
+       Never changed here: tools\Set-WheelForces.ps1 -Apply or -Capture is a person's choice.
   Told, not done (they are already automatic or cannot be scripted):
     - wheel rotation per game: catalog\wheel-rotation.json, sent to the wheel at each game start (Set-WheelRange.ps1);
     - the Model 2 / Model 3 link towards the twin rig: catalog\cabinet-link.json, set at every start;
@@ -106,6 +108,21 @@ try {
   elseif ($cur -and $cur -ne 'default') { Say 'ok' "game lists: this cabinet chose the $cur view - left as chosen" }
   else { Step "game lists: the $View view (Cabinet Settings > MENUS > GAME LIST VIEW changes it)" { & (Join-Path $PSScriptRoot 'Set-GameListView.ps1') -RetroFE $RetroFE -View $View | Out-Null } }
 } catch { Say 'skip' "game lists: no game lists yet ($($_.Exception.Message))" }
+
+# ---- 5. how hard each game pushes the wheel: compared with the repo's list, never changed here. A rig's own tuning may
+# be meant (RACE2 against RACE1), so putting the list's values in stays a person's choice: tools\Set-WheelForces.ps1.
+try {
+  $roots = @($emu) + @(if ($prof) { $prof.ffbGameFolders | ForEach-Object { "$_" } }) | Where-Object { $_ -and (Test-Path -LiteralPath $_) } | Select-Object -Unique
+  if (-not $roots) { Say 'skip' 'wheel force settings: no game folders here yet' }
+  else {
+    $wf = & (Join-Path $PSScriptRoot 'Set-WheelForces.ps1') -Root $roots *>&1 | Out-String
+    $ws = [regex]::Match($wf, 'wheel forces: (\d+) games as the catalog says, (\d+) differ(?:[^,\r\n]*)(?:, (\d+) not in the catalog)?')
+    if ($wf -match 'no FFBPlugin\.ini found') { Say 'skip' 'wheel force settings: no game with the force feedback plug-in here yet' }
+    elseif (-not $ws.Success) { Say 'skip' 'wheel force settings: could not be compared' }
+    elseif ([int]$ws.Groups[2].Value -gt 0) { Say 'hand' "wheel force settings: $($ws.Groups[2].Value) game(s) differ from the repo's list - run tools\Set-WheelForces.ps1 to see them, then -Apply (the list's values) or -Capture (keep this rig's)" }
+    else { Say 'ok' "wheel force settings: $($ws.Groups[1].Value) game(s) as the repo's list says$(if ($ws.Groups[3].Success) { ", $($ws.Groups[3].Value) the list does not name" })" }
+  }
+} catch { Say 'skip' "wheel force settings: could not be compared ($($_.Exception.Message))" }
 
 # ---- told, not done
 $repo = Split-Path $PSScriptRoot
