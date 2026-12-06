@@ -195,8 +195,10 @@ def admin_lights(system, panel):
     """{LED label: [r,g,b] 0-48} for the cabinet buttons that work in `system`'s games"""
     rgb = [round(int(ADMIN_RGB[i:i + 2], 16) * 48 / 255) for i in (0, 2, 4)]
     out = {}
+    # panel.json "adminNames" {"LED": "HOME"}: the input map's label for that button (the pedestal's HOME is its LED port)
+    alias = (panel or {}).get("adminNames") or {}
     for name in ["EXIT"] + list(admin_live(system, panel)):
-        for label in ADMIN_LED.get(name, (name,)):
+        for label in list(ADMIN_LED.get(name, (name,))) + [l for l, n in alias.items() if n == name]:
             out[label] = rgb
     return out
 

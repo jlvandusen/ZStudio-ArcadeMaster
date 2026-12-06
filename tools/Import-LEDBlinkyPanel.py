@@ -239,6 +239,13 @@ def main(argv=None):
         if isinstance(v, dict) and isinstance(cur.get(k), dict) and 'name' in cur[k]:
             v = {**v, 'name': cur[k]['name']}         # a name James gave wins over the default
         out[k] = v
+    # "adminNames" (hand-made, kept): what an LEDBlinky admin label really is on this panel, e.g. {"LED": "HOME"} - the
+    # pedestal's HOME button is the input map's LED port (key 0; James 2026-12-06). The admin entry under that name
+    # gets the label's key, so every tool finds panel.json admin HOME.
+    if isinstance(out.get('admin'), dict):
+        for lab, name in (out.get('adminNames') or {}).items():
+            if out['admin'].get(lab):
+                out['admin'][name] = out['admin'][lab]
     out['_learned'] = {'from': str(lb), 'drives': drives, 'inputMap': 'LEDBlinkyInputMap.xml', 'layout': str(lay) if lay else None,
                        'note': 'written by tools/Import-LEDBlinkyPanel.py; keys other than these are kept on re-runs'}
     ps = learned['players']
