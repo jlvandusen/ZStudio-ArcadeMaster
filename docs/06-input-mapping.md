@@ -518,8 +518,11 @@ racing cabinet can feel the same. `tools\Set-WheelForces.ps1`:
 
 The catalog holds the usual value of each setting once (`defaults`) and, per game folder, only what that game has
 different (RACE1, 2026-12-05: 34 games, 39 differences, such as Chase H.Q. 2 at 75 and one Daytona 3 copy at 45).
-A game the catalog does not name is left alone. The wheel's id (DeviceGUID) is never touched. It is run by hand for
-now: nothing applies it at a game's start yet.
+A game the catalog does not name is left alone. The wheel's id (DeviceGUID) is never touched. The health check
+compares a cabinet that has a wheel with the catalog ("Wheel force settings": OK with the count, or a warning naming
+the games that differ) and changes nothing; `-Apply` and `-Capture` stay a person's choice. Finding the settings files
+takes about 15 s the first time, so the check remembers where they are for a week (`manifest\wheel-forces.files.json`)
+and then needs half a second; the quick check at boot never does the first look.
 
 
 ## Flight games on a racing cabinet

@@ -21,7 +21,9 @@ param(
   [string[]]$Root,                # default: "ffbGameFolders" in catalog\cabinets\racing.json (the folders the racing rigs keep games in)
   [string]$Catalog = (Join-Path (Split-Path $PSScriptRoot) 'catalog\wheel-forces.json'),
   [switch]$Capture,
-  [switch]$Apply
+  [switch]$Apply,
+  [string]$Cache,                 # a file that remembers where the settings files are (looking takes ~15 s on RACE1);
+  [int]$CacheDays = 7             # used again while it is younger than this and every file in it is still there
 )
 $ErrorActionPreference = 'Stop'
 if (-not $Root) { $Root = @((Get-Content -LiteralPath (Join-Path (Split-Path $PSScriptRoot) 'catalog\cabinets\racing.json') -Raw | ConvertFrom-Json).ffbGameFolders | ForEach-Object { "$_" }) }
@@ -34,12 +36,21 @@ $lineRx = '(?m)^([ \t]*)([A-Za-z0-9_]+)([ \t]*=[ \t]*)([^\r\n]*?)([ \t]*)(?=\r?$
 # copies of a game keep their own lines. Kept-aside copies (a folder whose name starts with "_before-") are not games.
 $bs = [string][char]92
 $games = [ordered]@{}
-foreach ($r in $Root) {
-  if (-not (Test-Path -LiteralPath $r)) { continue }
+$found = $null; $rootKey = ($Root -join '|')
+if ($Cache -and -not $Capture -and (Test-Path -LiteralPath $Cache) -and ((Get-Date) - (Get-Item -LiteralPath $Cache).LastWriteTime).TotalDays -lt $CacheDays) {
+  try { $c = Get-Content -LiteralPath $Cache -Raw | ConvertFrom-Json
+    if ($c.roots -eq $rootKey -and -not @($c.files | Where-Object { -not (Test-Path -LiteralPath $_.file) }).Count) { $found = @($c.files | ForEach-Object { @{ root = [string]$_.root; file = [string]$_.file } }) } } catch { }
+}
+if ($null -eq $found) {
+  $found = @(foreach ($r in $Root) { if (Test-Path -LiteralPath $r) { Get-ChildItem -LiteralPath $r -Recurse -Filter FFBPlugin.ini -File -ErrorAction SilentlyContinue | Sort-Object FullName | ForEach-Object { @{ root = $r; file = $_.FullName } } } })
+  if ($Cache) { try { ([ordered]@{ roots = $rootKey; files = @($found | ForEach-Object { [ordered]@{ root = $_.root; file = $_.file } }) }) | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath $Cache -Encoding UTF8 } catch { } }
+}
+foreach ($e in $found) {
+  $r = $e.root; $f = Get-Item -LiteralPath $e.file
   $base = [IO.Path]::GetFullPath($r).TrimEnd([char]92) + $bs
-  foreach ($f in (Get-ChildItem -LiteralPath $r -Recurse -Filter FFBPlugin.ini -File -ErrorAction SilentlyContinue | Sort-Object FullName)) {
+  & {
     $name = $f.DirectoryName.Substring([Math]::Min($base.Length, $f.DirectoryName.Length)); if (-not $name) { $name = Split-Path $r -Leaf }
-    if (@($name.Split([char]92) | Where-Object { $_ -like '_before-*' }).Count) { continue }
+    if (@($name.Split([char]92) | Where-Object { $_ -like '_before-*' }).Count) { return }
     if ($games.Contains($name)) { $name = (Split-Path $r -Leaf) + $bs + $name }
     $vals = [ordered]@{}
     foreach ($m in [regex]::Matches($latin.GetString([IO.File]::ReadAllBytes($f.FullName)), $lineRx)) { $k = $m.Groups[2].Value; if ($k -match $keyRx -and -not $vals.Contains($k)) { $vals[$k] = $m.Groups[4].Value } }

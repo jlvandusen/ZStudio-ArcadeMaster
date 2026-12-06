@@ -464,8 +464,9 @@ Mark an item `[RACE1]` or `[PEDESTAL]` when you start it, so the two cabinets ne
       `catalog\wheel-forces.json` holds RACE1's values for 34 games (39 differences from the usual value);
       `tools\Set-WheelForces.ps1` lists what differs on a cabinet, `-Apply` puts the catalog's values back (backup first),
       `-Capture` makes a cabinet the reference. Tried on copies only; no game was driven for this.
-- [ ] Controls: apply the wheel force catalog by itself: in the racing set-up of a new install (Set-RacingRig) and as a
-      line in the health check ("Wheel forces: as the catalog says" / WARN naming the games). RACE2: run
+- [x] [RACE1] Controls: the health check compares the wheel force settings with the catalog ("Wheel force settings":
+      RACE1 34 games, all as the list says; 15 s the first time, 0.5 s after). It only reports.
+- [ ] Controls: the racing set-up of a new install (Set-RacingRig) applies the wheel force catalog. RACE2: run
       `tools\Set-WheelForces.ps1` there and look at what differs before any -Apply.
 - [x] [RACE1] Controls: flight games. Check the stick and throttle bindings and list any game that has none.
       All 3 (After Burner Climax, MachStorm, Star Wars Battle Pod) had NOTHING bound on RACE1 (no flight stick). Now flown
