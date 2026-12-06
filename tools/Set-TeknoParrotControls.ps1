@@ -70,7 +70,13 @@ function Set-Binding($x, $jb, $d, [string]$dn, [string]$what) {
   return $label
 }
 # not bound yet: no device, or TeknoParrot's empty binding
-function Test-Unbound($jb) { if ("$($jb.BindNameRi)".Trim()) { return $false }; $ri = $jb.SelectSingleNode('RawInputButton'); if (-not $ri) { return $true }; return ("$($ri.DevicePath)" -in @('', 'null')) -and ("$($ri.KeyboardKey)" -in @('', 'None')) -and ("$($ri.MouseButton)" -in @('', 'None')) }
+# A key with no device ("Unknown Device D5", DevicePath null) is not bound either: TeknoParrot matches the device path,
+# so House of the Dead 4's coin and start never answered and the game stayed in its demo ("no buttons worked", 2P
+# stand-up 2026-12-06).
+function Test-Unbound($jb) {
+  $ri = $jb.SelectSingleNode('RawInputButton')
+  if ($ri -and "$($ri.DevicePath)" -in @('', 'null') -and "$($ri.KeyboardKey)" -notin @('', 'None')) { return $true }
+  if ("$($jb.BindNameRi)".Trim()) { return $false }; if (-not $ri) { return $true }; return ("$($ri.DevicePath)" -in @('', 'null')) -and ("$($ri.KeyboardKey)" -in @('', 'None')) -and ("$($ri.MouseButton)" -in @('', 'None')) }
 # bound to a light gun that is not plugged in (tools\light-guns.json): a profile that came with someone else's guns -
 # the 2P's House of the Dead 4 and Rambo had their triggers on two Sinden guns, crossed, while the AimTraks only aimed
 # (2026-12-05: "we need all lightgun games to properly map to the lightguns 1 and 2"). Such a button is filled again
