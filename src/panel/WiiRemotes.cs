@@ -367,9 +367,16 @@ class WiiRemotes
             if (ps.Length == 0) { cemuPid = 0; return false; }
             if (ps[0].Id == cemuPid) return cemuReads;
             cemuPid = ps[0].Id; cemuReads = false;
-            string dir = Path.Combine(Path.GetDirectoryName(ps[0].MainModule.FileName), "controllerProfiles");
-            foreach (var f in Directory.GetFiles(dir, "controller*.xml"))
-                if (File.ReadAllText(f).IndexOf("<api>Wiimote</api>", StringComparison.OrdinalIgnoreCase) >= 0) { cemuReads = true; break; }
+            // a portable Cemu (ours, emulators\cemu-am) keeps its profiles in portable\controllerProfiles - missed there,
+            // AmPanel kept re-setting the remote under Cemu and its A stopped working (James 2026-12-06)
+            string exeDir = Path.GetDirectoryName(ps[0].MainModule.FileName);
+            foreach (var dir in new[] { Path.Combine(exeDir, "portable", "controllerProfiles"), Path.Combine(exeDir, "controllerProfiles") })
+            {
+                if (!Directory.Exists(dir)) continue;
+                foreach (var f in Directory.GetFiles(dir, "controller*.xml"))
+                    if (File.ReadAllText(f).IndexOf("<api>Wiimote</api>", StringComparison.OrdinalIgnoreCase) >= 0) { cemuReads = true; break; }
+                if (cemuReads) break;
+            }
             return cemuReads;
         }
         catch { return cemuReads; }
