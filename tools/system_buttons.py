@@ -166,6 +166,13 @@ ADMIN = {
 ADMIN_BUTTON = {"HOME": "HOME BUTTON", "SETUP": "MENU BUTTON", "EXIT": "EXIT BUTTON"}
 
 
+def admin_button(name, panel=None):
+    """the name a player sees for admin button `name`: panel.json "adminPrinted" {"HOME": "TEST"} when the cabinet's
+    button is printed otherwise (the pedestal's HOME is its TEST button, James 2026-12-06), else ADMIN_BUTTON"""
+    printed = ((panel or {}).get("adminPrinted") or {}).get(name)
+    return ("%s BUTTON" % printed.upper()) if printed else ADMIN_BUTTON.get(name, name)
+
+
 def admin_does(system, name):
     """what the admin button `name` (HOME, SETUP) does in `system`'s emulator, or None"""
     return ADMIN.get((system or "").lower(), {}).get(name)

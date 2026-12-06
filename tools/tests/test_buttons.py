@@ -94,6 +94,8 @@ check("HOME" not in w.pad[3] and ("HOME", "HOME") in w.pad[8], "Wii U card with 
 art.render_card(w, 2, 4)
 p2 = art.pad_sig("ps2")
 check(("SETUP", "PAUSE MENU") in p2.pad[8], "PS2 card does not show the menu button = pause menu: %r" % (p2.pad[8],))
+check(SB.admin_button("HOME", {"adminPrinted": {"HOME": "TEST"}}) == "TEST BUTTON" and SB.admin_button("HOME") == "HOME BUTTON",
+      "adminPrinted: the pedestal's HOME is named by its printed label")
 check(SB.exit_hold("c64") and not SB.exit_hold("wiiu"), "exit-rules.json: C64 must need Exit held, Wii U not")
 # the panel's lights follow the card: the card's chip colour on each console button, the admin line's green on EXIT,
 # the menu button and HOME where they work (New-LedColorsAuto.system_lights)

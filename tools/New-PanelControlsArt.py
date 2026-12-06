@@ -54,7 +54,7 @@ VIOLET, GREEN, RED, ORANGE = (123, 92, 255), (61, 220, 132), (255, 90, 90), (255
 TEXT, DIM, FAINT = (230, 233, 240), (154, 163, 178), (60, 66, 84)
 PLAYER = [(0xff, 0x3b, 0x3b), (0x2e, 0x8b, 0xff), (0x3d, 0xdc, 0x84), (0xff, 0xcc, 0x00)]
 BTN_COLORS = [MAGENTA, CYAN, AMBER, GREEN, VIOLET, ORANGE, (155, 231, 255), RED]
-CARD_VERSION = 19  # bump to force a re-render of every signature card (links follow: files are rewritten in place)
+CARD_VERSION = 20  # bump to force a re-render of every signature card (links follow: files are rewritten in place)
 
 LINK_MAX = 1000           # NTFS caps a file at 1023 names; leave headroom
 W, H, S = 1100, 300, 2   # card size, supersampling factor
@@ -1094,7 +1094,8 @@ def render_pad_facts(c: Card, sig: Sig, x0, x1):
     # the cabinet's own buttons (system_buttons.ADMIN / ADMIN_BUTTON): HOME, the menu button, and EXIT, which ends
     # every game (AmPanel's ExitGuard). A free line takes them; else they share the RUNS ON line, on the right.
     # ("HOME BUTTON" alone when the console's button has the same name)
-    adm = '  ·  '.join([SB.ADMIN_BUTTON.get(n, n) if d == n else f'{SB.ADMIN_BUTTON.get(n, n)} = {d}' for n, d in admin]
+    # (the button's printed name from panel.json "adminPrinted": "TEST BUTTON = HOME" on the pedestal)
+    adm = '  ·  '.join([SB.admin_button(n, PANEL) if SB.admin_button(n, PANEL) == f'{d} BUTTON' else f'{SB.admin_button(n, PANEL)} = {d}' for n, d in admin]
                        + [SB.exit_text(key)])
     if y <= 244:
         px = 20
