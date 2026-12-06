@@ -9,6 +9,7 @@ BIOS files, emulators or game art.
 ## Next release
 
 ### The panel works the same in every console emulator
+- The pedestal's HOME button works as the Wii U, Switch and 3DS HOME button and lights green in their games. It is the button LEDBlinky calls LED (key 0). `panel.json` "adminNames" {"LED": "HOME"} says so and survives a panel re-learn.
 - PSP: PPSSPP read its controls from RetroBat's old save folder, so almost no panel button worked in a PSP game. The panel's keys now go where PPSSPP actually looks, and its gamepad bindings stay.
 - No more surprise pauses, stops or quits from the panel. Emulator shortcuts that panel buttons could set off are now off: R1 paused PS2 games (Space), player 3 / 4 buttons stopped or restarted Switch and 3DS games and loaded GameCube / Wii save states, and button 1 + player 2's button 3 closed the Switch emulator. Esc still ends a game.
 - The menu button (Tab, SETUP on the second I-PAC) opens PCSX2's and PPSSPP's own pause menu, and no longer fast-forwards PS2 or PSP games.

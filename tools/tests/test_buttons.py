@@ -104,6 +104,9 @@ lw = SB.admin_lights("wiiu", art.PANEL)
 check(lw.get("EXIT") == green and lw.get("HOME") == green, "Wii U lights: EXIT and HOME in the card's green: %r" % lw)
 lp = SB.admin_lights("ps2", art.PANEL)
 check(lp.get("TEST") == green and "HOME" not in lp, "PS2 lights: the menu button (TEST) green, no HOME: %r" % lp)
+art.PANEL["adminNames"] = {"LED": "HOME"}
+check(SB.admin_lights("wiiu", art.PANEL).get("LED") == green, "adminNames LED = HOME: the LED port lights as HOME")
+del art.PANEL["adminNames"]
 del art.PANEL["admin"]["HOME"]
 check("HOME" not in SB.admin_lights("wiiu", art.PANEL), "Wii U lights HOME before its key is learned")
 del art.PANEL["admin"]
