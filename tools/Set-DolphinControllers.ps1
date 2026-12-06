@@ -218,90 +218,9 @@ foreach ($u in $DolphinUser) {
 # ArcadeMaster's own Cemu (our build, jlvandusen/Cemu: Dolphin-style Wii Remote calibration), portable
 $own = Join-Path (Split-Path $ManifestDir) 'emulators\cemu-am'
 if (Test-Path (Join-Path $own 'Cemu.exe')) { $cemus += $own }
-$liveSlots = @()
-$lf = Join-Path $ManifestDir 'wii-remotes.json'
-if (Test-Path $lf) { try { $liveSlots = @((Get-Content $lf -Raw | ConvertFrom-Json).slots | ForEach-Object { [int]$_ }) } catch { } }
-$amProfile = 'ArcadeMaster Wii Remote'
-$wiimoteMap = @( @(1, 11), @(2, 10), @(3, 9), @(4, 8), @(5, 17), @(6, 16), @(7, 4), @(8, 12), @(9, 3), @(10, 2), @(11, 0), @(12, 1), @(17, 15) )
-# the nunchuk stick comes from the keyboard: AmPanel reads it and presses F17 up / F18 down / F19 left / F20 right while
-# Cemu is in front (James's nunchuk reports max 0 / min 0 in its calibration, so Cemu turned every push into "left")
-$stickKeys = @( @(13, 128), @(14, 129), @(15, 130), @(16, 131) )
-# player 1 takes every family at once - the first Wii Remote, the panel, the first pad (tools\Set-CemuPlayer1.py); the
-# other remotes are players 2-4 below (James 2026-11-29: "allow multiple controllers to be p1 as long as they are
-# different families")
+# Controller 1 = the Wii U GamePad on the panel (most Wii U games need one), each Wii Remote that is on = Controllers
+# 2-4 - all in tools\Set-CemuPlayer1.py, which am-wiiu.bat also runs before every Wii U game (James 2026-12-06)
 . (Join-Path $PSScriptRoot 'lib\AmPython.ps1'); $cpy = Find-AmPython
-$p1Remote = $liveSlots.Count -gt 0
-if ($p1Remote) { $liveSlots = @($liveSlots | Select-Object -Skip 1) }
 foreach ($c in $cemus) {
   if ($cpy) { & $cpy (Join-Path $PSScriptRoot 'Set-CemuPlayer1.py') --cemu $c --manifest $ManifestDir 2>&1 | ForEach-Object { Write-Host "  $_" } }
-  $pd = Join-Path $(if (Test-Path (Join-Path $c 'portable')) { Join-Path $c 'portable' } else { $c }) 'controllerProfiles'; New-Item -ItemType Directory -Force $pd | Out-Null
-  $bak = Join-Path $pd 'ArcadeMaster-before'; New-Item -ItemType Directory -Force $bak | Out-Null
-  $done = @()
-  for ($i = 0; $i -lt 3; $i++) {   # Controller 2-4
-    $f = Join-Path $pd "controller$($i + 1).xml"
-    $ours = (Test-Path $f) -and ((Get-Content $f -Raw) -match "<profile>$([regex]::Escape($amProfile))")
-    if ($i -lt $liveSlots.Count) {
-      $slot = $liveSlots[$i]
-      $entries = ($wiimoteMap | ForEach-Object { "`t`t`t<entry>`n`t`t`t`t<mapping>$($_[0])</mapping>`n`t`t`t`t<button>$($_[1])</button>`n`t`t`t</entry>" }) -join "`n"
-      $stickEntries = ($stickKeys | ForEach-Object { "`t`t`t<entry>`n`t`t`t`t<mapping>$($_[0])</mapping>`n`t`t`t`t<button>$($_[1])</button>`n`t`t`t</entry>" }) -join "`n"
-      $xml = @"
-<?xml version="1.0" encoding="UTF-8"?>
-<emulated_controller>
-	<type>Wiimote</type>
-	<profile>$amProfile</profile>
-	<controller>
-		<api>Wiimote</api>
-		<uuid>$($slot - 1)</uuid>
-		<display_name>Controller $slot</display_name>
-		<motion>true</motion>
-		<rumble>0</rumble>
-		<axis>
-			<deadzone>0.25</deadzone>
-			<range>1</range>
-		</axis>
-		<rotation>
-			<deadzone>0.25</deadzone>
-			<range>1</range>
-		</rotation>
-		<trigger>
-			<deadzone>0.25</deadzone>
-			<range>1</range>
-		</trigger>
-		<mappings>
-$entries
-		</mappings>
-	</controller>
-	<controller>
-		<api>Keyboard</api>
-		<uuid>keyboard</uuid>
-		<display_name>Keyboard</display_name>
-		<axis>
-			<deadzone>0.25</deadzone>
-			<range>1</range>
-		</axis>
-		<rotation>
-			<deadzone>0.25</deadzone>
-			<range>1</range>
-		</rotation>
-		<trigger>
-			<deadzone>0.25</deadzone>
-			<range>1</range>
-		</trigger>
-		<mappings>
-$stickEntries
-		</mappings>
-	</controller>
-	<device_type>1</device_type>
-</emulated_controller>
-"@
-      if (-not $ours -and (Test-Path $f) -and -not (Test-Path (Join-Path $bak (Split-Path $f -Leaf)))) { Copy-Item $f $bak }
-      $before = if (Test-Path $f) { Get-Content $f -Raw } else { '' }
-      if ($before -ne $xml) { [IO.File]::WriteAllText($f, $xml.Replace("`r`n", "`n"), (New-Object Text.UTF8Encoding $false)); $done += "Controller $($i + 2) = Wii Remote in DolphinBar slot $slot" }
-    } elseif ($ours) {
-      $b = Join-Path $bak (Split-Path $f -Leaf)
-      if (Test-Path $b) { Move-Item $b $f -Force; $done += "Controller $($i + 2) back to what it was" } else { Remove-Item $f -Force; $done += "Controller $($i + 2) off (no remote)" }
-    }
-  }
-  Write-Host ("Cemu {0}: real Wii Remotes {1}" -f $c, $liveSlots.Count)
-  if ($done) { $done | ForEach-Object { Write-Host "  $_" } } else { Write-Host '  no change' }
 }
