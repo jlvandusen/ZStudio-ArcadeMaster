@@ -7,14 +7,14 @@
 - Bottom buttons 5 to 8: Y, X, L, ZL.
 - Start = Plus. Coin = Minus.
 - Stick = D-pad + left stick. Player 2's stick = the right stick.
-- HOME button = HOME. Exit ends the game.
+- HOME button (the TEST button on the 4-player pedestal) = HOME. Exit ends the game.
 
 ## 3DS
 - Top buttons 1 to 4: B, A, R, ZR.
 - Bottom buttons 5 to 8: Y, X, L, ZL.
 - Start = Start. Coin = Select.
 - Stick = D-pad + circle pad. Player 2's stick = the C-stick.
-- HOME button = HOME. Exit ends the game.
+- HOME button (the TEST button on the 4-player pedestal) = HOME. Exit ends the game.
 
 ## GameCube
 - Top buttons 1 to 4: A, X, Z, R.
