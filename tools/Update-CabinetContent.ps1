@@ -47,6 +47,7 @@ try {
     @('system stories', 'New-SystemStories.py', @('--retrofe', $RetroFE)),
     @('menu logos', 'New-MenuLogos.py', @('--retrofe', $RetroFE)),
     @('menu hero art', 'New-MenuHeroArt.py', @('--retrofe', $RetroFE)),
+    @('MAME bezels', 'New-MameBezels.py', @('--retrofe', $RetroFE)),   # the frontend's bezel pictures around 4:3 MAME games
     @('system cards', 'New-SystemCards.py', @('--retrofe', $RetroFE)),
     @('game meta', 'Fill-GameMeta.py', @('--retrofe', $RetroFE, '--manifest', $ManifestDir)),   # year / maker / genre for arcade sets
     @('search index', 'New-SearchIndex.py', @('--retrofe', $RetroFE, '--manifest', $ManifestDir))
