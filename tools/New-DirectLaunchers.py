@@ -688,6 +688,26 @@ def games_kinds(game_dir):
     return out - NOT_GAMES
 
 
+def superseded(exe):
+    """True when the exe's folder is a catalog emulator whose supersededBy folder sits beside it (catalog/emulators.json:
+    the stock Cemu once our cemu-am is installed). Both are in the root emulators folder, so pref() alone ties them and the pick
+    would follow discovery order."""
+    folder = os.path.dirname(exe)
+    name, parent = os.path.basename(folder), os.path.dirname(folder)
+    try:
+        cat = json.load(open(os.path.join(HERE, "..", "catalog", "emulators.json"), encoding="utf-8-sig"))
+        entries = cat.get("emulators", cat) if isinstance(cat, dict) else cat
+    except Exception:
+        return False
+    for e in entries if isinstance(entries, list) else []:
+        if not isinstance(e, dict) or not e.get("supersededBy") or not e.get("folder"):
+            continue
+        if re.search(e["folder"], name, re.I) and os.path.isdir(parent) and any(
+                re.search(e["supersededBy"], d, re.I) and os.path.isdir(os.path.join(parent, d)) for d in os.listdir(parent)):
+            return True
+    return False
+
+
 def pick_standalone(c, sysname, only=None, game_dir=None):
     """(exe, arguments) of the first standalone recipe for the system whose emulator is found, else None. only = the
     emulator the cabinet asked for. Never an exe inside a RetroBat folder or an am-update-backup copy."""
@@ -701,7 +721,7 @@ def pick_standalone(c, sysname, only=None, game_dir=None):
             continue                      # this emulator cannot open any game in the list's folder
         cands = [e for e in c.disc.get("emulators", []) if e["emulator"] == emu and os.path.basename(e["exe"]).lower() == exe_name.lower()
                  and not am_launchers.in_retrobat(e["exe"]) and "am-update-backup" not in e["exe"].lower()]
-        cands.sort(key=lambda e: c.pref(e["exe"]))
+        cands.sort(key=lambda e: (c.pref(e["exe"]), superseded(e["exe"])))
         if sysname in NEWEST:                 # the newest version wins (MAME 0.289 over 0.196)
             cands.sort(key=lambda e: tuple(int(x) for x in re.findall(r"\d+", str(e.get("version") or "0"))[:4]), reverse=True)
         for e in cands:
@@ -1016,7 +1036,11 @@ def main():
             continue
         t = open(sc, encoding="latin-1").read()
         rb = re.search(r"^\s*launcher\s*=\s*AM_RB_(\S+)\s*$", t, re.M) or re.search(r"^# was AM_RB_(\S+) \(direct launcher\)$", t, re.M)
-        mk = MARKER_RX.search(t)
+        # a list already on its direct launcher but without the marker line (made by Import-RetroBatSystems.py or by
+        # hand) is refreshed only when --systems names it, so a new emulator build (cemu-am) can reach it without a
+        # plain run rewriting every such list
+        dl = re.search(r"^\s*launcher\s*=\s*AM_DL_([A-Za-z0-9]+)\s*$", t, re.M)
+        mk = MARKER_RX.search(t) or (dl if dl and only and dl.group(1).lower() in only else None)
         m = rb or mk
         if not m or (only and m.group(1).lower() not in only):
             continue
