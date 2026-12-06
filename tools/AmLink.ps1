@@ -369,10 +369,13 @@ try {
       if (-not $alive) { $joined.running = $true }
       $age = ($now - $joined.at).TotalSeconds
       if (($joined.running -and $alive) -or (-not $joined.running -and $age -gt 60) -or $age -gt ($LeaveSec + 60)) { Hide-TouchButton; $joined = $null }
-      elseif ($joined.running -and ($now - $joined.since).TotalSeconds -gt $LeaveSec) { Hide-TouchButton }
       elseif ($joined.running) {
+        # "since" is set before it is used: taking a time from nothing ended this helper 3 s after every joined game
+        # (RACE1, 2026-12-06: Wacky Races and California Speed joined from RACE2, then no link and no attract mode
+        # until the next menu start)
         if (-not $joined.since) { $joined.since = $now }
-        if (Test-TouchButton) {
+        if (($now - $joined.since).TotalSeconds -gt $LeaveSec) { Hide-TouchButton }
+        elseif (Test-TouchButton) {
           Hide-TouchButton; $r = Stop-JoinedGame
           Say "joined game left here (touch): $($joined.item) - $r"; $joined = $null
         } else { Show-TouchButton 'LEAVE THIS GAME' "joined from $(Get-Cab $joined.from) - tap to go back to the menu" ([Drawing.Color]::FromArgb(255, 90, 90)) }
