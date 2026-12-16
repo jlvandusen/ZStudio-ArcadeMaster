@@ -8,6 +8,10 @@ BIOS files, emulators or game art.
 
 ## Next release
 
+### Each system in the maker menus gets its own showcase
+- Opening Nintendo, Sega, Sony and the other maker menus, each system now fills the big frame (empty until now, a system has no video): its console floating over its own backdrop, a spec card (when it came out, the maker, the main chip, what the games came on, how many games this cabinet has for it) and the maker's line-up with this system lit up (NES, Game Boy, SNES ... Switch; Xbox, then Xbox 360). Wait 8 seconds and the system's story scrolls over it as before.
+- Works in ArcadeMaster and every theme with a video frame. The pictures are drawn once on the cabinet from its own system art and only drawn again when something changes. Each one loads only once the menu stops, so scrolling stays as fast as before.
+
 ### The panel works the same in every console emulator
 - Button lights: a cabinet button lights green in a game only if it sends the key that has a job there. On the pedestal, TEST moved off Tab to 0, so PS2 and PSP light only SETUP (the menu button), and Wii U, Switch and 3DS light TEST as HOME.
 - The pedestal's HOME is its TEST button, and the cards and Help now say so: "TEST BUTTON = HOME". `panel.json` "adminPrinted" {"HOME": "TEST"} gives a button's printed name. Every card is redrawn once (card version 20).

@@ -213,7 +213,8 @@ def x_vid(x, y, w, mh, layer, delay='.35', slide_d=0, extra_idle=''):
             f'<animate type="x" to="{x}"/></set>{extra_idle}</onMenuIdle>\n'
             + s +
             f'    {HIDE_ON_EXIT}\n    <onGameEnter><set duration=".15"><animate type="alpha" to="0"/></set></onGameEnter>\n'
-            '    <onGameExit><set duration=".3"><animate type="alpha" to="1"/></set></onGameExit>\n  </reloadableVideo>\n')
+            '    <onGameExit><set duration=".3"><animate type="alpha" to="1"/></set></onGameExit>\n  </reloadableVideo>\n'
+            + am.x_sys_showcase(x, y, w, mh, layer))   # maker menus: the system's panel and console in the video's place
 
 
 def x_marquee(x, y, w, mh, layer, slide_d=0):

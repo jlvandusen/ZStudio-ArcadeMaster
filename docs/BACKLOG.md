@@ -94,6 +94,11 @@ Music), content refresh on every cabinet after boot.
       (Nintendo, Sega, Sony, Microsoft ...) with its consoles rotating, plus specs and a timeline (e.g. Xbox, then
       Xbox 360). Each system gets its console picture and history. Measure the frame time and memory before and
       after; no stutter.
+      *2026-12-16, CX-7767CB4 (headless): the system level is built. Every system in a maker menu shows its console
+      over its backdrop, a spec card and the maker's timeline with it lit up (tools/New-MenuHeroArt.py
+      `system_showcase`, catalog/systems.json, all themes with a video frame). Measured offline: +3.2 MB video memory
+      and 4-6 ms picture load per highlighted system, loaded only once the menu stops. Still open: frame time on a
+      cabinet before and after, and the maker level's timeline as a picture instead of a line of text.*
 - [ ] **Controller card per system:** the original controller art (RELOAD theme `art/controls/<sys>.png`) plus
       the panel mapping (es_input bottom-row layout), shown as each game's `am_controls`.
 - [ ] **Supermodel (Model 3) on the panel:** the shared P1 bindings are moved to the panel keys (LCtrl, LAlt,

@@ -54,6 +54,17 @@
     <onGameEnter><set duration=".15"><animate type="alpha" to="0"/></set></onGameEnter>
     <onGameExit><set duration=".3"><animate type="alpha" to="1"/></set></onGameExit>
   </reloadableVideo>
+  <reloadableImage type="am_sys_panel" x="560" y="512" xOrigin="center" yOrigin="center" width="880" height="495" alpha="0" layer="4">
+    <onMenuScroll><set duration=".05"><animate type="alpha" to="0"/></set></onMenuScroll>
+    <onMenuIdle><set duration=".25"><animate type="alpha" to="1" algorithm="easeOutCubic"/></set></onMenuIdle>
+    <onMenuExit><set duration=".1"><animate type="alpha" to="0"/></set></onMenuExit>
+  </reloadableImage>
+  <reloadableImage type="am_sys_console" x="357" y="451" xOrigin="center" yOrigin="center" width="457" height="347" alpha="0" layer="4">
+    <onMenuScroll><set duration=".05"><animate type="alpha" to="0"/></set></onMenuScroll>
+    <onMenuIdle><set duration=".5"><animate type="alpha" from="0" to="1" algorithm="easeOutCubic"/><animate type="x" from="281" to="357" algorithm="easeOutQuintic"/></set></onMenuIdle>
+    <onIdle><set duration="2.6"><animate type="y" to="439" algorithm="easeInOutSine"/></set><set duration="2.6"><animate type="y" to="451" algorithm="easeInOutSine"/></set></onIdle>
+    <onMenuExit><set duration=".1"><animate type="alpha" to="0"/></set></onMenuExit>
+  </reloadableImage>
   <image src="images/hal_glass.png" x="560" y="512" xOrigin="center" yOrigin="center" width="880" height="495" alpha="1" layer="7"/>
   <image src="images/black.png" x="560" y="512" xOrigin="center" yOrigin="center" width="880" height="495" alpha="0" layer="8">
     <onMenuScroll><set duration=".05"><animate type="alpha" to="0"/></set></onMenuScroll>

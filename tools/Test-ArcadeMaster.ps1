@@ -14,6 +14,8 @@
     launchers  no tool writes an AM_RB_ launcher or one that runs RetroBat's emulatorLauncher.exe; a first run in a
                throw-away tree keeps direct lists as they are, honours the launcher lock, uses ArcadeMaster's own
                RetroArch (tools\tests\test_launchers.py); the PowerShell guard (lib\AmLaunchers.ps1) refuses the same
+    showcase   the maker menus' system panels: every usual system list finds its specs in catalog\systems.json, the
+               pictures are drawn at layout size, nothing is redrawn when nothing changed (tools\tests\test_system_showcase.py)
   -Watchdog:
     a fake frontend that always crashes, started by Start-ArcadeMaster in a temp folder: the crash loop must put the
     ArcadeMaster theme back and then give up (about 20 s)
@@ -226,6 +228,19 @@ else {
   if ($ccode) { $cb = @($co | Where-Object { $_ -match '^FAIL|Error' }); if (-not $cb) { $cb = @("test_console_buttons.py exit $ccode") }; $bad += $cb }
 }
 Report 'buttons' $bad 'controls cards, Cemu and every emulator key map are built from tools\system_buttons.py and agree'
+
+# ---- showcase: the maker menus' system panels (tools\New-MenuHeroArt.py, catalog\systems.json) ----
+# BACKLOG "Maker and system menus look mind-blowing and stay fast": every system list finds its catalog entry, the
+# pictures are drawn at the size the layouts show them, and a boot with nothing changed draws nothing again.
+$bad = @()
+if (-not $lpy) { $bad += 'Python 3 not found - tools\tests\test_system_showcase.py not run' }
+else {
+  $eap = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
+  $so = @(& $lpy -u (Join-Path $repo 'tools\tests\test_system_showcase.py') 2>&1 | ForEach-Object { "$_" })
+  $scode = $LASTEXITCODE; $ErrorActionPreference = $eap
+  if ($scode) { $bad += @($so | Where-Object { $_ -match '^FAIL|Error' }); if (-not $bad) { $bad += "test_system_showcase.py exit $scode" } }
+}
+Report 'showcase' $bad 'maker menus: every system list finds its specs, panels drawn at layout size, nothing redrawn'
 
 # ---- cabinet-input: the automatic control setup (tools\Set-CabinetInput.ps1) on recorded cabinets ----
 # The pedestal's real device scan, RACE1 / RACE2, the 2P stand-up and made-up cabinets (Zero Delay, Xin-Mo, sticks and

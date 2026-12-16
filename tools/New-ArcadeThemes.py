@@ -233,7 +233,31 @@ def x_video(x, y, w, mh, layer, delay='.3'):
             f'width="{w}" maxHeight="{mh}" alpha="0" layer="{layer}">\n'
             f'    {HIDE_ON_SCROLL}\n'
             f'    <onMenuIdle>{fade(1, ".25", delay)}</onMenuIdle>\n'
-            f'    {HIDE_ON_EXIT}\n  </reloadableVideo>\n')
+            f'    {HIDE_ON_EXIT}\n  </reloadableVideo>\n') + x_sys_showcase(x, y, w, mh, layer)
+
+
+def x_sys_showcase(x, y, w, mh, layer):
+    """Maker menus only (Nintendo > Super Nintendo ...): a system has no video, so the video's place shows the system's
+    panel (backdrop, spec card, the maker's line-up) and its console floating over the left half. tools/New-MenuHeroArt.py
+    draws them 1040x585 and 540x410, ArcadeMaster's video size; a game list has none and shows nothing here."""
+    h = min(mh, round(w * 585 / 1040))
+    pw = round(h * 1040 / 585)
+    k = pw / 1040
+    cx, cy = round(x - 240 * k), round(y - 72 * k)
+    cw, ch = round(540 * k), round(410 * k)
+    return (f'  <reloadableImage type="am_sys_panel" x="{x}" y="{y}" xOrigin="center" yOrigin="center" '
+            f'width="{pw}" height="{h}" alpha="0" layer="{layer}">\n'
+            f'    {HIDE_ON_SCROLL}\n'
+            f'    <onMenuIdle>{fade(1, ".25")}</onMenuIdle>\n'
+            f'    {HIDE_ON_EXIT}\n  </reloadableImage>\n'
+            f'  <reloadableImage type="am_sys_console" x="{cx}" y="{cy}" xOrigin="center" yOrigin="center" '
+            f'width="{cw}" height="{ch}" alpha="0" layer="{layer}">\n'
+            f'    {HIDE_ON_SCROLL}\n'
+            f'    <onMenuIdle><set duration=".5"><animate type="alpha" from="0" to="1" algorithm="easeOutCubic"/>'
+            f'<animate type="x" from="{cx - round(90 * k)}" to="{cx}" algorithm="easeOutQuintic"/></set></onMenuIdle>\n'
+            f'    <onIdle><set duration="2.6"><animate type="y" to="{cy - round(14 * k)}" algorithm="easeInOutSine"/></set>'
+            f'<set duration="2.6"><animate type="y" to="{cy}" algorithm="easeInOutSine"/></set></onIdle>\n'
+            f'    {HIDE_ON_EXIT}\n  </reloadableImage>\n')
 
 
 def x_controls(x, y, w, h, layer, delay='.9'):
@@ -1205,6 +1229,7 @@ class Showcase(Theme):
                    f'    <onMenuIdle><set duration=".3"><animate type="nop"/></set><set duration=".3"><animate type="alpha" to="1" algorithm="easeOutCubic"/><animate type="width" to="{self.VW}" algorithm="easeOutCubic"/></set></onMenuIdle>\n'
                    f'    {HIDE_ON_EXIT}\n    <onGameEnter><set duration=".15"><animate type="alpha" to="0"/></set></onGameEnter>\n'
                    '    <onGameExit><set duration=".3"><animate type="alpha" to="1"/></set></onGameExit>\n  </reloadableVideo>\n')
+                + x_sys_showcase(VX, VY, self.VW, self.VH, 5)
                 + (f'  <image src="images/shw_glint.png" x="{VX - self.VW // 2 - 150}" y="{VY}" xOrigin="center" yOrigin="center" width="540" height="960" alpha="0" layer="7">\n'
                    f'    <onIdle><set duration="2.5"><animate type="nop"/></set>'
                    f'<set duration=".01"><animate type="x" to="{VX - self.VW // 2 - 150}"/><animate type="alpha" to=".55"/></set>'
@@ -1354,6 +1379,7 @@ class Hall(Theme):
                    '    <onMenuIdle><set duration=".3"><animate type="nop"/></set><set duration=".3"><animate type="alpha" to="1" algorithm="easeOutCubic"/></set></onMenuIdle>\n'
                    f'    {HIDE_ON_EXIT}\n    <onGameEnter><set duration=".15"><animate type="alpha" to="0"/></set></onGameEnter>\n'
                    '    <onGameExit><set duration=".3"><animate type="alpha" to="1"/></set></onGameExit>\n  </reloadableVideo>\n')
+                + x_sys_showcase(sx, sy, 880, 495, 4)
                 + x_image('images/hal_glass.png', sx, sy, 880, 495, 7)
                 + x_story_glass(sx, sy, 880, 495)
                 + x_hint(sx, sy - 180, 820, 78, 17)
