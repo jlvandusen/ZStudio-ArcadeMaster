@@ -58,6 +58,17 @@
     <onGameEnter><set duration=".15"><animate type="alpha" to="0"/></set></onGameEnter>
     <onGameExit><set duration=".3"><animate type="alpha" to="1"/></set></onGameExit>
   </reloadableVideo>
+  <reloadableImage type="am_sys_panel" x="1060" y="420" xOrigin="center" yOrigin="center" width="1040" height="585" alpha="0" layer="5">
+    <onMenuScroll><set duration=".05"><animate type="alpha" to="0"/></set></onMenuScroll>
+    <onMenuIdle><set duration=".25"><animate type="alpha" to="1" algorithm="easeOutCubic"/></set></onMenuIdle>
+    <onMenuExit><set duration=".1"><animate type="alpha" to="0"/></set></onMenuExit>
+  </reloadableImage>
+  <reloadableImage type="am_sys_console" x="820" y="348" xOrigin="center" yOrigin="center" width="540" height="410" alpha="0" layer="5">
+    <onMenuScroll><set duration=".05"><animate type="alpha" to="0"/></set></onMenuScroll>
+    <onMenuIdle><set duration=".5"><animate type="alpha" from="0" to="1" algorithm="easeOutCubic"/><animate type="x" from="730" to="820" algorithm="easeOutQuintic"/></set></onMenuIdle>
+    <onIdle><set duration="2.6"><animate type="y" to="334" algorithm="easeInOutSine"/></set><set duration="2.6"><animate type="y" to="348" algorithm="easeInOutSine"/></set></onIdle>
+    <onMenuExit><set duration=".1"><animate type="alpha" to="0"/></set></onMenuExit>
+  </reloadableImage>
   <image src="images/shw_glint.png" x="390" y="420" xOrigin="center" yOrigin="center" width="540" height="960" alpha="0" layer="7">
     <onIdle><set duration="2.5"><animate type="nop"/></set><set duration=".01"><animate type="x" to="390"/><animate type="alpha" to=".55"/></set><set duration="1.1"><animate type="x" to="1730" algorithm="easeInOutSine"/></set><set duration=".01"><animate type="alpha" to="0"/></set><set duration="4"><animate type="nop"/></set></onIdle>
     <onGameEnter><set duration=".15"><animate type="alpha" to="0"/></set></onGameEnter>

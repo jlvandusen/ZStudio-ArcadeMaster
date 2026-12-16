@@ -11,6 +11,7 @@ For each entry of collections\Main\menu.txt that has art, writes into
   am_hero_console1..3\<entry>.png  up to three consoles; the layout fades between them (a maker's line-up)
   am_spinner\<entry>.png         blank: the main menu's dial is not drawn over an entry with hero art
 An entry without art keeps the old look. Only redraws what changed (cheap at every boot).
+Then the system showcase for every maker menu (Nintendo > Super Nintendo ...): see SYSTEM SHOWCASE below.
   python tools/New-MenuHeroArt.py --retrofe R:/ArcadeMaster/frontend/LEGENDS-am [--theme <RELOAD art dir>] [--force]
 """
 import argparse
@@ -391,6 +392,244 @@ def write_fit(src, dst, box_w, box_h, force):
     return True
 
 
+# ================= SYSTEM SHOWCASE: inside a maker menu (Nintendo > Super Nintendo ...) =================
+# BACKLOG, James 2026-11-26: "Each system gets its console picture and history ... specs and a timeline (e.g. Xbox, then
+# Xbox 360)". For every system of every maker menu this writes into collections\<Maker>\medium_artwork\:
+#   am_sys_panel\<system>.jpg     1040x585, the video frame's size: the system's own backdrop blurred and darkened, a
+#                                 spec card (released, maker, main chip, what the games came on, games on this cabinet)
+#                                 and the maker's line-up with this system lit up. Opaque, so the tile still the video
+#                                 slot shows for an entry without a video stays hidden under it.
+#   am_sys_console\<system>.png   the console, big, on a glow in the maker's colour with a floor reflection (one picture:
+#                                 the layout only floats it, so the look costs nothing per frame)
+# The game list layout draws them in the video frame (a system has no video); its story covers them after 8 s at rest.
+# Two pictures per highlighted system: about 4.8 MB of video memory, loaded once per move like a game's art.
+# Facts and specs come from catalog\systems.json. Only pictures that changed are written again.
+MAKER_MENUS = ["Nintendo", "Sega", "Sony", "Microsoft", "Atari", "NEC", "SNK", "Computers", "Home Computers",
+               "Arcade Boards", "Other Systems"]
+
+
+def load_systems():
+    import json
+    p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "catalog", "systems.json")
+    try:
+        return json.load(open(p, encoding="utf-8"))["systems"]
+    except Exception:
+        return []
+
+
+def system_info(systems, name):
+    """The catalog entry for a system list's name ("Super Nintendo Entertainment System", "Megadrive - Genesis ...")."""
+    n = re.sub(r"\(retrobat\)", "", name, flags=re.I).strip()
+    return next((s for s in systems if re.search(s["match"], n, re.I)), None)
+
+
+def save_if_changed(im, dst, **kw):
+    """Write the picture only when its bytes differ (cheap at every boot: nothing is rewritten when nothing changed)."""
+    import io
+    b = io.BytesIO()
+    if dst.lower().endswith(".jpg"):
+        im.convert("RGB").save(b, format="JPEG", quality=90, **kw)
+    else:
+        im.save(b, format="PNG", **kw)
+    data = b.getvalue()
+    try:
+        if open(dst, "rb").read() == data:
+            return 0
+    except OSError:
+        pass
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    open(dst, "wb").write(data)
+    return 1
+
+
+def rgb(color):
+    return tuple(int(color[i:i + 2], 16) for i in (0, 2, 4))
+
+
+def showcase_console(src, color, w=540, h=410):
+    """The console on a soft glow in the maker's colour, with a faded floor reflection under it."""
+    from PIL import ImageDraw, ImageFilter
+    im = Image.open(src).convert("RGBA")
+    bb = im.getbbox()
+    if bb:
+        im = im.crop(bb)
+    body_h = int(h * 0.72)
+    k = min((w - 40) / im.width, body_h / im.height)
+    im = im.resize((max(1, round(im.width * k)), max(1, round(im.height * k))), Image.LANCZOS)
+    out = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    # glow: an ellipse behind the console, blurred
+    glow = Image.new("L", (w, h), 0)
+    cx, cy = w // 2, body_h // 2 + 10
+    ImageDraw.Draw(glow).ellipse((cx - w * 0.42, cy - body_h * 0.42, cx + w * 0.42, cy + body_h * 0.42), fill=120)
+    glow = glow.filter(ImageFilter.GaussianBlur(60))
+    g = Image.new("RGBA", (w, h), rgb(color) + (0,))
+    g.putalpha(glow)
+    out.alpha_composite(g)
+    x, y = (w - im.width) // 2, body_h - im.height + 6
+    # reflection: flipped, squashed, fading out
+    ref = im.transpose(Image.FLIP_TOP_BOTTOM).resize((im.width, max(1, int(im.height * 0.45))))
+    fade = Image.linear_gradient("L").resize(ref.size).point(lambda v: max(0, 90 - v * 90 // 255))
+    ref.putalpha(Image.composite(ref.getchannel("A"), Image.new("L", ref.size, 0), fade).point(lambda v: v * 90 // 255))
+    out.alpha_composite(ref, (x, min(h - ref.height, y + im.height + 2)))
+    out.alpha_composite(im, (x, y))
+    return out
+
+
+def spec_card(info, sysname, maker, games, color, w=440, h=320):
+    """A glass card: the system's name in the maker's colour, then released / maker / chip / media / games here."""
+    from PIL import ImageDraw
+    col = rgb(color)
+    card = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(card)
+    d.rounded_rectangle((2, 2, w - 3, h - 3), 22, fill=(8, 10, 22, 200), outline=col + (230,), width=3)
+    d.rounded_rectangle((2, 2, w - 3, 12), 6, fill=col + (230,))
+    title = (info or {}).get("name") or sysname.upper()
+    px = 40
+    f = font(px)
+    while px > 20 and d.textlength(title, font=f) > w - 48:
+        px -= 2
+        f = font(px)
+    d.text((24, 30), title, font=f, fill=(255, 255, 255, 255))
+    rows = []
+    if (info or {}).get("year"):
+        rows.append(("RELEASED", str(info["year"])))
+    rows.append(("MAKER", maker.upper()))
+    if (info or {}).get("cpu"):
+        rows.append(("CHIP", info["cpu"]))
+    if (info or {}).get("media"):
+        rows.append(("GAMES ON", info["media"]))
+    if games:
+        rows.append(("HERE", "{:,} GAMES".format(games)))
+    lab, val = font(19), font(25)
+    y = 30 + px + 22
+    for k, v in rows[:5]:
+        d.text((24, y), k, font=lab, fill=col + (255,))
+        vf, vpx = val, 25
+        while vpx > 16 and d.textlength(v, font=vf) > w - 170:
+            vpx -= 1
+            vf = font(vpx)
+        d.text((150, y - 3), v, font=vf, fill=(235, 240, 250, 255))
+        y += 44
+    return card
+
+
+def timeline_strip(line, lit, color, w=1000, h=136):
+    """The maker's line-up on a line: a dot per system, year and name alternating above / below; `lit` glows."""
+    from PIL import ImageDraw, ImageFilter
+    col = rgb(color)
+    im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    mid = h // 2
+    n = len(line)
+    pad = 70
+    step = min(220, (w - 2 * pad) / max(1, n - 1))   # a short line-up (Xbox, Xbox 360) stays together, centred
+    x0 = (w - step * (n - 1)) / 2
+    xs = [x0 + step * i for i in range(n)]
+    d.line((xs[0] - 50, mid, xs[-1] + 50, mid), fill=col + (150,), width=3)
+    fy, fn = font(17), font(19)
+    glow = Image.new("L", (w, h), 0)
+    for i, ((year, name), x) in enumerate(zip(line, xs)):
+        on = (name == lit)
+        r = 11 if on else 6
+        if on:
+            ImageDraw.Draw(glow).ellipse((x - 26, mid - 26, x + 26, mid + 26), fill=255)
+        d.ellipse((x - r, mid - r, x + r, mid + r), fill=(255, 255, 255, 255) if on else col + (230,))
+        above = i % 2 == 0
+        a = (255, 255, 255, 255) if on else (190, 198, 214, 210)
+        ny = mid - 20 if above else mid + 20
+        d.text((x, ny), name, font=fn, fill=a, anchor="md" if above else "ma")
+        d.text((x, ny - 24 if above else ny + 24), str(year), font=fy, fill=col + (255,) if on else col + (170,),
+               anchor="md" if above else "ma")
+    g = Image.new("RGBA", (w, h), col + (0,))
+    g.putalpha(glow.filter(ImageFilter.GaussianBlur(10)).point(lambda v: v * 170 // 255))
+    return Image.alpha_composite(g, im)
+
+
+PANEL_W, PANEL_H = 1040, 585
+
+
+def system_panel(backdrop, card, strip, color):
+    """The video frame's picture for a system: its backdrop blurred and darkened (else a dark glow in the maker's
+    colour), the spec card on the right, the timeline along the bottom. The console floats over the left half."""
+    from PIL import ImageDraw, ImageEnhance, ImageFilter
+    col = rgb(color)
+    if backdrop:
+        im = Image.open(backdrop).convert("RGB")
+        k = max(PANEL_W / im.width, PANEL_H / im.height)
+        im = im.resize((max(PANEL_W, round(im.width * k)), max(PANEL_H, round(im.height * k))), Image.LANCZOS)
+        x, y = (im.width - PANEL_W) // 2, (im.height - PANEL_H) // 2
+        im = im.crop((x, y, x + PANEL_W, y + PANEL_H)).filter(ImageFilter.GaussianBlur(14))
+        im = ImageEnhance.Brightness(im).enhance(0.38)
+    else:
+        im = Image.new("RGB", (PANEL_W, PANEL_H), (8, 6, 20))
+    glow = Image.new("L", (PANEL_W, PANEL_H), 0)
+    ImageDraw.Draw(glow).ellipse((-200, -120, 700, 560), fill=110)
+    im = Image.composite(Image.new("RGB", im.size, col), im, glow.filter(ImageFilter.GaussianBlur(150)))
+    im = im.convert("RGBA")
+    im.alpha_composite(card, (PANEL_W - card.width - 28, 36))
+    im.alpha_composite(strip, ((PANEL_W - strip.width) // 2, PANEL_H - strip.height - 4))
+    return im
+
+
+def system_showcase(retrofe, theme, own, counts, force=False):
+    """The showcase pictures for every system of every maker menu. Returns (systems, files written)."""
+    systems = load_systems()
+    cols = os.path.join(retrofe, "collections")
+    import json
+    seen, made = 0, 0
+    condir = os.path.join(theme, "consoles") if not own else ""
+    me = os.path.getmtime(os.path.abspath(__file__))
+    for maker in MAKER_MENUS:
+        menu = os.path.join(cols, maker, "menu.txt")
+        if not os.path.exists(menu):
+            continue
+        color = COLORS.get(maker, "2e8bff")
+        out = os.path.join(cols, maker, "medium_artwork")
+        # what each panel was drawn from: a panel is drawn again only when that changes (a boot costs a file read)
+        keyfile = os.path.join(out, "am_sys_panel", "am-keys.json")
+        try:
+            keys = json.load(open(keyfile, encoding="utf-8"))
+        except Exception:
+            keys = {}
+        new_keys = {}
+        for s in [l.strip() for l in open(menu, encoding="utf-8", errors="replace") if l.strip()]:
+            info = system_info(systems, s)
+            seen += 1
+            sysart = os.path.join(cols, s, "system_artwork")
+            # the console picture: the system's own device photo, else the RELOAD theme's console
+            src = next((os.path.join(sysart, f) for f in ("device.png", "device.jpg") if os.path.exists(os.path.join(sysart, f))), None)
+            if not src and condir:
+                src = next((p for p in (find(condir, k, (".png",)) for k in (info or {}).get("reload", [])) if p), None)
+            dst = os.path.join(out, "am_sys_console", s + ".png")
+            if src and (force or not fresh(src, dst) or os.path.getmtime(dst) < me):
+                made += save_if_changed(showcase_console(src, color), dst)
+            # the panel's backdrop: the system's own fan art, else its card backdrop (New-SystemCards.py)
+            bd = next((p for p in (os.path.join(sysart, "fanart.jpg"), os.path.join(sysart, "fanart.png"),
+                                   os.path.join(out, "am_backdrop", s + ".jpg")) if os.path.exists(p)), None)
+            line = list(TIMELINE.get(maker, []))
+            lit = (info or {}).get("timeline")
+            if info and info.get("year") and not (lit and any(nm == lit for _, nm in line)):
+                # a system the maker's line-up leaves out (Famicom Disk System, Virtual Boy): put it in, in its year
+                lit = info["name"]
+                line = sorted(line + [(info["year"], lit)], key=lambda t: t[0])
+            if len(line) > 12:   # at most 12 fit: the window around the lit one
+                at = next((i for i, (_, nm) in enumerate(line) if nm == lit), len(line) - 1)
+                start = max(0, min(at - 6, len(line) - 12))
+                line = line[start:start + 12]
+            pdst = os.path.join(out, "am_sys_panel", s + ".jpg")
+            key = json.dumps([bd, os.path.getmtime(bd) if bd else 0, info, counts.get(s, 0), line, lit, color, me])
+            new_keys[s] = key
+            if not force and keys.get(s) == key and os.path.exists(pdst):
+                continue
+            card = spec_card(info, s, maker, counts.get(s, 0), color)
+            strip = timeline_strip(line, lit, color) if line else Image.new("RGBA", (8, 8))
+            made += save_if_changed(system_panel(bd, card, strip, color), pdst)
+        if new_keys != keys:
+            os.makedirs(os.path.dirname(keyfile), exist_ok=True)
+            json.dump(new_keys, open(keyfile, "w", encoding="utf-8"), indent=0)
+    return seen, made
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--retrofe", required=True)
@@ -511,6 +750,8 @@ def main():
     print("menu heroes: %d entries (%s), %d files written%s" % (len(heroes), ", ".join(heroes), made,
           (", no art for: " + ", ".join(missing)) if missing else ""))
     print("menu heroes: shared with %d other theme(s)" % share_with_themes(a.retrofe, a.layout, out))
+    n_sys, n_made = system_showcase(a.retrofe, a.theme, own, counts, a.force)
+    print("system showcase: %d systems in the maker menus, %d pictures written" % (n_sys, n_made))
 
 
 def share_with_themes(retrofe, layout, out):

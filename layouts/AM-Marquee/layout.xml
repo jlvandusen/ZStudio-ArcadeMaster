@@ -35,6 +35,17 @@
     <onMenuIdle><set duration=".3"><animate type="nop"/></set><set duration=".25"><animate type="alpha" to="1" algorithm="easeOutCubic"/></set></onMenuIdle>
     <onMenuExit><set duration=".1"><animate type="alpha" to="0"/></set></onMenuExit>
   </reloadableVideo>
+  <reloadableImage type="am_sys_panel" x="960" y="560" xOrigin="center" yOrigin="center" width="768" height="432" alpha="0" layer="5">
+    <onMenuScroll><set duration=".05"><animate type="alpha" to="0"/></set></onMenuScroll>
+    <onMenuIdle><set duration=".25"><animate type="alpha" to="1" algorithm="easeOutCubic"/></set></onMenuIdle>
+    <onMenuExit><set duration=".1"><animate type="alpha" to="0"/></set></onMenuExit>
+  </reloadableImage>
+  <reloadableImage type="am_sys_console" x="783" y="507" xOrigin="center" yOrigin="center" width="399" height="303" alpha="0" layer="5">
+    <onMenuScroll><set duration=".05"><animate type="alpha" to="0"/></set></onMenuScroll>
+    <onMenuIdle><set duration=".5"><animate type="alpha" from="0" to="1" algorithm="easeOutCubic"/><animate type="x" from="717" to="783" algorithm="easeOutQuintic"/></set></onMenuIdle>
+    <onIdle><set duration="2.6"><animate type="y" to="497" algorithm="easeInOutSine"/></set><set duration="2.6"><animate type="y" to="507" algorithm="easeInOutSine"/></set></onIdle>
+    <onMenuExit><set duration=".1"><animate type="alpha" to="0"/></set></onMenuExit>
+  </reloadableImage>
   <reloadableImage type="am_hint" x="960" y="370" xOrigin="center" yOrigin="center" width="760" height="71" alpha="0" layer="17">
     <onMenuScroll><set duration=".05"><animate type="alpha" to="0"/><animate type="y" to="370"/></set></onMenuScroll>
     <onMenuIdle><set duration="1.1"><animate type="nop"/></set><set duration=".25"><animate type="alpha" to="1" algorithm="easeOutCubic"/><animate type="y" to="380" algorithm="easeOutQuintic"/></set></onMenuIdle>

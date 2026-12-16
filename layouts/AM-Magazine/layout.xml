@@ -99,6 +99,17 @@
     <onGameEnter><set duration=".15"><animate type="alpha" to="0"/></set></onGameEnter>
     <onGameExit><set duration=".3"><animate type="alpha" to="1"/></set></onGameExit>
   </reloadableVideo>
+  <reloadableImage type="am_sys_panel" x="1190" y="790" xOrigin="center" yOrigin="center" width="480" height="270" alpha="0" layer="9">
+    <onMenuScroll><set duration=".05"><animate type="alpha" to="0"/></set></onMenuScroll>
+    <onMenuIdle><set duration=".25"><animate type="alpha" to="1" algorithm="easeOutCubic"/></set></onMenuIdle>
+    <onMenuExit><set duration=".1"><animate type="alpha" to="0"/></set></onMenuExit>
+  </reloadableImage>
+  <reloadableImage type="am_sys_console" x="1079" y="757" xOrigin="center" yOrigin="center" width="249" height="189" alpha="0" layer="9">
+    <onMenuScroll><set duration=".05"><animate type="alpha" to="0"/></set></onMenuScroll>
+    <onMenuIdle><set duration=".5"><animate type="alpha" from="0" to="1" algorithm="easeOutCubic"/><animate type="x" from="1037" to="1079" algorithm="easeOutQuintic"/></set></onMenuIdle>
+    <onIdle><set duration="2.6"><animate type="y" to="751" algorithm="easeInOutSine"/></set><set duration="2.6"><animate type="y" to="757" algorithm="easeInOutSine"/></set></onIdle>
+    <onMenuExit><set duration=".1"><animate type="alpha" to="0"/></set></onMenuExit>
+  </reloadableImage>
   <text value="WATCH IT PLAY" x="950" y="965" xOrigin="left" yOrigin="center" font="fonts/Rajdhani-Bold.ttf" fontSize="24" loadFontSize="24" fontColor="222222" alpha="1" layer="9"/>
   <reloadableImage type="am_hint" x="1190" y="695" xOrigin="center" yOrigin="center" width="560" height="70" alpha="0" layer="17">
     <onMenuScroll><set duration=".05"><animate type="alpha" to="0"/><animate type="y" to="695"/></set></onMenuScroll>

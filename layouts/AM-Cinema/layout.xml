@@ -25,6 +25,17 @@
     <onGameEnter><set duration=".15"><animate type="alpha" to="0"/></set></onGameEnter>
     <onGameExit><set duration=".3"><animate type="alpha" to="1"/></set></onGameExit>
   </reloadableVideo>
+  <reloadableImage type="am_sys_panel" x="960" y="540" xOrigin="center" yOrigin="center" width="1920" height="1080" alpha="0" layer="3">
+    <onMenuScroll><set duration=".05"><animate type="alpha" to="0"/></set></onMenuScroll>
+    <onMenuIdle><set duration=".25"><animate type="alpha" to="1" algorithm="easeOutCubic"/></set></onMenuIdle>
+    <onMenuExit><set duration=".1"><animate type="alpha" to="0"/></set></onMenuExit>
+  </reloadableImage>
+  <reloadableImage type="am_sys_console" x="517" y="407" xOrigin="center" yOrigin="center" width="997" height="757" alpha="0" layer="3">
+    <onMenuScroll><set duration=".05"><animate type="alpha" to="0"/></set></onMenuScroll>
+    <onMenuIdle><set duration=".5"><animate type="alpha" from="0" to="1" algorithm="easeOutCubic"/><animate type="x" from="351" to="517" algorithm="easeOutQuintic"/></set></onMenuIdle>
+    <onIdle><set duration="2.6"><animate type="y" to="381" algorithm="easeInOutSine"/></set><set duration="2.6"><animate type="y" to="407" algorithm="easeInOutSine"/></set></onIdle>
+    <onMenuExit><set duration=".1"><animate type="alpha" to="0"/></set></onMenuExit>
+  </reloadableImage>
   <image src="images/cin_top.png" x="0" y="0" width="1920" height="280" alpha="1" layer="5"/>
   <image src="images/cin_bottom.png" x="0" y="440" width="1920" height="640" alpha="1" layer="5"/>
   <image src="images/cin_left.png" x="0" y="0" width="900" height="1080" alpha="1" layer="5"/>

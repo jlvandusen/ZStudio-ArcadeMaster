@@ -31,6 +31,17 @@
     <onGameEnter><set duration=".15"><animate type="alpha" to="0"/></set></onGameEnter>
     <onGameExit><set duration=".3"><animate type="alpha" to="1"/></set></onGameExit>
   </reloadableVideo>
+  <reloadableImage type="am_sys_panel" x="700" y="440" xOrigin="center" yOrigin="center" width="1120" height="630" alpha="0" layer="5">
+    <onMenuScroll><set duration=".05"><animate type="alpha" to="0"/></set></onMenuScroll>
+    <onMenuIdle><set duration=".25"><animate type="alpha" to="1" algorithm="easeOutCubic"/></set></onMenuIdle>
+    <onMenuExit><set duration=".1"><animate type="alpha" to="0"/></set></onMenuExit>
+  </reloadableImage>
+  <reloadableImage type="am_sys_console" x="442" y="362" xOrigin="center" yOrigin="center" width="582" height="442" alpha="0" layer="5">
+    <onMenuScroll><set duration=".05"><animate type="alpha" to="0"/></set></onMenuScroll>
+    <onMenuIdle><set duration=".5"><animate type="alpha" from="0" to="1" algorithm="easeOutCubic"/><animate type="x" from="345" to="442" algorithm="easeOutQuintic"/></set></onMenuIdle>
+    <onIdle><set duration="2.6"><animate type="y" to="347" algorithm="easeInOutSine"/></set><set duration="2.6"><animate type="y" to="362" algorithm="easeInOutSine"/></set></onIdle>
+    <onMenuExit><set duration=".1"><animate type="alpha" to="0"/></set></onMenuExit>
+  </reloadableImage>
   <image src="images/bc_frame.png" x="700" y="440" xOrigin="center" yOrigin="center" width="1200" height="710" alpha="1" layer="6">
     <onPlaylistNextEnter><set duration=".12"><animate type="x" to="600" algorithm="easeInCubic"/><animate type="alpha" to=".15"/></set></onPlaylistNextEnter>
     <onPlaylistNextExit><set duration=".01"><animate type="x" to="900"/></set><set duration=".34"><animate type="x" to="700" algorithm="easeOutQuintic"/><animate type="alpha" to="1" algorithm="easeOutCubic"/></set></onPlaylistNextExit>

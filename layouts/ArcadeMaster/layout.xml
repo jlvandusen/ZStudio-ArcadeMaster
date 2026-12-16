@@ -92,6 +92,26 @@
     <onGameEnter><set duration=".15"><animate type="alpha" to="0"/></set></onGameEnter>
     <onGameExit><set duration=".3"><animate type="alpha" to="1" algorithm="easeOutCubic"/></set></onGameExit>
   </reloadableVideo>
+  <!-- ================= SYSTEM SHOWCASE (maker menus only: Nintendo > Super Nintendo ...). A system has no video, so the
+       frame shows the system's panel - its backdrop, a spec card and the maker's line-up with this system lit up - and
+       the console floating over it (tools/New-MenuHeroArt.py -> am_sys_panel / am_sys_console). A game list has no
+       such pictures and shows nothing here. The story still covers both after 8 s at rest. ================= -->
+  <reloadableImage type="am_sys_panel" x="1340" y="372" xOrigin="center" yOrigin="center" width="1040" height="585" alpha="0" layer="6">
+    <onMenuScroll><set duration=".05"><animate type="alpha" to="0"/></set></onMenuScroll>
+    <onMenuIdle><set duration=".25"><animate type="alpha" from="0" to="1" algorithm="easeOutCubic"/></set></onMenuIdle>
+    <onMenuExit><set duration=".1"><animate type="alpha" to="0"/></set></onMenuExit>
+  </reloadableImage>
+  <reloadableImage type="am_sys_console" x="1100" y="300" xOrigin="center" yOrigin="center" width="540" height="410" alpha="0" layer="7">
+    <onMenuScroll><set duration=".05"><animate type="alpha" to="0"/></set></onMenuScroll>
+    <onMenuIdle>
+      <set duration=".5"><animate type="alpha" from="0" to="1" algorithm="easeOutCubic"/><animate type="x" from="1010" to="1100" algorithm="easeOutQuintic"/><animate type="angle" from="-6" to="0" algorithm="easeOutCubic"/></set>
+    </onMenuIdle>
+    <onIdle>
+      <set duration="2.6"><animate type="y" to="286" algorithm="easeInOutSine"/><animate type="angle" to="1.5" algorithm="easeInOutSine"/></set>
+      <set duration="2.6"><animate type="y" to="300" algorithm="easeInOutSine"/><animate type="angle" to="-1.5" algorithm="easeInOutSine"/></set>
+    </onIdle>
+    <onMenuExit><set duration=".1"><animate type="alpha" to="0"/></set></onMenuExit>
+  </reloadableImage>
 
   <!-- title / year / manufacturer under the video -->
   <reloadableText type="title" menuScrollReload="true" x="800" y="705" xOrigin="left" yOrigin="center" fontSize="46" loadFontSize="46" fontColor="ffffff" alpha="0" layer="10">
