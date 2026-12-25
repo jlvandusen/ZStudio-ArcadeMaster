@@ -77,6 +77,8 @@ def inventory(retrofe):
         path = lp if os.path.isabs(lp) else os.path.join(retrofe, lp)
         exts = {"." + e.strip().lower().lstrip(".") for e in c.get("list.extensions", "").split(",") if e.strip()}
         launcher = c.get("launcher", "").strip()
+        if launcher.upper() == "%ITEM_COLLECTION_NAME%":   # the launcher named after the list (the 2P's MAME list)
+            launcher = name
         games = {}
         if os.path.isdir(path):
             for f in os.listdir(path):
@@ -107,11 +109,17 @@ def inventory(retrofe):
     return out
 
 
+# arcade romsets: one cabinet keeps them in one MAME list, another splits them by maker (cps2, cave, irem ...), so they
+# are matched by set name across all of these
+ARCADE_FAMILY = {"arcade", "mame", "fbneo", "morearcade", "cave", "cps1", "cps2", "cps3", "irem", "kaneko", "segasys16",
+                 "segaxboard", "segayboard", "seibu", "technos", "toaplan", "videosystem", "konami", "taito", "data east"}
+
+
 def by_system(inv):
     """system -> {game name lowercased: (name, size, list, exe)}; a game in two lists of one system counts once"""
     s = {}
     for l in inv["lists"]:
-        d = s.setdefault(l["system"], {})
+        d = s.setdefault("arcade" if l["system"] in ARCADE_FAMILY else l["system"], {})
         for g, size in l["games"].items():
             k = g.lower()
             if k not in d or size > d[k][1]:
