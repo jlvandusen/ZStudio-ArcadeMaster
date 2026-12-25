@@ -367,10 +367,23 @@ def vk(k):
     return None
 
 
-def cemu_profile(exe, panel):
+def cemu_pad_order(connected=None):
+    """The XInput slots (0-3) Cemu's players 1-4 read their pad from: the slots with a pad plugged in right now first, in
+    slot order, then the empty ones. Windows does not always fill slot 0 first - a pad plugged back in, or AmPads' virtual
+    pads (src\\pads) next to a real Xbox pad, can leave the only pad in slot 1 or 2, and player 1 then had no pad at all.
+    connected None (not known: not Windows, or no XInput) keeps the old fixed order 0, 1, 2, 3."""
+    if not connected:
+        return [0, 1, 2, 3]
+    first = sorted({int(s) for s in connected if 0 <= int(s) <= 3})
+    return first + [s for s in range(4) if s not in first]
+
+
+def cemu_profile(exe, panel, pad_order=None):
     """Cemu's player 1 controller (controllerProfiles\\controller0.xml) from the panel: RetroBat left its own keyboard
     default there (X, Z, Q, S, Page Up ...), so only two panel buttons did anything in a Wii U game. The layout is
-    the controls card's (system_buttons.NATIVE["wiiu"]). The old file is kept once as controller0.xml.am-bak."""
+    the controls card's (system_buttons.NATIVE["wiiu"]). The old file is kept once as controller0.xml.am-bak.
+    pad_order: cemu_pad_order() - player 1's pad is its first slot."""
+    pad_order = pad_order or cemu_pad_order()
     base = os.path.dirname(exe)
     d = os.path.join(base, "portable") if os.path.isdir(os.path.join(base, "portable")) else os.path.join(os.environ.get("APPDATA", ""), "Cemu")
     d = os.path.join(d, "controllerProfiles")
@@ -408,14 +421,14 @@ def cemu_profile(exe, panel):
           (13, 2), (14, 3), (15, 6), (16, 7), (17, 39), (18, 45), (19, 44), (20, 38), (21, 41), (22, 47), (23, 46), (24, 40)]
     xml = ('<?xml version="1.0" encoding="utf-8"?>\n<!-- ArcadeMaster: the panel + the first pad (tools/New-DirectLaunchers.py) -->\n'
            "<emulated_controller>\n\t<type>Wii U GamePad</type>\n" + block("Keyboard", "keyboard", "Keyboard", maps)
-           + block("XInput", "0", "Controller 1", xi) + "</emulated_controller>\n")
+           + block("XInput", str(pad_order[0]), "Controller %d" % (pad_order[0] + 1), xi) + "</emulated_controller>\n")
     os.makedirs(d, exist_ok=True)
     f = os.path.join(d, "controller0.xml")
     if os.path.exists(f) and not os.path.exists(f + ".am-bak") and "ArcadeMaster" not in open(f, encoding="utf-8", errors="replace").read():
         import shutil
         shutil.copy2(f, f + ".am-bak")
     open(f, "w", encoding="utf-8").write(xml)
-    cemu_players(exe, panel)
+    cemu_players(exe, panel, pad_order=pad_order)
     return f
 
 
@@ -431,13 +444,15 @@ CEMU_PRO_XINPUT = [(1, 13), (2, 12), (3, 15), (4, 14), (5, 8), (6, 9), (7, 42), 
 CEMU_PANEL_TAG = "ArcadeMaster: panel player"
 
 
-def cemu_players(exe, panel, dry_run=False):
+def cemu_players(exe, panel, dry_run=False, pad_order=None):
     """Wii U players 2-4 (controllerProfiles\\controller1-3.xml): an emulated Wii U Pro Controller from the panel's player
     2 / 3 / 4 keys, the same button for the same panel position as player 1 (system_buttons.NATIVE["wiiu"]), plus the
     XInput pad of the same number (pedestal audit 2026-12-05: only player 1 existed, so the panel's player 2 side did
     nothing in a Wii U game). A file that is not ours is left alone: Set-DolphinControllers.ps1's real Wii Remotes
     ("ArcadeMaster Wii Remote" - it keeps our file aside while a remote plays and puts it back) or someone's own.
-    Returns the files written (dry_run: that would be written)."""
+    Returns the files written (dry_run: that would be written). pad_order: cemu_pad_order() - player n's pad is its
+    n-th slot, so a pad plugged into any slot reaches a player."""
+    pad_order = pad_order or cemu_pad_order()
     base = os.path.dirname(exe)
     d = os.path.join(base, "portable") if os.path.isdir(os.path.join(base, "portable")) else os.path.join(os.environ.get("APPDATA", ""), "Cemu")
     d = os.path.join(d, "controllerProfiles")
@@ -468,7 +483,8 @@ def cemu_players(exe, panel, dry_run=False):
         xml = ('<?xml version="1.0" encoding="utf-8"?>\n<!-- %s %d + pad %d (tools/New-DirectLaunchers.py cemu_players) -->\n'
                "<emulated_controller>\n\t<type>Wii U Pro Controller</type>\n" % (CEMU_PANEL_TAG, n, n)
                + block("Keyboard", "keyboard", "Keyboard", maps)
-               + block("XInput", str(n - 1), "Controller %d" % n, CEMU_PRO_XINPUT) + "</emulated_controller>\n")
+               + block("XInput", str(pad_order[n - 1]), "Controller %d" % (pad_order[n - 1] + 1), CEMU_PRO_XINPUT)
+               + "</emulated_controller>\n")
         f = os.path.join(d, "controller%d.xml" % (n - 1))
         cur = open(f, encoding="utf-8", errors="replace").read() if os.path.exists(f) else None
         if cur is not None and cur.strip() and CEMU_PANEL_TAG not in cur:

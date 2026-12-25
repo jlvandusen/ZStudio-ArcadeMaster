@@ -41,5 +41,10 @@ if exist "%CEMU%am-wiiu.cfg" for /f "usebackq tokens=1,* delims==" %%a in ("%CEM
 if not defined AM_python goto run
 if not exist "%AM_tool%" goto run
 "%AM_python%" "%AM_tool%" --cemu "%CEMU%." --manifest "%AM_manifest%" --game "%RPX%" --live > "%CEMU%am-wiiu-controls.log" 2>&1
+rem what the tool decided for this game's environment: AM_WIIMOTE_MOUSE=1 when a light gun aims Wii Remote 1 (our Cemu
+rem then reads the gun / mouse as the remote's pointer and trigger). Read only after the tool ran, so an old file never
+rem switches it on.
+set "AM_WIIMOTE_MOUSE="
+if exist "%CEMU%am-wiiu.env" for /f "usebackq tokens=1,* delims==" %%a in ("%CEMU%am-wiiu.env") do if /i "%%a"=="AM_WIIMOTE_MOUSE" set "AM_WIIMOTE_MOUSE=%%b"
 :run
 start "" /wait "%CEMU%Cemu.exe" -f -g "%RPX%"

@@ -8,6 +8,10 @@ BIOS files, emulators or game art.
 
 ## Next release
 
+### Wii U: pads and light guns are picked up by themselves
+- Each Wii U player gets a pad that is really plugged in. Before, player 1 always read the first Xbox pad slot, so a lone pad that Windows put in slot 2 (a pad plugged back in, or a plain USB pad next to an Xbox pad) did nothing.
+- A light gun aims Wii Remote 1 in Wii U games that use the pointer (Wii Sports Club, Wii Party U, Nintendo Land; the list is `tools/wiiu-pointer-games.json`) when no real Wii Remote is on: the trigger is B, the side button A, and player 1's panel gives +, -, 1, 2 and the d-pad. It needs our Cemu build with the light gun change. A real Wii Remote always wins, and every other game keeps player 2 on the panel.
+
 ### The panel works the same in every console emulator
 - Button lights: a cabinet button lights green in a game only if it sends the key that has a job there. On the pedestal, TEST moved off Tab to 0, so PS2 and PSP light only SETUP (the menu button), and Wii U, Switch and 3DS light TEST as HOME.
 - The pedestal's HOME is its TEST button, and the cards and Help now say so: "TEST BUTTON = HOME". `panel.json` "adminPrinted" {"HOME": "TEST"} gives a button's printed name. Every card is redrawn once (card version 20).
