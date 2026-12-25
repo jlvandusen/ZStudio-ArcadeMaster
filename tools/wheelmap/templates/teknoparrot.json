@@ -109,6 +109,12 @@
     "WackyRaces":    { "genre": "Racing (kart)", "notes": "Wheel/Gas/Brake are Analog4/6/8. Lever -> Action1.", "map": { "Lever": "Action1" } },
     "WastelandRacers": { "genre": "Racing", "notes": "Gear = hi/lo toggle on the right paddle. Cheat inputs untouched.", "map": { "Gear": "GearUp" } },
     "WMMT5":         { "genre": "Racing (Wangan)", "shifter": "6-speed H (optional)", "notes": "Gear Shift 1-6 for H-shifter; Up/Down for paddles. Perspective switch = view.", "map": {} },
-    "WMMT6R":        { "genre": "Racing (Wangan)", "shifter": "6-speed H (optional)", "notes": "As WMMT5.", "map": {} }
+    "WMMT6R":        { "genre": "Racing (Wangan)", "shifter": "6-speed H (optional)", "notes": "As WMMT5.", "map": {} },
+    "calspeed":      { "genre": "Racing", "shifter": "4-speed H", "notes": "California Speed (Atari Seattle, TeknoVegas; MAME ROM zip + CHD). View 2 doubles as brake, View 3 as music in the menus.", "map": { "Test Menu": "Test", "View 2 / Brake": "View2", "View 3 / Music": "View3", "Radio / Skip POST": "Action1" } },
+    "crusnusa":      { "genre": "Racing", "shifter": "4-speed H", "notes": "Cruis'n USA (Midway V Unit, TeknoVUnit; MAME ROM zip).", "map": { "Test Menu": "Test", "Radio / Skip POST": "Action1" } },
+    "crusnwld":      { "genre": "Racing", "shifter": "4-speed H", "notes": "Cruis'n World (Midway V Unit, TeknoVUnit; MAME ROM zip).", "map": { "Test Menu": "Test", "Radio / Skip POST": "Action1" } },
+    "offroadc":      { "genre": "Racing", "shifter": "4-speed H", "notes": "Off Road Challenge (Midway V Unit, TeknoVUnit; MAME ROM zip).", "map": { "Test Menu": "Test", "Radio / Skip POST": "Action1" } },
+    "sfrushrk":      { "genre": "Racing", "shifter": "4-speed H", "notes": "San Francisco Rush The Rock (Atari Flagstaff, TeknoVegas; MAME ROM zip + CHD).", "map": { "Test Menu": "Test", "Reverse": "GearReverse" } },
+    "vr":            { "genre": "Racing", "notes": "Virtua Racing (Sega Model 1, TeknoModel1; MAME ROM zip): four VR view buttons, sequential shift.", "map": { "Test Menu": "Test", "VR 1": "ViewChange", "VR 2": "View2", "VR 3": "View3", "VR 4": "View4" } }
   }
 }
