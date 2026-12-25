@@ -137,7 +137,8 @@ function Invoke-WMGenTeknoParrot($Prof, $Targets, $Manifest, [string[]]$Games) {
             $gp = Join-Path $root "GameProfiles\$id.xml"
             $hasUser = $userIds -contains $id
             $inLb = $lbIds -contains $id
-            if (-not $hasUser -and -not ($inLb -and (Test-Path -LiteralPath $gp))) { continue }
+            $asked = $Games -and ($Games -contains $id)   # named on purpose (Add-TPGame): a new game with no UserProfile yet
+            if (-not $hasUser -and -not (($inLb -or $asked) -and (Test-Path -LiteralPath $gp))) { continue }
             if (-not $hasUser -and $t.Contains('onlyExisting') -and $t.onlyExisting) { continue }
             $base = $(if ($hasUser) { $up } else { $gp })
             $xml = New-Object System.Xml.XmlDocument
