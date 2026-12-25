@@ -11,6 +11,9 @@ NAS file and what both were at the last sync (am-sync.json in the cabinet's cfg 
   - first sync, both exist       -> the NAS copy wins (it came from the rig that was set up), old file kept as .bak
 Not shared: nvram (high scores, and per-cabinet settings such as a linked game's cabinet number), mame.ini and backups.
 Both race rigs have the G29 as MAME's joystick 1 (check with: mame <game> -verbose, "Adding joystick #0").
+RACE1 has no "share" (2026-12-25): MAME takes its control names from the wheel's driver, and the two rigs' drivers name
+the D-pad differently (HAT1UP on RACE1, HATSWITCHU on RACE2), so a file from one rig loses those controls on the other.
+Give RACE1 its "share" back only once the files are turned into names both rigs know before they are copied.
   python tools/Sync-MameSettings.py [--mame <MAME folder> --share <NAS folder>] [--dry-run]
 """
 import argparse
