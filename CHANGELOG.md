@@ -8,6 +8,9 @@ BIOS files, emulators or game art.
 
 ## Next release
 
+### RACE1 keeps its own MAME settings
+- The two racing rigs were set to copy each other's MAME game settings through the NAS. RACE1 no longer takes part: the two wheels' drivers name the D-pad differently, so RACE2's files would have cost RACE1 its view buttons and menu moves. RACE1's settings stay as they are; RACE2 is unchanged.
+
 ### The panel works the same in every console emulator
 - Button lights: a cabinet button lights green in a game only if it sends the key that has a job there. On the pedestal, TEST moved off Tab to 0, so PS2 and PSP light only SETUP (the menu button), and Wii U, Switch and 3DS light TEST as HOME.
 - The pedestal's HOME is its TEST button, and the cards and Help now say so: "TEST BUTTON = HOME". `panel.json` "adminPrinted" {"HOME": "TEST"} gives a button's printed name. Every card is redrawn once (card version 20).
