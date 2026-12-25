@@ -16,6 +16,7 @@
     "tools/Get-CabinetDevices.ps1":  2,
     "tools/Get-DuplicateClusters.ps1":  1,
     "tools/Get-GameArt.py":  2,
+    "tools/Get-GameInventory.py":  1,
     "tools/Import-CoinOPSThemeVariants.ps1":  1,
     "tools/Import-RetroBatSystems.py":  2,
     "tools/Import-RetroFETheme.ps1":  2,
