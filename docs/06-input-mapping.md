@@ -904,6 +904,26 @@ hook puts the menu's value back (`menu`, 900). A list or game that is not named 
 at 270, which James drove in Daytona USA ("270 is perfect"). Add a list only after it has been driven that way: Model 3
 already shrinks the steering in the emulator, so it needs its saturation taken out first.
 
+## MAME settings between the race rigs (2026-12-25)
+
+`tools\Sync-MameSettings.py` copies each game's MAME settings (`cfg\<game>.cfg`) through
+`Z:\ArcadeMaster\shared\mame\racing` for every cabinet whose `tools\wheelmap\targets\<PC>.json` gives its MAME a
+`share`. Only RACE2 has one today. RACE1 took its own out (PR 623), because the files cannot be copied as they are:
+
+- **MAME names a wheel's controls after the names its driver reports**, not by a fixed list. On RACE2 the G29's D-pad
+  is `JOYCODE_1_HATSWITCHL/U/R`, on RACE1 it is `JOYCODE_1_HAT1LEFT/HAT1UP/HAT1RIGHT`, with the same MAME (0.244). A
+  name the rig does not have is dropped when the game starts (`mame <game> -verbose`: "Dropping invalid input token").
+  The previous owner's files even had French names (`JOYCODE_1_COMMANDEDEPOUCED`).
+- **The joystick numbers depend on what is plugged in.** On RACE2, joystick 1 is the G29 and joystick 2 the handbrake.
+  The `JOYCODE_2_BUTTON13-16` gears in California Speed and Cruis'n USA are left over from the previous owner and do
+  nothing on either rig.
+
+The proper fix, not built yet (James's call): before a file goes up, each rig translates its device names into one
+shared form, such as `G29.hat.left` or `G29.button20`, from the list of devices and control names its own MAME prints
+with `-verbose`. Coming down, the file is translated back to that rig's names, and a name it cannot match stays as the
+rig had it. Then RACE1 can get its `share` back. The other way is the same wheel driver (G HUB) version on both rigs,
+checked with a cfg file written on one rig and loaded on the other with no "Dropping" lines.
+
 ## Plain USB pads as Xbox pads: AmPads (2026-11-30)
 
 Cheap USB pads (the DragonRise Genesis-style pad 0079:0011 and the N64 pad 0079:0006) are shown to games as Xbox 360
