@@ -106,7 +106,7 @@ $waited = $Wait
 while ($true) {
   $fg = [AmClipFg]::Front()
   $fgName = if ($fg[0]) { try { (Get-Process -Id $fg[0] -ErrorAction Stop).ProcessName } catch { '?' } } else { 'nothing' }
-  $isGame = -not ($fgName -match '^(retrofe|explorer|TeknoParrotUi|AmPanel|ArcadeMaster|LEDBlinky|powershell|pwsh|conhost|ShellExperienceHost|nothing)$' -or ($fg[1] * $fg[2]) -lt (600 * 400))
+  $isGame = -not ($fgName -match '^(retrofe|explorer|TeknoParrotUi|AmPanel|ArcadeMaster|LEDBlinky|powershell|pwsh|conhost|cmd|WindowsTerminal|OpenConsole|ShellExperienceHost|nothing)$' -or ($fg[1] * $fg[2]) -lt (600 * 400))
   if ($isGame) { break }
   if ($waited -ge $GameWaitMax -or -not (Test-StillPlaying)) {
     Write-ClipLog ("$Collection / $Item not recorded: no game in front after $waited s (in front: {0}, {1}x{2})" -f $fgName, $fg[1], $fg[2])

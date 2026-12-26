@@ -47,6 +47,8 @@ $usbSub = '2a737441-1930-4402-8d77-b2bebba308a3'; $usbSuspend = '48e6b7a6-50f5-4
 $keepRun ='(?i)lghub|logitech|joytokey|sinden|dolphinbar|mayflash|gun4ir|ultimarc|ledblinky|desk.?console|arcademaster|nvidia|realtek|audio'
 $noisyRun = '(?i)onedrive|teams|msedge|edge|spotify|discord|steam|epic|skype|dropbox|googledrive|adobe|cortana|xbox'
 $approvedKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run'
+$appTaskKey = 'HKCU:\Software\Classes\Local Settings\Software\Microsoft\Windows\CurrentVersion\AppModel\SystemAppData'
+$noisyApp = '(?i)^(MSTeams|MicrosoftTeams|Microsoft\.MicrosoftOfficeHub|Microsoft\.SkypeApp|SpotifyAB\.|Microsoft\.YourPhone|Microsoft\.Todos|Microsoft\.GamingApp|Microsoft\.OutlookForWindows|Microsoft\.Copilot|ScreenovateTechnologies\.DellMobileConnect|5319275A\.WhatsAppDesktop|Discord|Microsoft\.OneDrive)'
 $wuKey = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate'
 # quietStartup: every noisy Run entry out (saved, for OFF) and marked disabled in StartupApproved (03 = turned off by
 # the user, the Task Manager way), which Teams / OneDrive do not undo when they put their Run entry back
@@ -58,6 +60,17 @@ function Invoke-QuietSweep {
       Save-Value 'quietStartup' $x.Name $x.Value; Remove-ItemProperty $runKey -Name $x.Name
       Confirm-Key $approvedKey; New-ItemProperty $approvedKey -Name $x.Name -Value ([byte[]](3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)) -PropertyType Binary -Force | Out-Null
       $moved += $x.Name
+    }
+  }
+  # Store apps start through their own startup task, not the Run list: new Teams (MSTeams) kept starting on RACE2 with
+  # quiet startup on (James 2026-12-26: "teams still loaded"). State 2 = on, 1 = turned off by the user (what Settings >
+  # Apps > Startup writes); the app does not turn it back on by itself. Driver helpers (Dell, Killer, Realtek) stay.
+  foreach ($pk in @(Get-ChildItem $appTaskKey -ErrorAction SilentlyContinue | Where-Object { $_.PSChildName -match $noisyApp })) {
+    foreach ($t in @(Get-ChildItem $pk.PSPath -ErrorAction SilentlyContinue)) {
+      if ((Get-ItemProperty $t.PSPath -ErrorAction SilentlyContinue).State -ne 2) { continue }
+      Save-Value 'quietStartup' "app:$($pk.PSChildName)\$($t.PSChildName)" 2
+      Set-ItemProperty $t.PSPath -Name State -Value 1 -Type DWord
+      $moved += ($pk.PSChildName -replace '_[a-z0-9]{13}$', '')
     }
   }
   $moved
@@ -93,7 +106,7 @@ $S = [ordered]@{
       if (-not $moved) { Save-Value 'quietStartup' '_none' '' }
       "stopped: $(if ($moved) { $moved -join ', ' } else { 'nothing noisy found' })"
     }
-    off = { $s = Get-Saved 'quietStartup'; $back = @(); if ($s) { foreach ($k in $s.Keys) { if ($k -ne '_none') { Set-Reg $runKey $k $s[$k] 'String'; Remove-ItemProperty $approvedKey -Name $k -ErrorAction SilentlyContinue; $back += $k } } }; Clear-Saved 'quietStartup'; "restored: $(if ($back) { $back -join ', ' } else { 'nothing' })" }
+    off = { $s = Get-Saved 'quietStartup'; $back = @(); if ($s) { foreach ($k in $s.Keys) { if ($k -like 'app:*') { $tk = Join-Path $appTaskKey $k.Substring(4); if (Test-Path $tk) { Set-ItemProperty $tk -Name State -Value ([int]$s[$k]) -Type DWord; $back += $k.Substring(4) } } elseif ($k -ne '_none') { Set-Reg $runKey $k $s[$k] 'String'; Remove-ItemProperty $approvedKey -Name $k -ErrorAction SilentlyContinue; $back += $k } } }; Clear-Saved 'quietStartup'; "restored: $(if ($back) { $back -join ', ' } else { 'nothing' })" }
   }
   noWinUpgrade = @{ label = 'NO WINDOWS UPGRADES'; detail = 'Windows keeps its version and never restarts by itself while signed in (security updates still install)'
     get = { (Get-Reg $wuKey 'TargetReleaseVersion') -eq 1 -and (Get-Reg "$wuKey\AU" 'NoAutoRebootWithLoggedOnUsers') -eq 1 }

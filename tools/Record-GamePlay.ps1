@@ -46,6 +46,8 @@ if ($Phase -eq 'start') {
   # the mouse pointer is hidden while the game runs (Set-GameCursor -Hide; the end hook and the boot show it again)
   try { & (Join-Path $PSScriptRoot 'Set-GameCursor.ps1') -Hide | Out-Null } catch { }
   Save-Json ([ordered]@{ key = $key; item = $Item; collection = $Collection; start = (Get-Date).ToString('o') }) $cur
+  # a PC game's first-run settings and controls (catalog\game-files.json), if the boot has not put them there yet
+  try { $gf = & (Join-Path $PSScriptRoot 'Install-GameFiles.ps1') -ManifestDir $ManifestDir 6>&1 | Out-String; if ($gf -match 'game files: ([1-9]\d*) file') { Write-PlayLog "game first-run files copied: $($Matches[1])" } } catch { Write-PlayLog "game files not copied: $($_.Exception.Message)" }
   # the wheel's rotation for this game (catalog\wheel-rotation.json): an arcade racer gets 270 degrees, sent straight to
   # the wheel; the end hook puts the menu's value back. A game or list that is not in the catalog is left alone.
   try {

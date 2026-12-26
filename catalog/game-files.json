@@ -1,0 +1,14 @@
+{
+  "_comment": "A game's first-run files: settings and controls made once on one cabinet, given to every cabinet that has the game. tools/Install-GameFiles.ps1 copies each file in 'from' (a folder under catalog\\) to 'to' (%VAR% = an environment variable of the cabinet's user) ONLY when it is not there yet: a player's own later changes are never overwritten. It runs at every boot (after the menu is up) and when the game starts. 'game' is the id in games.json; the files go only to a cabinet where that game can start. Add a game: copy its settings folder here, add an entry.",
+  "games": [
+    {
+      "game": "lb:Wreckfest",
+      "from": "game-files\\Wreckfest",
+      "to": "%USERPROFILE%\\Documents\\My Games\\wreckfest\\76561197960267366",
+      "lines": [
+        { "file": "<gameDir>\\steam_emu.ini", "match": "^Language=(?!english$).*$", "line": "Language=english", "why": "the copy came set to French, so the game started in French on RACE2 and RACE1 (2026-12-26)" }
+      ],
+      "about": "Set up by James on RACE2, 2026-12-26: Logitech G29 (controllers\\am...c24f046d.dat, named after the wheel's USB ids, so it fits a G29 on any cabinet), RACE2's handbrake (...88888888.dat) and the keyboard. settings.conf holds the screen settings; without it the game opens its setup window before the first start. The folder name is the player id of the game's built-in Steam stand-in (steam_emu.ini), the same on every cabinet."
+    }
+  ]
+}
