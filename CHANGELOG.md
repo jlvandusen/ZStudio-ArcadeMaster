@@ -8,6 +8,9 @@ BIOS files, emulators or game art.
 
 ## Next release
 
+### Batman steers with a quarter turn
+- Batman now sets the wheel to 270 degrees from lock to lock while it runs, like the real cabinet, so the car turns much more for the same turn of the wheel. The menu's 900 degrees comes back when the game ends.
+
 ### A cabinet that joined a game leaves it when nobody is playing there
 - Linked cabinets start the same game together. Until now a cabinet that joined stayed in the game after the other cabinet had left it, even with nobody in the seat. Now it goes back to its menu by itself once the other cabinet is back in its menu and nobody has pressed a pedal, button or key on it. One press and the game stays until that player leaves.
 - A loose, unused input on a controller no longer counts as a press. RACE2's handbrake has one that flickers by itself, which could have kept a joined game running with nobody there.

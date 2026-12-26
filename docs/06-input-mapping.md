@@ -902,7 +902,8 @@ Its axes are numbered X, Y, RotationZ, slider (gas 1, brake 2, clutch 3 on a G29
 (`games`, which wins). The game start hook sends that rotation straight to the wheel (`Set-WheelRange.ps1`) and the end
 hook puts the menu's value back (`menu`, 900). A list or game that is not named is left alone. First entry: Sega Model 2
 at 270, which James drove in Daytona USA ("270 is perfect"). Add a list only after it has been driven that way: Model 3
-already shrinks the steering in the emulator, so it needs its saturation taken out first.
+already shrinks the steering in the emulator, so it needs its saturation taken out first. Batman (TeknoParrot) is at
+270 by game name since 2026-12-26: James found its steering too slow at 900 on RACE1; not yet driven at 270.
 
 ## MAME settings between the race rigs (2026-12-25)
 
