@@ -383,6 +383,8 @@ Music), content refresh on every cabinet after boot.
       this cabinet's frontend, and fails on any error. It refuses a protected live frontend. A planted bug was caught
       (2026-11-25).
 - [ ] Menu scrolling: turn on the perf log, measure frame time on Main and Arcades, and find the heavy layers.
+- [x] Logos drawn in black read on the dark menu: `tools\Repair-DarkLogos.ps1` (also a step of Rebuild Game Menus) gives
+  them a white edge and keeps the original in `media\art-dark-logos`. RACE1 2026-12-26: Wreckfest and GTI Club 3 of 410.
 - [x] No menu picture bigger than it is drawn: `tools\Optimize-MenuArt.ps1` (also a step of Rebuild Game Menus) makes
       logos fit half the screen and everything else the screen; originals are moved to `media\art-originals`, never
       deleted (`-Restore` puts them back). RACE1: 176 of 2,659 pictures, picture memory 557 MB -> 374 MB, the four

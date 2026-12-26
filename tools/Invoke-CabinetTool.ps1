@@ -356,6 +356,10 @@ switch ($Tool) {
       Step 'fitart' 'Fit pictures to the screen' 'run'
       $fitOk = $true; try { & (Join-Path $t 'Optimize-MenuArt.ps1') -RetroFE $RetroFE -ManifestDir $ManifestDir -Apply 2>&1 | ForEach-Object { [Console]::Out.WriteLine("$_") } } catch { $fitOk = $false; [Console]::Out.WriteLine("fit pictures: $($_.Exception.Message)") }
       Step 'fitart' 'Fit pictures to the screen' $(if ($fitOk) { 'ok' } else { 'fail' })
+# a logo drawn in black cannot be read on the dark menu: it gets a white edge (the original is kept)
+Step 'darklogos' 'Make dark logos readable' 'run'
+$dkOk = $true; try { & (Join-Path $t 'Repair-DarkLogos.ps1') -RetroFE $RetroFE -ManifestDir $ManifestDir -Apply 2>&1 | ForEach-Object { [Console]::Out.WriteLine("$_") } } catch { $dkOk = $false; [Console]::Out.WriteLine("dark logos: $($_.Exception.Message)") }
+Step 'darklogos' 'Make dark logos readable' $(if ($dkOk) { 'ok' } else { 'fail' })
       # which UltraStik map every game wants (4-way, 2-way, diagonal, analog) - AmPanel loads it at game start
       Step 'sticks' 'UltraStik maps per game' 'run'
       & $py (Join-Path $t 'New-StickMaps.py') --manifest $ManifestDir 2>&1 | ForEach-Object { [Console]::Out.WriteLine("$_") }
