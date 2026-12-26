@@ -118,4 +118,6 @@
   <!-- NOTICE: a wheel or flight stick this cabinet had before is not answering (tools/Set-CabinetMode.ps1 draws the
        theme's images/am_notice.png at every start; an empty picture when all is well) -->
   <image src="../../../images/am_notice.png" x="960" y="6" xOrigin="center" width="1500" height="100" alpha="1" layer="19"/>
+  <!-- CAMERA ON sign (tools/Set-CameraSign.ps1 draws ../../../images/am_camera.png at every start; an empty picture when the player camera is off or no camera is plugged in) -->
+  <image src="../../../images/am_camera.png" x="1900" y="80" xOrigin="right" width="300" height="76" alpha="1" layer="19"/>
 </layout>

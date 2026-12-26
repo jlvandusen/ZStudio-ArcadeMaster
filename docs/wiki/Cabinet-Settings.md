@@ -36,6 +36,7 @@ page lists them all.
 | GAME LIST VIEW | How the game lists look: DEFAULT, WALL, PITWALL, SPLIT or COCKPIT. See [Themes and Game List Views](Themes-and-Game-List-Views). |
 | SPECIAL-CONTROL REMINDERS | Banner for trackball, spinner, gun, wheel and 4-way games. |
 | RECORD GAME VIDEOS | A game without a preview video records 45 s of play the first time it runs, and that becomes its video. |
+| PLAYER CAMERA | On a cabinet with a camera, films the players during every game, with the game picture in the same video, and keeps the loudest moments as a highlights clip (in the manifest's player-cam folder). While it is on, a red CAMERA ON sign shows at the top right of the menu. Off: nothing is filmed and the sign goes. |
 | ATTRACT MODE | Idle time before the menus start browsing by themselves. Shared: 60 s on every cabinet. Changing it here changes this cabinet only (it shows "this cabinet"); RESTORE DEFAULTS puts it back to the shared 60 s. |
 | ATTRACT MODE NEXT GAME | How long attract mode stays on each game. A shared setting: 20 s. |
 | FORCE FEEDBACK IN MENUS | Centre spring, detent ticks and a thunk on select; released when a game starts. |

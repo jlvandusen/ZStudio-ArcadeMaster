@@ -203,6 +203,12 @@ try {
   }
 } catch { $actions += "notice on the menu not drawn: $($_.Exception.Message)" }
 
+# the CAMERA ON sign (Tools > Cabinet Settings > PLAYER CAMERA, and only while a camera is plugged in)
+try {
+  $o = & (Join-Path $PSScriptRoot 'Set-CameraSign.ps1') -RetroFE $RetroFE -ManifestDir $ManifestDir -NoReload:(-not $ownFrontend) 6>&1 | Out-String
+  $o = (($o.Trim() -split "`r?`n") | Select-Object -Last 1); if ($o -notmatch 'unchanged') { $actions += $o }
+} catch { $actions += "camera sign not drawn: $($_.Exception.Message)" }
+
 $state = [ordered]@{ at = (Get-Date).ToString('s'); configured = $eff.configured; effective = $eff.id; switched = $eff.switched; reason = $eff.reason; followHardware = $follow; theme = (Get-Setting 'layout'); check = $check; actions = $actions }
 $state | ConvertTo-Json | Set-Content (Join-Path $ManifestDir 'cabinet-mode.json') -Encoding UTF8
 Write-Host ("cabinet mode: {0}{1} - {2}" -f $eff.id, $(if ($eff.switched) { " (configured: $($eff.configured))" } else { '' }), $eff.reason)
