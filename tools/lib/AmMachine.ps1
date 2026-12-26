@@ -33,3 +33,23 @@ function Get-AmMame([string]$Preferred) {
   if ($tg) { foreach ($m in @($tg.mame)) { foreach ($n in 'mame.exe', 'mame64.exe') { $p = Join-Path $m.root $n; if (Test-Path -LiteralPath $p) { return $p } } } }
   return $null
 }
+
+# This machine's Vulkan drivers as Windows lists them: @{ cards = graphics card names; files = driver files that exist }.
+# Empty files on a machine with a card = Vulkan games fall back to slow drawing or do not start (RACE1 2026-12-25: the
+# NVIDIA files were there but Windows' list was empty; TeknoParrot's TeknoVegas drew California Speed in software at
+# 57% speed). Read-only; putting the list back takes a graphics driver reinstall.
+function Get-AmVulkan {
+  $files = @()
+  foreach ($k in 'HKLM:\SOFTWARE\Khronos\Vulkan\Drivers', 'HKLM:\SOFTWARE\WOW6432Node\Khronos\Vulkan\Drivers') {
+    $ki = Get-Item -LiteralPath $k -ErrorAction SilentlyContinue
+    if ($ki) { $files += @($ki.GetValueNames() | Where-Object { $_ -and (Test-Path -LiteralPath $_) }) }
+  }
+  $cards = @()
+  foreach ($ck in @(Get-ChildItem 'HKLM:\SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}' -ErrorAction SilentlyContinue)) {
+    $cp = Get-ItemProperty -LiteralPath $ck.PSPath -ErrorAction SilentlyContinue
+    if (-not $cp -or "$($cp.DriverDesc)" -notmatch 'NVIDIA|AMD|Radeon|Intel') { continue }
+    $cards += "$($cp.DriverDesc)"
+    $files += @(@($cp.VulkanDriverName) | Where-Object { $_ -and (Test-Path -LiteralPath $_) })
+  }
+  @{ cards = @($cards | Select-Object -Unique); files = @($files | Select-Object -Unique) }
+}
