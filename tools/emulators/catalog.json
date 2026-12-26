@@ -46,7 +46,7 @@
     "wswan": ["wswan", "wonderswan", "Bandai WonderSwan", "WonderSwan"], "wswanc": ["wswanc", "wonderswancolor", "Bandai WonderSwan Color", "WonderSwan Color"], "virtualboy": ["virtualboy", "Nintendo Virtual Boy"],
     "sega32x": ["sega32x", "32x", "Sega 32X"], "segacd": ["segacd", "Sega CD"], "naomi2": ["naomi2", "Sega Naomi 2"],
     "cps1": ["cps1", "Capcom Play System"], "cps2": ["cps2", "Capcom Play System II"], "cps3": ["cps3", "Capcom Play System III"],
-    "cave": ["cave", "Cave"], "toaplan": ["toaplan", "Toaplan"], "kaneko": ["kaneko", "Kaneko"],
+    "cave": ["cave", "Cave"], "toaplan": ["toaplan", "Toaplan"], "kaneko": ["kaneko", "Kaneko"], "fbneo": ["fbneo", "fba", "finalburn"],
     "seibu": ["seibu", "Seibu Kaihatsu"], "videosystem": ["videosystem", "Video System Co"], "technos": ["technos", "Technos"],
     "irem": ["irem", "Irem M62", "Irem M72", "Irem M92"], "segasys16": ["segasys16", "Sega System 16"], "segaxboard": ["segaxboard", "Sega X Board"],
     "segayboard": ["segayboard", "Sega Y Board"]

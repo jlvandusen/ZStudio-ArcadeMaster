@@ -8,7 +8,7 @@ there, launcher = AM_DL_<system>: the direct launcher tools/New-DirectLaunchers.
 it to Classic Systems and rebuilds the maker menus (Nintendo, Sega, Sony ... - the same grouping Import-RetroBatSystems.py
 uses). A system with no direct launcher recipe is skipped and said so: no list is ever pointed at RetroBat's
 emulatorLauncher (James 2026-11-30). A list in <manifest>\launchers-lock.json keeps its launcher (tools/lib/am_launchers.py).
-  python -u tools/New-ListsFromDiscovery.py --retrofe <frontend> --manifest <manifest> [--dry-run]
+  python -u tools/New-ListsFromDiscovery.py --retrofe <frontend> --manifest <manifest> [--dry-run] [--systems fbneo,naomi]
 """
 import argparse
 import importlib.util
@@ -38,7 +38,7 @@ NAMES = {
     "naomi2": "Naomi 2", "cps1": "Capcom Play System", "cps2": "Capcom Play System II", "cps3": "Capcom Play System III",
     "cave": "Cave", "toaplan": "Toaplan", "kaneko": "Kaneko", "seibu": "Seibu Kaihatsu", "videosystem": "Video System",
     "technos": "Technos", "irem": "Irem", "segasys16": "Sega System 16", "segaxboard": "Sega X Board",
-    "segayboard": "Sega Y Board",
+    "segayboard": "Sega Y Board", "fbneo": "Final Burn",
 }
 SKIP_EXT = {".txt", ".xml", ".jpg", ".png", ".ini", ".cfg", ".dat", ".nfo", ".srm", ".sav", ".state", ".db", ".json"}
 
@@ -94,7 +94,9 @@ def main():
     ap.add_argument("--manifest", required=True)
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--relock", action="store_true", help="change the launcher of lists in <manifest>\\launchers-lock.json too")
+    ap.add_argument("--systems", default="", help="only these systems, e.g. fbneo,naomi (default: every system found)")
     a = ap.parse_args()
+    only = {x.strip().lower() for x in a.systems.split(",") if x.strip()}
     sys.stdout.reconfigure(line_buffering=True)      # AmPanel's setup window shows each line as it comes
     cols = os.path.join(a.retrofe, "collections")
     # tools/New-DirectLaunchers.py's recipes: each new list gets its direct launcher when it is made
@@ -111,7 +113,7 @@ def main():
     cat_names = {s: {n.lower() for n in v} for s, v in cat["romFolders"].items() if not s.startswith("_")}
     made = []
     for system, v in sorted(disc.get("systems", {}).items()):
-        if not v.get("emulators") or not v.get("games") or system not in NAMES:
+        if not v.get("emulators") or not v.get("games") or system not in NAMES or (only and system not in only):
             continue
         folder = v["games"][0]["path"]                      # the biggest game folder (discovery sorts by count)
         if has_list(cols, system, folder):
