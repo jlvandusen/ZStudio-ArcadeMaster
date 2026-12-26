@@ -180,7 +180,8 @@ foreach ($g in $todo) {
   $ff = $null
   if ($up) {
     $rec = [Math]::Max(10, [Math]::Min($RecordSec, $MaxSec - $LoadSec - 10))
-    $enc = if ((& $ffmpeg -hide_banner -encoders 2>$null | Out-String) -match 'h264_nvenc') { '-c:v h264_nvenc -preset p4 -b:v 3M' } else { '-c:v libx264 -preset veryfast -crf 23' }
+    if (-not (Get-Command Test-AmNvenc -ErrorAction SilentlyContinue)) { . (Join-Path $PSScriptRoot 'lib\AmFFmpeg.ps1') }
+    $enc = if (Test-AmNvenc $ffmpeg) { '-c:v h264_nvenc -preset p4 -b:v 3M' } else { '-c:v libx264 -preset veryfast -crf 23' }
     $ff = Start-Process -FilePath $ffmpeg -ArgumentList ("-hide_banner -loglevel error -y -f lavfi -i ddagrab=output_idx=0:framerate=30 -t {0} -vf hwdownload,format=bgra,scale=1280:720,format=yuv420p {1} -movflags +faststart `"{2}`"" -f $rec, $enc, $tmp) -WindowStyle Hidden -PassThru
     $null = $ff.Handle
     if (-not $ff.WaitForExit(($rec + 20) * 1000)) { try { $ff.Kill() } catch { } }
