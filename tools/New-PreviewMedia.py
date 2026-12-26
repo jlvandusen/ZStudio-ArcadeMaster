@@ -75,6 +75,22 @@ def is_reparse(p: str) -> bool:
 GUARD_MANIFEST = MANIFEST_DIR
 
 
+LIBRARY_MEDIA: list[str] = []   # main fills it: the game library's media folder(s), from <manifest>\library.json
+
+
+def library_media(manifest: str) -> list[str]:
+    """<library>\\..\\media for the library in <manifest>\\library.json ("roms"), as real paths; [] when there is none."""
+    try:
+        with open(os.path.join(manifest, 'library.json'), encoding='utf-8-sig') as f:
+            roms = json.load(f).get('roms') or ''
+    except (OSError, ValueError, AttributeError):
+        return []
+    if not roms:
+        return []
+    m = os.path.realpath(os.path.join(os.path.dirname(os.path.abspath(roms)), 'media'))
+    return [m] if os.path.isdir(m) and not on_forbidden_drive(m) else []
+
+
 def on_forbidden_drive(p: str) -> bool:
     return is_protected(p, GUARD_MANIFEST)
 
@@ -97,6 +113,17 @@ def check_write_dir(target: str, root: str) -> None:
     if on_forbidden_drive(target) or on_forbidden_drive(root):
         raise Unsafe(f'{target} resolves onto a forbidden drive')
     real_t, real_r = os.path.realpath(target), os.path.realpath(root)
+    # a list's artwork that tools\Link-LibraryArt.py moved into the game library's own media folder
+    # (<library>\..\media\<list>\<kind>, linked from medium_artwork\<kind>) is ArcadeMaster's too: write there through
+    # the link. Without this every library list was refused (2P stand-up 2026-12-26: 2,369 games, no preview video)
+    if on_forbidden_drive(real_t):
+        raise Unsafe(f'{target} resolves to {real_t}, a protected place')
+    for m in LIBRARY_MEDIA:
+        try:
+            if os.path.commonpath([real_t.lower(), m.lower()]) == m.lower():
+                return
+        except ValueError:
+            pass
     # a folder that really lives on another drive (a list's artwork linked to D:\ / G:\ ...) is outside too; commonpath
     # raised ValueError for it, which ended the whole run instead of skipping that list (2P stand-up 2026-11-29)
     try:
@@ -495,6 +522,7 @@ def main() -> int:
 
     global GUARD_MANIFEST
     GUARD_MANIFEST = a.manifest
+    LIBRARY_MEDIA[:] = library_media(a.manifest)
     t0 = time.time()
     root = os.path.abspath(a.retrofe)
     if on_forbidden_drive(root):
