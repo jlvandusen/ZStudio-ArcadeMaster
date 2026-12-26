@@ -47,10 +47,12 @@ param(
   [switch]$NoGame,
   [switch]$LeaveRunning,
   [int]$DeferredWaitSec = 600,        # after the menu is up, wait for the boot's after-the-menu work (it uses the disk)
-  [string]$Launcher = (Join-Path $PSScriptRoot 'Start-ArcadeMaster.ps1'),   # the boot script to time (a copy under test)
+  [string]$Launcher,                   # the boot script to time (a copy under test); default tools\Start-ArcadeMaster.ps1
   [string]$Out
 )
 $ErrorActionPreference = 'Stop'
+# set here, not as the parameter's default: Windows PowerShell 5.1 leaves $PSScriptRoot empty there
+if (-not $Launcher) { $Launcher = Join-Path $PSScriptRoot 'Start-ArcadeMaster.ps1' }
 $sc = Join-Path $Root 'settings.conf'; $rlog = Join-Path $Root 'log.txt'; $llog = Join-Path $Root 'arcademaster-launcher.log'
 if (-not (Test-Path -LiteralPath $sc)) { throw "no settings.conf in $Root" }
 if (-not $Out) { $Out = Join-Path $ManifestDir 'perf' }
@@ -135,7 +137,7 @@ function Stop-Disk { if ($disk) { [Math]::Round([Math]::Min(100, $disk.NextValue
 $res.disk = "$diskInst"
 
 # --- RetroFE's log, read from where we last were (it is rewritten at every start)
-$script:logPos = 0L; $script:allHitches = New-Object Collections.Generic.List[string]; $script:opens = New-Object Collections.Generic.List[object]
+$script:logPos = 0L; $script:allHitches = New-Object Collections.Generic.List[string]; $script:openLog = New-Object Collections.Generic.List[object]
 function Read-NewLog {
   if (-not (Test-Path -LiteralPath $rlog)) { return @() }
   $fs = New-Object IO.FileStream($rlog, 'Open', 'Read', 'ReadWrite, Delete')
@@ -146,7 +148,7 @@ function Read-NewLog {
     # every hitch (a frame over 33 ms: logic / draw / present, state, item) of the run, for the report
     foreach ($l in $new) { if ($l -match '\[Perf\] hitch ') { $script:allHitches.Add(($l -replace '^\[\d{4}-\d\d-\d\d (\S+)\] \[INFO\] \[Perf\] ', '$1 ')) } }
     # every list open of the run, whoever asked for it (the boot's start page, attract mode, the cabinet link, the test)
-    foreach ($l in $new) { if ($l -match '\[Perf\] open (.+?): ([\d.]+) ms') { $script:opens.Add([pscustomobject]@{ list = $Matches[1]; ms = [double]$Matches[2]; at = (Get-LogTime $l); line = $l }) } }
+    foreach ($l in $new) { if ($l -match '\[Perf\] open (.+?): ([\d.]+) ms') { $script:openLog.Add([pscustomobject]@{ list = $Matches[1]; ms = [double]$Matches[2]; at = (Get-LogTime $l); line = $l }) } }
     $new
   } finally { $fs.Close() }
 }
@@ -199,7 +201,7 @@ try {
     while (-not $p -and (Get-Date) -lt $until) { Start-Sleep -Milliseconds 200; $p = Get-Rfe; if ($lp.HasExited) { throw 'the launcher ended before RetroFE started (see arcademaster-launcher.log)' } }
     if (-not $p) { throw 'RetroFE did not start within 10 minutes' }
     $rStart = $p.StartTime; $prepIdle = Stop-Disk; Start-Disk
-    $script:logPos = 0L; $script:allHitches = New-Object Collections.Generic.List[string]; $script:opens.Clear()
+    $script:logPos = 0L; $script:allHitches = New-Object Collections.Generic.List[string]; $script:openLog.Clear()
     $ready = $null; $seenMain = $false; $until = (Get-Date).AddSeconds(120)
     while (-not $ready -and (Get-Date) -lt $until) {
       foreach ($l in Read-NewLog) {
@@ -258,7 +260,7 @@ try {
   $res.lists = @()
   foreach ($ls in $List) {
     # a list opened before the test (the cabinet's start page, attract mode, the link) took the cold open: report that one
-    $early = @($script:opens | Where-Object { $_.list -eq $ls }) | Select-Object -First 1
+    $early = @($script:openLog | Where-Object { $_.list -eq $ls }) | Select-Object -First 1
     if ($early -and -not $NoBoot) {
       $res.lists += [ordered]@{ list = $ls; open = 0; kind = 'cold (before the test)'; ms = $early.ms; parts = $(if ($early.line -match ' ms = (.*)$') { $Matches[1] } else { '' }); diskIdle = $null; at = $early.at.ToString('HH:mm:ss') }
       Say ("open {0} cold, before the test at {1:HH:mm:ss}: {2} ms" -f $ls, $early.at, $early.ms)
@@ -267,7 +269,7 @@ try {
       Focus-Rfe
       if (-not (Open-List $AwayList 20)) { Say "  (no open line for '$AwayList' - already there, or it did not open)" }
       Start-Sleep -Seconds 2; [void](Read-NewLog)
-      $cold = -not $NoBoot -and -not @($script:opens | Where-Object { $_.list -eq $ls })
+      $cold = -not $NoBoot -and -not @($script:openLog | Where-Object { $_.list -eq $ls })
       Start-Disk
       $l = Open-List $ls 60
       $idle = Stop-Disk
