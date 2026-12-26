@@ -5,6 +5,9 @@ a see-through window for the game). MAME shows bezels only from its own artwork 
 MAME runs this writes <MAME>\artwork\<rom>\bezel.png and a default.lay that puts the game screen in that window. A game
 without its own bezel gets the list's most used one (on the rigs: the DRIVE bezel). A folder that is not ours (a real
 artwork pack: no am-bezel.txt in it) is left alone. Cheap at every start: only what changed is written.
+TeknoParrot's TeknoVegas (California Speed, Rush The Rock ...) runs the same MAME ROM sets and draws a bezel from
+TeknoVegas\bezels\<rom>.png: every TeknoVegas game set up from those ROMs gets the same picture there (it finds the
+window by itself). Other Tekno emulators (V Unit, Model 1) have no bezels.
   python tools/New-MameBezels.py --retrofe D:/ArcadeMaster/frontend/DRIVE [--mame "E:/DRIVE Collection/emulators/MAME"]
 """
 import argparse
@@ -13,6 +16,7 @@ import hashlib
 import json
 import os
 import shutil
+import xml.etree.ElementTree as ET
 
 from PIL import Image
 
@@ -40,6 +44,44 @@ def mame_roots(repo):
         return []
 
 
+def tp_roots(repo):
+    host = os.environ.get("COMPUTERNAME", "")
+    t = os.path.join(repo, "tools", "wheelmap", "targets", host + ".json")
+    try:
+        return [m["root"] for m in json.load(open(t, encoding="utf-8-sig")).get("teknoparrot", []) if os.path.isdir(m.get("root", ""))]
+    except (OSError, ValueError, KeyError):
+        return []
+
+
+def tp_bezels(tp, pick):
+    r"""TeknoVegas games of this TeknoParrot install: copy the game's bezel to TeknoVegas\bezels\<rom>.png."""
+    vegas = os.path.join(tp, "TeknoVegas")
+    ups = os.path.join(tp, "UserProfiles")
+    if not os.path.isdir(vegas) or not os.path.isdir(ups):
+        return 0
+    made = 0
+    for f in sorted(os.listdir(ups)):
+        if not f.lower().endswith(".xml"):
+            continue
+        try:
+            r = ET.parse(os.path.join(ups, f)).getroot()
+        except (ET.ParseError, OSError):
+            continue
+        gp = (r.findtext("GamePath") or "").strip()
+        if (r.findtext("EmulatorType") or "").strip() != "TeknoVegas" or not gp.lower().endswith(".zip"):
+            continue
+        src = pick(os.path.dirname(gp), os.path.splitext(os.path.basename(gp))[0].lower())
+        if not src:
+            continue
+        dst = os.path.join(vegas, "bezels", os.path.splitext(os.path.basename(gp))[0].lower() + ".png")
+        if os.path.exists(dst) and digest(dst) == digest(src):
+            continue
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        shutil.copyfile(src, dst)
+        made += 1
+    return made
+
+
 def window(png):
     """The see-through window of a bezel picture: x, y, w, h (None when it has none)."""
     im = Image.open(png)
@@ -64,6 +106,7 @@ def main():
     roots = a.mame or mame_roots(repo)
     colls = os.path.join(a.retrofe, "collections")
     made, kept, games = 0, [], 0
+    picks = {}                            # MAME roms folder -> (bezels by rom, fallback)
     for mame in roots:
         roms_dir = os.path.join(mame, "roms")
         if not os.path.isdir(roms_dir):
@@ -87,6 +130,7 @@ def main():
             continue
         common = collections.Counter(digest(p) for p in bezels.values()).most_common(1)[0][0]
         fallback = next(p for p in bezels.values() if digest(p) == common)
+        picks[os.path.normcase(os.path.realpath(roms_dir))] = (bezels, fallback)
         roms = sorted({os.path.splitext(f)[0].lower() for f in os.listdir(roms_dir)
                        if f.lower().endswith((".zip", ".7z")) or os.path.isdir(os.path.join(roms_dir, f))})
         for rom in roms:
@@ -114,6 +158,16 @@ def main():
             made += 1
     if made or kept:
         print("MAME bezels: %d game(s), %d written%s" % (games, made, (", real artwork kept: " + ", ".join(kept)) if kept else ""))
+
+    def pick(rom_dir, rom):
+        b = picks.get(os.path.normcase(os.path.realpath(rom_dir)))
+        if not b:
+            return None
+        src = b[0].get(rom, b[1])
+        return src if window(src) else None
+    tp_made = sum(tp_bezels(tp, pick) for tp in tp_roots(repo))
+    if tp_made:
+        print("TeknoParrot bezels: %d written" % tp_made)
 
 
 if __name__ == "__main__":
