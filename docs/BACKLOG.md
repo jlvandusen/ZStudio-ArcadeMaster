@@ -474,7 +474,9 @@ Mark an item `[RACE1]` or `[PEDESTAL]` when you start it, so the two cabinets ne
       All 3 (After Burner Climax, MachStorm, Star Wars Battle Pod) had NOTHING bound on RACE1 (no flight stick). Now flown
       with the G29 (tools\Set-FlightOnWheel.ps1: wheel, paddles = nose up / down, pedals = throttle / air brake).
 - [x] [RACE1] Controls: set up the "ready to set up" games from games-cant-start.txt - none left (2026-11-25); the rest need their program files.
-- [ ] Stories: every racing and flight game has a story line (year, maker, cabinet, what makes it special).
+- [x] Stories: every racing and flight game has a story line (year, maker, cabinet, what makes it special).
+      [RACE1] 2026-12-25: the last six written by hand (Sega Racing Classic, Cars, Gaelco Championship Tuning Race,
+      K.O. Drive, Road Fighters 3D, Mach Storm). Valve Limit R is no longer in RACE1's lists; it gets one if it returns.
       [RACE1] 2026-11-25: 73 of 106 racing/flight games had a one-line or no story -> 31 (stories tool run for every
       list + 15 hand-written: Initial D 4/5/7/8/Zero, Wangan Midnight 5, Battle Gear 4, GTI Club 3, After Burner Climax,
       Wreckfest, Burnout Paradise, Project CARS, V-Rally 4, NASCAR Heat 5, American Truck Simulator). Left: MAME racers

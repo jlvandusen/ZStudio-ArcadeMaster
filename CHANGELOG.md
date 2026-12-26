@@ -8,6 +8,9 @@ BIOS files, emulators or game art.
 
 ## Next release
 
+### Six more racing and flight games tell their story
+- Sega Racing Classic, Disney-Pixar Cars, Gaelco Championship Tuning Race, K.O. Drive, Road Fighters and Mach Storm had only a one-line blurb in the menu. Each now has a short story: who made it, when, and what is special about it.
+
 ### RACE1 keeps its own MAME settings
 - The two racing rigs were set to copy each other's MAME game settings through the NAS. RACE1 no longer takes part: the two wheels' drivers name the D-pad differently, so RACE2's files would have cost RACE1 its view buttons and menu moves. RACE1's settings stay as they are; RACE2 is unchanged.
 
