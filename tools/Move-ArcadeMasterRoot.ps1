@@ -36,13 +36,13 @@ $tail = $From.Substring(2)
 if ($To.Substring(2) -ne $tail) { throw "the folder must keep its name and place on the new drive ($tail): only the drive letter changes" }
 if ($fromDrive -eq $toDrive) { throw 'From and To are on the same drive' }
 if (-not (Test-Path -LiteralPath $To)) { throw "$To does not exist - copy the files first (robocopy $From $To /E /XJ /SL)" }
-# the places no tool writes to (tools\lib\am_guard.py: the old live frontends), asked once; no Python = E:\ as the default
+# the places no tool writes to (tools\lib\am_guard.py: the old live frontends), asked once. Without that answer the tool
+# does not run: it would not know which settings files it must leave alone
 . (Join-Path $PSScriptRoot 'lib\AmPython.ps1'); $py = Find-AmPython
-$protRoots = @('E:\')
-if ($py) {
-  $o = & $py -c "import sys; sys.path.insert(0, r'$PSScriptRoot\lib'); from am_guard import protected_roots; print('|'.join(protected_roots(r'$To\manifest')))" 2>$null
-  if ($LASTEXITCODE -eq 0) { $protRoots = @("$o".Trim() -split '\|' | Where-Object { $_ }) }
-}
+if (-not $py) { throw 'Python is needed to read the protected places (tools\lib\am_guard.py)' }
+$o = & $py -c "import sys; sys.path.insert(0, r'$PSScriptRoot\lib'); from am_guard import protected_roots; print('|'.join(protected_roots(r'$To\manifest')))" 2>$null
+if ($LASTEXITCODE -ne 0) { throw 'could not read the protected places (tools\lib\am_guard.py)' }
+$protRoots = @("$o".Trim() -split '\|' | Where-Object { $_ })
 function Test-Protected([string]$p) {   # $p is a real path: the walk below never goes through a link
   foreach ($r in $protRoots) { if ($p.StartsWith($r.TrimEnd('\') + '\', [StringComparison]::OrdinalIgnoreCase)) { return $true } }
   return $false
