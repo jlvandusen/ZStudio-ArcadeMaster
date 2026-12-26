@@ -185,6 +185,10 @@ function Stop-Frontend {
   [void]$p.CloseMainWindow(); if (-not $p.WaitForExit(15000)) { Stop-Process -Id $p.Id -Force; [void]$p.WaitForExit(5000) }
   Start-Sleep -Seconds 2
 }
+# while this runs, the cabinet link marks this cabinet's game starts as a test: linked cabinets do not join them
+# (2026-12-26: the back-from-a-game step on RACE2 left RACE1 sitting in a joined Out Run)
+$linkFlag = Join-Path $Root 'link-test.flag'
+Set-Content -LiteralPath $linkFlag 'Measure-Performance' -Encoding ascii
 try {
   if ($NoBoot) {
     if (-not $wasRunning) { throw '-NoBoot: the frontend is not running' }
@@ -347,6 +351,7 @@ try {
   # settings back (perfLog, log) - they take effect at the next start
   try { $now = [IO.File]::ReadAllText($sc); $pl = [regex]::Match($orig, '(?m)^\s*perfLog\s*=\s*(.*?)\s*$'); $n2 = if ($pl.Success) { Set-Conf $now 'perfLog' $pl.Groups[1].Value } else { [regex]::Replace($now, '(?m)^\s*perfLog\s*=.*\r?\n?', '') }; if ($logLine -notmatch 'INFO') { $n2 = if ($logLine) { Set-Conf $n2 'log' $logLine } else { [regex]::Replace($n2, '(?m)^\s*log\s*=.*\r?\n?', '') } }; [IO.File]::WriteAllText($sc, $n2, (New-Object Text.UTF8Encoding $false)) } catch { Write-Warning "settings.conf not put back: $($_.Exception.Message)" }
   if (-not $NoBoot -and -not $wasRunning -and -not $LeaveRunning) { Say 'closing the frontend (it was not running before)'; Stop-Frontend }
+  Remove-Item -LiteralPath $linkFlag -Force -ErrorAction SilentlyContinue
 }
 
 # ---------------- report

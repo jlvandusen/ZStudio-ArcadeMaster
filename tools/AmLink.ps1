@@ -300,7 +300,10 @@ try {
       switch ($p[0]) {
         'hello'  { $me.menu = $p[1]; $me.idleMs = [double]$p[2]; $lastHello = $now; if ([double]$p[2] -lt 2000) { $lastUser = $now } }
         'select' { $me.by = $p[1]; $me.menu = $p[2]; $me.playlist = $p[3]; $me.item = $p[4]; $me.col = $p[5]; $me.kind = $p[6]; $me.title = (Get-Title ([string]$p[5]) ([string]$p[4])); $me.selSeq++; $dirty = $true; if ($p[1] -eq 'user') { $lastUser = $now } }
-        'launch' { $me.launchBy = $p[1]; $me.launchMenu = $p[2]; $me.launchItem = $p[3]; $me.launchCol = $p[4]; $me.launchSeq++; $me.launchAt = (Get-Date).ToString('o'); $dirty = $true; if ($p[1] -eq 'user') { $lastUser = $now }; Say "this cabinet starts $($p[3]) ($($p[1]))" }
+        # a test script on this cabinet (Measure-Performance) starts games with key presses: it leaves link-test.flag in the
+        # frontend folder while it runs, and its starts go out as 'test', which no other cabinet joins (2026-12-26: a speed
+        # test on RACE2 left RACE1 sitting in Out Run)
+        'launch' { $tf = Join-Path $RetroFE 'link-test.flag'; $isTest = $false; try { $isTest = (Test-Path -LiteralPath $tf) -and ((Get-Date) - (Get-Item -LiteralPath $tf).LastWriteTime).TotalMinutes -lt 60 } catch { }; if ($isTest) { $p[1] = 'test' }; $me.launchBy = $p[1]; $me.launchMenu = $p[2]; $me.launchItem = $p[3]; $me.launchCol = $p[4]; $me.launchSeq++; $me.launchAt = (Get-Date).ToString('o'); $dirty = $true; if ($p[1] -eq 'user') { $lastUser = $now }; Say "this cabinet starts $($p[3]) ($($p[1]))" }
         'miss'   { $missItem = $p[1] }
       }
     }
