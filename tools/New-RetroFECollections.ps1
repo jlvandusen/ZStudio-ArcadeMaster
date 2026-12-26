@@ -100,6 +100,23 @@ function Get-VariantOrder($g) {
   $vs | Sort-Object { switch ($_.Name) { 'standalone' { 0 } 'default' { 1 } 'launchbox' { 9 } default { 5 } } }
 }
 
+# No working Vulkan here: TeknoParrot's TeknoVegas / TeknoVUnit (the MAME racing sets it runs: California Speed, Cruis'n USA, Off Road
+# Challenge, San Francisco Rush) draws in software and runs slow (RACE1 2026-12-25, 57% speed). Such a game is left out
+# when the same set is in MAME, so the menu keeps the MAME version; it comes back by itself once the driver is fixed.
+. (Join-Path $PSScriptRoot 'lib\AmMachine.ps1')
+$vkNow = Get-AmVulkan
+$noVulkan = $vkNow.cards.Count -gt 0 -and $vkNow.files.Count -eq 0
+if ($noVulkan) { Write-Host ("no Vulkan driver listed ({0}): TeknoParrot copies of MAME sets give way to MAME" -f ($vkNow.cards -join ', ')) }
+$gameIds = @{}; foreach ($g in $m.games) { $gameIds["$($g.id)"] = $true }
+function Test-NeedsVulkan($g) {
+  foreach ($v in $g.variants.PSObject.Properties) {
+    if (-not $v.Value.ok -or $v.Value.emulator -ne 'teknoparrot' -or -not $v.Value.install -or -not $v.Value.profile) { continue }
+    $xml = Join-Path $v.Value.install "GameProfiles\$($v.Value.profile).xml"
+    if ((Test-Path -LiteralPath $xml) -and (Select-String -LiteralPath $xml -Pattern '<EmulatorType>\s*TeknoV(egas|Unit)\s*</EmulatorType>' -Quiet)) { return $true }
+  }
+  $false
+}
+
 $subs = @{}          # category -> sourceCollection -> [items]
 $extraTP = @{}       # install path -> @{ items; media }
 $pcGames = New-Object System.Collections.Generic.List[object]   # native Windows exes (LaunchBox-only PC titles)
@@ -111,6 +128,7 @@ foreach ($g in $m.games) {
   # (James 2026-11-27, 2P stand-up: All Games "picks up settings screens here")
   if ("$($g.id)" -match '^SETTINGS\b' -or @($g.sources | Where-Object { "$($_.collection)" -match '^SETTINGS\b' }).Count) { $skipped.Add("$($g.id) - a settings screen, not a game"); continue }
   if ($g.fit -and $g.fit.level -eq 'unsupported' -and -not $IncludeUnsupported) { $skipped.Add("$($g.id) - not playable on this cabinet: $(($g.fit.notes) -join '; ')"); continue }
+  if ($noVulkan -and $gameIds.ContainsKey("MAME:$($g.id)") -and (Test-NeedsVulkan $g)) { $skipped.Add("$($g.id) - TeknoParrot needs Vulkan, which this cabinet lacks: the MAME version is in the menu instead"); continue }
   # A game can be in SEVERAL menus (James 2026-11-29: "Anything in those other boards is also a arcade game - ensure we can
   # tag games with multiple categories"): its own category (racing / flight / lightgun / standup), every category among
   # its tags (catalog\tags.json: "tags": ["lightgun", "racing"] puts it in both), and Arcade for every arcade game - a

@@ -744,18 +744,8 @@ else {
 # speed with stuttering sound). Read-only; putting the entry back takes a driver reinstall (admin).
 Emit @{ type = 'step'; id = 'vulkan'; label = $checks.vulkan; status = 'run' }
 try {
-  $vk = @()
-  foreach ($k in 'HKLM:\SOFTWARE\Khronos\Vulkan\Drivers', 'HKLM:\SOFTWARE\WOW6432Node\Khronos\Vulkan\Drivers') {
-    $ki = Get-Item -LiteralPath $k -ErrorAction SilentlyContinue
-    if ($ki) { $vk += @($ki.GetValueNames() | Where-Object { $_ -and (Test-Path -LiteralPath $_) }) }
-  }
-  $cards = @()
-  foreach ($ck in @(Get-ChildItem 'HKLM:\SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}' -ErrorAction SilentlyContinue)) {
-    $cp = Get-ItemProperty -LiteralPath $ck.PSPath -ErrorAction SilentlyContinue
-    if (-not $cp -or "$($cp.DriverDesc)" -notmatch 'NVIDIA|AMD|Radeon|Intel') { continue }
-    $cards += "$($cp.DriverDesc)"
-    $vk += @(@($cp.VulkanDriverName) | Where-Object { $_ -and (Test-Path -LiteralPath $_) })
-  }
+  . (Join-Path $PSScriptRoot 'lib\AmMachine.ps1')
+  $vkInfo = Get-AmVulkan; $vk = @($vkInfo.files); $cards = @($vkInfo.cards)
   if (-not $cards) { Add-Result 'vulkan' $checks.vulkan 'OK' 'no NVIDIA, AMD or Intel graphics card found - not checked' }
   elseif ($vk) { Add-Result 'vulkan' $checks.vulkan 'OK' ("ready ({0})" -f (($cards | Select-Object -Unique) -join ', ')) }
   else { Add-Result 'vulkan' $checks.vulkan 'WARN' ("{0}: Windows has no Vulkan driver listed, so games that draw with Vulkan fall back to slow drawing or do not start. Reinstall the graphics driver (Tools > Graphics Driver) to put it back" -f (($cards | Select-Object -Unique) -join ', ')) }
