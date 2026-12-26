@@ -118,7 +118,7 @@ function Add-Result([string]$id, [string]$label, [string]$state, [string]$detail
 }
 $fix = -not $NoFix
 $cab = $null; $cf = Join-Path $ManifestDir 'cabinet.json'; if (Test-Path $cf) { $cab = Get-Content $cf -Raw | ConvertFrom-Json }
-$checks = [ordered]@{ runtime = 'RetroFE runtime'; settings = 'Settings'; controls = 'Controls file'; screens = 'Second-screen layouts'; menu = 'Main menu'; launchers = 'Launchers'; games = 'Games that can start'; pedals = 'Pedals in TeknoParrot games'; wheel = 'Wheel bindings in TeknoParrot games'; forces = 'Wheel force settings'; updates = 'Automatic updates'; system = 'System helpers'; tactile = 'Bass shakers'; crashes = 'Games that crashed'; ffbdriver = 'Wheel force feedback driver'; ghub = 'Logitech G HUB'; gpu = 'Graphics driver'; emulators = 'Emulator versions'; previews = 'Game preview videos'; panel = 'Control panel keys'; logs = 'Logs'; disk = 'Disk space'; art = 'Intro + Tools art'; devices = 'Controllers and devices'; storage = 'Storage links' }
+$checks = [ordered]@{ runtime = 'RetroFE runtime'; settings = 'Settings'; controls = 'Controls file'; screens = 'Second-screen layouts'; menu = 'Main menu'; launchers = 'Launchers'; games = 'Games that can start'; pedals = 'Pedals in TeknoParrot games'; wheel = 'Wheel bindings in TeknoParrot games'; forces = 'Wheel force settings'; updates = 'Automatic updates'; system = 'System helpers'; tactile = 'Bass shakers'; crashes = 'Games that crashed'; ffbdriver = 'Wheel force feedback driver'; ghub = 'Logitech G HUB'; gpu = 'Graphics driver'; vulkan = 'Vulkan graphics'; emulators = 'Emulator versions'; previews = 'Game preview videos'; panel = 'Control panel keys'; logs = 'Logs'; disk = 'Disk space'; art = 'Intro + Tools art'; devices = 'Controllers and devices'; storage = 'Storage links' }
 foreach ($k in $checks.Keys) { if (Want $k) { Emit @{ type = 'step'; id = $k; label = $checks[$k]; status = 'pending' } } }
 
 # every theme's 'layout - N.xml' (the screens check), found by walking the layouts tree (thousands of pictures: 73 s on
@@ -739,6 +739,27 @@ else {
   if ($old) { Add-Result 'gpu' $checks.gpu 'WARN' (($old | ForEach-Object { "$($_.card): $($_.installed) installed, $($_.latest) available ($($_.date)) - Tools > Graphics Driver" }) -join '; ') }
   else { Add-Result 'gpu' $checks.gpu 'OK' ((@($gd.cards) | ForEach-Object { "$($_.card) $($_.installed)$(if ($_.latest) { ' (newest)' })" }) -join '; ') }
 }
+# vulkan: the graphics driver's Vulkan part is known to Windows. RACE1 2026-12-25: the NVIDIA driver's files were
+# there but Windows' list of them was empty, so TeknoParrot's TeknoVegas drew in software (California Speed at 57%
+# speed with stuttering sound). Read-only; putting the entry back takes a driver reinstall (admin).
+Emit @{ type = 'step'; id = 'vulkan'; label = $checks.vulkan; status = 'run' }
+try {
+  $vk = @()
+  foreach ($k in 'HKLM:\SOFTWARE\Khronos\Vulkan\Drivers', 'HKLM:\SOFTWARE\WOW6432Node\Khronos\Vulkan\Drivers') {
+    $ki = Get-Item -LiteralPath $k -ErrorAction SilentlyContinue
+    if ($ki) { $vk += @($ki.GetValueNames() | Where-Object { $_ -and (Test-Path -LiteralPath $_) }) }
+  }
+  $cards = @()
+  foreach ($ck in @(Get-ChildItem 'HKLM:\SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}' -ErrorAction SilentlyContinue)) {
+    $cp = Get-ItemProperty -LiteralPath $ck.PSPath -ErrorAction SilentlyContinue
+    if (-not $cp -or "$($cp.DriverDesc)" -notmatch 'NVIDIA|AMD|Radeon|Intel') { continue }
+    $cards += "$($cp.DriverDesc)"
+    $vk += @(@($cp.VulkanDriverName) | Where-Object { $_ -and (Test-Path -LiteralPath $_) })
+  }
+  if (-not $cards) { Add-Result 'vulkan' $checks.vulkan 'OK' 'no NVIDIA, AMD or Intel graphics card found - not checked' }
+  elseif ($vk) { Add-Result 'vulkan' $checks.vulkan 'OK' ("ready ({0})" -f (($cards | Select-Object -Unique) -join ', ')) }
+  else { Add-Result 'vulkan' $checks.vulkan 'WARN' ("{0}: Windows has no Vulkan driver listed, so games that draw with Vulkan fall back to slow drawing or do not start. Reinstall the graphics driver (Tools > Graphics Driver) to put it back" -f (($cards | Select-Object -Unique) -join ', ')) }
+} catch { Add-Result 'vulkan' $checks.vulkan 'OK' "not checked: $($_.Exception.Message)" }
 # emulators: each one the menus use against its newest official release (Update-Emulators.ps1, once a day in the
 # background, like the driver); this check only reads the last answer. Updates are offered in Tools > Emulator Updates.
 Emit @{ type = 'step'; id = 'emulators'; label = $checks.emulators; status = 'run' }
