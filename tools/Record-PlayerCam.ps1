@@ -11,7 +11,7 @@
     <date time> <game>.mp4              the whole game, screen + camera window + sound (up to -MaxMinutes)
     <date time> <game> highlights.mp4   the loudest moments, -Clips of them, about -ClipSeconds each
   The recording is written in small pieces as it goes, so a game that ends suddenly still leaves a playable file.
-  It runs below normal priority. Oldest recordings make way when the folder passes -KeepGB (highlights are kept longest).
+  It runs below normal priority. Oldest recordings make way when the folder passes -KeepGB or the drive has under -MinFreeGB free (highlights are kept longest); with too little room even then, nothing is recorded.
   Every step is written to <ManifestDir>\play\play.log as "cam: ...".
 
   Choices in manifest\ui.json: playerCam (true / false), playerCamDevice (camera name, default the first camera),
@@ -30,7 +30,8 @@ param(
   [int]$MinSeconds = 20,             # a shorter game is not kept
   [int]$Clips = 3,
   [int]$ClipSeconds = 10,
-  [double]$KeepGB = 30,
+  [double]$KeepGB = 30,               # the folder's size limit
+  [double]$MinFreeGB = 15,            # and the drive keeps this much free (old recordings make way; under it, no recording)
   [string]$FFmpeg,
   [switch]$Stop,
   [switch]$List
@@ -84,11 +85,27 @@ Start-Sleep -Seconds $Wait
 if (-not (Test-StillPlaying)) { Write-CamLog "$Collection / $Item ended within $Wait s - not recorded"; return }
 
 $outDir = Join-Path $ManifestDir 'player-cam'; New-Item -ItemType Directory -Force $outDir | Out-Null
+# ---- room on the disk (RACE1 2026-12-26: D: had 41 GB free, so a 30 GB folder alone would nearly fill it): the folder
+# stays under -KeepGB AND the drive keeps -MinFreeGB free. The oldest whole recordings go first, highlights last.
+function Invoke-CamRoom([string]$Except) {
+  try {
+    $drive = New-Object IO.DriveInfo ((Resolve-Path -LiteralPath $outDir).Path.Substring(0, 1))
+    $all = @(Get-ChildItem -LiteralPath $outDir -Filter *.mp4 -File)
+    $sum = ($all | Measure-Object Length -Sum).Sum; $free = $drive.AvailableFreeSpace
+    foreach ($f in @($all | Sort-Object @{ e = { $_.Name -like '* highlights.mp4' } }, LastWriteTime)) {
+      if ($sum -le $KeepGB * 1GB -and $free -ge $MinFreeGB * 1GB) { break }
+      if ($f.FullName -eq $Except) { continue }
+      $sum -= $f.Length; $free += $f.Length; Remove-Item -LiteralPath $f.FullName -Force; Write-CamLog "room: removed $($f.Name)"
+    }
+    return $drive.AvailableFreeSpace
+  } catch { return [long]::MaxValue }
+}
+if ((Invoke-CamRoom) -lt $MinFreeGB * 1GB) { Write-CamLog ("$Collection / $Item not recorded: under {0} GB free on the drive, even with the old recordings removed" -f $MinFreeGB); return }
 $safe = ($Item -replace '[\\/:*?"<>|]', '_').Trim()
 $stamp = (Get-Date).ToString('yyyy-MM-dd HHmm')
 $final = Join-Path $outDir "$stamp $safe.mp4"
 if (-not (Get-Command Remove-AmTree -ErrorAction SilentlyContinue)) { . (Join-Path $PSScriptRoot 'lib\AmFs.ps1') }
-$work = Join-Path $env:TEMP ("am-cam-{0}" -f [guid]::NewGuid().ToString('N')); New-Item -ItemType Directory -Force $work | Out-Null
+$work = Join-Path $outDir (".work-{0}" -f [guid]::NewGuid().ToString('N')); New-Item -ItemType Directory -Force $work | Out-Null
 
 if (-not (Get-Command Test-AmNvenc -ErrorAction SilentlyContinue)) { . (Join-Path $PSScriptRoot 'lib\AmFFmpeg.ps1') }
 $enc = if (Test-AmNvenc $FFmpeg) { @('-c:v', 'h264_nvenc', '-preset', 'p4', '-b:v', '5M') } else { @('-c:v', 'libx264', '-preset', 'veryfast', '-crf', '24', '-threads', '4') }
@@ -170,13 +187,5 @@ if ($mic) {
 }
 Remove-AmTree $work
 
-# ---- room on the disk: the oldest whole recordings go first, highlights last
-try {
-  $all = @(Get-ChildItem -LiteralPath $outDir -Filter *.mp4 -File)
-  $sum = ($all | Measure-Object Length -Sum).Sum
-  foreach ($f in @($all | Sort-Object @{ e = { $_.Name -like '* highlights.mp4' } }, LastWriteTime)) {
-    if ($sum -le $KeepGB * 1GB) { break }
-    if ($f.FullName -eq $final) { continue }
-    $sum -= $f.Length; Remove-Item -LiteralPath $f.FullName -Force; Write-CamLog "room: removed $($f.Name)"
-  }
-} catch { }
+# ---- room on the disk after saving
+$null = Invoke-CamRoom -Except $final
