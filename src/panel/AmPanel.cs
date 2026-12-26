@@ -655,6 +655,11 @@ static class AmPanel
                     if (c.EndsWith(".lwax", StringComparison.OrdinalIgnoreCase)) { State["animation"] = c; what = "animation start"; }
                     // a main-menu entry (EXIT, CORE's cmd) is not a game: RetroFE "starts" it from the Main collection. As a
                     // game it armed the Esc exit guard, which then closed Edge on the desktop after a menu Exit (2026-11-26)
+                    // EXIT itself closes the frontend by force (collections\Main\roms\EXIT.bat: taskkill), so RetroFE never
+                    // sends its own quit (2): take EXIT as the quit - the marquee showed EXIT until the next start and the
+                    // buttons stayed lit (James, 2P stand-up 2026-12-26)
+                    else if (string.Equals(arg1, "main", StringComparison.OrdinalIgnoreCase) && string.Equals(c, "EXIT", StringComparison.OrdinalIgnoreCase))
+                    { Log("main menu entry EXIT: the frontend is closing"); c = "2"; State["frontend"] = "quit"; State["game"] = null; what = "frontend quit"; }
                     else if (string.Equals(arg1, "main", StringComparison.OrdinalIgnoreCase)) what = "main menu entry " + c;
                     else { State["playing"] = true; State["game"] = c; if (arg1 != null) State["emulator"] = arg1; State["paused"] = false; what = "game start"; }
                     break;
