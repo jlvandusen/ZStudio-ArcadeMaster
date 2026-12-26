@@ -228,3 +228,22 @@ address, left over from the DRIVE copy.
   login); it is on the link's no-join list. Offline Mode = 1 is set on both, not yet tried.
 - Not linked yet: the other TeknoParrot games. Each emulator has its own network settings; Model 3 is the
   first because Supermodel has them in one file.
+
+## California Speed through TeknoParrot (2026-12-25)
+
+TeknoParrot's TeknoVegas runs California Speed from MAME's ROM files (`tools\Add-TPGame.ps1`, PR 622) and links
+cabinets over the LAN itself: no Npcap (MAME's network card needs it), no extra software.
+
+- **TeknoParrot settings** (Game Settings > Network, or `UserProfiles\calspeed.xml`): Network Port the same non-zero
+  number on both rigs (7400), Cabinet Id different on each (RACE2 1, RACE1 2), Network Interface `auto`. The rigs then
+  talk on multicast `239.255.84.71:7400` (`TeknoVegas.exe --list-network-interfaces` shows the adapter).
+- **The game's own link number** is set once in the game's test menu (wheel + in TeknoParrot), different on each rig
+  and with link on. Cabinet Id only picks TeknoParrot's save slot (`TeknoVegas\nvram\calspeed-cab<N>.nvram`), it
+  does not change the game's number.
+- **The save** has the same format as MAME's (`MAME\nvram\calspeed\nvram`), so James's MAME settings (link on, free
+  play) carried over by copying the file. RACE1 got a copy of RACE2's, so its link number still says 1.
+- **Tested 20:11** with both rigs on the title screen: each logged `network-clock: 1 locked peer` (clocks within
+  0.02 s, about 560 beacons each way, no firewall prompt). The game line stayed `0 peers tx=0`: race data starts only
+  once both sides have their own link number and a race is being set up.
+- **Left for James at RACE1:** set link number 2 in the test menu, then coin + start on both rigs. RACE1's NVIDIA
+  driver has no Vulkan, so TeknoVegas draws in software there (still full speed).
