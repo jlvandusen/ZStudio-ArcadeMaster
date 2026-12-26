@@ -12,7 +12,8 @@
       STAY HERE button on the touch screen; any menu button, a touch on the card or on STAY HERE cancels; nothing ->
       the same game starts here. A game this cabinet does not have is skipped with a line on the card.
     - a game joined that way: for its first 2 minutes the touch screen shows LEAVE THIS GAME, which ends the game here
-      (AmPanel's exit guard) and brings the menu back.
+      (AmPanel's exit guard) and brings the menu back. And when the cabinet it joined is back in its menu while
+      nobody has touched a control here, the game ends here by itself.
   What this cabinet does because of the link is published as "remote", and nobody follows a "remote" action, so two
   cabinets can never chase each other.
 .EXAMPLE
@@ -145,6 +146,41 @@ function Stop-JoinedGame {
     $w = New-Object IO.StreamWriter($c); $w.AutoFlush = $true; $rd = New-Object IO.StreamReader($c)
     $w.WriteLine('{"cmd":"endgame"}'); $rep = $rd.ReadLine(); $c.Dispose(); return [string]$rep
   } catch { return "AmPanel did not answer: $($_.Exception.Message)" }
+}
+# Has somebody used THIS cabinet since a joined game started? The frontend says nothing while a game runs, so the
+# helper looks itself, four times a second: every controller's pedals, sticks, buttons and hats (DirectInput, read
+# in the background as the wheel tools do) and the keys held down. Left out on purpose:
+#   - the steering axis (X): force feedback turns the wheel with nobody in the seat;
+#   - Windows' "last input" time: on RACE1 it moves 28 times a second with nobody there (the menu and games keep the
+#     mouse pointer in the middle of the screen);
+#   - Windows' simple joystick call (winmm): it reports the G29 with no axes and no buttons.
+$script:hereDevs = $null
+function Get-HereInput {
+  if (-not ('WheelMap.DI' -as [type])) {
+    . (Join-Path $PSScriptRoot 'lib\AmTypeCache.ps1')
+    Add-AmCachedType -Source ([IO.File]::ReadAllText((Join-Path $PSScriptRoot 'wheelmap\lib\WheelMapInput.cs'))) -ProbeType 'WheelMap.DI'
+  }
+  if ($null -eq $script:hereDevs) {
+    $script:hereDevs = @()
+    foreach ($d in [WheelMap.DI]::Enumerate($false)) { try { $script:hereDevs += , @{ id = "$($d.InstanceGuid)"; dev = (New-Object WheelMap.DIDevice($d.InstanceGuid)) } } catch { } }
+  }
+  $look = @{ pads = @{}; keys = (@([WheelMap.Keys]::Down()) -join ',') }
+  foreach ($h in $script:hereDevs) {
+    $s = $h.dev.Read(); if (-not $s.Ok) { continue }
+    $look.pads[$h.id] = @{ axes = @($s.Axes[1..7]); rest = (($s.Povs -join ',') + '|' + [BitConverter]::ToString($s.Buttons)) }
+  }
+  return $look
+}
+# a pedal or stick moved more than about 6 % of its travel, a button or hat changed, or other keys are held
+function Test-HereMoved($a, $b) {
+  if (-not $a -or -not $b) { return $false }
+  if ($a.keys -ne $b.keys) { return $true }
+  foreach ($id in $a.pads.Keys) {
+    $x = $a.pads[$id]; $y = $b.pads[$id]; if (-not $y) { continue }
+    if ($x.rest -ne $y.rest) { return $true }
+    for ($k = 0; $k -lt 7; $k++) { if ([Math]::Abs([int]$x.axes[$k] - [int]$y.axes[$k]) -gt 4000) { return $true } }
+  }
+  return $false
 }
 
 # names for the card: the title RetroFE shows (meta\hyperlist\<collection>.xml), and "RACE2" for DESKTOP-RACE2
@@ -371,13 +407,34 @@ try {
     if ($joined) {
       if (-not $alive) { $joined.running = $true }
       $age = ($now - $joined.at).TotalSeconds
-      if (($joined.running -and $alive) -or (-not $joined.running -and $age -gt 60) -or $age -gt ($LeaveSec + 60)) { Hide-TouchButton; $joined = $null }
+      if (($joined.running -and $alive) -or (-not $joined.running -and $age -gt 60)) { Hide-TouchButton; $joined = $null }
       elseif ($joined.running) {
         # "since" is set before it is used: taking a time from nothing ended this helper 3 s after every joined game
         # (RACE1, 2026-12-06: Wacky Races and California Speed joined from RACE2, then no link and no attract mode
         # until the next menu start)
         if (-not $joined.since) { $joined.since = $now }
-        if (($now - $joined.since).TotalSeconds -gt $LeaveSec) { Hide-TouchButton }
+        # The cabinet it joined is back in its menu and nobody has played here: end the game here too. (2026-12-26: a
+        # test on RACE2 ran Out Run for 8 s; RACE1 joined and sat in the game until somebody closed it.) One press of
+        # a button, a pedal or a key here and the game stays until the player leaves it. The first look is taken 8 s
+        # into the game (controllers settle when a game opens them), and a cabinet whose controls cannot be read
+        # keeps its game.
+        if (-not $joined.touched -and ($now - $joined.since).TotalSeconds -ge 8 -and ($now - $joined.looked).TotalMilliseconds -ge 250) {
+          $joined.looked = $now
+          try {
+            $look = Get-HereInput
+            # the first reading of a controller is a stale one (RACE1's handbrake: 32768, then 0 from the next look on)
+            if (-not $joined.primed) { $joined.primed = $true }
+            elseif ($null -eq $joined.pads) { $joined.pads = $look; if ($look.pads.Count -eq 0) { Say "joined game: no controller could be read here - only keys are watched" } }
+            elseif (Test-HereMoved $joined.pads $look) { $joined.touched = $true; Say "somebody is playing the joined game here ($($joined.item)): it stays until they leave it" }
+          } catch { $joined.touched = $true; Say "joined game: could not watch the controls here ($($_.Exception.Message)) - the game stays" }
+        }
+        $lp = $peers[$joined.from]
+        if ($lp -and ($now - $lp.seen).TotalSeconds -lt 15 -and $lp.data.alive) { if (-not $joined.leaderBack) { $joined.leaderBack = $now } } else { $joined.leaderBack = $null }
+        if ($joined.leaderBack -and ($now - $joined.leaderBack).TotalSeconds -ge 8 -and -not $joined.touched -and $null -ne $joined.pads) {
+          Hide-TouchButton; $r = Stop-JoinedGame
+          Say "joined game ended here: $(Get-Cab $joined.from) is back in its menu and nobody played here ($($joined.item)) - $r"; $joined = $null
+        }
+        elseif (($now - $joined.since).TotalSeconds -gt $LeaveSec) { Hide-TouchButton }
         elseif (Test-TouchButton) {
           Hide-TouchButton; $r = Stop-JoinedGame
           Say "joined game left here (touch): $($joined.item) - $r"; $joined = $null
@@ -407,7 +464,7 @@ try {
           # the same game is selected here: open it ONCE and finish (a game that quits at once must not be started again)
           $b = [Text.Encoding]::UTF8.GetBytes('open'); [void]$tx.Send($b, $b.Length, '127.0.0.1', $CommandPort); $lastCmd = 'open'; $lastCmdAt = $now
           Say "joined: opened $($count.item) here"; $count.phase = 'note'; $count.until = $now.AddSeconds(2)
-          $joined = @{ item = $count.item; from = $count.from; at = $now; running = $false; since = $null }
+          $joined = @{ item = $count.item; from = $count.from; at = $now; running = $false; since = $null; touched = $false; looked = $now; primed = $false; pads = $null; leaderBack = $null }
         }
       }
       elseif ($now -ge $count.until) { Hide-Card; $count = $null }
