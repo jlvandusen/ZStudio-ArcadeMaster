@@ -178,7 +178,17 @@ function Test-HereMoved($a, $b) {
   foreach ($id in $a.pads.Keys) {
     $x = $a.pads[$id]; $y = $b.pads[$id]; if (-not $y) { continue }
     if ($x.rest -ne $y.rest) { return $true }
-    for ($k = 0; $k -lt 7; $k++) { if ([Math]::Abs([int]$x.axes[$k] - [int]$y.axes[$k]) -gt 4000) { return $true } }
+    # A loose input is not a press. RACE2's handbrake (2026-12-26) reports every axis at 0, and one unused one flips
+    # between exactly 0 and exactly 32768 with nobody there: about 1 look in 40 said "somebody is playing", so a
+    # joined game could stay on for no reason. Such a flip is passed over, but only on a controller whose other axes
+    # all rest at 0 - a wheel's pedals and idle axes rest at 32768 or 65535, so nothing is passed over on a wheel.
+    $loose = (@($x.axes | Where-Object { [int]$_ -ne 0 }).Count -le 1) -and (@($y.axes | Where-Object { [int]$_ -ne 0 }).Count -le 1)
+    for ($k = 0; $k -lt 7; $k++) {
+      $p = [int]$x.axes[$k]; $q = [int]$y.axes[$k]
+      if ([Math]::Abs($p - $q) -le 4000) { continue }
+      if ($loose -and ($p -eq 0 -or $p -eq 32768) -and ($q -eq 0 -or $q -eq 32768)) { continue }
+      return $true
+    }
   }
   return $false
 }

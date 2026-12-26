@@ -10,6 +10,7 @@ BIOS files, emulators or game art.
 
 ### A cabinet that joined a game leaves it when nobody is playing there
 - Linked cabinets start the same game together. Until now a cabinet that joined stayed in the game after the other cabinet had left it, even with nobody in the seat. Now it goes back to its menu by itself once the other cabinet is back in its menu and nobody has pressed a pedal, button or key on it. One press and the game stays until that player leaves.
+- A loose, unused input on a controller no longer counts as a press. RACE2's handbrake has one that flickers by itself, which could have kept a joined game running with nobody there.
 
 ### Road Fighters 3D shows one picture in its preview
 - The game's own movie is a 3D one with both eyes side by side, so the menu showed the picture twice in a white box. The preview is now made from one eye only and fills the frame. Any other game with a side-by-side 3D movie can be given the same treatment in the catalog.
