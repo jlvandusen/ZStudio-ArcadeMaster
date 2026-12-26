@@ -116,8 +116,34 @@ $S.bezelLayer = @{ group = 'SCREEN AND SOUND'; label = 'BEZELS ROUND STANDALONE 
     $cfg = [ordered]@{}; if (Test-Path $f) { foreach ($p in (Get-Content $f -Raw | ConvertFrom-Json).PSObject.Properties) { $cfg[$p.Name] = $p.Value } }
     $cfg['BezelLayer'] = $(if ($on) { 'on' } else { 'off' }); $cfg | ConvertTo-Json | Set-Content $f -Encoding ascii
     'from the next game' } }
+# MAME's own options in every MAME this cabinet uses (wheelmap\targets\<PC>.json "mame" roots, as Set-CabinetSystem's
+# game bezels). James 2026-12-26: the CRT look is an option, modern stays the default, and 4:3 games keep their bezel
+# (bgfx draws the layout artwork too). Low latency: one frame less between the wheel and the picture, approved for all.
+function Get-MameInis {
+  $tf = Join-Path $t "wheelmap\targets\$env:COMPUTERNAME.json"; if (-not (Test-Path $tf)) { $tf = Join-Path $t 'wheelmap\targets\default.json' }
+  @((Get-Content $tf -Raw | ConvertFrom-Json).mame | ForEach-Object { Join-Path $_.root 'mame.ini' } | Where-Object { Test-Path -LiteralPath $_ })
+}
+function Get-MameOpt([string]$k) { $i = @(Get-MameInis); if (-not $i) { return $null }; $m = Select-String -LiteralPath $i[0] -Pattern "^$k\s+(.*?)\s*$" | Select-Object -First 1; if ($m) { $m.Matches[0].Groups[1].Value } else { $null } }
+function Set-MameOpt([hashtable]$kv) {
+  $n = 0
+  foreach ($i in Get-MameInis) {
+    $l = @(Get-Content -LiteralPath $i)
+    foreach ($k in $kv.Keys) { $hit = $false; $l = @($l | ForEach-Object { if ($_ -match "^$k\s") { $hit = $true; "{0,-26}{1}" -f $k, $kv[$k] } else { $_ } }); if (-not $hit) { $l += ("{0,-26}{1}" -f $k, $kv[$k]) } }
+    Set-Content -LiteralPath $i $l -Encoding ASCII; $n++
+  }
+  $n
+}
+$S.mameScreenLook = @{ group = 'SCREEN AND SOUND'; label = 'MAME SCREEN LOOK'; detail = 'MODERN: sharp, smoothed picture. CRT: scanlines and a curved tube, like the original arcade monitor. Bezels stay round 4:3 games either way'; kind = 'cycle'; presets = @('modern', 'crt'); default = 'modern'
+  get = { if ("$(Get-MameOpt 'bgfx_screen_chains')" -match 'crt') { 'crt' } else { 'modern' } }
+  show = { param($v) "$v".ToUpper() }
+  set = { param($v)
+    $n = if ($v -eq 'crt') { Set-MameOpt @{ video = 'bgfx'; bgfx_screen_chains = 'crt-geom' } } else { Set-MameOpt @{ video = 'auto'; bgfx_screen_chains = 'default' } }
+    "$n MAME install(s), from the next game" } }
+$S.mameLowLatency = @{ group = 'SCREEN AND SOUND'; label = 'MAME LOW LATENCY'; detail = 'MAME shows each frame as soon as it is drawn: one frame less between the controls and the picture'; kind = 'switch'; default = $true
+  get = { "$(Get-MameOpt 'lowlatency')" -eq '1' }
+  set = { param($on) $n = Set-MameOpt @{ lowlatency = $(if ($on) { '1' } else { '0' }) }; "$n MAME install(s), from the next game" } }
 
-$S.story = @{ group = 'MENUS'; label = 'GAME STORY PANEL'; detail = 'After 8 s on a game, its story scrolls over the video'; kind = 'switch'; default = $true
+$S.story =@{ group = 'MENUS'; label = 'GAME STORY PANEL'; detail = 'After 8 s on a game, its story scrolls over the video'; kind = 'switch'; default = $true
   get = { [bool](Read-AmUi $ManifestDir).story }
   set = { param($on) 'layout updated' + (SetUi 'story' $on) } }
 # how the game lists look (tools\Set-GameListView.ps1): the default, or one of the views built from the theme mock-ups
