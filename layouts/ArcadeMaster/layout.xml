@@ -80,6 +80,21 @@
        has a file there: games not converted yet get their original video as a stand-in, so none goes blank. -->
   <!-- menuScrollReload: attract mode jumps games without a menu-idle reload; without it the last game's video stayed
        under the next game's info (Three Wonders under Alien Syndrome, 2026-11-26) -->
+  <!-- a black screen behind the video, the size of the 16:9 box: a 4:3 video (most arcade games) gets black bars left
+       and right instead of the backdrop showing beside it (James 2026-12-26: "if the video is 4:3 then can we put black
+       bars on left and right of it in the video box area?"). The video files stay as they are (Pit Wall shows them
+       full screen without bars). It fades in and out with the video, so no empty black box sits there while the list
+       scrolls. -->
+  <image src="images/black.png" x="1340" y="372" xOrigin="center" yOrigin="center" width="1040" height="585" alpha="0" layer="6">
+    <onMenuScroll><set duration=".05"><animate type="alpha" to="0"/></set></onMenuScroll>
+    <onMenuIdle>
+      <set duration=".35"><animate type="nop"/></set>
+      <set duration=".3"><animate type="alpha" to="1" algorithm="easeOutCubic"/></set>
+    </onMenuIdle>
+    <onMenuExit><set duration=".1"><animate type="alpha" to="0"/></set></onMenuExit>
+    <onGameEnter><set duration=".15"><animate type="alpha" to="0"/></set></onGameEnter>
+    <onGameExit><set duration=".3"><animate type="alpha" to="1" algorithm="easeOutCubic"/></set></onGameExit>
+  </image>
   <reloadableVideo type="am_video" imageType="logo" menuScrollReload="true" x="1340" y="372" xOrigin="center" yOrigin="center" width="1040" maxHeight="585" alpha="0" layer="6">
     <onMenuScroll><set duration=".05"><animate type="alpha" to="0"/><animate type="width" to="1140"/></set></onMenuScroll>
     <onMenuIdle>

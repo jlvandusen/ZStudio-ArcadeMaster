@@ -1791,6 +1791,36 @@ AM_NEW = [DriveIn(), BigType()]
 FONT_SRC = REPO / 'tools' / 'fonts'                  # DejaVu Sans Bold + its licence, for AM-BigType's bold face
 
 
+VIDEO_BLOCK = re.compile(r'(?P<indent>[ \t]*)<reloadableVideo type="am_video"(?P<attrs>[^>]*)>(?P<body>.*?)</reloadableVideo>\n', re.S)
+
+
+def video_bars(xml: str) -> str:
+    """a black panel the size of each game video's box, drawn just under the video and fading with it, so a 4:3 video
+    gets black bars left and right instead of the theme showing beside it (James 2026-12-26: "if the video is 4:3 then
+    can we put black bars on left and right of it in the video box area?"). It copies the video's own animations
+    (minus size changes), so it is never an empty black box while the list scrolls. A full-screen video gets none."""
+    if 'am_video_bars' in xml:
+        return xml
+
+    def one(m):
+        a = m.group('attrs')
+
+        def g(k):
+            v = re.search(rf'\b{k}="([^"]*)"', a)
+            return v.group(1) if v else None
+        w, h = g('width'), g('maxHeight')
+        if not w or not h or float(w) >= W - 40:
+            return m.group(0)
+        pos = ' '.join(f'{k}="{g(k)}"' for k in ('x', 'y', 'xOrigin', 'yOrigin') if g(k) is not None)
+        body = re.sub(r'<animate type="(?:width|height)"[^>]*/>', '', m.group('body'))
+        body = re.sub(r'<set duration="([^"]*)">\s*</set>', r'<set duration="\1"><animate type="nop"/></set>', body)
+        i = m.group('indent')
+        return (f'{i}<!-- am_video_bars: black behind the video, so a 4:3 game gets bars left and right -->\n'
+                f'{i}<image src="images/black.png" {pos} width="{w}" height="{h}" alpha="0" layer="{g("layer") or 0}">{body}</image>\n'
+                + m.group(0))
+    return VIDEO_BLOCK.sub(one, xml)
+
+
 def build_extras(theme, out: Path):
     """the Surface lane's additions to every built theme: the attract cinema bars on themes that do not draw them yet,
     the supported easing names, the new main-menu entrances, AM-BigType's bold face"""
@@ -1798,7 +1828,7 @@ def build_extras(theme, out: Path):
     xml = lay.read_text(encoding='utf-8')
     if 'onAttractEnter' not in xml:
         xml = xml.replace('</layout>', x_attract() + '</layout>')
-    lay.write_text(fix_easing(breathe_menu(xml)), encoding='utf-8', newline='\n')
+    lay.write_text(fix_easing(video_bars(breathe_menu(xml))), encoding='utf-8', newline='\n')
     mm = out / 'collections' / 'Main' / 'layout' / 'layout.xml'
     m = mm.read_text(encoding='utf-8')
     style = getattr(theme, 'ENTRANCE', '')

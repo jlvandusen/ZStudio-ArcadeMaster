@@ -28,6 +28,12 @@
     <onMenuScroll><set duration=".05"><animate type="alpha" to=".35"/></set></onMenuScroll>
   </image>
   <image src="images/dri_screen.png" x="380" y="67" width="1160" height="780" alpha="1" layer="4"/>
+  <!-- am_video_bars: black behind the video, so a 4:3 game gets bars left and right -->
+  <image src="images/black.png" x="960" y="400" xOrigin="center" yOrigin="center" width="1040" height="585" alpha="0" layer="5">
+    <onMenuScroll><set duration=".05"><animate type="alpha" to="0"/></set></onMenuScroll>
+    <onMenuIdle><set duration=".3"><animate type="nop"/></set><set duration=".25"><animate type="alpha" to="1" algorithm="easeOutCubic"/></set></onMenuIdle>
+    <onMenuExit><set duration=".1"><animate type="alpha" to="0"/></set></onMenuExit>
+  </image>
   <reloadableVideo type="am_video" imageType="logo" x="960" y="400" xOrigin="center" yOrigin="center" width="1040" maxHeight="585" alpha="0" layer="5">
     <onMenuScroll><set duration=".05"><animate type="alpha" to="0"/></set></onMenuScroll>
     <onMenuIdle><set duration=".3"><animate type="nop"/></set><set duration=".25"><animate type="alpha" to="1" algorithm="easeOutCubic"/></set></onMenuIdle>

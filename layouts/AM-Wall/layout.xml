@@ -54,6 +54,12 @@
   <image src="images/touch_hit.png" touchAction="prevPlaylist" x="80" y="17" width="110" height="58" layer="12"/>
   <image src="images/touch_hit.png" touchAction="nextPlaylist" x="570" y="17" width="110" height="58" layer="12"/>
   <image src="images/wall_video_frame.png" x="1330" y="365" xOrigin="center" yOrigin="center" width="1100" height="645" alpha="1" layer="5"/>
+  <!-- am_video_bars: black behind the video, so a 4:3 game gets bars left and right -->
+  <image src="images/black.png" x="1330" y="365" xOrigin="center" yOrigin="center" width="1040" height="585" alpha="0" layer="6">
+    <onMenuScroll><set duration=".05"><animate type="alpha" to="0"/></set></onMenuScroll>
+    <onMenuIdle><set duration=".3"><animate type="nop"/></set><set duration=".25"><animate type="alpha" to="1" algorithm="easeOutCubic"/></set></onMenuIdle>
+    <onMenuExit><set duration=".1"><animate type="alpha" to="0"/></set></onMenuExit>
+  </image>
   <reloadableVideo type="am_video" imageType="logo" x="1330" y="365" xOrigin="center" yOrigin="center" width="1040" maxHeight="585" alpha="0" layer="6">
     <onMenuScroll><set duration=".05"><animate type="alpha" to="0"/></set></onMenuScroll>
     <onMenuIdle><set duration=".3"><animate type="nop"/></set><set duration=".25"><animate type="alpha" to="1" algorithm="easeOutCubic"/></set></onMenuIdle>
