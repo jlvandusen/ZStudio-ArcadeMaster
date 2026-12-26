@@ -356,6 +356,10 @@ switch ($Tool) {
       Step 'fitart' 'Fit pictures to the screen' 'run'
       $fitOk = $true; try { & (Join-Path $t 'Optimize-MenuArt.ps1') -RetroFE $RetroFE -ManifestDir $ManifestDir -Apply 2>&1 | ForEach-Object { [Console]::Out.WriteLine("$_") } } catch { $fitOk = $false; [Console]::Out.WriteLine("fit pictures: $($_.Exception.Message)") }
       Step 'fitart' 'Fit pictures to the screen' $(if ($fitOk) { 'ok' } else { 'fail' })
+# a logo saved with an editor's grey-and-white squares painted in shows as a box: the squares come out (the original is kept)
+Step 'squares' 'Take painted squares out of logos' 'run'
+& $py (Join-Path $t 'Repair-CheckerLogos.py') --retrofe $RetroFE --apply 2>&1 | ForEach-Object { [Console]::Out.WriteLine("$_") }
+Step 'squares' 'Take painted squares out of logos' $(if ($LASTEXITCODE -eq 0) { 'ok' } else { 'fail' })
 # a logo drawn in black cannot be read on the dark menu: it gets a white edge (the original is kept)
 Step 'darklogos' 'Make dark logos readable' 'run'
 $dkOk = $true; try { & (Join-Path $t 'Repair-DarkLogos.ps1') -RetroFE $RetroFE -ManifestDir $ManifestDir -Apply 2>&1 | ForEach-Object { [Console]::Out.WriteLine("$_") } } catch { $dkOk = $false; [Console]::Out.WriteLine("dark logos: $($_.Exception.Message)") }
