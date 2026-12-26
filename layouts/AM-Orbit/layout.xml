@@ -62,6 +62,18 @@
     <onPlaylistPrevEnter><set duration=".12"><animate type="x" to="1070" algorithm="easeInCubic"/><animate type="alpha" to=".15"/></set></onPlaylistPrevEnter>
     <onPlaylistPrevExit><set duration=".01"><animate type="x" to="740"/></set><set duration=".34"><animate type="x" to="960" algorithm="easeOutQuintic"/><animate type="alpha" to="0.85" algorithm="easeOutCubic"/></set></onPlaylistPrevExit>
   </image>
+  <!-- am_video_bars: black behind the video, so a 4:3 game gets bars left and right -->
+  <image src="images/black.png" x="960" y="352" xOrigin="center" yOrigin="center" width="944" height="531" alpha="0" layer="14">
+    <onMenuScroll><set duration=".05"><animate type="alpha" to="0"/></set></onMenuScroll>
+    <onMenuIdle><set duration=".35"><animate type="nop"/></set><set duration=".35"><animate type="alpha" to="1" algorithm="easeOutCubic"/><animate type="x" to="960"/></set></onMenuIdle>
+    <onPlaylistNextEnter><set duration=".12"><animate type="x" to="850" algorithm="easeInCubic"/></set></onPlaylistNextEnter>
+    <onPlaylistNextExit><set duration=".01"><animate type="x" to="1180"/></set><set duration=".34"><animate type="x" to="960" algorithm="easeOutQuintic"/></set></onPlaylistNextExit>
+    <onPlaylistPrevEnter><set duration=".12"><animate type="x" to="1070" algorithm="easeInCubic"/></set></onPlaylistPrevEnter>
+    <onPlaylistPrevExit><set duration=".01"><animate type="x" to="740"/></set><set duration=".34"><animate type="x" to="960" algorithm="easeOutQuintic"/></set></onPlaylistPrevExit>
+    <onMenuExit><set duration=".1"><animate type="alpha" to="0"/></set></onMenuExit>
+    <onGameEnter><set duration=".15"><animate type="alpha" to="0"/></set></onGameEnter>
+    <onGameExit><set duration=".3"><animate type="alpha" to="1"/></set></onGameExit>
+  </image>
   <reloadableVideo type="am_video" imageType="logo" menuScrollReload="true" x="960" y="352" xOrigin="center" yOrigin="center" width="944" maxHeight="531" alpha="0" layer="14">
     <onMenuScroll><set duration=".05"><animate type="alpha" to="0"/></set></onMenuScroll>
     <onMenuIdle><set duration=".35"><animate type="nop"/></set><set duration=".35"><animate type="alpha" to="1" algorithm="easeOutCubic"/><animate type="x" to="960"/></set></onMenuIdle>

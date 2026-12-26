@@ -30,6 +30,12 @@
   </reloadableImage>
   <image src="images/marq_lightbox.png" x="960" y="170" xOrigin="center" yOrigin="center" width="1060" height="340" alpha="1" layer="5"/>
   <image src="images/marq_bezel.png" x="960" y="560" xOrigin="center" yOrigin="center" width="880" height="480" alpha="1" layer="6"/>
+  <!-- am_video_bars: black behind the video, so a 4:3 game gets bars left and right -->
+  <image src="images/black.png" x="960" y="560" xOrigin="center" yOrigin="center" width="768" height="432" alpha="0" layer="5">
+    <onMenuScroll><set duration=".05"><animate type="alpha" to="0"/></set></onMenuScroll>
+    <onMenuIdle><set duration=".3"><animate type="nop"/></set><set duration=".25"><animate type="alpha" to="1" algorithm="easeOutCubic"/></set></onMenuIdle>
+    <onMenuExit><set duration=".1"><animate type="alpha" to="0"/></set></onMenuExit>
+  </image>
   <reloadableVideo type="am_video" imageType="logo" x="960" y="560" xOrigin="center" yOrigin="center" width="768" maxHeight="432" alpha="0" layer="5">
     <onMenuScroll><set duration=".05"><animate type="alpha" to="0"/></set></onMenuScroll>
     <onMenuIdle><set duration=".3"><animate type="nop"/></set><set duration=".25"><animate type="alpha" to="1" algorithm="easeOutCubic"/></set></onMenuIdle>

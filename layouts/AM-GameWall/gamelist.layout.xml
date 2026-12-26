@@ -73,6 +73,13 @@
   </menu>
 
   <!-- the chosen game plays in its tile -->
+  <!-- black behind the preview: a 4:3 video gets black bars left and right (James 2026-12-26); fades with the video -->
+  <image src="../../../images/black.png" x="960" y="500" xOrigin="center" yOrigin="center" width="520" height="292" alpha="0" layer="8">
+    <onMenuScroll><set duration=".05"><animate type="alpha" to="0"/></set></onMenuScroll>
+    <onMenuIdle><set duration=".45"><animate type="nop"/></set><set duration=".3"><animate type="alpha" to="1" algorithm="easeOutCubic"/></set></onMenuIdle>
+    <onMenuExit><set duration=".1"><animate type="alpha" to="0"/></set></onMenuExit>
+    <onGameEnter><set duration=".15"><animate type="alpha" to="0"/></set></onGameEnter>
+  </image>
   <reloadableVideo type="am_video" imageType="am_tile" x="960" y="500" xOrigin="center" yOrigin="center" width="520" maxHeight="292" alpha="0" layer="8">
     <onMenuScroll><set duration=".05"><animate type="alpha" to="0"/></set></onMenuScroll>
     <onMenuIdle><set duration=".45"><animate type="nop"/></set><set duration=".3"><animate type="alpha" to="1" algorithm="easeOutCubic"/></set></onMenuIdle>

@@ -51,6 +51,14 @@
     <onIdle><set duration="4.4"><animate type="nop"/></set><set duration=".6"><animate type="alpha" from="0" to=".9"/><animate type="y" from="1030" to="945"/></set><set duration="6"><animate type="y" to="520" algorithm="easeOutSine"/><animate type="alpha" to="0" algorithm="easeInQuadratic"/></set></onIdle>
   </image>
   <image src="images/shw_frame.png" x="1060" y="420" xOrigin="center" yOrigin="center" width="1130" height="675" alpha="1" layer="6"/>
+  <!-- am_video_bars: black behind the video, so a 4:3 game gets bars left and right -->
+  <image src="images/black.png" x="1060" y="420" xOrigin="center" yOrigin="center" width="1040" height="585" alpha="0" layer="5">
+    <onMenuScroll><set duration=".05"><animate type="alpha" to="0"/></set></onMenuScroll>
+    <onMenuIdle><set duration=".3"><animate type="nop"/></set><set duration=".3"><animate type="alpha" to="1" algorithm="easeOutCubic"/></set></onMenuIdle>
+    <onMenuExit><set duration=".1"><animate type="alpha" to="0"/></set></onMenuExit>
+    <onGameEnter><set duration=".15"><animate type="alpha" to="0"/></set></onGameEnter>
+    <onGameExit><set duration=".3"><animate type="alpha" to="1"/></set></onGameExit>
+  </image>
   <reloadableVideo type="am_video" imageType="logo" menuScrollReload="true" x="1060" y="420" xOrigin="center" yOrigin="center" width="1040" maxHeight="585" alpha="0" layer="5">
     <onMenuScroll><set duration=".05"><animate type="alpha" to="0"/><animate type="width" to="1140"/></set></onMenuScroll>
     <onMenuIdle><set duration=".3"><animate type="nop"/></set><set duration=".3"><animate type="alpha" to="1" algorithm="easeOutCubic"/><animate type="width" to="1040" algorithm="easeOutCubic"/></set></onMenuIdle>

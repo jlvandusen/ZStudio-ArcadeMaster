@@ -26,6 +26,14 @@
 
   <!-- the windscreen: the chosen game's preview -->
   <image src="../../../images/ui_video_frame.png" x="960" y="345" xOrigin="center" yOrigin="center" width="860" height="500" alpha="1" layer="5"/>
+  <!-- black behind the preview, the size of its 16:9 box: a 4:3 video gets black bars left and right (James 2026-12-26).
+       It fades with the video, so no empty box shows while the list scrolls. -->
+  <image src="../../../images/black.png" x="960" y="345" xOrigin="center" yOrigin="center" width="814" height="458" alpha="0" layer="6">
+    <onMenuScroll><set duration=".05"><animate type="alpha" to="0"/></set></onMenuScroll>
+    <onMenuIdle><set duration=".35"><animate type="nop"/></set><set duration=".3"><animate type="alpha" to="1" algorithm="easeOutCubic"/></set></onMenuIdle>
+    <onMenuExit><set duration=".1"><animate type="alpha" to="0"/></set></onMenuExit>
+    <onGameEnter><set duration=".15"><animate type="alpha" to="0"/></set></onGameEnter>
+  </image>
   <reloadableVideo type="am_video" imageType="logo" x="960" y="345" xOrigin="center" yOrigin="center" width="814" maxHeight="458" alpha="0" layer="6">
     <onMenuScroll><set duration=".05"><animate type="alpha" to="0"/></set></onMenuScroll>
     <onMenuIdle><set duration=".35"><animate type="nop"/></set><set duration=".3"><animate type="alpha" to="1" algorithm="easeOutCubic"/></set></onMenuIdle>

@@ -62,6 +62,12 @@
     <onMenuExit><set duration=".1"><animate type="alpha" to="0"/></set></onMenuExit>
   </reloadableText>
   <image src="images/whl_video_frame.png" x="640" y="420" xOrigin="center" yOrigin="center" width="1180" height="690" alpha="1" layer="5"/>
+  <!-- am_video_bars: black behind the video, so a 4:3 game gets bars left and right -->
+  <image src="images/black.png" x="640" y="420" xOrigin="center" yOrigin="center" width="1120" height="630" alpha="0" layer="6">
+    <onMenuScroll><set duration=".05"><animate type="alpha" to="0"/></set></onMenuScroll>
+    <onMenuIdle><set duration=".3"><animate type="nop"/></set><set duration=".25"><animate type="alpha" to="1" algorithm="easeOutCubic"/></set></onMenuIdle>
+    <onMenuExit><set duration=".1"><animate type="alpha" to="0"/></set></onMenuExit>
+  </image>
   <reloadableVideo type="am_video" imageType="logo" x="640" y="420" xOrigin="center" yOrigin="center" width="1120" maxHeight="630" alpha="0" layer="6">
     <onMenuScroll><set duration=".05"><animate type="alpha" to="0"/></set></onMenuScroll>
     <onMenuIdle><set duration=".3"><animate type="nop"/></set><set duration=".25"><animate type="alpha" to="1" algorithm="easeOutCubic"/></set></onMenuIdle>
