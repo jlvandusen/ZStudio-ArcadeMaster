@@ -8,6 +8,9 @@ BIOS files, emulators or game art.
 
 ## Next release
 
+### Batman pulls on the wheel
+- Batman's force feedback worked but the wheel had no real pull. Its weakest force is now 20 and it has a centring pull of 25, which James drove on RACE1 and kept. The wheel-force list now also records each game's centring pull, so it carries to the other racing cabinet.
+
 ### Menu pictures are no bigger than the screen shows them
 - Some game logos were stored many times bigger than they are drawn (one was 4096 wide and took a tenth of a second to open while scrolling). Rebuild Game Menus now makes such pictures fit the screen. The originals are kept in a folder of their own and can be put back.
 
