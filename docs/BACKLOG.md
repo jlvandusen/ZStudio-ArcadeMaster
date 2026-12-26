@@ -318,7 +318,11 @@ Music), content refresh on every cabinet after boot.
         (catalog/cabinet-link.json), switch in Cabinet Settings. Tested on RACE1 against a stand-in second rig.
   - [ ] RACE2: restart the frontend after pulling, then try it with RACE1 for real (two cabinets, never tested together).
   - [ ] RetroFE patch 0022: `back` command, so a follower can leave the menu it is in (built, waiting for a test).
-  - [ ] End a joined game when the leader's game ends and nobody touched this cabinet (needs the in-game exit, A3).
+  - [x] End a joined game when the leader's game ends and nobody touched this cabinet.
+        [RACE1] 2026-12-26: the link helper watches this cabinet's pedals, buttons, hats and keys during a joined game
+        (not the steering axis: force feedback moves it). The other cabinet back in its menu for 8 s and nothing
+        pressed here -> the game ends here (AmPanel's exit guard). Tested with a stand-in second rig: ended 13 s after.
+        Still to see with a person: one press here keeps the game (RACE1 + RACE2, James).
   - [ ] Part 4: the idle rig's wheel turns with the leader's steering (spring centre in Control/Haptics), gentle.
   - [ ] Part 5: linked games start their two-cabinet version on both rigs.
 - [ ] Ahead of Big Box / Batocera / RetroBat / CoinOPS (docs/14, James 2026-11-25), after vsync and the cache:
