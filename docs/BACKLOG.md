@@ -383,8 +383,10 @@ Music), content refresh on every cabinet after boot.
       this cabinet's frontend, and fails on any error. It refuses a protected live frontend. A planted bug was caught
       (2026-11-25).
 - [ ] Menu scrolling: turn on the perf log, measure frame time on Main and Arcades, and find the heavy layers.
-- [ ] Backdrops and marquees: no texture bigger than it is drawn. Downscale anything over 1920x1080 and check memory
-      before and after.
+- [x] No menu picture bigger than it is drawn: `tools\Optimize-MenuArt.ps1` (also a step of Rebuild Game Menus) makes
+      logos fit half the screen and everything else the screen; originals are moved to `media\art-originals`, never
+      deleted (`-Restore` puts them back). RACE1: 176 of 2,659 pictures, picture memory 557 MB -> 374 MB, the four
+      slowest logos open in 3-7 ms instead of 18-93 ms. (2026-12-26)
 - [ ] Preview videos: check bitrate against quality, and make the remaining stand-ins into real clips.
 - [ ] Library move: the rest of TeknoParrot, then the other systems one at a time (`Move-ToLibrary.py`, dry run
       first). Then build the move for emulators and BIOS (the CP78 TeknoParrot emulator and the AM_TP_CP78
