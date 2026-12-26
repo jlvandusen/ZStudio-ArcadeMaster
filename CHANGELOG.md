@@ -8,6 +8,9 @@ BIOS files, emulators or game art.
 
 ## Next release
 
+### Road Fighters 3D shows one picture in its preview
+- The game's own movie is a 3D one with both eyes side by side, so the menu showed the picture twice in a white box. The preview is now made from one eye only and fills the frame. Any other game with a side-by-side 3D movie can be given the same treatment in the catalog.
+
 ### System Health warns when the graphics driver has lost Vulkan
 - Some games draw with Vulkan. On one racing rig the graphics driver's Vulkan part had dropped off Windows' list, and California Speed in TeknoParrot ran at about half speed with stuttering sound. System Health now has a "Vulkan graphics" line that warns when this happens and says to reinstall the graphics driver.
 
