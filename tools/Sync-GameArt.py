@@ -69,13 +69,50 @@ def generated(manifest):
                 cards.add((parts[0], parts[1]))
     return cards, kinds, p
 
+ITEMS = {}
+MENUS = {}
+
+
+def menu_entries(cols):
+    """every name a menu.txt lists (lower case): the lists shown as a menu entry of their own"""
+    if cols not in MENUS:
+        names = MENUS[cols] = set()
+        for other in listdir(cols):
+            p = os.path.join(cols, other, "menu.txt")
+            if os.path.isfile(p):
+                names.update(l.strip().lower() for l in open(p, encoding="utf-8-sig", errors="replace") if l.strip())
+    return MENUS[cols]
+
+
 def items_of(cols, col):
-    """the item names a list shows: its roms (files) and its include.txt / sub lists - what art is looked up by"""
-    names = set()
+    """the item names a list shows: its roms (files), the folder its settings.conf names when the list is a menu
+    entry itself (list.path - TeknoParrot's games are its profile files, not its roms folder), its include.txt / sub lists, and the games another menu takes
+    from it (collections/<menu>/<list>.sub) - what art is looked up by. RACE1 2026-12-26: California Speed and three
+    more showed a made title card in TeknoParrot although the library had their real art, because none of the first
+    three places named them. Read once per list."""
+    if col in ITEMS:
+        return ITEMS[col]
+    names = ITEMS[col] = set()
     d = os.path.join(cols, col)
     roms = os.path.join(d, "roms")
     if os.path.isdir(roms):
         names.update(os.path.splitext(f)[0] for f in listdir(roms))
+    conf = os.path.join(d, "settings.conf")
+    # ... only when the list is a menu entry itself (named in a menu.txt): a list that is only read through another
+    # menu's .sub shows just the games named there (RACE1's second TeknoParrot has 43 profiles, the menu shows 14)
+    if os.path.exists(conf) and col.lower() in menu_entries(cols):
+        for l in open(conf, encoding="utf-8-sig", errors="replace"):
+            k, _, v = l.partition("=")
+            if k.strip().lower() == "list.path" and v.strip():
+                p = v.strip().strip('"')
+                if not os.path.isabs(p):
+                    p = os.path.join(os.path.dirname(cols), p)
+                if "%" not in p and os.path.isdir(p):
+                    names.update(os.path.splitext(f)[0] for f in listdir(p) if os.path.isfile(os.path.join(p, f)))
+    for other in listdir(cols):
+        sub = os.path.join(cols, other, col + ".sub")
+        if other != col and os.path.isfile(sub):
+            names.update(l.strip() for l in open(sub, encoding="utf-8-sig", errors="replace") if l.strip())
     inc = os.path.join(d, "include.txt")
     if os.path.exists(inc):
         names.update(l.strip() for l in open(inc, encoding="utf-8-sig", errors="replace") if l.strip())
@@ -183,6 +220,8 @@ def main():
                         pulled_mb += os.path.getsize(src) / 1048576
                     except OSError:
                         pass
+                    if a.dry_run:
+                        print("  would pull %s\\%s\\%s%s" % (col, t, os.path.basename(dst), "  (replaces a made card)" if is_made and low in have else ""))
                     if not a.dry_run:
                         os.makedirs(tdir, exist_ok=True)
                         shutil.copyfile(src, dst + ".part")
