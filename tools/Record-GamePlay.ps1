@@ -71,10 +71,17 @@ if ($Phase -eq 'start') {
       Start-Process powershell.exe -ArgumentList $clipArgs -WindowStyle Hidden
     }
   } catch { Write-PlayLog "clip not started: $($_.Exception.Message)" }
+  # the players on the cabinet camera, picture in picture over the game, plus a highlights clip of the loudest moments
+  # (tools\Record-PlayerCam.ps1; does nothing without a camera or with ui.json playerCam = false)
+  try {
+    $camArgs = '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "{0}" -Item "{1}" -Collection "{2}" -ManifestDir "{3}"' -f (Join-Path $PSScriptRoot 'Record-PlayerCam.ps1'), $Item, $Collection, $ManifestDir
+    Start-Process powershell.exe -ArgumentList $camArgs -WindowStyle Hidden
+  } catch { Write-PlayLog "player camera not started: $($_.Exception.Message)" }
   return
 }
 # ------------------------------------------------------------------ end: a clip recording that is still running stops
 try { & (Join-Path $PSScriptRoot 'Record-GameClip.ps1') -Stop -ManifestDir $ManifestDir } catch { }
+try { & (Join-Path $PSScriptRoot 'Record-PlayerCam.ps1') -Stop -ManifestDir $ManifestDir } catch { }
 
 # ------------------------------------------------------------------ end: the wheel's rotation back to the menu's
 try {
