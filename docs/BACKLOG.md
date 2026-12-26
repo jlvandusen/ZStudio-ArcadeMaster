@@ -383,10 +383,10 @@ Music), content refresh on every cabinet after boot.
       this cabinet's frontend, and fails on any error. It refuses a protected live frontend. A planted bug was caught
       (2026-11-25).
 - [ ] Menu scrolling: turn on the perf log, measure frame time on Main and Arcades, and find the heavy layers.
-- [ ] Rebuild Game Menus makes the second TeknoParrot list's and the PC list's art folders again each time (RACE1
-  2026-12-26: 194 files rewritten in a 104 s rebuild). The art steps then put everything right again - 36 files (83 MB)
-  come back from the NAS library, 34 pictures are fitted again, 2 dark logos and 1 logo with squares are repaired
-  again - so the menu is right, but the work is done twice. Keep what is already there and only add what is missing.
+- [x] Rebuild Game Menus keeps the game art of the lists it makes again (second TeknoParrot list, PC list) as the art
+  steps left it, so nothing is pulled, fitted or repaired twice. RACE1 2026-12-26: 104 s -> 77 s, 0 files pulled again.
+- [ ] Rebuild Game Menus still fits about 23 pictures to the screen at every run, 21 of them the same as last time
+  (RACE1): find what brings those big pictures back and make it keep the fitted ones.
 - [x] Logos drawn in black read on the dark menu: `tools\Repair-DarkLogos.ps1` (also a step of Rebuild Game Menus) gives
   them a white edge and keeps the original in `media\art-dark-logos`. RACE1 2026-12-26: Wreckfest and GTI Club 3 of 410.
 - [x] No menu picture bigger than it is drawn: `tools\Optimize-MenuArt.ps1` (also a step of Rebuild Game Menus) makes

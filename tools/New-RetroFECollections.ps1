@@ -63,9 +63,13 @@ $ownLaunchers = @(foreach ($d in Get-ChildItem $cols -Directory) {
   if (-not (Test-Path (Join-Path $d.FullName $marker))) { continue }
   $l = Select-String -LiteralPath (Join-Path $d.FullName 'settings.conf') -Pattern '^\s*launcher\s*=\s*(AM_\S+)\s*$' -ErrorAction SilentlyContinue | Select-Object -First 1
   if ($l) { $l.Matches[0].Groups[1].Value }
-  # every art folder other tools make here (am_story, am_video previews, am_backdrop, am_controls cards ...): set aside
+  # every art folder here is set aside: what other tools make (am_story, am_video previews, am_backdrop, am_controls
+  # cards ...) and the game art itself, which the art steps have worked on since it was copied in (pictures fitted to the
+  # screen, dark logos given an edge, art pulled from the NAS library). RACE1 2026-12-26: without this every rebuild
+  # copied 194 files in again and the art steps did all their work a second time.
   if (-not $Remove) {
-    foreach ($st in Get-ChildItem -LiteralPath (Join-Path $d.FullName 'medium_artwork') -Directory -Filter 'am_*' -ErrorAction SilentlyContinue) {
+    foreach ($st in Get-ChildItem -LiteralPath (Join-Path $d.FullName 'medium_artwork') -Directory -ErrorAction SilentlyContinue) {
+      if (($st.Attributes -band [IO.FileAttributes]::ReparsePoint) -and $st.Name -notlike 'am_*') { continue }   # a link to art kept elsewhere: made again below
       $to = Join-Path $storyKeep "$($d.Name)\$($st.Name)"; New-Item -ItemType Directory -Force (Split-Path $to) | Out-Null; Move-Item -LiteralPath $st.FullName $to
     }
   }
@@ -403,12 +407,18 @@ if (Test-Path -LiteralPath $storyKeep) {
     if (-not (Test-Path -LiteralPath (Join-Path $cols $k.Name))) { continue }
     foreach ($typeDir in Get-ChildItem -LiteralPath $k.FullName -Directory) {
       $dst = Join-Path $art $typeDir.Name; New-Item -ItemType Directory -Force $dst | Out-Null
-      # files the rebuild made again (e.g. linked by art-aliases) win; everything else comes back
-      foreach ($f in Get-ChildItem -LiteralPath $typeDir.FullName -File) { if (-not (Test-Path -LiteralPath (Join-Path $dst $f.Name))) { Move-Item -LiteralPath $f.FullName $dst; $kept++ } }
+      # a file the rebuild made again (copied from the game's own art, or linked by art-aliases) wins - unless the kept
+      # one was written after it (a copy keeps its source's date, so a newer kept file is that picture worked on by an
+      # art step: it comes back, and the step has nothing to do). Everything the rebuild did not make comes back.
+      foreach ($f in Get-ChildItem -LiteralPath $typeDir.FullName -File) {
+        $again = Join-Path $dst $f.Name
+        if (-not (Test-Path -LiteralPath $again)) { Move-Item -LiteralPath $f.FullName $dst; $kept++ }
+        elseif ($f.LastWriteTimeUtc -gt (Get-Item -LiteralPath $again).LastWriteTimeUtc.AddSeconds(2)) { Move-Item -LiteralPath $f.FullName $again -Force; $kept++ }
+      }
     }
   }
   try { Remove-AmTree $storyKeep } catch { }
-  if ($kept) { Write-Host "art: $kept file(s) kept for the rebuilt PC / TeknoParrot lists (stories, previews, backdrops, controls cards)" }
+  if ($kept) { Write-Host "art: $kept file(s) kept for the rebuilt PC / TeknoParrot lists (game art as the art steps left it, stories, previews, backdrops, controls cards)" }
 }
 
 # --- category collections (merged .sub views)
