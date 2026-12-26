@@ -369,6 +369,9 @@ function Step-Cabinet {
     & powercfg /setactive SCHEME_MIN 2>$null | Out-Null
     foreach ($s in 'monitor-timeout-ac', 'standby-timeout-ac', 'hibernate-timeout-ac', 'disk-timeout-ac') { & powercfg /change $s 0 2>$null | Out-Null }
     Say '    ok      power: high performance, never sleeps, screen stays on'
+    # Teams / OneDrive / Edge stop launching with Windows, and Windows keeps its version and never restarts by itself
+    # (James 2026-12-26: "set as part of the installation"). The install is already elevated, so no extra prompt.
+    $null = Invoke-Tool 'Set-CabinetSystem.ps1' @{ Set = 'quietStartup=on,noWinUpgrade=on' } @('NoUi')
     if ($DefenderExclusion) {
       try { Add-MpPreference -ExclusionPath $Root -ErrorAction Stop; Say "    ok      Windows Defender skips $Root" }
       catch { Say "    note    Defender exclusion not added: $($_.Exception.Message)" }
