@@ -47,7 +47,7 @@ function Test-ArcadeGame($g) {
 # merge (an empty .sub = every game of that list): the standalone arcade emulators - Model 2, Model 3, Naomi, Atomiswave,
 # FinalBurn, Neo Geo (James 2026-11-28: "It should have teknoparrot and standalone arcade games system and system3
 # emulators too")
-$arcadeBoardLists = @('Model 2', 'Model 3', 'Naomi (RetroBat)', 'Atomiswave', 'Final Burn', 'Neo Geo')
+$arcadeBoardLists = @('Model 2', 'Model 3', 'Naomi (RetroBat)', 'Naomi 2', 'Atomiswave', 'Final Burn', 'Neo Geo')
 # (TeknoParrot comes in game by game from games.json, so its racing / gun games stay out of Arcade)
 
 # --- clean previous generation
