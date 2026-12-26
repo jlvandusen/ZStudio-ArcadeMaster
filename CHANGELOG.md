@@ -8,6 +8,9 @@ BIOS files, emulators or game art.
 
 ## Next release
 
+### System Health warns when the graphics driver has lost Vulkan
+- Some games draw with Vulkan. On one racing rig the graphics driver's Vulkan part had dropped off Windows' list, and California Speed in TeknoParrot ran at about half speed with stuttering sound. System Health now has a "Vulkan graphics" line that warns when this happens and says to reinstall the graphics driver.
+
 ### Six more racing and flight games tell their story
 - Sega Racing Classic, Disney-Pixar Cars, Gaelco Championship Tuning Race, K.O. Drive, Road Fighters and Mach Storm had only a one-line blurb in the menu. Each now has a short story: who made it, when, and what is special about it.
 
