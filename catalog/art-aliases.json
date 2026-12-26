@@ -22,7 +22,8 @@
     },
     "AM_PC/Road Fighters 3D": {
       "from": "D:\\Arcade PC\\Konami\\Road Fighters 3d\\data\\movie\\demo-3d.wmv",
-      "start": 0
+      "start": 0,
+      "eye": "left"
     },
     "AM_PC/V-Rally 4": {
       "from": "D:\\Arcade PC\\PC\\V Rally 4\\WIN32\\Movies\\CareerIntro\\CareerIntro.mp4",

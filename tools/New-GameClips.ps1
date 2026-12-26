@@ -4,6 +4,7 @@
   ({ "<collection>/<item>": { "from": "<the game's movie>", "start": <seconds> } }) it makes a 45 s, 1280x720 H.264 MP4
   in <ClipsDir>\<collection>\<item>.mp4. New-RetroFECollections.ps1 links that clip in as the game's video at every
   rebuild; New-PreviewMedia.py then makes its light preview. The game's own files are only read.
+  A 3D movie with both eyes side by side takes "eye": "left" (or "right") in its entry: only that half is used.
   Skips a clip that is newer than its source; a source not on this cabinet is skipped. Reads Bink, CRI USM, WMV, AVI, MP4.
 .EXAMPLE
   tools\New-GameClips.ps1
@@ -42,10 +43,17 @@ foreach ($e in $clips.PSObject.Properties) {
   $src = [string]$e.Value.from; $start = [double]("0" + $e.Value.start)
   if (-not (Test-Path -LiteralPath $src)) { $missing++; continue }
   $dst = Join-Path $ClipsDir "$col\$item.mp4"
-  if (-not $Force -and (Test-Path -LiteralPath $dst) -and (Get-Item -LiteralPath $dst).LastWriteTime -gt (Get-Item -LiteralPath $src).LastWriteTime) { $same++; continue }
+  # "eye": "left" / "right" - the movie is a 3D one with both eyes side by side (Road Fighters 3D: the menu showed the
+  # picture twice). One half is cut out and stretched back to full width. How a clip was made is kept beside it
+  # (<item>.mp4.how), so a clip is made again when its catalog entry changes, not only when the movie does.
+  $eye = "$($e.Value.eye)".ToLower(); $pre = ''
+  if ($eye -eq 'left') { $pre = 'crop=iw/2:ih:0:0,scale=iw*2:ih,' } elseif ($eye -eq 'right') { $pre = 'crop=iw/2:ih:iw/2:0,scale=iw*2:ih,' }
+  $how = "start=$start;eye=$eye"; $howFile = "$dst.how"
+  $madeHow = if (Test-Path -LiteralPath $howFile) { "$(Get-Content -LiteralPath $howFile -TotalCount 1)" } else { "start=$start;eye=" }
+  if (-not $Force -and $how -eq $madeHow -and (Test-Path -LiteralPath $dst) -and (Get-Item -LiteralPath $dst).LastWriteTime -gt (Get-Item -LiteralPath $src).LastWriteTime) { $same++; continue }
   New-Item -ItemType Directory -Force (Split-Path $dst) | Out-Null
   $part = "$dst.part.mp4"
-  $ffArgs = @('-hide_banner', '-loglevel', 'error', '-y', '-ss', "$start", '-i', $src, '-t', "$Seconds", '-vf', 'scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2,fps=30', '-pix_fmt', 'yuv420p') + $enc + @('-c:a', 'aac', '-b:a', '128k', '-ac', '2', '-movflags', '+faststart', $part)
+  $ffArgs = @('-hide_banner', '-loglevel', 'error', '-y', '-ss', "$start", '-i', $src, '-t', "$Seconds", '-vf', ($pre + 'scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2,fps=30'), '-pix_fmt', 'yuv420p') + $enc + @('-c:a', 'aac', '-b:a', '128k', '-ac', '2', '-movflags', '+faststart', $part)
   # ffmpeg writes warnings to stderr; under 'Stop' Windows PowerShell 5.1 turns that into a fatal error - judge by the file
   $ErrorActionPreference = 'Continue'; & $FFmpeg @ffArgs 2>&1 | Select-Object -Last 3 | ForEach-Object { Write-Host "  $_" }; $ffExit = $LASTEXITCODE; $ErrorActionPreference = 'Stop'
   if ($ffExit -or -not (Test-Path -LiteralPath $part) -or (Get-Item -LiteralPath $part).Length -lt 100KB) {
@@ -57,6 +65,7 @@ foreach ($e in $clips.PSObject.Properties) {
   }
   if ($ffExit -or -not (Test-Path -LiteralPath $part) -or (Get-Item -LiteralPath $part).Length -lt 100KB) { Write-Host "FAILED $($e.Name) from $src"; Remove-Item -LiteralPath $part -ErrorAction SilentlyContinue; $failed++; continue }
   Move-Item -LiteralPath $part $dst -Force
+  Set-Content -LiteralPath $howFile -Value $how -Encoding ASCII
   Write-Host ("made {0} ({1:N1} MB) from {2}" -f $e.Name, ((Get-Item -LiteralPath $dst).Length / 1MB), (Split-Path $src -Leaf))
   $made++
 }
