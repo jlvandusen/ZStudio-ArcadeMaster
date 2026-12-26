@@ -367,7 +367,9 @@ $catFile = [IO.Path]::Combine((Split-Path (Split-Path $RetroFE)), 'manifest\game
 if (-not (Test-Path -LiteralPath $catFile)) { $catFile = 'D:\ArcadeMaster\manifest\games.json' }
 if (Test-Path $catFile) { foreach ($gm in (Get-Content $catFile -Raw | ConvertFrom-Json).games) { if ($gm.id -and $gm.title) { $titles[(Get-Norm $gm.id)] = $gm.title; $titles[(Get-Norm ($gm.id -replace '^[^:]*:', ''))] = $gm.title };   # "MAME:sf2049se" -> also "sf2049se"
   foreach ($v in $gm.variants.PSObject.Properties) { if ($v.Value.file -and $gm.title) { $titles[(Get-Norm ([IO.Path]::GetFileNameWithoutExtension($v.Value.file)))] = $gm.title } }; foreach ($v in $gm.variants.PSObject.Properties) { foreach ($k in 'profile', 'rom') { if ($v.Value.$k) { $titles[(Get-Norm $v.Value.$k)] = $gm.title } } } } }
-function Get-Title([string]$item) { $k = Get-Norm $item; if ($titles.ContainsKey($k)) { return $titles[$k] }; return ($item -replace '\s*\(.*?\)', '') }
+# a catalog title over 48 letters is a set description ("California Speed (Version 2.1a Apr 17 1998, GUTS 1.25 ...)"): the
+# card shows it without its bracketed part; a short one keeps it ("Daytona USA (multicab)")
+function Get-Title([string]$item) { $k = Get-Norm $item; if ($titles.ContainsKey($k)) { $tt = [string]$titles[$k]; if ($tt.Length -gt 48) { $short = ($tt -replace '\s*\(.*?\)', '').Trim(); if ($short) { $tt = $short } }; return $tt }; return ($item -replace '\s*\(.*?\)', '') }
 
 # ---------------- which games: every item of the merged mode collections (Racing / Flight ...) and their sources
 $cols = if ($Collections) { $Collections } else { @('Racing', 'Flight', 'Lightgun', 'Arcade') }
