@@ -118,7 +118,8 @@ while ($true) {
 if ($waited -gt $Wait) { Start-Sleep -Seconds 6 }
 
 $tmp = Join-Path $env:TEMP ("am-clip-{0}.mp4" -f [guid]::NewGuid().ToString('N'))
-$enc = if ((& $FFmpeg -hide_banner -encoders 2>$null | Out-String) -match 'h264_nvenc') { @('-c:v', 'h264_nvenc', '-preset', 'p4', '-b:v', '3M') } else { @('-c:v', 'libx264', '-preset', 'veryfast', '-crf', '23') }
+if (-not (Get-Command Test-AmNvenc -ErrorAction SilentlyContinue)) { . (Join-Path $PSScriptRoot 'lib\AmFFmpeg.ps1') }
+$enc = if (Test-AmNvenc $FFmpeg) { @('-c:v', 'h264_nvenc', '-preset', 'p4', '-b:v', '3M') } else { @('-c:v', 'libx264', '-preset', 'veryfast', '-crf', '23') }
 $ffArgs = @('-hide_banner', '-loglevel', 'error', '-y', '-f', 'lavfi', '-i', 'ddagrab=output_idx=0:framerate=30', '-t', "$Seconds",
   '-vf', 'hwdownload,format=bgra,scale=1280:720,format=yuv420p') + $enc + @('-movflags', '+faststart', $tmp)
 # The capture can end early while the game is still running: Windows' screen capture (ddagrab) drops out when the game

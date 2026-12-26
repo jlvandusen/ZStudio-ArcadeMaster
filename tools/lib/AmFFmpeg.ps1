@@ -21,3 +21,25 @@ function Find-AmFFmpeg([string]$Root) {
   foreach ($c in $cands) { if ($c -and (Test-Path -LiteralPath $c)) { return $c } }
   return $null
 }
+
+# Does this ffmpeg's NVIDIA encoder (h264_nvenc) really work here? A test encode, not the encoder list: every ffmpeg
+# build lists h264_nvenc, but a driver older than the build needs rejects it ("Driver does not support the required
+# nvenc API version", DESKTOP-RACE2's GTX 1060 on 582.78 with ffmpeg 9.1, 2026-12-26) - every game recording there
+# failed in its first second. The answer is kept for the session (one test encode, ~0.5 s).
+function Test-AmNvenc([string]$FFmpeg) {
+  if (-not $FFmpeg) { return $false }
+  if (-not $script:AmNvencOk) { $script:AmNvencOk = @{} }
+  if ($script:AmNvencOk.ContainsKey($FFmpeg)) { return $script:AmNvencOk[$FFmpeg] }
+  $ok = $false
+  if ((& $FFmpeg -hide_banner -encoders 2>$null) -match 'h264_nvenc') {
+    $probe = Join-Path $env:TEMP "am-nvenc-$PID.mp4"
+    # the "driver too old" message goes to stderr, which PowerShell 5.1 under 'Stop' would turn into a terminating error
+    $eap = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
+    & cmd /c "`"$FFmpeg`" -hide_banner -v error -y -f lavfi -i testsrc2=s=320x240:d=0.5 -c:v h264_nvenc -preset p4 `"$probe`" 2>nul" | Out-Null
+    $ErrorActionPreference = $eap
+    $ok = ($LASTEXITCODE -eq 0) -and (Test-Path $probe) -and ((Get-Item $probe).Length -gt 0)
+    Remove-Item $probe -ErrorAction SilentlyContinue
+  }
+  $script:AmNvencOk[$FFmpeg] = $ok
+  $ok
+}
