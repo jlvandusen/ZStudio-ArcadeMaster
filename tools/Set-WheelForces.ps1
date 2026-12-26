@@ -29,7 +29,7 @@ $ErrorActionPreference = 'Stop'
 if (-not $Root) { $Root = @((Get-Content -LiteralPath (Join-Path (Split-Path $PSScriptRoot) 'catalog\cabinets\racing.json') -Raw | ConvertFrom-Json).ffbGameFolders | ForEach-Object { "$_" }) }
 if (-not $Root) { throw 'no game folders: give -Root, or list them as "ffbGameFolders" in catalog\cabinets\racing.json' }
 $latin = [Text.Encoding]::GetEncoding(28591)          # the files are read and written byte for byte
-$keyRx = '(?i)force|spring|strength|friction|damper|rumble|gain|sine|constant|feedbacklength|powermode'
+$keyRx = '(?i)force|spring|strength|friction|damper|rumble|gain|sine|constant|feedbacklength|powermode|centering'
 $lineRx = '(?m)^([ \t]*)([A-Za-z0-9_]+)([ \t]*=[ \t]*)([^\r\n]*?)([ \t]*)(?=\r?$)'
 
 # A game is named by its folder below the place it was found in ("ChaseHQ2", "Daytona 3\Daytona", "WMMT6\App"), so two

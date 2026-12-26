@@ -1,7 +1,7 @@
 {
     "_about":  "How hard each game pushes the wheel: the force settings of every game\u0027s FFBPlugin.ini (FFB Arcade Plugin), written by tools/Set-WheelForces.ps1 -Capture on the reference cabinet and put on another cabinet with tools/Set-WheelForces.ps1 -Apply. \u0027defaults\u0027 is the value most games have; \u0027games\u0027 holds, per game folder, only what differs. Pedals stay clutch left, brake middle, gas right: nothing here changes which control does what.",
     "from":  "DESKTOP-RACE1",
-    "captured":  "2026-12-05",
+    "captured":  "2026-12-26",
     "defaults":  {
                      "AlternativeMaxForceLeft":  "-100",
                      "AlternativeMaxForceLeftAceDriver":  "-100",
@@ -201,6 +201,7 @@
                      "DamperStrengthVirtuaRacing":  "100",
                      "DaytonaForcePanoramicAttract":  "0",
                      "DecreaseFFBStrength":  "99",
+                     "DefaultCentering":  "0",
                      "DefaultFriction":  "0",
                      "DirtRumble":  "1",
                      "DirtRumbleStrength":  "30",
@@ -694,7 +695,7 @@
 
                                                   },
                   "Sega Europa- R\\Sega Rally 3\\Rally":  {
-
+                                                              "DefaultCentering":  "15"
                                                           },
                   "Sega Nu\\Initial D Zero\\app\\package":  {
                                                                 "FeedbackLength":  "80",
@@ -705,10 +706,12 @@
                                         "EnableForceSpringEffect":  "1"
                                     },
                   "Batman":  {
-
+                                 "MinForce":  "20",
+                                 "DefaultCentering":  "25"
                              },
                   "ChaseHQ2":  {
                                    "MaxForce":  "75",
+                                   "DefaultCentering":  "15",
                                    "AlternativeMaxForceLeft":  "-75",
                                    "AlternativeMaxForceRight":  "75"
                                },
@@ -735,7 +738,8 @@
 
                                   },
                   "FR\\FordRacing":  {
-                                         "FeedbackLength":  "600"
+                                         "FeedbackLength":  "600",
+                                         "DefaultCentering":  "20"
                                      },
                   "H2Overdrive":  {
 
@@ -759,7 +763,8 @@
                                                                "ForceSpringStrength":  "70"
                                                            },
                   "MKDX":  {
-                               "FeedbackLength":  "80"
+                               "FeedbackLength":  "80",
+                               "DefaultCentering":  "-1"
                            },
                   "MKDX118":  {
                                   "FeedbackLength":  "80",
@@ -773,10 +778,10 @@
 
                                                               },
                   "segartv":  {
-
+                                  "DefaultCentering":  "15"
                               },
                   "SR3\\Rally":  {
-
+                                     "DefaultCentering":  "15"
                                  },
                   "SRG\\bin":  {
 
@@ -791,6 +796,7 @@
                                "FeedbackLength":  "80"
                            },
                   "WackyRaces":  {
+                                     "DefaultCentering":  "15",
                                      "DamperStrength":  "80"
                                  },
                   "WastelandRacers\\WasteLand\\DNDArcade":  {
