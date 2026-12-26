@@ -13,7 +13,7 @@
     games      TeknoParrot profiles in this frontend with a missing game path are repaired (backup first); how many
                catalog games can't start and why (moved / incomplete copy / not installed / never set up)
     logs       log.txt rotated above 20 MB, crash-* evidence folders capped at 10
-    disk       free space on the frontend drive
+    disk       free space on the frontend drive and on the Windows drive
     art        boot intro + Tools art present (regenerated when missing)
     wheel      every TeknoParrot driving game's wheel / pedals / paddles / gears on the G29 (report only)
     updates    the "ArcadeMaster Update" task exists (put back when missing) and the last pull / build did not fail
@@ -817,8 +817,18 @@ try {
   }
 } catch { }   # no such event: the common case
 $spaceNote = "$free GB free on $($drv.Name):"
+# ... and the Windows drive, when the frontend is on another one. (RACE1, 2026-12-26: C: was at 0 GB with the frontend
+# on D:, and nothing said so. A graphics driver install failed with no reason shown - it needs about 5 GB on the
+# Windows drive however big its own download drive is - and a program update hung for a day.)
+$sysFull = ''
+$sysName = "$env:SystemDrive".TrimEnd(':')
+if ($sysName -and $sysName -ne $drv.Name) {
+  try { $sysFree = [Math]::Round((Get-PSDrive $sysName -ErrorAction Stop).Free / 1GB, 1); $spaceNote += ", $sysFree GB on ${sysName}: (Windows)"
+    if ($sysFree -lt 10) { $sysFull = "the Windows drive ${sysName}: has only $sysFree GB free - driver installs and updates fail when it is full; clear space or fit a bigger drive" } } catch { }
+}
 if ($diskBad) { Add-Result 'disk' $checks.disk 'WARN' ("DRIVE ERRORS in the last 7 days - back it up and replace it soon: " + ($diskBad -join '; ') + "; $spaceNote") }
-elseif ($free -lt 5) { Add-Result 'disk' $checks.disk 'WARN' "only $spaceNote" } else { Add-Result 'disk' $checks.disk 'OK' $spaceNote }
+elseif ($free -lt 5) { Add-Result 'disk' $checks.disk 'WARN' "only $spaceNote" }
+elseif ($sysFull) { Add-Result 'disk' $checks.disk 'WARN' "$sysFull ($spaceNote)" } else { Add-Result 'disk' $checks.disk 'OK' $spaceNote }
 
 # devices: what AmPanel's hot-plug listener sees (manifest\devices-live.json, written within a second of a plug / pull),
 # the last change and the failed USB devices it healed today. A device still failed after its heals is a cable or port.

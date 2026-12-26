@@ -8,6 +8,9 @@ BIOS files, emulators or game art.
 
 ## Next release
 
+### System Health warns when the Windows drive is nearly full
+- The check looked only at the drive the menu is on. It now also shows the free space on the Windows drive and warns below 10 GB. On RACE1 a full C: made a graphics driver install fail with no reason shown.
+
 ### Batman steers with a quarter turn
 - Batman now sets the wheel to 270 degrees from lock to lock while it runs, like the real cabinet, so the car turns much more for the same turn of the wheel. The menu's 900 degrees comes back when the game ends.
 
