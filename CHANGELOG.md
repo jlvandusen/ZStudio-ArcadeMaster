@@ -8,6 +8,9 @@ BIOS files, emulators or game art.
 
 ## Next release
 
+### Menu pictures are no bigger than the screen shows them
+- Some game logos were stored many times bigger than they are drawn (one was 4096 wide and took a tenth of a second to open while scrolling). Rebuild Game Menus now makes such pictures fit the screen. The originals are kept in a folder of their own and can be put back.
+
 ### Long names fit on the controls card
 - A long game name or control name on the wheel-and-pedals card was cut off with dots ("GAELCO CHAMPIONSHIP TUNING...", "Shift Down / Menu D..."). The lettering now gets smaller until the whole name fits.
 
