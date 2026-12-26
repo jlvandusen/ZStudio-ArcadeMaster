@@ -324,14 +324,19 @@ function New-Card([string]$title, $rows, [string]$path) {
   $g.DrawLine((New-Object Drawing.Pen ([AmPal]::A([AmPal]::Magenta, 90)), 1.5), 610, 24, 610, 276)
   # legend: what each control does in this game
   $lx = 626
-  [AmDraw]::Text($g, $title.ToUpper(), (New-Object Drawing.Font('Segoe UI Black', 24, [Drawing.FontStyle]::Italic, [Drawing.GraphicsUnit]::Pixel)), [AmPal]::Cyan, (New-Object Drawing.RectangleF $lx, 12, 460, 34), 'Near', 'Center')
+  # a long name gets smaller letters instead of being cut off ("GAELCO CHAMPIONSHIP TUNING...", RACE1 2026-12-26)
+  $tpx = 24; $tf = $null
+  do { if ($tf) { $tf.Dispose() }; $tf = New-Object Drawing.Font('Segoe UI Black', $tpx, [Drawing.FontStyle]::Italic, [Drawing.GraphicsUnit]::Pixel); $tpx-- } while ($tpx -ge 13 -and $g.MeasureString($title.ToUpper(), $tf).Width -gt 456)
+  [AmDraw]::Text($g, $title.ToUpper(), $tf, [AmPal]::Cyan, (New-Object Drawing.RectangleF $lx, 12, 460, 34), 'Near', 'Center'); $tf.Dispose()
   $af = New-Object Drawing.Font('Segoe UI Semibold', 17, [Drawing.GraphicsUnit]::Pixel); $pf = New-Object Drawing.Font('Segoe UI', 13, [Drawing.GraphicsUnit]::Pixel)
   $list = @($used.Keys | ForEach-Object { $ph = $_; $acts = @($rows | Where-Object { $_.physical -eq $ph } | ForEach-Object { $_.action } | Select-Object -Unique); @{ physical = $ph; action = ($acts -join ' / '); u = $used[$ph] } } | Select-Object -First 14)
   $perCol = [Math]::Max(1, [Math]::Ceiling($list.Count / 2)); $colW = 230; $rh = [Math]::Min(40, [Math]::Floor(236 / [Math]::Max(1, $perCol)))
   for ($j = 0; $j -lt $list.Count; $j++) {
     $it = $list[$j]; $cx = $lx + [Math]::Floor($j / $perCol) * $colW; $cy = 54 + ($j % $perCol) * $rh
     Draw-Num $g ($cx + 12) ($cy + 17) 12 $it.u
-    [AmDraw]::Text($g, $it.action, $af, [AmPal]::Text, (New-Object Drawing.RectangleF ($cx + 32), $cy, ($colW - 36), 20), 'Near', 'Center')
+    # the same for a long action ("Shift Down / Menu D..."): smaller letters, down to 12
+    $apx = 17; $aft = $af; while ($apx -gt 12 -and $g.MeasureString($it.action, $aft).Width -gt ($colW - 38)) { $apx--; if ($aft -ne $af) { $aft.Dispose() }; $aft = New-Object Drawing.Font('Segoe UI Semibold', $apx, [Drawing.GraphicsUnit]::Pixel) }
+    [AmDraw]::Text($g, $it.action, $aft, [AmPal]::Text, (New-Object Drawing.RectangleF ($cx + 32), $cy, ($colW - 36), 20), 'Near', 'Center'); if ($aft -ne $af) { $aft.Dispose() }
     [AmDraw]::Text($g, (Get-Friendly $it.physical), $pf, $it.u.color, (New-Object Drawing.RectangleF ($cx + 32), ($cy + 19), ($colW - 36), 16), 'Near', 'Center')
   }
   $g.Dispose(); New-Item -ItemType Directory -Force (Split-Path $path) | Out-Null; Remove-Item -LiteralPath $path -Force -ErrorAction SilentlyContinue; $bmp.Save($path, [Drawing.Imaging.ImageFormat]::Png); $bmp.Dispose()

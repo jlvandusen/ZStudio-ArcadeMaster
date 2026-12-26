@@ -8,6 +8,9 @@ BIOS files, emulators or game art.
 
 ## Next release
 
+### Long names fit on the controls card
+- A long game name or control name on the wheel-and-pedals card was cut off with dots ("GAELCO CHAMPIONSHIP TUNING...", "Shift Down / Menu D..."). The lettering now gets smaller until the whole name fits.
+
 ### System Health warns when the Windows drive is nearly full
 - The check looked only at the drive the menu is on. It now also shows the free space on the Windows drive and warns below 10 GB. On RACE1 a full C: made a graphics driver install fail with no reason shown.
 
