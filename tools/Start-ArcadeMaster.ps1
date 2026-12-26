@@ -136,6 +136,10 @@ function Invoke-ControllerFixes($now) {
     $ef = Invoke-Tool 'Set-EmulatorFixes.ps1' @('-RetroFE', $Root, '-ManifestDir', $ManifestDir, '-Apply')
     if ($ef -match '(\d+) file\(s\) set' -and [int]$Matches[1] -gt 0) { Write-Log ("emulator fixes put back in $($Matches[1]) file(s): " + (($ef -split "`r?`n" | Where-Object { $_ -match '^\s+SET ' } | ForEach-Object { $_.Trim() }) -join '; ')) }
   }
+  # a PC game's first-run settings and controls (catalog\game-files.json: Wreckfest's G29 setup, made on RACE2), copied
+  # only where missing - here, long before anyone starts the game, because it reads them the moment it starts
+  $gf = Invoke-Tool 'Install-GameFiles.ps1' @('-ManifestDir', $ManifestDir)
+  if ($gf -match 'game files: ([1-9]\d*) file') { Write-Log ("game first-run files copied: $($Matches[1]) - " + (($gf -split "`r?`n" | Where-Object { $_ -match '^\s+COPIED ' } | ForEach-Object { $_.Trim() }) -join '; ')) }
 }
 
 # RetroFE's own 'is meta.db stale?' test (MetadataDatabase::needsRefresh) compares meta\ with retrofe\RetroFE.exe. A

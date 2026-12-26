@@ -165,6 +165,8 @@ foreach ($g in $todo) {
   while ($true) {
     $fg = [AmFg]::Front()
     $up = $fg.Pid -and -not $before.ContainsKey([int]$fg.Pid) -and ($fg.W * $fg.H) -ge $minArea
+    # the console a .bat game runs in (Windows Terminal is the default console on Windows 11) is not the game (Wreckfest on RACE2, 2026-12-26: recorded as the game, then closed)
+    if ($up) { try { if ((Get-Process -Id ([int]$fg.Pid)).ProcessName -match '^(WindowsTerminal|OpenConsole|cmd|conhost)$') { $up = $false } } catch { } }
     if (-not $up) {
       # the game's window may have opened behind its launcher: find it and bring it to the front
       $bp = [uint32]0; $bh = [AmFg]::BigNew($old, [long]$minArea, [ref]$bp)
@@ -200,7 +202,7 @@ foreach ($g in $todo) {
   foreach ($p in Get-Process -ErrorAction SilentlyContinue) {
     if ($before.ContainsKey($p.Id) -or $p.Id -eq $PID -or ($ff -and $p.Id -eq $ff.Id)) { continue }
     $pp = $null; try { $pp = $p.Path } catch { }
-    if (-not $pp -or $p.ProcessName -match '^(retrofe|AmPanel|ArcadeMaster|LEDBlinky|powershell|pwsh|python|pythonw|conhost|ffmpeg|explorer|Code|claude|node|git|bash|sh)$') { continue }
+    if (-not $pp -or $p.ProcessName -match '^(retrofe|AmPanel|ArcadeMaster|LEDBlinky|powershell|pwsh|python|pythonw|conhost|ffmpeg|explorer|Code|claude|node|git|bash|sh|WindowsTerminal|OpenConsole)$') { continue }
     $pl = $pp.ToLower()
     if ($pl.StartsWith($win) -or $pl -match '\\git\\|\\python\d*\\|\\nodejs\\|\\microsoft vs code\\') { continue }
     $st = $null; try { $st = $p.StartTime } catch { }
