@@ -58,7 +58,22 @@ $arcadeBoardLists = @('Model 2', 'Model 3', 'Naomi (RetroBat)', 'Naomi 2', 'Atom
 # TeknoParrot games without a story until the next Rebuild Game Menus.
 $storyKeep = Join-Path $RetroFE 'am-story-keep'
 $listKeep = Join-Path $RetroFE 'am-lists-keep'   # not cleared here: lists of a menu not made this time wait for the next rebuild
-if (Test-Path -LiteralPath $storyKeep) { Remove-AmTree $storyKeep }
+# A set-aside folder still here means the last run stopped half-way. It is NOT cleared: what it holds goes back at the
+# end of this run like the rest. (RACE1 2026-12-26: a rebuild was run while the menu played a preview video, the file was
+# locked, the run stopped at the move below, and the next run cleared the folder - previews and cards of two lists gone.)
+# So art is set aside file by file: a file in use is copied instead of moved, and never stops the run.
+function Move-ArtAside([string]$From, [string]$To) {
+  New-Item -ItemType Directory -Force $To | Out-Null
+  foreach ($x in Get-ChildItem -LiteralPath $From -Force) {
+    $dst = Join-Path $To $x.Name
+    if ($x.PSIsContainer -and -not ($x.Attributes -band [IO.FileAttributes]::ReparsePoint)) { Move-ArtAside $x.FullName $dst; continue }
+    try { Move-Item -LiteralPath $x.FullName $dst -Force -ErrorAction Stop }
+    catch {
+      try { Copy-Item -LiteralPath $x.FullName $dst -Force -ErrorAction Stop }
+      catch { Write-Host "art: could not set aside $($x.FullName) ($($_.Exception.Message.Split("`n")[0]))" }
+    }
+  }
+}
 $ownLaunchers = @(foreach ($d in Get-ChildItem $cols -Directory) {
   if (-not (Test-Path (Join-Path $d.FullName $marker))) { continue }
   $l = Select-String -LiteralPath (Join-Path $d.FullName 'settings.conf') -Pattern '^\s*launcher\s*=\s*(AM_\S+)\s*$' -ErrorAction SilentlyContinue | Select-Object -First 1
@@ -70,14 +85,15 @@ $ownLaunchers = @(foreach ($d in Get-ChildItem $cols -Directory) {
   if (-not $Remove) {
     foreach ($st in Get-ChildItem -LiteralPath (Join-Path $d.FullName 'medium_artwork') -Directory -ErrorAction SilentlyContinue) {
       if (($st.Attributes -band [IO.FileAttributes]::ReparsePoint) -and $st.Name -notlike 'am_*') { continue }   # a link to art kept elsewhere: made again below
-      $to = Join-Path $storyKeep "$($d.Name)\$($st.Name)"; New-Item -ItemType Directory -Force (Split-Path $to) | Out-Null; Move-Item -LiteralPath $st.FullName $to
+      Move-ArtAside $st.FullName (Join-Path $storyKeep "$($d.Name)\$($st.Name)")
     }
   }
   # the players' lists (playlists\: favourites, last played, series, Most played) are kept too and put back at the end,
   # even with -Remove: favourites must never be lost to a rebuild
   $pl = Join-Path $d.FullName 'playlists'
   if (Test-Path -LiteralPath $pl) { $to = Join-Path $listKeep $d.Name; New-Item -ItemType Directory -Force $to | Out-Null; foreach ($f in Get-ChildItem -LiteralPath $pl -File) { Copy-Item -LiteralPath $f.FullName (Join-Path $to $f.Name) -Force } }
-  Remove-AmTree $d.FullName
+  # a file of the old list that is in use (the menu is showing it) stays where it is; the list is made again around it
+  try { Remove-AmTree $d.FullName } catch { Write-Host "list $($d.Name): not everything of the old one could be removed ($($_.Exception.Message.Split("`n")[0])) - made again around it" }
 })
 foreach ($l in $ownLaunchers) { Remove-Item (Join-Path $RetroFE "launchers.windows\$l.conf") -Force -ErrorAction SilentlyContinue }
 $menuTxt = Join-Path $cols 'Main\menu.txt'

@@ -7,8 +7,8 @@
   What is looked at: collections\<list>\medium_artwork\<kind>\*.png / *.jpg of the frontend.
     logo                               at most half the screen each way (the layouts draw a logo up to 880x495 on a
                                        1920x1080 screen)
-    everything else (backdrops, fanart, marquees, covers, box art, bezels ...)   at most the screen each way
-  A picture already small enough is left alone, and so is a link to a picture kept elsewhere.
+    everything else (backdrops, fanart, marquees, covers, box art, bezels ...)   as small as still covers the screen
+  A picture already small enough, or less than a tenth over, is left alone, and so is a link to a picture kept elsewhere.
 
   (nothing)   lists what would be made smaller and how much picture memory that saves. Changes nothing.
   -Apply      makes them smaller. The original is first MOVED to <Originals>\<list>\<kind>\<name> (default: the
@@ -73,8 +73,17 @@ foreach ($p in [IO.Directory]::EnumerateFiles($cols, '*.*', $opt)) {
   try {
     $fs = [IO.File]::OpenRead($p); try { $im = [Drawing.Image]::FromStream($fs, $false, $false); $w = $im.Width; $h = $im.Height; $im.Dispose() } finally { $fs.Dispose() }
   } catch { continue }
-  if ($w -le $maxW -and $h -le $maxH) { continue }
-  $f = [Math]::Min($maxW / $w, $maxH / $h); $nw = [Math]::Max(1, [int][Math]::Round($w * $f)); $nh = [Math]::Max(1, [int][Math]::Round($h * $f))
+  # How much smaller it can get. A logo is drawn whole inside its box, so it only has to fit the limit. Any other
+  # picture may be drawn to fill the screen with its overhang cut off, so it must still cover the limit: a 1920x1200
+  # backdrop stays as it is (at 1728x1080 it would be stretched back to 1920 wide and look soft).
+  # [double]: with a whole number first (1920 / 1920 = 1) PowerShell took the whole-number Min and rounded 0.9 up to 1,
+  # so such a backdrop was saved again at its own size at every run.
+  $fw = [double]$maxW / $w; $fh = [double]$maxH / $h
+  $f = if ($kind -eq 'logo') { [Math]::Min($fw, $fh) } else { [Math]::Max($fw, $fh) }
+  # only a picture clearly too big is worth making smaller (by more than a tenth). A tools label of 1000x200 against a
+  # 960 limit saves nothing, and was fitted and drawn again at every rebuild (RACE1: 21 of them).
+  if ($f -gt 0.9) { continue }
+  $nw = [Math]::Max(1, [int][Math]::Round($w * $f)); $nh = [Math]::Max(1, [int][Math]::Round($h * $f))
   $found++; $memBefore += [long]$w * $h * 4; $memAfter += [long]$nw * $nh * 4
   $orig = Join-Path $Originals (Join-Path $list (Join-Path $kind $name))
   if (-not $Apply) { '{0,-5} {1}x{2} -> {3}x{4}  {5}\{6}\{7}' -f $kind, $w, $h, $nw, $nh, $list, $kind, $name; continue }
