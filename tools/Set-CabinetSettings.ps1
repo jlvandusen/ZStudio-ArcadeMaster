@@ -158,6 +158,12 @@ $S.controlHints = @{ group = 'MENUS'; label = 'SPECIAL-CONTROL REMINDERS'; detai
 $S.recordClips = @{ group = 'MENUS'; label = 'RECORD GAME VIDEOS'; detail = 'A game without a preview video records 45 s of play the first time it runs, and that becomes its video'; kind = 'switch'; default = $true
   get = { [bool](Read-AmUi $ManifestDir).recordClips }
   set = { param($on) $u = Read-AmUi $ManifestDir; $u.recordClips = [bool]$on; Write-AmUi $ManifestDir $u; '' } }
+# the players filmed on the cabinet's camera during every game (tools\Record-PlayerCam.ps1), with a CAMERA ON sign on
+# the menu while it is on (tools\Set-CameraSign.ps1). James 2026-12-26: a switch here and a sign on screen.
+$S.playerCam = @{ group = 'MENUS'; label = 'PLAYER CAMERA'; detail = 'Films the players on the cabinet camera during every game, with the game picture, and keeps the loudest moments as highlights. A CAMERA ON sign shows on the menu while it is on'; kind = 'switch'; default = $true
+  get = { [bool](Read-AmUi $ManifestDir).playerCam }
+  set = { param($on) $u = Read-AmUi $ManifestDir; $u.playerCam = [bool]$on; [void](Write-AmUi $ManifestDir $u)
+    $o = & (Join-Path $t 'Set-CameraSign.ps1') -RetroFE $RetroFE -ManifestDir $ManifestDir 6>&1 | Out-String; (($o.Trim() -split "`r?`n") | Select-Object -Last 1) } }
 $sharedAttract = "$(SharedConf 'attractModeTime')"; $sharedAttract = if ($sharedAttract -match '^\d+$') { [int]$sharedAttract } else { 60 }
 $sharedNext = "$(SharedConf 'attractModeNextTime')"; $sharedNext = if ($sharedNext -match '^\d+$') { [int]$sharedNext } else { 20 }
 $S.attractModeTime = @{ group = 'MENUS'; label = 'ATTRACT MODE'; detail = "Idle time before the menus start browsing by themselves. Shared: $sharedAttract s on every cabinet; a change here is for this cabinet only"; kind = 'cycle'; presets = @(0, 20, 60, 120); default = $sharedAttract
