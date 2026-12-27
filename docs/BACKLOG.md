@@ -385,8 +385,11 @@ Music), content refresh on every cabinet after boot.
 - [ ] Menu scrolling: turn on the perf log, measure frame time on Main and Arcades, and find the heavy layers.
 - [x] Rebuild Game Menus keeps the game art of the lists it makes again (second TeknoParrot list, PC list) as the art
   steps left it, so nothing is pulled, fitted or repaired twice. RACE1 2026-12-26: 104 s -> 77 s, 0 files pulled again.
-- [ ] Rebuild Game Menus still fits about 23 pictures to the screen at every run, 21 of them the same as last time
-  (RACE1): find what brings those big pictures back and make it keep the fitted ones.
+- [x] Rebuild Game Menus fitted 23 pictures again at every run: 21 Tools labels 40 px over the limit (drawn again after
+  each fit) and two 1920x1200 backdrops saved again at their own size (a sum that rounded 0.9 up to 1). The fit step
+  now leaves a picture less than a tenth too big alone, and keeps backdrops big enough to cover the screen.
+- [x] A rebuild run while the menu plays a preview video no longer loses art: a file in use is copied aside instead of
+  stopping the run, and a set-aside folder left by a stopped run is put back, not cleared.
 - [x] Logos drawn in black read on the dark menu: `tools\Repair-DarkLogos.ps1` (also a step of Rebuild Game Menus) gives
   them a white edge and keeps the original in `media\art-dark-logos`. RACE1 2026-12-26: Wreckfest and GTI Club 3 of 410.
 - [x] No menu picture bigger than it is drawn: `tools\Optimize-MenuArt.ps1` (also a step of Rebuild Game Menus) makes
