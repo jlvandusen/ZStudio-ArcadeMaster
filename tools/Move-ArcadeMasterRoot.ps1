@@ -15,6 +15,8 @@
     4. startup   only with -Switch: the Windows startup shortcut. This is the moment the cabinet starts from the new
                  drive; -Switch with -From / -To swapped (and -StartupOnly) moves it back. The old folder is never
                  written to and never deleted.
+    5. hidhide   with -Switch: the new folder's AmPads.exe and AmPanel.exe are allowed to see the pads HidHide hides.
+    6. running   programs still running from the old folder (started at boot) are listed, to be restarted.
   Dry run unless -Apply. Writes <new>\_move\move-report.txt.
 .EXAMPLE
   tools\Move-ArcadeMasterRoot.ps1 -From <old drive>:\ArcadeMaster -To <new drive>:\ArcadeMaster
@@ -143,6 +145,26 @@ foreach ($dir in @([Environment]::GetFolderPath('Startup'), [Environment]::GetFo
     } else { Say "startup: $($lnk.Name) -> $($sc.TargetPath) (changes with -Apply -Switch)" }
   }
 }
+
+# ---- 5. HidHide: the copies of AmPads / AmPanel in the new folder must see the hidden pads too
+# (2P 2026-12-30: the list named only the old folder's copies, so AmPads started from the new drive saw no pads).
+# The old entries stay: the move back needs them.
+$cli = Join-Path $env:ProgramFiles 'Nefarius Software Solutions\HidHide\x64\HidHideCLI.exe'
+if (Test-Path -LiteralPath $cli) {
+  $reg = (& $cli --app-list 2>&1 | Out-String)
+  foreach ($n in 'AmPads.exe', 'AmPanel.exe') {
+    $a = Join-Path $To $n
+    if (-not (Test-Path -LiteralPath $a) -or $reg.IndexOf("`"$a`"", [StringComparison]::OrdinalIgnoreCase) -ge 0) { continue }
+    if ($Apply -and $Switch) { & $cli --app-reg "$a" | Out-Null; Say "hidhide: $a may see hidden pads" }
+    else { Say "hidhide: $a would be allowed to see hidden pads (with -Apply -Switch)" }
+  }
+}
+
+# ---- 6. helpers still running from the old folder (started at boot): they keep using it until they are restarted
+$self = '(?i)Move-ArcadeMasterRoot'   # this tool's own command line names the old folder too
+$old = @(Get-CimInstance Win32_Process -ErrorAction SilentlyContinue | Where-Object { $_.CommandLine -and $rx.IsMatch($_.CommandLine) -and $_.CommandLine -notmatch $self })
+foreach ($p in $old) { Say "running: $($p.Name) (pid $($p.ProcessId)) still uses the old folder - restart it (AmPanel starts AmPads again by itself)" }
+
 if (-not $StartupOnly) {
   New-Item -ItemType Directory -Force (Join-Path $To '_move') | Out-Null
   $report | Set-Content -LiteralPath (Join-Path $To '_move\move-report.txt') -Encoding UTF8
